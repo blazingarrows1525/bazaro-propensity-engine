@@ -4,7 +4,16 @@
 to `interim/` or `processed/`. Raw files are git-ignored (licence + size); provenance is
 tracked in `docs/data_sourcing/DATASET_MANIFEST.csv`.
 
-## uci_online_retail_ii/
+## dunnhumby_complete_journey/ — PRIMARY dataset (Target A)
+- **Source:** dunnhumby Source Files programme — "The Complete Journey" (© 2023). Official download.
+- **Acquired:** 2026-11-12. **zip sha256:** `5e0a3d72fe8562fe0ab995f70fb58b74359e8ec4bbccd1521e2b137da0558f9a`.
+- **Contents:** 8 CSVs + User Guide PDF. 2,500 households, 2.6M transaction lines, 582 stores, ~2 years (DAY 1–711).
+- **Premium flag CONFIRMED:** `product.BRAND` = National/Private (13,816 private-label). 44 dept / 308 commodity / 2,383 sub-commodity hierarchy.
+- **Role:** PRIMARY — supports Target A (premium trade-up after campaign exposure) + full canonical schema. **No membership → Target B needs mentor data.**
+- **Licence:** academic/classroom use (no explicit licence text on source page); **do not redistribute**; raw kept out of git.
+- Full study: `docs/data_sourcing/DATA_STUDY_DUNNHUMBY.md`.
+
+## uci_online_retail_ii/ — fallback / bring-up base
 - **Source:** UCI Machine Learning Repository, dataset 502 — Online Retail II.
 - **Provider:** Daqing Chen. **DOI:** 10.24432/C5CG6D.
 - **URL:** https://archive.ics.uci.edu/dataset/502 · download `https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip`

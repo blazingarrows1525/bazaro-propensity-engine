@@ -1,13 +1,17 @@
-"""Profile the dunnhumby Complete Journey raw CSVs once downloaded.
+"""Profile the dunnhumby Complete Journey raw CSVs (memory-safe for large files).
 
-Auto-detects CSV/zip in the raw folder; profiles each table; and specifically verifies
-the Target-A-critical fields on the REAL file: product brand (Private/National) and the
-commodity hierarchy. Run isolated, passing the raw dir as an argument:
+Large tables (transaction_data ~141MB, causal_data ~695MB) are streamed in chunks for
+row counts + null tallies; schema/sample from the header. Small tables read fully.
+Verifies the Target-A-critical fields on the REAL file: product.BRAND (Private/National)
+and the DEPARTMENT>COMMODITY_DESC>SUB_COMMODITY_DESC hierarchy.
 
-    python -I scripts/profile_dunnhumby.py data/raw/dunnhumby_complete_journey reports/profiling
+Usage:
+    python -I scripts/profile_dunnhumby.py <csv_dir> <out_dir>
 """
-import sys, os, glob, json, hashlib, zipfile, datetime as dt
+import sys, os, glob, json, hashlib, datetime as dt
 import pandas as pd
+
+BIG = 60 * 1024 * 1024  # 60 MB -> stream
 
 
 def sha256(path):
@@ -18,67 +22,78 @@ def sha256(path):
     return h.hexdigest()
 
 
-def profile_csv(path, nrows_full=None):
-    # read a sample for wide profiling; counts via a cheap full pass where feasible
+def profile_small(path):
     df = pd.read_csv(path, low_memory=False)
-    rep = {"file": os.path.basename(path), "rows": int(len(df)), "cols": list(df.columns),
-           "sha256": sha256(path)}
     cols = {}
     for c in df.columns:
         s = df[c]
-        info = {"dtype": str(s.dtype), "nulls": int(s.isna().sum()),
-                "null_pct": round(float(s.isna().mean() * 100), 3),
+        info = {"dtype": str(s.dtype), "null_pct": round(float(s.isna().mean() * 100), 3),
                 "unique": int(s.nunique(dropna=True))}
-        if s.nunique(dropna=True) <= 15:
-            info["value_counts"] = {str(k): int(v) for k, v in s.value_counts(dropna=False).head(15).items()}
+        if s.nunique(dropna=True) <= 20:
+            info["values"] = {str(k): int(v) for k, v in s.value_counts(dropna=False).head(20).items()}
+        elif pd.api.types.is_numeric_dtype(s):
+            info["min"], info["max"] = float(s.min()), float(s.max())
         cols[c] = info
-    rep["columns"] = cols
-    return rep, df
+    return {"rows": int(len(df)), "cols": list(df.columns), "columns": cols}, df
+
+
+def profile_big(path, track_minmax=()):
+    rows = 0
+    header = None
+    nulls = None
+    mm = {k: [None, None] for k in track_minmax}
+    for chunk in pd.read_csv(path, chunksize=250_000, low_memory=False):
+        if header is None:
+            header = list(chunk.columns)
+            nulls = {c: 0 for c in header}
+        rows += len(chunk)
+        for c in header:
+            nulls[c] += int(chunk[c].isna().sum())
+        for k in track_minmax:
+            if k in chunk.columns:
+                lo, hi = chunk[k].min(), chunk[k].max()
+                mm[k][0] = lo if mm[k][0] is None else min(mm[k][0], lo)
+                mm[k][1] = hi if mm[k][1] is None else max(mm[k][1], hi)
+    cols = {c: {"null_pct": round(nulls[c] / rows * 100, 3)} for c in header}
+    for k, (lo, hi) in mm.items():
+        if k in cols:
+            cols[k]["min"], cols[k]["max"] = (float(lo), float(hi))
+    return {"rows": rows, "cols": header, "columns": cols}
 
 
 def main():
-    raw_dir, out_dir = sys.argv[1], sys.argv[2]
+    csv_dir, out_dir = sys.argv[1], sys.argv[2]
     os.makedirs(out_dir, exist_ok=True)
-    # extract any zip first
-    for z in glob.glob(os.path.join(raw_dir, "*.zip")):
-        print("extracting", z)
-        with zipfile.ZipFile(z) as zf:
-            zf.extractall(raw_dir)
-    csvs = sorted(glob.glob(os.path.join(raw_dir, "**", "*.csv"), recursive=True))
-    if not csvs:
-        print("No CSVs found in", raw_dir, "- download the dataset there first.")
-        return
-    report = {"profiled_at": dt.datetime.now().isoformat(timespec="seconds"), "raw_dir": raw_dir, "tables": {}}
-    product_df = None
-    for path in csvs:
-        try:
-            rep, df = profile_csv(path)
-        except Exception as e:  # noqa
-            report["tables"][os.path.basename(path)] = {"error": str(e)}
-            continue
-        report["tables"][os.path.basename(path)] = rep
-        name = os.path.basename(path).lower()
-        if "product" in name and {"BRAND"} & set(df.columns) or "brand" in [c.lower() for c in df.columns]:
-            product_df = df
-        print(f"[{rep['file']}] rows={rep['rows']} cols={rep['cols']}")
+    report = {"profiled_at": dt.datetime.now().isoformat(timespec="seconds"), "dir": csv_dir, "tables": {}}
+    for path in sorted(glob.glob(os.path.join(csv_dir, "*.csv"))):
+        name = os.path.basename(path)
+        size = os.path.getsize(path)
+        print(f"profiling {name} ({size/1e6:.1f} MB) ...")
+        entry = {"size_mb": round(size / 1e6, 1), "sha256": sha256(path)}
+        if size > BIG:
+            track = ("day", "week_no") if "transaction" in name else ("week_no",)
+            entry |= profile_big(path, track_minmax=track)
+        else:
+            rep, df = profile_small(path)
+            entry |= rep
+            if name == "product.csv":
+                report["TARGET_A_PREMIUM_GATE"] = {
+                    "BRAND_values": {str(k): int(v) for k, v in df["BRAND"].value_counts(dropna=False).items()} if "BRAND" in df.columns else "BRAND col missing",
+                    "DEPARTMENT_n": int(df["DEPARTMENT"].nunique()) if "DEPARTMENT" in df.columns else None,
+                    "COMMODITY_DESC_n": int(df["COMMODITY_DESC"].nunique()) if "COMMODITY_DESC" in df.columns else None,
+                    "SUB_COMMODITY_DESC_n": int(df["SUB_COMMODITY_DESC"].nunique()) if "SUB_COMMODITY_DESC" in df.columns else None,
+                }
+        report["tables"][name] = entry
+        print(f"   rows={entry.get('rows')} cols={entry.get('cols')}")
 
-    # Target-A premium gate verification on the REAL product file
-    if product_df is not None:
-        brand_col = next((c for c in product_df.columns if c.lower() == "brand"), None)
-        hier = [c for c in product_df.columns if c.upper() in
-                ("DEPARTMENT", "COMMODITY_DESC", "SUB_COMMODITY_DESC", "PRODUCT_CATEGORY", "PRODUCT_TYPE")]
-        gate = {"brand_column": brand_col,
-                "brand_values": {str(k): int(v) for k, v in product_df[brand_col].value_counts(dropna=False).items()} if brand_col else None,
-                "category_hierarchy_columns": hier}
-        report["TARGET_A_PREMIUM_GATE"] = gate
-        print("\n== Target A premium gate ==")
-        print("brand column:", brand_col, "values:", gate["brand_values"])
-        print("category hierarchy:", hier)
-
-    out = os.path.join(out_dir, "dunnhumby_profile.json")
-    with open(out, "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "dunnhumby_profile.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
-    print("\nwrote", out)
+    g = report.get("TARGET_A_PREMIUM_GATE")
+    if g:
+        print("\n== Target A premium gate (REAL file) ==")
+        print("BRAND:", g["BRAND_values"])
+        print(f"DEPARTMENT={g['DEPARTMENT_n']}  COMMODITY={g['COMMODITY_DESC_n']}  SUB_COMMODITY={g['SUB_COMMODITY_DESC_n']}")
+    print("\nwrote", os.path.join(out_dir, "dunnhumby_profile.json"))
 
 
 if __name__ == "__main__":
