@@ -14,9 +14,10 @@
   - Created repo scaffold, `git init`, copied references into `references/` (originals untouched).
   - Wrote `.gitignore`, `.env.example`, `PROJECT_REQUIREMENTS.md`, `ENVIRONMENT_AND_CAPABILITIES.md`, and the five PM docs.
 - **Files created:** see `git status`. Core docs under `docs/project/`.
-- **Research findings:** _dataset discovery in progress — recorded in `docs/data_sourcing/`._
+- **Research findings:** 12 searches + 4 primary-page verifications across 6 channel families → 9 credible leads evaluated. Recorded in `docs/data_sourcing/` (search log, source ledger, longlist, comparison matrix, shortlist+scoring, mentor draft).
+- **Dataset findings:** PRIMARY = dunnhumby Complete Journey (CONDITIONAL — Target A). FALLBACK = UCI Online Retail II (CC BY 4.0, open). Target B unsupported publicly → mentor escalation drafted. Supplementary (Criteo/KKBox/Ta-Feng/Retailrocket/Favorita/MoSPI) kept as separate studies.
 - **Tests executed:** none yet (no code to test on Day 1).
-- **Acceptance criteria:** Day-1 "done" = several credible candidates investigated with explicit provenance status, nothing marked fully verified without evidence. _In progress._
+- **Acceptance criteria:** Day-1 "done" = several credible candidates investigated with explicit provenance status, nothing marked fully verified without evidence. **MET** — all candidates carry explicit CONFIRMED/NOT VERIFIED/NOT PROVIDED statuses; dunnhumby premium flag explicitly held as NOT VERIFIED.
 - **Outstanding blockers:** Kaggle programmatic download unavailable (CLI + credentials) — see `BLOCKER_REGISTER.md` B-01.
 - **Decisions made:** see `DECISION_LOG.md` D-01..D-xx.
 - **Risk changes:** see `RISK_REGISTER.md`.
