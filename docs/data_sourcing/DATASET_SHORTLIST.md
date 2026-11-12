@@ -1,5 +1,10 @@
 # DATASET SHORTLIST, SCORING & RECOMMENDATION — Day 1
 
+> **⚠️ SUPERSEDED IN PART by `DATASET_FEASIBILITY_VERDICT.md` (second deep pass).**
+> Key update: dunnhumby's premium flag is now **CONFIRMED** (`products.brand` = Private/National),
+> raising its score **75 → 84** and confirming it as PRIMARY. X5 RetailHero added as the
+> uplift SECONDARY. Read the verdict doc for the decisive, current recommendation.
+
 > Weighted score /100 (prompt §5.7). Hard gates (§5.8) override scores. Scores are Day-1
 > judgements on verified evidence; dunnhumby's premium gate is **unverified** and capped
 > accordingly until the original product file is inspected (Day 2).

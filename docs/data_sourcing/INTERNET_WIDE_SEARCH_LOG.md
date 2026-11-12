@@ -39,6 +39,23 @@
 | dunnhumby source files ✔ | dunnhumby.com/source-files | "The Complete Journey": ~2,500 frequent-shopper households; "over two years"; household transactions + customer attributes + direct-marketing contact history; **no licence text on page**; download link + contact email; intended for academic/classroom use. |
 | dunnhumby `completejourney` tables ✔ | cran.r-project.org `completejourney` vignette | Tables: `transactions`(household_id, store_id, basket_id, product_id, quantity, sales_value, retail_disc, coupon_disc, coupon_match_disc, week, transaction_timestamp), `campaigns`(households→campaigns received), `campaign_descriptions`(length active), `coupons`, `coupon_redemptions`, `demographics`, `products`(brand, description, …), `promotions`(product_id, store_id, display/mailer location, week). **Private/National value and commodity hierarchy NOT confirmed on this page** → verify on original dunnhumby product file (Day 2). **No membership/subscription table.** |
 
+## Second pass (same day, deeper) — triggered by owner's "commit-to-one" requirement
+
+| # | Time (IST) | Channel | Query | Key result | Outcome |
+|---|---|---|---|---|---|
+| 13 | ~19:10 | Registry (CRAN/rdrr) | dunnhumby products BRAND Private/National COMMODITY data dictionary | rdrr `completejourney/products`; 84.51 TDSC dict | **Premium gate RESOLVED:** products has `brand` (Private/National) + department/product_category/product_type |
+| 14 | ~19:10 | Registry/competition | X5 RetailHero uplift clients purchases products treatment | scikit-uplift `fetch_x5`; ods.ai; HF `dllllb/retailhero-uplift` | **New strong candidate:** real SMS treatment/control + 45.8M purchases + loyalty dates |
+| 15 | ~19:10 | Kaggle/competition | Santander Product Recommendation monthly acquisition label | notebook.community; github solutions | **Target B template:** customer×month product *acquisition*, exclude owners |
+| 16 | ~19:10 | Academic/registry | Taobao/Tmall/Alibaba behavior coupon promotion | arXiv surveys; TIB Tmall | Behavior (click/cart/buy); Tmall IJCAI-16 = coupon app; context/analog only |
+| 17 | ~19:20 | Registry (CRAN/rdrr) WebFetch | dunnhumby `products` man page | rdrr.io/cran/completejourney/man/products.html | **Verified:** 92,331 products; brand Private/National; 3-level category |
+| 18 | ~19:20 | Registry WebFetch | X5 `fetch_x5` doc + HF card | uplift-modeling.com; huggingface.co | Verified: 3 tables (train 200k, clients 400k, purchases 45.8M); clients have first_issue_date/first_redeem_date/age/gender; treatment_flg/target. Products column list NOT shown |
+| 19 | ~19:20 | General/registry | Olist Brazilian e-commerce schema + licence | github/openml | customers/orders/items/reviews/payments 2016–18; CC BY-NC-SA 4.0; no coupons/premium/membership |
+| 20 | ~19:20 | Academic (Zenodo/Dataverse) | retail loyalty coupon membership subscription open | arXiv 2204.10820; zenodo 7535296; `couponsretailer` R pkg; Tilburg push-messaging | No open retail *membership-signup* set; found small coupon sets (couponsretailer MIT; AmEx DataHack) |
+| 21 | ~19:30 | Kaggle/AV | AmEx DataHack 2019 coupon redemption files | analyticsvidhya.com | campaign_data + coupon_item_mapping + customer_demographics + transactions → Target A redemption analog |
+| 22 | ~19:30 | Corporate/registry | X5 products is_own_trademark levels schema | X5 corporate reports (noise) | **Could NOT verify** is_own_trademark this session → marked unverified |
+
+**Second-pass conclusion:** 22 queries total across ≥7 channel families; 5 primary-source WebFetch verifications. dunnhumby premium gate resolved CONFIRMED → dunnhumby score 75→84. X5 RetailHero added as the uplift-capable secondary. Target B confirmed unsupported in public retail data. See `DATASET_FEASIBILITY_VERDICT.md` for the decision. Stopping: further queries now return corporate pages, mirrors, or non-retail analogs — diminishing returns.
+
 ## Day-2 search extension plan (to reach prompt breadth targets)
 
 - Fetch the **original dunnhumby/8451 Complete Journey** product file to confirm `BRAND = Private/National` and `COMMODITY_DESC`/`SUB_COMMODITY_DESC` (premium-flag gate for Target A).
