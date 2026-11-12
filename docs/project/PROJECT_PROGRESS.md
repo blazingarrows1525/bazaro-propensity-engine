@@ -1,0 +1,78 @@
+# PROJECT PROGRESS TRACKER — Bazaro Propensity Engine
+
+> **Living checklist.** Updated at the end of every working step so you always know where the
+> project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
+> ⛔ blocked · ⬜ not started.
+> **Last updated:** 2026-11-12 (after Target A label construction).
+
+## Overall status
+
+| Phase | Theme | Progress |
+|---|---|---|
+| **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **~85%** |
+| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~25%** |
+| **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **0%** |
+| **Overall toward final deliverable** | | **≈ 32%** |
+
+## Final deliverables (from the brief) — status
+| Deliverable | Status | Where |
+|---|---|---|
+| GitHub repo w/ regular commits | 🟡 (local git, 9 commits; not pushed to GitHub yet) | this repo |
+| Data dictionary | ✅ | `docs/data_dictionary/` |
+| Architecture diagram | ⬜ | (ER done; system arch pending) |
+| ER diagram | ✅ | `docs/architecture/ER_DIAGRAM.md` |
+| Data-sourcing note | ✅ | `docs/data_sourcing/` |
+| Data-quality report | 🟡 (profiled; formal report pending Day 7) | `reports/profiling/` |
+| Model card | ⬜ | pending (Day 14) |
+| Dockerfile | ⬜ | pending (Day 16) |
+| Live API URL | ⬜ (local only planned; no fake URLs) | pending (Day 15) |
+| Dashboard URL | ⬜ (local Streamlit planned) | pending (Day 17) |
+| 10–12 slide deck | ⬜ | pending (Day 21) |
+
+## Task checklist (21-day plan)
+
+### Phase A — Data foundation
+- ✅ Day 1 — Workspace + references read + requirements extracted
+- ✅ Day 1 — Internet-wide dataset discovery (22 queries, 7 channels)
+- ✅ Day 2 — Dataset decision & verification → **dunnhumby Complete Journey** (primary), UCI OR II (base)
+- ✅ Day 3 — Raw data acquired, checksummed, provenance registered (dunnhumby + UCI)
+- ✅ Day 4 — Initial profiling (all 8 dunnhumby tables, real counts)
+- ✅ Day 5 — Canonical schema + ER diagram + data dictionary
+- 🟡 Day 6 — Validation & transformation pipeline (pandera schema checks) — **not yet**
+- 🟡 Day 7 — Data-quality report + foundation sign-off + privacy/DPDP governance doc — **partial**
+
+### Phase B — Analysis & modelling
+- ✅ Day 8 — EDA (9 figures + findings) *(done early)*
+- 🟡 Day 9 — Temporal & category analysis — partial (covered within EDA)
+- ⬜ Day 10 — **Point-in-time feature engineering** ← **NEXT STEP**
+- ✅ Day 11 — **Target A label construction** (leakage-safe, 11/11 tests pass) *(done early)*
+- ⛔ Day 11 — **Target B label construction** — **BLOCKED: needs real mentor membership data** (no synthetic)
+- ⬜ Day 12 — Baseline models (DummyClassifier, Logistic Regression)
+- ⬜ Day 13 — Gradient boosting (LightGBM/XGBoost)
+- ⬜ Day 14 — Evaluation (PR-AUC, top-decile lift, calibration/ECE) + SHAP + model card
+- ⬜ (supplementary) — X5 RetailHero uplift module (incremental margin)
+
+### Phase C — Engineering & delivery
+- ⬜ Day 15 — FastAPI scoring service
+- ⬜ Day 16 — Docker + integration tests
+- ⬜ Day 17 — Streamlit dashboard (foundation)
+- ⬜ Day 18 — Campaign analytics dashboard pages
+- ⬜ Day 19 — Documentation completion (README, model card, API docs)
+- ⬜ Day 20 — Final integration + QA (full pipeline + all tests)
+- ⬜ Day 21 — Final prototype + 10–12 slide deck + demo script
+
+## Blockers
+| ID | Blocker | Impact | Needs |
+|---|---|---|---|
+| B-02 | Target B has no real public membership data; synthetic prohibited | Target B cannot be modelled | **Send mentor request; mentor supplies real data** |
+| B-01 | Kaggle CLI absent | minor (dunnhumby obtained manually) | — |
+
+## What's verified & real so far
+- Primary dataset downloaded, checksummed, profiled: 2,500 households, 2.6M lines, 582 stores, 2 yrs.
+- Premium flag real & auditable (`BRAND=Private`, 13,816 products).
+- Target A labels: 408,404 observations, **7.62% positive base rate**, 0 censored, leakage-tested.
+
+## Next step (when you say go)
+**Point-in-time feature engineering (Day 10)** — build customer/category/premium/temporal features
+strictly from data *before* each observation's exposure day, with leakage unit tests. Then baseline
+models. **No model will be trained until features + labels are verified.**
