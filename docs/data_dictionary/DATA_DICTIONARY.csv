@@ -1,0 +1,57 @@
+table,column,source_field,type,key,nullable,privacy_class,handling,is_feature,target_use
+dim_customer,customer_id,transaction_data.household_key,int,PK,no,quasi,tokenize,id,grain A&B
+dim_customer,age_desc,hh_demographic,category,,yes,quasi,generalize,yes,no
+dim_customer,income_desc,hh_demographic,category,,yes,quasi,generalize,yes,no
+dim_customer,homeowner_desc,hh_demographic.HOMEOWNER_DESC,category,,yes,quasi,generalize,yes,no
+dim_customer,hh_size,hh_demographic,ordinal,,yes,quasi,generalize,yes,no
+dim_customer,kid_category,hh_demographic.KID_CATEGORY_DESC,category,,yes,quasi,generalize,yes,no
+dim_store,store_id,transaction_data.STORE_ID,int,PK,no,quasi,keep,yes,no
+dim_product,product_id,product.PRODUCT_ID,int,PK,no,safe,keep,id,outcome join
+dim_product,manufacturer_id,product.MANUFACTURER,int,,no,safe,keep,yes,no
+dim_product,department,product.DEPARTMENT,category,,no,safe,keep,yes,category def
+dim_product,commodity_desc,product.COMMODITY_DESC,category,,no,safe,keep,yes,target category A
+dim_product,sub_commodity_desc,product.SUB_COMMODITY_DESC,category,,no,safe,keep,yes,category def
+dim_product,brand,product.BRAND,enum(Private;National),,no,safe,keep,yes,premium label A
+dim_product,is_premium,derived(brand=Private),bool,,no,safe,keep,yes,Target A positive
+dim_product,curr_size,product.CURR_SIZE_OF_PRODUCT,string,,yes,safe,keep,maybe,no
+dim_calendar,day,transaction_data.DAY,int(1-711),PK,no,safe,keep,yes,window anchor
+dim_calendar,week_no,transaction_data.WEEK_NO,int(1-102),,no,safe,keep,yes,seasonality
+dim_calendar,rel_weekday,derived((day-1)%7),int(0-6),,no,safe,keep,yes,weekday pattern
+dim_campaign,campaign_id,campaign_desc.CAMPAIGN,int(1-30),PK,no,safe,keep,yes,-
+dim_campaign,campaign_type,campaign_desc.DESCRIPTION,enum(TypeA;TypeB;TypeC),,no,safe,keep,yes,exposure semantics
+dim_campaign,start_day,campaign_desc.START_DAY,int,,no,safe,keep,yes,exposure window start A
+dim_campaign,end_day,campaign_desc.END_DAY,int,,no,safe,keep,yes,exposure window end
+dim_coupon,coupon_upc,coupon.COUPON_UPC,bigint,PK,no,safe,keep,yes,-
+dim_coupon,campaign_id,coupon.CAMPAIGN,int,FK,no,safe,keep,yes,-
+fact_transaction_line,basket_id,transaction_data.BASKET_ID,bigint,FK,no,safe,keep,agg,-
+fact_transaction_line,customer_id,transaction_data.household_key,int,FK,no,quasi,tokenize,id,grain
+fact_transaction_line,store_id,transaction_data.STORE_ID,int,FK,no,quasi,keep,yes,no
+fact_transaction_line,product_id,transaction_data.PRODUCT_ID,int,FK,no,safe,keep,yes,outcome join A
+fact_transaction_line,day,transaction_data.DAY,int,FK,no,safe,keep,yes,outcome timing A
+fact_transaction_line,trans_time,transaction_data.TRANS_TIME,int(HHMM),,no,safe,keep,yes,hour feature
+fact_transaction_line,week_no,transaction_data.WEEK_NO,int,,no,safe,keep,yes,seasonality
+fact_transaction_line,quantity,transaction_data.QUANTITY,int,,no,safe,keep,yes,no
+fact_transaction_line,sales_value,transaction_data.SALES_VALUE,float,,no,safe,keep,yes,spend features
+fact_transaction_line,retail_disc,transaction_data.RETAIL_DISC,float,,no,safe,keep,yes,loyalty signal
+fact_transaction_line,coupon_disc,transaction_data.COUPON_DISC,float,,no,safe,keep,yes,no
+fact_transaction_line,coupon_match_disc,transaction_data.COUPON_MATCH_DISC,float,,no,safe,keep,yes,no
+fact_transaction_line,loyalty_price,derived,float,,no,safe,keep,yes,price features
+fact_campaign_exposure,customer_id,campaign_table.household_key,int,FK,no,quasi,tokenize,id,observation A
+fact_campaign_exposure,campaign_id,campaign_table.CAMPAIGN,int,FK,no,safe,keep,yes,-
+fact_campaign_exposure,campaign_type,campaign_table.DESCRIPTION,category,,no,safe,keep,yes,exposure reliability
+bridge_coupon_product,coupon_upc,coupon.COUPON_UPC,bigint,FK,no,safe,keep,-,-
+bridge_coupon_product,product_id,coupon.PRODUCT_ID,int,FK,no,safe,keep,-,target-category pool
+bridge_coupon_product,campaign_id,coupon.CAMPAIGN,int,FK,no,safe,keep,-,-
+fact_coupon_redemption,customer_id,coupon_redempt.household_key,int,FK,no,quasi,tokenize,yes,redemption feature
+fact_coupon_redemption,coupon_upc,coupon_redempt.COUPON_UPC,bigint,FK,no,safe,keep,yes,-
+fact_coupon_redemption,campaign_id,coupon_redempt.CAMPAIGN,int,FK,no,safe,keep,yes,-
+fact_coupon_redemption,day,coupon_redempt.DAY,int,FK,no,safe,keep,yes,redemption timing
+fact_promotion,product_id,causal_data.PRODUCT_ID,int,FK,no,safe,keep,yes,promo confounder
+fact_promotion,store_id,causal_data.STORE_ID,int,FK,no,safe,keep,yes,-
+fact_promotion,week_no,causal_data.WEEK_NO,int,,no,safe,keep,yes,-
+fact_promotion,display,causal_data.display,category,,no,safe,keep,yes,in-store display
+fact_promotion,mailer,causal_data.mailer,category,,no,safe,keep,yes,mailer feature
+fact_membership,customer_id,MENTOR-DATA-ONLY,int,FK,na,quasi,tokenize,-,Target B grain
+fact_membership,signup_day,MENTOR-DATA-ONLY,int,,na,sensitive,keep,-,Target B label
+fact_membership,eligibility,MENTOR-DATA-ONLY,category,,na,sensitive,keep,-,eligibility
+fact_membership,status,MENTOR-DATA-ONLY,category,,na,sensitive,keep,-,exclusion
