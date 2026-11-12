@@ -1,0 +1,53 @@
+# --- Secrets / credentials (NEVER commit) ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+kaggle.json
+**/secrets/**
+
+# --- Raw / external / interim / processed data (licence + size gated) ---
+data/raw/**
+data/interim/**
+data/processed/**
+data/external/**
+data/synthetic/**
+!data/**/README.md
+!data/**/.gitkeep
+*.csv.gz
+*.parquet
+*.feather
+
+# --- Model / run artifacts ---
+artifacts/models/**
+artifacts/metrics/**
+mlruns/
+*.pkl
+*.joblib
+*.onnx
+!artifacts/**/.gitkeep
+
+# --- Reports: keep markdown + committed figures only, ignore heavy exports ---
+reports/**/*.html
+reports/profiling/*.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

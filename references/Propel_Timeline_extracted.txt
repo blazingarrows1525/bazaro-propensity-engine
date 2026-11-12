@@ -1,0 +1,95 @@
+Week
+Start
+Date
+End
+Date
+Focus Areas / Key Activities
+Holiday
+/ Note
+Week 1 –
+Exploration &
+Foundation
+Wed, 21
+Oct
+Sun, 25
+Oct
+Establishing a strong technical base
+through self-learning and exploratory
+exercises in Data Science.
+(19, 20 -
+Holiday)
+Week 2 – Data
+Gathering &
+Planning
+Mon, 26
+Oct
+Fri, 30
+Oct
+Gathering, profiling, and preparing
+data to align with project objectives.
+Week 3 – Data
+Gathering &
+Planning
+Mon, 02
+Nov
+Fri, 06
+Nov
+Refining datasets, performing
+exploratory analysis, and defining
+modeling objectives.
+Week 4 – Base
+Model
+Mon, 09
+Nov
+Fri, 13
+Nov
+Data transformation and workflow
+implementation.
+Examination /
+Festival Break
+Sat, 14
+Nov
+Sun, 13
+Dec
+Academic / Examination break
+Week 5 – Model
+Improvement &
+Fine Tuning
+Mon, 14
+Dec
+Fri, 18
+Dec
+Building the first-cut model to
+establish performance benchmarks.
+Week 6 –
+Documentation &
+Deployment
+Mon, 21
+Dec
+Fri, 25
+Dec
+Wrapping up model deployment and
+preparing comprehensive project
+documentation.
+Week 7 – Data
+Visualization
+Activities
+Mon, 28
+Dec
+Thur, 31
+Dec
+Visualization & storytelling (Power BI)
+Week 8 –
+Evaluation &
+Closure
+Mon, 4
+Jan
+Fri, 8 Jan
+Final evaluations, presentations,
+feedback sessions
+1 Jan –
+New Year
+Tailwyndz Propel – Internship
+Timeline
+DS - DA
+

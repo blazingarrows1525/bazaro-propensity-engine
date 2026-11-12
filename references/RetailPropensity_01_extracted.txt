@@ -1,0 +1,40 @@
+Premium Trade-Up & Membership Propensity Engine 
+Audience Intelligence on retail transaction, loyalty and app-behaviour data for a fictional grocery retailer, Bazaro 
+BUSINESS CONTEXT 
+Bazaro runs about 600 supermarkets and a shopping app across India, with 12 million loyalty members. Two big margin 
+levers are getting shoppers to trade up to its premium private-label range and selling Bazaro Plus, a paid membership 
+with free delivery and member prices. Today every member gets the same weekly coupons and membership offers. 
+Fewer than 2% of coupons are redeemed, opt-outs are rising, and many coupons go to shoppers who would have 
+bought anyway. 
+PROBLEM STATEMENT 
+Build an end-to-end propensity system from scratch. For every active member, it must estimate the probability that 
+the member will (a) buy from the premium range in a target category within 30 days of receiving a coupon, and (b) 
+sign up for Bazaro Plus within the next 90 days. Train it on basket, loyalty and app-behaviour data that reflects retail 
+reality (weekend and month-start peaks, festive seasons, promotions) and preserves referential integrity. 
+GOAL 
+Deliver a live, explainable propensity-scoring service and campaign dashboard. Marketing should be able to choose 
+the top-N members for each offer and see the expected incremental margin compared with today’s blanket campaign. 
+Minimum success criteria: 
+• Top-decile lift ≥ 3.0x and PR-AUC ≥ 4x the positive base rate on an out-of-time test set. Probabilities are 
+calibrated (ECE ≤ 0.02). 
+OBJECTIVES 
+1. Schema and privacy design. Document the retail schema: Customer, Store, Product (SKU → brand → category), 
+Basket, Basket Line, Loyalty Points, App Event, Coupon/Redemption and Membership. Cover relationships, 
+cardinality (1 customer : N baskets : N lines; 1 store : N baskets), distributions and seasonality, and draw an ER 
+diagram. Tag every column as direct identifier, quasi-identifier, sensitive or safe, and record the handling rule for 
+each (drop, tokenize, generalize or keep). 
+2. Data sourcing. Search for suitable datasets yourself (public sources, government open-data portals and academic 
+repositories) covering shopping baskets, loyalty, coupons and customer behaviour. Document each source, its 
+licence, size, time span and gaps, and map it to your schema. If you cannot find a suitable dataset, ask your mentor, 
+who will provide a dataset for this assessment. 
+3. Data validation and quality. DIY – Explore options 
+4. EDA and point-in-time features. DIY – Explore options 
+5. Modelling. Start with a baseline, then train a gradient-boosted model on a time-based split. DIY – Explore options 
+6. MLOps and hosting. DIY – Explore options 
+7. Business readout. DIY – Explore options 
+DELIVERABLES 
+• Build a Github repo where you’d make regular commits, data dictionary, architecture diagram and ER diagram, 
+data-sourcing note and data-quality report, model card, dockerfile, live API and dashboard URLs, and a 10–12 
+slide weekly progress deck. 
+ 
+
