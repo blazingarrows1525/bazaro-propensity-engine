@@ -1,0 +1,19 @@
+# Core (present in base env; pinned loosely, tighten before Docker)
+pandas
+numpy
+pyarrow
+openpyxl        # read UCI Online Retail II .xlsx
+scikit-learn
+lightgbm
+xgboost
+shap
+matplotlib
+fastapi
+streamlit
+pytest
+
+# Added per phase (uncomment when their phase arrives):
+# duckdb        # canonical layer / joins (Day 5-6)
+# pandera       # schema validation (Day 6)
+# polars        # only if data scale requires it
+# mlflow        # stretch (P2)
