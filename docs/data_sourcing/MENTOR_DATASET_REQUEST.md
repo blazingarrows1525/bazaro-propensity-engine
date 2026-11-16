@@ -9,7 +9,7 @@
 
 **Subject:** Bazaro Propensity Engine — data request for Target B (membership conversion) + optional Target A enrichment
 
-Hi [Mentor],
+Hi Madhav Bhaiya,
 
 I've completed Day-1 internet-wide dataset discovery for the Premium Trade-Up & Membership Propensity Engine (search log, comparison matrix and scoring are in the repo under `docs/data_sourcing/`). Summary of what the public search established:
 
@@ -32,7 +32,7 @@ No public retail dataset I found contains **membership status, eligibility, or a
 If a full real dataset isn't available, is a **benchmark or clearly-labelled synthetic prototype acceptable** for Target B (used only to demonstrate the pipeline, API and dashboard, never reported as real predictive performance)? I'll keep real, benchmark and synthetic data strictly separated and documented either way.
 
 Thanks,
-[Project owner]
+Harsh
 
 ---
 
