@@ -3,16 +3,16 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-16 (after Day 12 baseline models).
+> **Last updated:** 2026-11-16 (after Day 13 LightGBM).
 
 ## Overall status
 
 | Phase | Theme | Progress |
 |---|---|---|
 | **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **~95%** (privacy/DPDP governance note pending) |
-| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~60%** |
+| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~75%** |
 | **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **0%** |
-| **Overall toward final deliverable** | | **≈ 50%** |
+| **Overall toward final deliverable** | | **≈ 55%** |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
@@ -49,8 +49,8 @@
 - ✅ Day 11 — **Target A label construction** (leakage-safe, 11/11 tests pass) *(done early)*
 - ⛔ Day 11 — **Target B label construction** — **BLOCKED: needs real mentor membership data** (no synthetic)
 - ✅ Day 12 — Baseline models: chronological split (train ≤477 / valid ≤575 / test >575), DummyClassifier + Logistic Regression + isotonic calibration on valid; **test: lift 6.3×, PR-AUC 8.0× base, ECE 0.013 — all three brief targets met** (`docs/models/BASELINE_MODELS.md`, `reports/evaluation/baseline_report.md`)
-- ⬜ Day 13 — Gradient boosting (LightGBM/XGBoost) ← **NEXT STEP**
-- ⬜ Day 14 — Evaluation (PR-AUC, top-decile lift, calibration/ECE) + SHAP + model card
+- ✅ Day 13 — LightGBM (early stop + isotonic on valid): **test PR-AUC 0.558 (8.4× base), lift 6.43×, ECE 0.003** — beats LR on every metric; LR regularisation check shows demographic coefficients were noise (`docs/models/GBM_MODEL.md`, `reports/evaluation/gbm_report.md`)
+- ⬜ Day 14 — Evaluation write-up + SHAP + model card ← **NEXT STEP**
 - ⬜ (supplementary) — X5 RetailHero uplift module (incremental margin)
 
 ### Phase C — Engineering & delivery
@@ -77,6 +77,9 @@
 
 - Baselines (out-of-time test, 146,326 obs, base rate 6.67%): dummy = chance; calibrated LR PR-AUC 0.537, ROC-AUC 0.906, top-decile lift 6.31×, ECE 0.013. Caveat: most lift is habitual premium buyers (new-to-premium segment lift 3.1×, PR-AUC 0.026 on 1% base rate).
 
+- LightGBM (same split): calibrated test PR-AUC 0.558, ROC-AUC 0.914, lift 6.43×, ECE 0.003; gain dominated by `cc_premium_lines_ever` (51%) + `cc_premium_recency_days` (19%).
+
 ## Next step (when you say go)
-**Gradient boosting (Day 13)** — LightGBM on the same split and metric code, compared against the
-logistic baseline; regularisation check on the demographic one-hots; then SHAP + model card (Day 14).
+**Evaluation + SHAP + model card (Day 14)** — SHAP on the LightGBM model (global + example local
+explanations), calibration/lift curves as figures, and the model card with intended use, data,
+metrics, segments and limitations.
