@@ -1,0 +1,922 @@
+{
+  "source": "dunnhumby The Complete Journey (real data) via canonical DB",
+  "observations": 408404,
+  "n_features": 62,
+  "features_by_family": {
+    "cust": 24,
+    "cc": 17,
+    "demo": 8,
+    "camp": 7,
+    "hist": 4,
+    "comm": 2
+  },
+  "windows_days": [
+    90,
+    365
+  ],
+  "build_seconds": 14.5,
+  "positive_base_rate": 0.07622,
+  "no_history_rate": 0.0,
+  "no_commodity_history_rate": 0.41298,
+  "top_univariate_auc": [
+    {
+      "feature": "cc_premium_lines_ever",
+      "auc": 0.8788
+    },
+    {
+      "feature": "cc_premium_spend_365",
+      "auc": 0.8688
+    },
+    {
+      "feature": "cc_n_baskets_365",
+      "auc": 0.8451
+    },
+    {
+      "feature": "cc_n_lines_365",
+      "auc": 0.8418
+    },
+    {
+      "feature": "cc_lines_ever",
+      "auc": 0.8406
+    },
+    {
+      "feature": "cc_spend_365",
+      "auc": 0.8164
+    },
+    {
+      "feature": "cc_n_baskets_90",
+      "auc": 0.8062
+    },
+    {
+      "feature": "cc_premium_spend_90",
+      "auc": 0.8051
+    },
+    {
+      "feature": "cc_n_lines_90",
+      "auc": 0.8038
+    },
+    {
+      "feature": "cc_share_of_wallet_365",
+      "auc": 0.8036
+    },
+    {
+      "feature": "comm_n_buyers_365",
+      "auc": 0.7894
+    },
+    {
+      "feature": "cc_spend_90",
+      "auc": 0.7872
+    }
+  ],
+  "suspicious_features": [
+    "cc_premium_lines_ever",
+    "cc_premium_spend_365"
+  ],
+  "leakage_audit": {
+    "method": "perturb every transaction/redemption/exposure row at or after the cutoff (scale, re-key, reassign product, duplicate onto cutoff day) and rebuild; features for observations with cutoff <= that day must be identical",
+    "cutoffs_checked": [
+      224,
+      435,
+      659
+    ],
+    "all_invariant": true,
+    "results": [
+      {
+        "cutoff_day": 224,
+        "observations_checked": 12616,
+        "future_tx_rows_perturbed": 1968005,
+        "invariant": true,
+        "detail": "",
+        "seconds": 4.8
+      },
+      {
+        "cutoff_day": 435,
+        "observations_checked": 122086,
+        "future_tx_rows_perturbed": 1122076,
+        "invariant": true,
+        "detail": "",
+        "seconds": 15.0
+      },
+      {
+        "cutoff_day": 659,
+        "observations_checked": 408404,
+        "future_tx_rows_perturbed": 220825,
+        "invariant": true,
+        "detail": "",
+        "seconds": 41.5
+      }
+    ]
+  },
+  "features": [
+    {
+      "feature": "cust_tenure_days",
+      "family": "cust",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 435.7182,
+      "std": 90.51135,
+      "min": 134.0,
+      "p50": 447.0,
+      "max": 655.0,
+      "univariate_auc": 0.4555,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_recency_days",
+      "family": "cust",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 6.98933,
+      "std": 12.23795,
+      "min": 1.0,
+      "p50": 3.0,
+      "max": 145.0,
+      "univariate_auc": 0.4323,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_n_baskets_90",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 24.92604,
+      "std": 22.11812,
+      "min": 0.0,
+      "p50": 20.0,
+      "max": 257.0,
+      "univariate_auc": 0.6059,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_n_lines_90",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 236.05347,
+      "std": 172.90112,
+      "min": 0.0,
+      "p50": 199.0,
+      "max": 1206.0,
+      "univariate_auc": 0.6431,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_spend_90",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 738.67857,
+      "std": 573.18803,
+      "min": 0.0,
+      "p50": 594.44,
+      "max": 3949.93,
+      "univariate_auc": 0.6255,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_premium_spend_90",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 213.94233,
+      "std": 212.10255,
+      "min": 0.0,
+      "p50": 149.2,
+      "max": 1737.85,
+      "univariate_auc": 0.6404,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_premium_lines_90",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 67.66382,
+      "std": 58.76562,
+      "min": 0.0,
+      "p50": 53.0,
+      "max": 510.0,
+      "univariate_auc": 0.6629,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_n_baskets_365",
+      "family": "cust",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 98.24177,
+      "std": 78.18399,
+      "min": 8.0,
+      "p50": 78.0,
+      "max": 916.0,
+      "univariate_auc": 0.5826,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_n_lines_365",
+      "family": "cust",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 936.9842,
+      "std": 608.84365,
+      "min": 64.0,
+      "p50": 805.0,
+      "max": 4546.0,
+      "univariate_auc": 0.6224,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_spend_365",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 2904.7569,
+      "std": 2046.64573,
+      "min": 174.01,
+      "p50": 2376.15,
+      "max": 16290.68,
+      "univariate_auc": 0.6044,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_premium_spend_365",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 820.15611,
+      "std": 742.9605,
+      "min": 12.71,
+      "p50": 591.94,
+      "max": 6063.77,
+      "univariate_auc": 0.6213,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_premium_lines_365",
+      "family": "cust",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 267.95724,
+      "std": 208.26438,
+      "min": 6.0,
+      "p50": 214.0,
+      "max": 1836.0,
+      "univariate_auc": 0.6438,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_n_commodities_365",
+      "family": "cust",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 122.10854,
+      "std": 32.66099,
+      "min": 17.0,
+      "p50": 123.0,
+      "max": 231.0,
+      "univariate_auc": 0.6058,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_n_stores_365",
+      "family": "cust",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 4.89452,
+      "std": 2.89185,
+      "min": 1.0,
+      "p50": 4.0,
+      "max": 20.0,
+      "univariate_auc": 0.5197,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_premium_spend_share_90",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.00465,
+      "mean": 0.28277,
+      "std": 0.13685,
+      "min": 0.0,
+      "p50": 0.27007,
+      "max": 1.0,
+      "univariate_auc": 0.5664,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_premium_line_share_90",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.00465,
+      "mean": 0.2871,
+      "std": 0.12114,
+      "min": 0.0,
+      "p50": 0.27506,
+      "max": 1.0,
+      "univariate_auc": 0.5762,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_avg_basket_value_90",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.00465,
+      "mean": 34.63358,
+      "std": 23.33419,
+      "min": 1.88,
+      "p50": 29.27276,
+      "max": 300.42444,
+      "univariate_auc": 0.5459,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_premium_spend_share_365",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.27738,
+      "std": 0.11441,
+      "min": 0.00898,
+      "p50": 0.2678,
+      "max": 0.81099,
+      "univariate_auc": 0.5631,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_premium_line_share_365",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.28704,
+      "std": 0.10642,
+      "min": 0.0274,
+      "p50": 0.27761,
+      "max": 0.69767,
+      "univariate_auc": 0.573,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_avg_basket_value_365",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 34.27973,
+      "std": 20.25741,
+      "min": 2.46043,
+      "p50": 29.94665,
+      "max": 188.3366,
+      "univariate_auc": 0.534,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_coupon_disc_share_365",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.00517,
+      "std": 0.00894,
+      "min": -0.0,
+      "p50": 0.00201,
+      "max": 0.12081,
+      "univariate_auc": 0.53,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_retail_disc_share_365",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.18037,
+      "std": 0.06845,
+      "min": 0.03128,
+      "p50": 0.16853,
+      "max": 0.68997,
+      "univariate_auc": 0.5385,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_coupon_line_share_365",
+      "family": "cust",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.0134,
+      "std": 0.02414,
+      "min": 0.0,
+      "p50": 0.00467,
+      "max": 0.26492,
+      "univariate_auc": 0.525,
+      "suspicious": false
+    },
+    {
+      "feature": "cust_has_history",
+      "family": "cust",
+      "dtype": "int8",
+      "null_rate": 0.0,
+      "mean": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "p50": 1.0,
+      "max": 1.0
+    },
+    {
+      "feature": "cc_recency_days",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.41298,
+      "mean": 113.45395,
+      "std": 118.49633,
+      "min": 1.0,
+      "p50": 70.0,
+      "max": 639.0,
+      "univariate_auc": 0.272,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_premium_recency_days",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.69009,
+      "mean": 139.96696,
+      "std": 129.57018,
+      "min": 1.0,
+      "p50": 100.0,
+      "max": 619.0,
+      "univariate_auc": 0.2391,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_premium_lines_ever",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 2.01261,
+      "std": 7.37763,
+      "min": 0.0,
+      "p50": 0.0,
+      "max": 403.0,
+      "univariate_auc": 0.8788,
+      "suspicious": true
+    },
+    {
+      "feature": "cc_lines_ever",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 5.68954,
+      "std": 13.16764,
+      "min": 0.0,
+      "p50": 1.0,
+      "max": 577.0,
+      "univariate_auc": 0.8406,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_n_lines_90",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 1.22159,
+      "std": 3.2574,
+      "min": 0.0,
+      "p50": 0.0,
+      "max": 136.0,
+      "univariate_auc": 0.8038,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_n_baskets_90",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.90169,
+      "std": 2.08034,
+      "min": 0.0,
+      "p50": 0.0,
+      "max": 88.0,
+      "univariate_auc": 0.8062,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_spend_90",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 3.87636,
+      "std": 14.77539,
+      "min": 0.0,
+      "p50": 0.0,
+      "max": 995.11,
+      "univariate_auc": 0.7872,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_premium_spend_90",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 1.32775,
+      "std": 11.41586,
+      "min": 0.0,
+      "p50": 0.0,
+      "max": 995.11,
+      "univariate_auc": 0.8051,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_n_lines_365",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 4.75369,
+      "std": 11.12602,
+      "min": 0.0,
+      "p50": 1.0,
+      "max": 451.0,
+      "univariate_auc": 0.8418,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_n_baskets_365",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 3.52331,
+      "std": 7.15947,
+      "min": 0.0,
+      "p50": 1.0,
+      "max": 353.0,
+      "univariate_auc": 0.8451,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_spend_365",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 15.0548,
+      "std": 52.01936,
+      "min": 0.0,
+      "p50": 2.29,
+      "max": 5731.68,
+      "univariate_auc": 0.8164,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_premium_spend_365",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 5.10723,
+      "std": 41.36429,
+      "min": 0.0,
+      "p50": 0.0,
+      "max": 5731.68,
+      "univariate_auc": 0.8688,
+      "suspicious": true
+    },
+    {
+      "feature": "cc_premium_spend_share_90",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.66712,
+      "mean": 0.32197,
+      "std": 0.42509,
+      "min": 0.0,
+      "p50": 0.0,
+      "max": 1.0,
+      "univariate_auc": 0.7571,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_premium_spend_share_365",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.4442,
+      "mean": 0.30155,
+      "std": 0.38774,
+      "min": 0.0,
+      "p50": 0.0377,
+      "max": 1.0,
+      "univariate_auc": 0.7599,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_premium_line_share_ever",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.41298,
+      "mean": 0.31462,
+      "std": 0.38366,
+      "min": 0.0,
+      "p50": 0.08696,
+      "max": 1.0,
+      "univariate_auc": 0.7634,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_has_history",
+      "family": "cc",
+      "dtype": "int8",
+      "null_rate": 0.0,
+      "mean": 0.58702,
+      "std": 0.49237,
+      "min": 0.0,
+      "p50": 1.0,
+      "max": 1.0,
+      "univariate_auc": 0.7005,
+      "suspicious": false
+    },
+    {
+      "feature": "comm_n_buyers_365",
+      "family": "comm",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 1031.31072,
+      "std": 587.56735,
+      "min": 5.0,
+      "p50": 1093.0,
+      "max": 2302.0,
+      "univariate_auc": 0.7894,
+      "suspicious": false
+    },
+    {
+      "feature": "comm_premium_spend_share_365",
+      "family": "comm",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.26737,
+      "std": 0.23765,
+      "min": 0.0,
+      "p50": 0.1926,
+      "max": 1.0,
+      "univariate_auc": 0.741,
+      "suspicious": false
+    },
+    {
+      "feature": "hist_n_prior_campaigns",
+      "family": "hist",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 2.37474,
+      "std": 2.05592,
+      "min": 0.0,
+      "p50": 2.0,
+      "max": 15.0,
+      "univariate_auc": 0.5111,
+      "suspicious": false
+    },
+    {
+      "feature": "hist_n_prior_redemptions",
+      "family": "hist",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.64482,
+      "std": 2.03533,
+      "min": 0.0,
+      "p50": 0.0,
+      "max": 27.0,
+      "univariate_auc": 0.5195,
+      "suspicious": false
+    },
+    {
+      "feature": "hist_redemption_recency_days",
+      "family": "hist",
+      "dtype": "float64",
+      "null_rate": 0.82325,
+      "mean": 87.36588,
+      "std": 61.75622,
+      "min": 1.0,
+      "p50": 73.0,
+      "max": 426.0,
+      "univariate_auc": 0.4772,
+      "suspicious": false
+    },
+    {
+      "feature": "hist_prior_redemption_rate",
+      "family": "hist",
+      "dtype": "float64",
+      "null_rate": 0.20298,
+      "mean": 0.23173,
+      "std": 0.6538,
+      "min": 0.0,
+      "p50": 0.0,
+      "max": 10.0,
+      "univariate_auc": 0.5243,
+      "suspicious": false
+    },
+    {
+      "feature": "campaign_type",
+      "family": "camp",
+      "dtype": "string",
+      "null_rate": 0.0,
+      "n_unique": 3,
+      "top_values": {
+        "TypeA": 400908,
+        "TypeB": 7236,
+        "TypeC": 260
+      }
+    },
+    {
+      "feature": "camp_window_len",
+      "family": "camp",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 49.61051,
+      "std": 4.52929,
+      "min": 32.0,
+      "p50": 48.0,
+      "max": 65.0,
+      "univariate_auc": 0.4786,
+      "suspicious": false
+    },
+    {
+      "feature": "camp_n_coupons",
+      "family": "camp",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 183.74798,
+      "std": 24.0793,
+      "min": 2.0,
+      "p50": 187.0,
+      "max": 194.0,
+      "univariate_auc": 0.4643,
+      "suspicious": false
+    },
+    {
+      "feature": "camp_n_products_in_commodity",
+      "family": "camp",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 202.30146,
+      "std": 309.90246,
+      "min": 1.0,
+      "p50": 99.0,
+      "max": 2406.0,
+      "univariate_auc": 0.5258,
+      "suspicious": false
+    },
+    {
+      "feature": "camp_n_premium_products_in_commodity",
+      "family": "camp",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 36.40605,
+      "std": 59.41657,
+      "min": 0.0,
+      "p50": 15.0,
+      "max": 510.0,
+      "univariate_auc": 0.661,
+      "suspicious": false
+    },
+    {
+      "feature": "camp_n_coupons_in_commodity",
+      "family": "camp",
+      "dtype": "int64",
+      "null_rate": 0.0,
+      "mean": 2.32294,
+      "std": 1.62144,
+      "min": 1.0,
+      "p50": 2.0,
+      "max": 12.0,
+      "univariate_auc": 0.6023,
+      "suspicious": false
+    },
+    {
+      "feature": "camp_premium_product_share_in_commodity",
+      "family": "camp",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.37739,
+      "std": 0.3437,
+      "min": 0.0,
+      "p50": 0.22619,
+      "max": 1.0,
+      "univariate_auc": 0.6609,
+      "suspicious": false
+    },
+    {
+      "feature": "demo_classification_1",
+      "family": "demo",
+      "dtype": "string",
+      "null_rate": 0.44165,
+      "n_unique": 6,
+      "top_values": {
+        "Age Group4": 81835,
+        "Age Group3": 56035,
+        "Age Group2": 39223,
+        "Age Group6": 19621,
+        "Age Group5": 17961,
+        "Age Group1": 13359
+      }
+    },
+    {
+      "feature": "demo_classification_2",
+      "family": "demo",
+      "dtype": "string",
+      "null_rate": 0.44165,
+      "n_unique": 3,
+      "top_values": {
+        "X": 97764,
+        "Y": 96477,
+        "Z": 33793
+      }
+    },
+    {
+      "feature": "demo_classification_3",
+      "family": "demo",
+      "dtype": "string",
+      "null_rate": 0.44165,
+      "n_unique": 12,
+      "top_values": {
+        "Level5": 56358,
+        "Level4": 48396,
+        "Level6": 25872,
+        "Level2": 20989,
+        "Level3": 20617,
+        "Level1": 17977
+      }
+    },
+    {
+      "feature": "demo_classification_4",
+      "family": "demo",
+      "dtype": "string",
+      "null_rate": 0.44165,
+      "n_unique": 5,
+      "top_values": {
+        "2": 91948,
+        "1": 73079,
+        "3": 31604,
+        "5+": 17026,
+        "4": 14377
+      }
+    },
+    {
+      "feature": "demo_classification_5",
+      "family": "demo",
+      "dtype": "string",
+      "null_rate": 0.44165,
+      "n_unique": 6,
+      "top_values": {
+        "Group5": 74105,
+        "Group4": 51026,
+        "Group3": 41635,
+        "Group2": 25712,
+        "Group6": 22582,
+        "Group1": 12974
+      }
+    },
+    {
+      "feature": "demo_homeowner",
+      "family": "demo",
+      "dtype": "string",
+      "null_rate": 0.44165,
+      "n_unique": 5,
+      "top_values": {
+        "Homeowner": 142432,
+        "Unknown": 66030,
+        "Renter": 13317,
+        "Probable Owner": 3600,
+        "Probable Renter": 2655
+      }
+    },
+    {
+      "feature": "demo_kid_category",
+      "family": "demo",
+      "dtype": "string",
+      "null_rate": 0.44165,
+      "n_unique": 4,
+      "top_values": {
+        "None/Unknown": 161290,
+        "1": 32408,
+        "3+": 18133,
+        "2": 16203
+      }
+    },
+    {
+      "feature": "demo_has_demographics",
+      "family": "demo",
+      "dtype": "int8",
+      "null_rate": 0.0,
+      "mean": 0.55835,
+      "std": 0.49658,
+      "min": 0.0,
+      "p50": 1.0,
+      "max": 1.0,
+      "univariate_auc": 0.5402,
+      "suspicious": false
+    },
+    {
+      "feature": "cc_share_of_wallet_365",
+      "family": "cc",
+      "dtype": "float64",
+      "null_rate": 0.0,
+      "mean": 0.00526,
+      "std": 0.01415,
+      "min": 0.0,
+      "p50": 0.00089,
+      "max": 0.84981,
+      "univariate_auc": 0.8036,
+      "suspicious": false
+    }
+  ]
+}

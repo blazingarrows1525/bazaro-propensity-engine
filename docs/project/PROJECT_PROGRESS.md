@@ -3,26 +3,27 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-12 (after Target A label construction).
+> **Last updated:** 2026-11-16 (after point-in-time feature engineering).
 
 ## Overall status
 
 | Phase | Theme | Progress |
 |---|---|---|
-| **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **~85%** |
-| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~25%** |
+| **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **~95%** (privacy/DPDP governance note pending) |
+| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~45%** |
 | **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **0%** |
-| **Overall toward final deliverable** | | **≈ 32%** |
+| **Overall toward final deliverable** | | **≈ 45%** |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
 |---|---|---|
-| GitHub repo w/ regular commits | 🟡 (local git, 9 commits; not pushed to GitHub yet) | this repo |
+| GitHub repo w/ regular commits | 🟡 (local git, 12 commits; not pushed to GitHub yet) | this repo |
 | Data dictionary | ✅ | `docs/data_dictionary/` |
 | Architecture diagram | ⬜ | (ER done; system arch pending) |
-| ER diagram | ✅ | `docs/architecture/ER_DIAGRAM.md` |
+| ER diagram | ✅ (+ visual ER/schema artifact) | `docs/architecture/ER_DIAGRAM.md` |
 | Data-sourcing note | ✅ | `docs/data_sourcing/` |
-| Data-quality report | 🟡 (profiled; formal report pending Day 7) | `reports/profiling/` |
+| Data-quality report | ✅ (20/20 integrity checks on canonical DB) | `reports/data_quality/cleaning_report.md` |
+| Study guide (data collection & exploration) | ✅ (markdown + shareable PDF) | `docs/project/DATA_COLLECTION_AND_EXPLORATION.{md,pdf}` |
 | Model card | ⬜ | pending (Day 14) |
 | Dockerfile | ⬜ | pending (Day 16) |
 | Live API URL | ⬜ (local only planned; no fake URLs) | pending (Day 15) |
@@ -38,16 +39,16 @@
 - ✅ Day 3 — Raw data acquired, checksummed, provenance registered (dunnhumby + UCI)
 - ✅ Day 4 — Initial profiling (all 8 dunnhumby tables, real counts)
 - ✅ Day 5 — Canonical schema + ER diagram + data dictionary
-- 🟡 Day 6 — Validation & transformation pipeline (pandera schema checks) — **not yet**
-- 🟡 Day 7 — Data-quality report + foundation sign-off + privacy/DPDP governance doc — **partial**
+- ✅ Day 6 — Canonical DB build + validation pipeline (`scripts/build_canonical_db.py`: 12 tables, SQLite + parquet, 20/20 PK/FK/range checks in plain pandas; pandera deferred as optional)
+- 🟡 Day 7 — Data-quality report ✅ (`reports/data_quality/`) + foundation sign-off ✅ · **privacy/DPDP governance note still pending**
 
 ### Phase B — Analysis & modelling
 - ✅ Day 8 — EDA (9 figures + findings) *(done early)*
 - 🟡 Day 9 — Temporal & category analysis — partial (covered within EDA)
-- ⬜ Day 10 — **Point-in-time feature engineering** ← **NEXT STEP**
+- ✅ Day 10 — **Point-in-time feature engineering** (`src/bazaro/features/point_in_time.py`, 14 unit tests incl. future-perturbation invariance, real-data leakage audit; see `docs/features/FEATURE_DICTIONARY.md`, `reports/features/feature_report.md`)
 - ✅ Day 11 — **Target A label construction** (leakage-safe, 11/11 tests pass) *(done early)*
 - ⛔ Day 11 — **Target B label construction** — **BLOCKED: needs real mentor membership data** (no synthetic)
-- ⬜ Day 12 — Baseline models (DummyClassifier, Logistic Regression)
+- ⬜ Day 12 — Baseline models (DummyClassifier, Logistic Regression) ← **NEXT STEP**
 - ⬜ Day 13 — Gradient boosting (LightGBM/XGBoost)
 - ⬜ Day 14 — Evaluation (PR-AUC, top-decile lift, calibration/ECE) + SHAP + model card
 - ⬜ (supplementary) — X5 RetailHero uplift module (incremental margin)
@@ -69,10 +70,12 @@
 
 ## What's verified & real so far
 - Primary dataset downloaded, checksummed, profiled: 2,500 households, 2.6M lines, 582 stores, 2 yrs.
+- Canonical DB: 12 tables / 39.6M rows, 20/20 integrity checks pass (commit `7562141`).
 - Premium flag real & auditable (`BRAND=Private`, 13,816 products).
 - Target A labels: 408,404 observations, **7.62% positive base rate**, 0 censored, leakage-tested.
+- Target A features: 408,404 × **62 features** (6 families; 90/365-day windows), built in ~15 s from the canonical DB; 30/30 tests pass; real-data leakage audit invariant at cutoffs 224/435/659. 41.3% of observations have no prior purchase in the target commodity (ratios NaN by design).
 
 ## Next step (when you say go)
-**Point-in-time feature engineering (Day 10)** — build customer/category/premium/temporal features
-strictly from data *before* each observation's exposure day, with leakage unit tests. Then baseline
-models. **No model will be trained until features + labels are verified.**
+**Baseline models (Day 12)** — time-based split on `cutoff_day` (train on earlier campaigns, test on
+later ones), DummyClassifier + Logistic Regression on the feature matrix, reported against the
+7.62% base rate with PR-AUC, top-decile lift and calibration. Then LightGBM (Day 13).
