@@ -3,16 +3,16 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-16 (after point-in-time feature engineering).
+> **Last updated:** 2026-11-16 (after Day 12 baseline models).
 
 ## Overall status
 
 | Phase | Theme | Progress |
 |---|---|---|
 | **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **~95%** (privacy/DPDP governance note pending) |
-| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~45%** |
+| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~60%** |
 | **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **0%** |
-| **Overall toward final deliverable** | | **≈ 45%** |
+| **Overall toward final deliverable** | | **≈ 50%** |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
@@ -48,8 +48,8 @@
 - ✅ Day 10 — **Point-in-time feature engineering** (`src/bazaro/features/point_in_time.py`, 14 unit tests incl. future-perturbation invariance, real-data leakage audit; see `docs/features/FEATURE_DICTIONARY.md`, `reports/features/feature_report.md`)
 - ✅ Day 11 — **Target A label construction** (leakage-safe, 11/11 tests pass) *(done early)*
 - ⛔ Day 11 — **Target B label construction** — **BLOCKED: needs real mentor membership data** (no synthetic)
-- ⬜ Day 12 — Baseline models (DummyClassifier, Logistic Regression) ← **NEXT STEP**
-- ⬜ Day 13 — Gradient boosting (LightGBM/XGBoost)
+- ✅ Day 12 — Baseline models: chronological split (train ≤477 / valid ≤575 / test >575), DummyClassifier + Logistic Regression + isotonic calibration on valid; **test: lift 6.3×, PR-AUC 8.0× base, ECE 0.013 — all three brief targets met** (`docs/models/BASELINE_MODELS.md`, `reports/evaluation/baseline_report.md`)
+- ⬜ Day 13 — Gradient boosting (LightGBM/XGBoost) ← **NEXT STEP**
 - ⬜ Day 14 — Evaluation (PR-AUC, top-decile lift, calibration/ECE) + SHAP + model card
 - ⬜ (supplementary) — X5 RetailHero uplift module (incremental margin)
 
@@ -75,7 +75,8 @@
 - Target A labels: 408,404 observations, **7.62% positive base rate**, 0 censored, leakage-tested.
 - Target A features: 408,404 × **62 features** (6 families; 90/365-day windows), built in ~15 s from the canonical DB; 30/30 tests pass; real-data leakage audit invariant at cutoffs 224/435/659. 41.3% of observations have no prior purchase in the target commodity (ratios NaN by design).
 
+- Baselines (out-of-time test, 146,326 obs, base rate 6.67%): dummy = chance; calibrated LR PR-AUC 0.537, ROC-AUC 0.906, top-decile lift 6.31×, ECE 0.013. Caveat: most lift is habitual premium buyers (new-to-premium segment lift 3.1×, PR-AUC 0.026 on 1% base rate).
+
 ## Next step (when you say go)
-**Baseline models (Day 12)** — time-based split on `cutoff_day` (train on earlier campaigns, test on
-later ones), DummyClassifier + Logistic Regression on the feature matrix, reported against the
-7.62% base rate with PR-AUC, top-decile lift and calibration. Then LightGBM (Day 13).
+**Gradient boosting (Day 13)** — LightGBM on the same split and metric code, compared against the
+logistic baseline; regularisation check on the demographic one-hots; then SHAP + model card (Day 14).

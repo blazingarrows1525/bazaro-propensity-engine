@@ -1,0 +1,326 @@
+{
+  "source": "dunnhumby The Complete Journey (real data) \u2014 Target A features v1",
+  "split": {
+    "train": {
+      "n": 122719,
+      "positives": 11504,
+      "base_rate": 0.09374261524295341,
+      "min_cutoff": 224,
+      "max_cutoff": 477,
+      "n_campaigns": 12
+    },
+    "valid": {
+      "n": 139359,
+      "positives": 9859,
+      "base_rate": 0.07074534116921045,
+      "min_cutoff": 504,
+      "max_cutoff": 575,
+      "n_campaigns": 3
+    },
+    "test": {
+      "n": 146326,
+      "positives": 9766,
+      "base_rate": 0.06674138567308613,
+      "min_cutoff": 587,
+      "max_cutoff": 659,
+      "n_campaigns": 5
+    },
+    "boundaries": {
+      "train_end": 477,
+      "valid_end": 575
+    }
+  },
+  "n_features_in": 62,
+  "numeric_features": 54,
+  "categorical_features": [
+    "campaign_type",
+    "demo_classification_1",
+    "demo_classification_2",
+    "demo_classification_3",
+    "demo_classification_4",
+    "demo_classification_5",
+    "demo_homeowner",
+    "demo_kid_category"
+  ],
+  "targets_from_brief": {
+    "top_decile_lift": 3.0,
+    "pr_auc_over_base_rate": 4.0,
+    "ece": 0.02
+  },
+  "models": {
+    "dummy_prior": {
+      "valid": {
+        "n": 139359,
+        "positives": 9859,
+        "base_rate": 0.07074534116921045,
+        "pr_auc": 0.07074534116921045,
+        "pr_auc_over_base_rate": 1.0,
+        "roc_auc": 0.5,
+        "top_decile_lift": 0.9757511887766767,
+        "ece": 0.022997274073742996
+      },
+      "test": {
+        "n": 146326,
+        "positives": 9766,
+        "base_rate": 0.06674138567308613,
+        "pr_auc": 0.06674138567308613,
+        "pr_auc_over_base_rate": 1.0,
+        "roc_auc": 0.5,
+        "top_decile_lift": 1.000382237601171,
+        "ece": 0.02700122956986732
+      }
+    },
+    "logistic_regression": {
+      "fit_seconds": 8.5,
+      "valid": {
+        "n": 139359,
+        "positives": 9859,
+        "base_rate": 0.07074534116921045,
+        "pr_auc": 0.5685670595051577,
+        "pr_auc_over_base_rate": 8.036812744251879,
+        "roc_auc": 0.9108166812284876,
+        "top_decile_lift": 6.3768687357993405,
+        "ece": 0.002946889524738083
+      },
+      "test": {
+        "n": 146326,
+        "positives": 9766,
+        "base_rate": 0.06674138567308613,
+        "pr_auc": 0.5463265616187158,
+        "pr_auc_over_base_rate": 8.185723986833935,
+        "roc_auc": 0.9064994479490254,
+        "top_decile_lift": 6.314592895891938,
+        "ece": 0.014193293194288609
+      },
+      "test_segments": {
+        "prior_premium_buyers": {
+          "n": 44461,
+          "positives": 8719,
+          "base_rate": 0.19610445109196825,
+          "pr_auc": 0.5954750083618797,
+          "pr_auc_over_base_rate": 3.0365195947674657,
+          "roc_auc": 0.8096411521166055,
+          "top_decile_lift": 3.610921773082897,
+          "ece": 0.043367779981104485
+        },
+        "new_to_premium_in_commodity": {
+          "n": 101865,
+          "positives": 1047,
+          "base_rate": 0.010278309527315566,
+          "pr_auc": 0.027216972700226945,
+          "pr_auc_over_base_rate": 2.6480008826252317,
+          "roc_auc": 0.7443107264145669,
+          "top_decile_lift": 3.103954616015749,
+          "ece": 0.001503282869354137
+        },
+        "earliest_in_group_only": {
+          "n": 33746,
+          "positives": 1988,
+          "base_rate": 0.058910685710899066,
+          "pr_auc": 0.4134718474114108,
+          "pr_auc_over_base_rate": 7.018622214660699,
+          "roc_auc": 0.8851826241788534,
+          "top_decile_lift": 5.663312616439377,
+          "ece": 0.017795461970585524
+        },
+        "campaign_TypeA": {
+          "n": 142758,
+          "positives": 9436,
+          "base_rate": 0.06609787192311464,
+          "pr_auc": 0.5386869357572535,
+          "pr_auc_over_base_rate": 8.149837809965451,
+          "roc_auc": 0.9051709433453603,
+          "top_decile_lift": 6.284354518342502,
+          "ece": 0.01398467977180238
+        },
+        "campaign_TypeB": {
+          "n": 3568,
+          "positives": 330,
+          "base_rate": 0.09248878923766816,
+          "pr_auc": 0.7392305676060609,
+          "pr_auc_over_base_rate": 7.992650500661894,
+          "roc_auc": 0.9439712130570684,
+          "top_decile_lift": 7.026364485188014,
+          "ece": 0.023650709787184983
+        }
+      },
+      "top_coefficients": [
+        {
+          "feature": "num__missingindicator_cc_premium_recency_days",
+          "coef": -0.6145
+        },
+        {
+          "feature": "cat__demo_classification_3_Level10",
+          "coef": -0.5273
+        },
+        {
+          "feature": "num__cc_premium_lines_ever",
+          "coef": 0.4951
+        },
+        {
+          "feature": "num__comm_n_buyers_365",
+          "coef": 0.4489
+        },
+        {
+          "feature": "cat__demo_homeowner_Probable Renter",
+          "coef": 0.3988
+        },
+        {
+          "feature": "cat__campaign_type_TypeB",
+          "coef": -0.388
+        },
+        {
+          "feature": "num__comm_premium_spend_share_365",
+          "coef": 0.3192
+        },
+        {
+          "feature": "cat__demo_classification_3_Level11",
+          "coef": 0.3148
+        },
+        {
+          "feature": "cat__demo_homeowner_Probable Owner",
+          "coef": -0.2819
+        },
+        {
+          "feature": "num__cc_n_lines_365",
+          "coef": -0.2814
+        },
+        {
+          "feature": "num__cust_spend_365",
+          "coef": 0.2708
+        },
+        {
+          "feature": "num__cc_n_baskets_365",
+          "coef": 0.2704
+        },
+        {
+          "feature": "cat__demo_classification_4_2",
+          "coef": 0.2492
+        },
+        {
+          "feature": "num__cust_spend_90",
+          "coef": -0.2474
+        },
+        {
+          "feature": "cat__demo_classification_4_4",
+          "coef": -0.2428
+        },
+        {
+          "feature": "cat__campaign_type_TypeC",
+          "coef": 0.2288
+        },
+        {
+          "feature": "num__cust_n_baskets_90",
+          "coef": 0.2125
+        },
+        {
+          "feature": "num__cust_premium_lines_90",
+          "coef": 0.2069
+        },
+        {
+          "feature": "num__cc_premium_recency_days",
+          "coef": -0.1955
+        },
+        {
+          "feature": "cat__demo_kid_category_None/Unknown",
+          "coef": -0.1784
+        }
+      ]
+    },
+    "logistic_regression_calibrated": {
+      "valid_in_sample_for_calibrator": {
+        "n": 139359,
+        "positives": 9859,
+        "base_rate": 0.07074534116921045,
+        "pr_auc": 0.5606408117978914,
+        "pr_auc_over_base_rate": 7.924773596849817,
+        "roc_auc": 0.911311718003776,
+        "top_decile_lift": 6.388025973924646,
+        "ece": 7.791374206785376e-19
+      },
+      "test": {
+        "n": 146326,
+        "positives": 9766,
+        "base_rate": 0.06674138567308613,
+        "pr_auc": 0.5371629390713752,
+        "pr_auc_over_base_rate": 8.048423532926279,
+        "roc_auc": 0.9061889530179006,
+        "top_decile_lift": 6.3094732324446445,
+        "ece": 0.012955637472050877
+      },
+      "test_segments": {
+        "prior_premium_buyers": {
+          "n": 44461,
+          "positives": 8719,
+          "base_rate": 0.19610445109196825,
+          "pr_auc": 0.5860039688874992,
+          "pr_auc_over_base_rate": 2.988223702340532,
+          "roc_auc": 0.8094697863007452,
+          "top_decile_lift": 3.5971615122772462,
+          "ece": 0.035705602384129224
+        },
+        "new_to_premium_in_commodity": {
+          "n": 101865,
+          "positives": 1047,
+          "base_rate": 0.010278309527315566,
+          "pr_auc": 0.026268428772737433,
+          "pr_auc_over_base_rate": 2.5557148967859584,
+          "roc_auc": 0.7411380542311929,
+          "top_decile_lift": 3.1326065047789706,
+          "ece": 0.003098651461140644
+        },
+        "earliest_in_group_only": {
+          "n": 33746,
+          "positives": 1988,
+          "base_rate": 0.058910685710899066,
+          "pr_auc": 0.40476288226037094,
+          "pr_auc_over_base_rate": 6.870788845451951,
+          "roc_auc": 0.8845625392888852,
+          "top_decile_lift": 5.6733717862731945,
+          "ece": 0.01737686727176421
+        },
+        "campaign_TypeA": {
+          "n": 142758,
+          "positives": 9436,
+          "base_rate": 0.06609787192311464,
+          "pr_auc": 0.5295167503002052,
+          "pr_auc_over_base_rate": 8.011101339482481,
+          "roc_auc": 0.9048917488847087,
+          "top_decile_lift": 6.277995980887181,
+          "ece": 0.012783399772588497
+        },
+        "campaign_TypeB": {
+          "n": 3568,
+          "positives": 330,
+          "base_rate": 0.09248878923766816,
+          "pr_auc": 0.729565489928192,
+          "pr_auc_over_base_rate": 7.888150509284209,
+          "roc_auc": 0.9420845265502461,
+          "top_decile_lift": 7.086936592818946,
+          "ece": 0.020871870564712916
+        }
+      }
+    }
+  },
+  "calibration": {
+    "method": "isotonic",
+    "fit_on": "valid"
+  },
+  "verdict_vs_targets": {
+    "top_decile_lift": {
+      "value": 6.3094732324446445,
+      "target": 3.0,
+      "met": true
+    },
+    "pr_auc_over_base_rate": {
+      "value": 8.048423532926279,
+      "target": 4.0,
+      "met": true
+    },
+    "ece": {
+      "value": 0.012955637472050877,
+      "target": 0.02,
+      "met": true
+    }
+  }
+}
