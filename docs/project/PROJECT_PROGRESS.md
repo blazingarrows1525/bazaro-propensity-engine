@@ -3,16 +3,16 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-16 (after Day 13 LightGBM).
+> **Last updated:** 2026-11-16 (after Day 14 evaluation + model card).
 
 ## Overall status
 
 | Phase | Theme | Progress |
 |---|---|---|
 | **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **~95%** (privacy/DPDP governance note pending) |
-| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~75%** |
+| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~90%** (Target B blocked; X5 uplift module optional) |
 | **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **0%** |
-| **Overall toward final deliverable** | | **≈ 55%** |
+| **Overall toward final deliverable** | | **≈ 60%** |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
@@ -24,7 +24,7 @@
 | Data-sourcing note | ✅ | `docs/data_sourcing/` |
 | Data-quality report | ✅ (20/20 integrity checks on canonical DB) | `reports/data_quality/cleaning_report.md` |
 | Study guide (data collection & exploration) | ✅ (markdown + shareable PDF) | `docs/project/DATA_COLLECTION_AND_EXPLORATION.{md,pdf}` |
-| Model card | ⬜ | pending (Day 14) |
+| Model card | ✅ | `docs/model_card/MODEL_CARD_TARGET_A.md` |
 | Dockerfile | ⬜ | pending (Day 16) |
 | Live API URL | ⬜ (local only planned; no fake URLs) | pending (Day 15) |
 | Dashboard URL | ⬜ (local Streamlit planned) | pending (Day 17) |
@@ -50,7 +50,7 @@
 - ⛔ Day 11 — **Target B label construction** — **BLOCKED: needs real mentor membership data** (no synthetic)
 - ✅ Day 12 — Baseline models: chronological split (train ≤477 / valid ≤575 / test >575), DummyClassifier + Logistic Regression + isotonic calibration on valid; **test: lift 6.3×, PR-AUC 8.0× base, ECE 0.013 — all three brief targets met** (`docs/models/BASELINE_MODELS.md`, `reports/evaluation/baseline_report.md`)
 - ✅ Day 13 — LightGBM (early stop + isotonic on valid): **test PR-AUC 0.558 (8.4× base), lift 6.43×, ECE 0.003** — beats LR on every metric; LR regularisation check shows demographic coefficients were noise (`docs/models/GBM_MODEL.md`, `reports/evaluation/gbm_report.md`)
-- ⬜ Day 14 — Evaluation write-up + SHAP + model card ← **NEXT STEP**
+- ✅ Day 14 — Evaluation figures (lift/capture, PR, reliability), SHAP global + local explanations, **model card** (`docs/model_card/MODEL_CARD_TARGET_A.md`, `reports/evaluation/model_evaluation.md`, `reports/figures/model/`)
 - ⬜ (supplementary) — X5 RetailHero uplift module (incremental margin)
 
 ### Phase C — Engineering & delivery
@@ -79,7 +79,9 @@
 
 - LightGBM (same split): calibrated test PR-AUC 0.558, ROC-AUC 0.914, lift 6.43×, ECE 0.003; gain dominated by `cc_premium_lines_ever` (51%) + `cc_premium_recency_days` (19%).
 
+- Day 14: decile 1 captures 64% of positives (43% hit rate), reliability on the diagonal in all 10 bins; SHAP: category premium share/buyers + household premium history in the category carry ~55% of |SHAP|.
+
 ## Next step (when you say go)
-**Evaluation + SHAP + model card (Day 14)** — SHAP on the LightGBM model (global + example local
-explanations), calibration/lift curves as figures, and the model card with intended use, data,
-metrics, segments and limitations.
+**Phase C — FastAPI scoring service (Day 15)** — load `lightgbm_calibrated.joblib`, expose
+`/score` (features in → calibrated probability + top SHAP reasons out) and `/health`, with
+integration tests; then Docker (Day 16) and the Streamlit dashboard (Day 17).
