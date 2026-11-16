@@ -17,7 +17,9 @@
 | Column | Source | Notes |
 |---|---|---|
 | customer_id (PK) | transaction_data.household_key | 2,500 households |
-| age_desc, income_desc, homeowner_desc, hh_size, kid_category, marital_status | hh_demographic.classification_* / *_DESC | **only 801/2,500 populated** (nullable) |
+| classification_1..5 | hh_demographic.classification_1..5 | **intentionally anonymised ordered segmentation** — the User Guide gives these generic names on purpose (classification_1 = Group1..6, classification_3 = Level1..12, classification_4 = 1..5+, classification_2 = X/Y/Z, classification_5 = Group1..6). We **do not** map them to age/income/etc. (would be fabrication). |
+| homeowner_desc, kid_category_desc | hh_demographic.HOMEOWNER_DESC / KID_CATEGORY_DESC | the two explicit demographic columns |
+| has_demographics | derived | 1 if any demographic populated (**only ~801/2,500**; rest null) |
 
 ### `dim_store` (grain: 1 row / store)
 | store_id (PK) | transaction_data.STORE_ID / causal_data.STORE_ID | 582 stores |
