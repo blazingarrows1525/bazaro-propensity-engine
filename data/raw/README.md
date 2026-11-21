@@ -22,3 +22,16 @@ tracked in `docs/data_sourcing/DATASET_MANIFEST.csv`.
 - **xlsx sha256:** `bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980`
 - **Contents:** `online_retail_II.xlsx` — 2 sheets (`Year 2009-2010`, `Year 2010-2011`), 1,067,371 rows total.
 - **Role in project:** **fallback / pipeline bring-up base.** Supports transaction EDA only — it has **no category hierarchy, premium flag, coupons, or membership**, so it does **not** support Target A or Target B as supervised tasks. See `docs/data_sourcing/DATASET_SHORTLIST.md`.
+
+## x5_retailhero/ — uplift study (separate real dataset, stretch goal)
+- **Source:** X5 RetailHero uplift competition data, as distributed by scikit-uplift's `fetch_x5`:
+  `https://sklift.s3.eu-west-2.amazonaws.com/{uplift_train,clients,purchases}.csv.gz`
+  (competition page: https://ods.ai/competitions/x5-retailhero-uplift-modeling).
+- **Acquired:** 2026-11-21, with the owner's approval.
+- **sha256:** uplift_train `0a218e864a1ec1dfe26e980a082b81d5f46d199c4a6ae32abbaa95265af1c2c7` ·
+  clients `bfca1719b862735ae9816ed9bbba6924931c6a4dff761c481efe9addff458429` ·
+  purchases `3d57519fa92b553fd1e947c120add475cc42e0c64c323a52cef5aebe8645c8e2`.
+- **Contents:** 200,039 labelled clients (randomised SMS, 49.98% treated), 400,162 clients, 45,786,568 purchase lines before the campaign.
+- **Role:** uplift only. Never joined to dunnhumby; not Bazaro data. Kept out of git.
+- Study: `docs/uplift/UPLIFT_MODULE.md`.
+

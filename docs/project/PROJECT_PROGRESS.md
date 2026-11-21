@@ -3,21 +3,21 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-21 (Days 20–21 done: QA and final deck).
+> **Last updated:** 2026-11-21 (uplift stretch goal done; private GitHub repository published).
 
 ## Overall status
 
 | Phase | Theme | Progress |
 |---|---|---|
 | **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **100%** (DPDP note done; coupon-bridge defect B-03 fixed) |
-| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **100%** (Target B on SYNTHETIC labels; X5 uplift is a stretch goal) |
+| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **100%** (Target B on SYNTHETIC labels; uplift stretch goal done on X5) |
 | **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **100%** |
-| **Overall toward final deliverable** | | **100%** of the 21-day plan (uplift remains an optional stretch goal) |
+| **Overall toward final deliverable** | | **100%** of the 21-day plan, plus the uplift stretch goal |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
 |---|---|---|
-| GitHub repo w/ regular commits | 🟡 (local git, 12 commits; not pushed to GitHub yet) | this repo |
+| GitHub repo w/ regular commits | ✅ private repo, pushed | https://github.com/blazingarrows1525/bazaro-propensity-engine |
 | Data dictionary | ✅ | `docs/data_dictionary/` |
 | Architecture diagram | ✅ Excalidraw source + PNG | `docs/architecture/architecture.excalidraw`, `docs/architecture/ARCHITECTURE.md` |
 | ER diagram | ✅ (+ visual ER/schema artifact) | `docs/architecture/ER_DIAGRAM.md` |
@@ -57,7 +57,7 @@
 - ✅ Day 14 — Evaluation figures (lift/capture, PR, reliability), SHAP global + local explanations, **model card** (`docs/model_card/MODEL_CARD_TARGET_A.md`, `reports/evaluation/model_evaluation.md`, `reports/figures/model/`)
 - ✅ Target A rolling-origin check at origins 412/504/587 by wave, campaign type and new vs habitual (`reports/evaluation/rolling_origin_target_a.md`)
 - ✅ Target A premium-definition sensitivity: price tier still meets all brief targets (`reports/evaluation/premium_tier_sensitivity.md`)
-- ⬜ (stretch goal only, per mentor) — X5 RetailHero uplift module
+- ✅ Stretch goal — X5 RetailHero uplift module: class transformation +8.1 pts uplift in the top 30% against +3.3 average; propensity ranking no better than random (`docs/uplift/UPLIFT_MODULE.md`)
 
 ### Phase C — Engineering & delivery
 - ✅ Day 15 — FastAPI scoring service: `/health`, `/models`, `/score/{target}` with calibrated probability + TreeSHAP reasons, provenance on every response (`src/bazaro/api/`, `docs/api/API.md`)
@@ -90,6 +90,6 @@
 - Day 14: decile 1 captures 64% of positives (43% hit rate), reliability on the diagonal in all 10 bins; SHAP: category premium share/buyers + household premium history in the category carry ~55% of |SHAP|.
 
 ## Status
-The 21-day plan is complete. Open, optional items: the X5 RetailHero uplift module (stretch goal),
-and swapping in real Bazaro Plus events for the synthetic Target B layer if they ever become available.
-Nothing has been pushed to GitHub.
+The 21-day plan and the uplift stretch goal are complete. The repository is published privately on
+GitHub. The one open, optional item is to swap real Bazaro Plus events in for the synthetic Target B
+layer, if they ever become available.

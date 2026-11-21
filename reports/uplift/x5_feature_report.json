@@ -1,0 +1,39 @@
+{
+  "source": "X5 RetailHero (real, randomised SMS campaign) via scikit-uplift fetch_x5 files",
+  "purchase_lines_read": 45786568,
+  "reference_date": "2019-03-19",
+  "last_purchase": "2019-03-18 23:40:03",
+  "clients": 200039,
+  "clients_with_purchases": 200039,
+  "treatment_share": 0.4998,
+  "target_rate": {
+    "treated": 0.6365,
+    "control": 0.6033
+  },
+  "features": [
+    "age",
+    "gender",
+    "days_since_first_issue",
+    "has_redeemed",
+    "issue_to_redeem_days",
+    "days_since_first_redeem",
+    "n_txn",
+    "total_spend",
+    "mean_spend",
+    "max_spend",
+    "recency_days",
+    "tenure_days",
+    "n_stores",
+    "regular_points_received",
+    "express_points_received",
+    "regular_points_spent",
+    "express_points_spent",
+    "share_txn_points_spent",
+    "n_txn_last_30",
+    "spend_last_30",
+    "n_lines",
+    "total_quantity",
+    "line_spend",
+    "lines_per_txn"
+  ]
+}

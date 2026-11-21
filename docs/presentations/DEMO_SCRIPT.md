@@ -53,6 +53,6 @@ run on 2026-11-21.
 |---|---|
 | Is Target B real? | No. It is a labelled simulation on real households, approved by the mentor because no real membership data exists. It proves the pipeline, not real behaviour. |
 | Could the model be cheating? | Features use only days before each cutoff. Tests change every future row and require identical features, and the test fold was scored once. |
-| Does a coupon cause the purchase? | Not shown. This is propensity. Uplift needs a controlled test, which is the stretch goal. |
+| Does a coupon cause the purchase? | Target A cannot say, because it is propensity. The uplift module tested this on a real randomised SMS campaign (X5 RetailHero, a separate study): an uplift model reached +8.1 points in its top 30% against +3.3 on average, and ranking by propensity did no better than random. |
 | Why LightGBM over logistic? | Similar ranking, much better calibration (ECE 0.003 against 0.012), and native handling of missing history. |
 | Will it work for Bazaro? | The pipeline transfers. The numbers come from a US grocer and must be re-measured on Bazaro’s data. |

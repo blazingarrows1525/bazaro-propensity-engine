@@ -23,8 +23,11 @@ actual transactions in the 30-day window (`docs/features/TARGET_A_LABEL_SPEC.md`
 ### Not intended for
 - **Causal / incremental claims.** This is propensity, not uplift. A high score means the household
   is likely to buy premium in that category — most often because it *already does*. It does not say
-  the coupon caused anything. Incremental margin requires a treatment/control design (the X5 uplift
-  module); any margin projection from this model must be labelled *scenario-estimated* (brief rule 9).
+  the coupon caused anything. Incremental margin requires a treatment/control design. The X5 uplift
+  module measured this on a real randomised campaign: ranking by propensity did no better than random
+  at finding customers the campaign moved, while an uplift model doubled the effect in its top 30%
+  (`docs/uplift/UPLIFT_MODULE.md`). Any margin projection from this model must be labelled
+  *scenario-estimated* (brief rule 9).
 - Individual-level decisions with adverse consequences (pricing, exclusion from offers).
 - Target B (membership conversion), which has its own model card on SYNTHETIC labels
   (`docs/model_card/MODEL_CARD_TARGET_B.md`). The two targets are never combined.

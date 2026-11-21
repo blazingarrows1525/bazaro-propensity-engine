@@ -1,0 +1,479 @@
+{
+  "source": "X5 RetailHero randomised SMS campaign (real; separate study, never joined to dunnhumby)",
+  "split": {
+    "train": 120023,
+    "valid": 40008,
+    "test": 40008,
+    "stratified_by": "treatment x target",
+    "seed": 42
+  },
+  "test_average_treatment_effect": 0.03324,
+  "test_rates": {
+    "treated": 0.63653,
+    "control": 0.60329
+  },
+  "chosen_on_valid": {
+    "two-model": {
+      "trees": 100,
+      "valid_qini_auc": 0.004844
+    },
+    "class transformation": {
+      "trees": 100,
+      "valid_qini_auc": 0.005454
+    },
+    "propensity only": {
+      "trees": 600,
+      "valid_qini_auc": -0.001794
+    }
+  },
+  "best_uplift_model": "class transformation",
+  "results": {
+    "random": {
+      "uplift_at_30": 0.037267822649364346,
+      "qini_auc": 0.00019835003971265032,
+      "uplift_at_30_95ci": [
+        0.0204,
+        0.0569
+      ],
+      "qini_auc_95ci": [
+        -0.001,
+        0.0015
+      ],
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 4001,
+          "n_treated": 2008,
+          "n_control": 1993,
+          "treated_rate": 0.63396,
+          "control_rate": 0.59609,
+          "uplift": 0.03788
+        },
+        {
+          "decile": 2,
+          "n": 4001,
+          "n_treated": 2014,
+          "n_control": 1987,
+          "treated_rate": 0.63654,
+          "control_rate": 0.59436,
+          "uplift": 0.04218
+        },
+        {
+          "decile": 3,
+          "n": 4001,
+          "n_treated": 1936,
+          "n_control": 2065,
+          "treated_rate": 0.63585,
+          "control_rate": 0.60387,
+          "uplift": 0.03197
+        },
+        {
+          "decile": 4,
+          "n": 4001,
+          "n_treated": 2076,
+          "n_control": 1925,
+          "treated_rate": 0.61946,
+          "control_rate": 0.59221,
+          "uplift": 0.02725
+        },
+        {
+          "decile": 5,
+          "n": 4001,
+          "n_treated": 1980,
+          "n_control": 2021,
+          "treated_rate": 0.62828,
+          "control_rate": 0.62147,
+          "uplift": 0.00681
+        },
+        {
+          "decile": 6,
+          "n": 4001,
+          "n_treated": 2023,
+          "n_control": 1978,
+          "treated_rate": 0.64162,
+          "control_rate": 0.60617,
+          "uplift": 0.03545
+        },
+        {
+          "decile": 7,
+          "n": 4001,
+          "n_treated": 1982,
+          "n_control": 2019,
+          "treated_rate": 0.65641,
+          "control_rate": 0.59386,
+          "uplift": 0.06255
+        },
+        {
+          "decile": 8,
+          "n": 4001,
+          "n_treated": 1995,
+          "n_control": 2006,
+          "treated_rate": 0.6411,
+          "control_rate": 0.60469,
+          "uplift": 0.03642
+        },
+        {
+          "decile": 9,
+          "n": 4000,
+          "n_treated": 1980,
+          "n_control": 2020,
+          "treated_rate": 0.63838,
+          "control_rate": 0.60644,
+          "uplift": 0.03195
+        },
+        {
+          "decile": 10,
+          "n": 4000,
+          "n_treated": 2002,
+          "n_control": 1998,
+          "treated_rate": 0.63437,
+          "control_rate": 0.61311,
+          "uplift": 0.02125
+        }
+      ]
+    },
+    "propensity only": {
+      "uplift_at_30": 0.0188610182832063,
+      "qini_auc": -0.0006148760720101865,
+      "uplift_at_30_95ci": [
+        0.0089,
+        0.031
+      ],
+      "qini_auc_95ci": [
+        -0.0018,
+        0.0007
+      ],
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 4001,
+          "n_treated": 2211,
+          "n_control": 1790,
+          "treated_rate": 0.97377,
+          "control_rate": 0.95922,
+          "uplift": 0.01455
+        },
+        {
+          "decile": 2,
+          "n": 4001,
+          "n_treated": 1998,
+          "n_control": 2003,
+          "treated_rate": 0.8984,
+          "control_rate": 0.89066,
+          "uplift": 0.00773
+        },
+        {
+          "decile": 3,
+          "n": 4001,
+          "n_treated": 1986,
+          "n_control": 2015,
+          "treated_rate": 0.83686,
+          "control_rate": 0.81836,
+          "uplift": 0.0185
+        },
+        {
+          "decile": 4,
+          "n": 4001,
+          "n_treated": 1965,
+          "n_control": 2036,
+          "treated_rate": 0.75929,
+          "control_rate": 0.73969,
+          "uplift": 0.0196
+        },
+        {
+          "decile": 5,
+          "n": 4001,
+          "n_treated": 1974,
+          "n_control": 2027,
+          "treated_rate": 0.70162,
+          "control_rate": 0.64874,
+          "uplift": 0.05288
+        },
+        {
+          "decile": 6,
+          "n": 4001,
+          "n_treated": 1943,
+          "n_control": 2058,
+          "treated_rate": 0.614,
+          "control_rate": 0.5656,
+          "uplift": 0.0484
+        },
+        {
+          "decile": 7,
+          "n": 4001,
+          "n_treated": 2018,
+          "n_control": 1983,
+          "treated_rate": 0.51239,
+          "control_rate": 0.48462,
+          "uplift": 0.02777
+        },
+        {
+          "decile": 8,
+          "n": 4001,
+          "n_treated": 1966,
+          "n_control": 2035,
+          "treated_rate": 0.44456,
+          "control_rate": 0.41818,
+          "uplift": 0.02638
+        },
+        {
+          "decile": 9,
+          "n": 4000,
+          "n_treated": 1987,
+          "n_control": 2013,
+          "treated_rate": 0.35783,
+          "control_rate": 0.33681,
+          "uplift": 0.02102
+        },
+        {
+          "decile": 10,
+          "n": 4000,
+          "n_treated": 1948,
+          "n_control": 2052,
+          "treated_rate": 0.22023,
+          "control_rate": 0.21832,
+          "uplift": 0.0019
+        }
+      ]
+    },
+    "two-model": {
+      "uplift_at_30": 0.06474396149756867,
+      "qini_auc": 0.003702862703623887,
+      "uplift_at_30_95ci": [
+        0.0445,
+        0.0819
+      ],
+      "qini_auc_95ci": [
+        0.0022,
+        0.0051
+      ],
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 4001,
+          "n_treated": 2137,
+          "n_control": 1864,
+          "treated_rate": 0.64483,
+          "control_rate": 0.5338,
+          "uplift": 0.11103
+        },
+        {
+          "decile": 2,
+          "n": 4001,
+          "n_treated": 1975,
+          "n_control": 2026,
+          "treated_rate": 0.5919,
+          "control_rate": 0.55281,
+          "uplift": 0.03909
+        },
+        {
+          "decile": 3,
+          "n": 4001,
+          "n_treated": 2008,
+          "n_control": 1993,
+          "treated_rate": 0.61056,
+          "control_rate": 0.56749,
+          "uplift": 0.04307
+        },
+        {
+          "decile": 4,
+          "n": 4001,
+          "n_treated": 1962,
+          "n_control": 2039,
+          "treated_rate": 0.64883,
+          "control_rate": 0.61108,
+          "uplift": 0.03774
+        },
+        {
+          "decile": 5,
+          "n": 4001,
+          "n_treated": 2049,
+          "n_control": 1952,
+          "treated_rate": 0.69204,
+          "control_rate": 0.66701,
+          "uplift": 0.02504
+        },
+        {
+          "decile": 6,
+          "n": 4001,
+          "n_treated": 2004,
+          "n_control": 1997,
+          "treated_rate": 0.71108,
+          "control_rate": 0.67802,
+          "uplift": 0.03306
+        },
+        {
+          "decile": 7,
+          "n": 4001,
+          "n_treated": 1959,
+          "n_control": 2042,
+          "treated_rate": 0.71057,
+          "control_rate": 0.70029,
+          "uplift": 0.01027
+        },
+        {
+          "decile": 8,
+          "n": 4001,
+          "n_treated": 1992,
+          "n_control": 2009,
+          "treated_rate": 0.66466,
+          "control_rate": 0.65804,
+          "uplift": 0.00662
+        },
+        {
+          "decile": 9,
+          "n": 4000,
+          "n_treated": 1974,
+          "n_control": 2026,
+          "treated_rate": 0.55572,
+          "control_rate": 0.50987,
+          "uplift": 0.04585
+        },
+        {
+          "decile": 10,
+          "n": 4000,
+          "n_treated": 1936,
+          "n_control": 2064,
+          "treated_rate": 0.52996,
+          "control_rate": 0.55233,
+          "uplift": -0.02237
+        }
+      ]
+    },
+    "class transformation": {
+      "uplift_at_30": 0.08060335287344234,
+      "qini_auc": 0.005334813909636322,
+      "uplift_at_30_95ci": [
+        0.0633,
+        0.0985
+      ],
+      "qini_auc_95ci": [
+        0.0041,
+        0.0066
+      ],
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 4001,
+          "n_treated": 2236,
+          "n_control": 1765,
+          "treated_rate": 0.68605,
+          "control_rate": 0.53768,
+          "uplift": 0.14837
+        },
+        {
+          "decile": 2,
+          "n": 4001,
+          "n_treated": 1994,
+          "n_control": 2007,
+          "treated_rate": 0.61083,
+          "control_rate": 0.55954,
+          "uplift": 0.05129
+        },
+        {
+          "decile": 3,
+          "n": 4001,
+          "n_treated": 1984,
+          "n_control": 2017,
+          "treated_rate": 0.6129,
+          "control_rate": 0.57412,
+          "uplift": 0.03878
+        },
+        {
+          "decile": 4,
+          "n": 4001,
+          "n_treated": 2010,
+          "n_control": 1991,
+          "treated_rate": 0.63781,
+          "control_rate": 0.61125,
+          "uplift": 0.02656
+        },
+        {
+          "decile": 5,
+          "n": 4001,
+          "n_treated": 2033,
+          "n_control": 1968,
+          "treated_rate": 0.6424,
+          "control_rate": 0.63008,
+          "uplift": 0.01232
+        },
+        {
+          "decile": 6,
+          "n": 4001,
+          "n_treated": 1971,
+          "n_control": 2030,
+          "treated_rate": 0.63927,
+          "control_rate": 0.62709,
+          "uplift": 0.01218
+        },
+        {
+          "decile": 7,
+          "n": 4001,
+          "n_treated": 2020,
+          "n_control": 1981,
+          "treated_rate": 0.65,
+          "control_rate": 0.60475,
+          "uplift": 0.04525
+        },
+        {
+          "decile": 8,
+          "n": 4001,
+          "n_treated": 1930,
+          "n_control": 2071,
+          "treated_rate": 0.62798,
+          "control_rate": 0.61709,
+          "uplift": 0.01089
+        },
+        {
+          "decile": 9,
+          "n": 4000,
+          "n_treated": 1968,
+          "n_control": 2032,
+          "treated_rate": 0.60569,
+          "control_rate": 0.60827,
+          "uplift": -0.00258
+        },
+        {
+          "decile": 10,
+          "n": 4000,
+          "n_treated": 1850,
+          "n_control": 2150,
+          "treated_rate": 0.64595,
+          "control_rate": 0.65163,
+          "uplift": -0.00568
+        }
+      ]
+    }
+  },
+  "scenario_incremental_buyers_per_10000_clients": {
+    "sms_everyone": 332.4,
+    "sms_top_30pct_by_class transformation": 241.8,
+    "sms_top_30pct_by_propensity": 56.6
+  },
+  "features": [
+    "age",
+    "gender",
+    "days_since_first_issue",
+    "has_redeemed",
+    "issue_to_redeem_days",
+    "days_since_first_redeem",
+    "n_txn",
+    "total_spend",
+    "mean_spend",
+    "max_spend",
+    "recency_days",
+    "tenure_days",
+    "n_stores",
+    "regular_points_received",
+    "express_points_received",
+    "regular_points_spent",
+    "express_points_spent",
+    "share_txn_points_spent",
+    "n_txn_last_30",
+    "spend_last_30",
+    "n_lines",
+    "total_quantity",
+    "line_spend",
+    "lines_per_txn"
+  ]
+}

@@ -45,6 +45,13 @@ definition also meets all three targets.
 LightGBM recovers the drivers that the generator planted. That is the claim Target B supports,
 and nothing more.
 
+## Uplift stretch goal
+
+Propensity says who will buy, not whom a campaign changes. On X5 RetailHero, a separate real
+randomised SMS campaign that is never joined to dunnhumby, an uplift model raised the SMS effect in
+its top 30% to +8.1 points, against +3.3 on average. Ranking by propensity did no better than random.
+Details: [UPLIFT_MODULE.md](docs/uplift/UPLIFT_MODULE.md).
+
 ## Run it
 
 The project always runs in Docker, including on a laptop. You need Docker Desktop and the
@@ -89,7 +96,9 @@ The dunnhumby data cannot be redistributed. Download it and place it as describe
 | 9. Target B data | `python -I scripts/build_target_b.py` | synthetic membership, labels, features, checks |
 | 10. Target B models | `python -I scripts/train_target_b.py` | calibrated model bundle |
 
-Or run all ten steps in order with one command, which stops at the first failure (about 7 minutes):
+The optional uplift study needs the X5 files (see [data/raw/README.md](data/raw/README.md)); run `python -I scripts/build_x5_features.py`, then `python -I scripts/train_uplift.py`.
+
+Or run all ten main steps in order with one command, which stops at the first failure (about 7 minutes):
 
 ```bash
 python -I scripts/run_pipeline.py
@@ -138,6 +147,7 @@ checks, models, the API and every dashboard page.
 - Labels: [Target A spec](docs/features/TARGET_A_LABEL_SPEC.md), [Target B spec](docs/features/TARGET_B_LABEL_SPEC.md)
 - Serving: [API](docs/api/API.md), [dashboard](docs/dashboard/DASHBOARD.md)
 - Governance: [DPDP note](docs/governance/DPDP_GOVERNANCE_NOTE.md), [decision log](docs/project/DECISION_LOG.md), [progress](docs/project/PROJECT_PROGRESS.md)
+- Uplift: [X5 RetailHero study](docs/uplift/UPLIFT_MODULE.md)
 - Quality and presentation: [QA report](reports/qa/QA_REPORT.md), [final deck and demo script](docs/presentations/README.md)
 
 ## Limitations
