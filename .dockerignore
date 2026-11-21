@@ -1,0 +1,27 @@
+# Keep the build context small and free of licensed data and secrets
+.git
+.gitignore
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.venv
+venv
+.env
+.env.*
+*.key
+*.pem
+kaggle.json
+data/
+artifacts/
+mlruns/
+docs/
+tests/
+scripts/
+notebooks/
+reports/
+!reports/evaluation/
+reports/evaluation/*.md
+*.parquet
+*.joblib
+*.pkl
+*.db

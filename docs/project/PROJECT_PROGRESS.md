@@ -3,7 +3,7 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-21 (mentor guidance applied: synthetic Target B, rolling-origin check, premium sensitivity, DPDP note).
+> **Last updated:** 2026-11-21 (scoring API in Docker done, Days 15–16).
 
 ## Overall status
 
@@ -11,8 +11,8 @@
 |---|---|---|
 | **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **100%** (DPDP note done; coupon-bridge defect B-03 fixed) |
 | **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **100%** (Target B on SYNTHETIC labels; X5 uplift is a stretch goal) |
-| **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **0%** |
-| **Overall toward final deliverable** | | **≈ 68%** |
+| **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **~30%** (API + Docker done) |
+| **Overall toward final deliverable** | | **≈ 75%** |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
@@ -27,8 +27,8 @@
 | Model cards | ✅ Target A (real) + Target B (SYNTHETIC labels) | `docs/model_card/` |
 | Synthetic Target B assumptions + dictionary | ✅ | `docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md` |
 | DPDP governance note | ✅ | `docs/governance/DPDP_GOVERNANCE_NOTE.md` |
-| Dockerfile | ⬜ | pending (Day 15–16; mentor: Docker even for local runs, D-17) |
-| Live API URL | ⬜ (local only planned; no fake URLs) | pending (Day 15) |
+| Dockerfile | ✅ (+ docker-compose, non-root, health check, pinned deps) | `Dockerfile`, `docker-compose.yml` |
+| API | ✅ local, in Docker: `http://localhost:8000/docs` (no public URL; none is claimed) | `docs/api/API.md` |
 | Dashboard URL | ⬜ (local Streamlit planned) | pending (Day 17) |
 | 10–12 slide deck | ⬜ | pending (Day 21; light theme, Excalidraw diagrams) |
 
@@ -60,8 +60,8 @@
 - ⬜ (stretch goal only, per mentor) — X5 RetailHero uplift module
 
 ### Phase C — Engineering & delivery
-- ⬜ Day 15 — FastAPI scoring service
-- ⬜ Day 16 — Docker + integration tests
+- ✅ Day 15 — FastAPI scoring service: `/health`, `/models`, `/score/{target}` with calibrated probability + TreeSHAP reasons, provenance on every response (`src/bazaro/api/`, `docs/api/API.md`)
+- ✅ Day 16 — Docker + integration tests: 16 API tests; container smoke test gives identical scores to local scoring for 50 real Target A and 50 Target B rows (`scripts/smoke_test_api.py`)
 - ⬜ Day 17 — Streamlit dashboard (foundation)
 - ⬜ Day 18 — Campaign analytics dashboard pages
 - ⬜ Day 19 — Documentation completion (README, model card, API docs)
@@ -90,7 +90,6 @@
 - Day 14: decile 1 captures 64% of positives (43% hit rate), reliability on the diagonal in all 10 bins; SHAP: category premium share/buyers + household premium history in the category carry ~55% of |SHAP|.
 
 ## Next step (when you say go)
-**Phase C — FastAPI scoring service in Docker (Days 15–16)** — serve both models with provenance
-on every response (Target A real, Target B SYNTHETIC), `/health`, top SHAP reasons, integration
-tests, and a committed Dockerfile used even for local runs. Then the Streamlit dashboard with
-separate Target A and Target B panels (Days 17–18).
+**Streamlit dashboard (Days 17–18)**, run in Docker beside the API: separate Target A (real) and
+Target B (SYNTHETIC) panels, decile and calibration views, rolling-origin results by wave, and
+per-household explanations from the API.
