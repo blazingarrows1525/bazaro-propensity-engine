@@ -101,13 +101,13 @@
       "rows": 1135,
       "columns": [
         "coupon_upc",
-        "campaign_id"
+        "n_campaigns"
       ],
       "pk": "coupon_upc",
       "duplicate_pk": 0,
       "null_counts": {
         "coupon_upc": 0,
-        "campaign_id": 0
+        "n_campaigns": 0
       }
     },
     "fact_transaction_line": {
@@ -161,7 +161,7 @@
       }
     },
     "bridge_coupon_product": {
-      "rows": 112146,
+      "rows": 119384,
       "columns": [
         "coupon_upc",
         "product_id",
@@ -171,7 +171,13 @@
         "coupon_upc": 0,
         "product_id": 0,
         "campaign_id": 0
-      }
+      },
+      "pk": [
+        "coupon_upc",
+        "product_id",
+        "campaign_id"
+      ],
+      "duplicate_pk": 0
     },
     "fact_coupon_redemption": {
       "rows": 2318,
@@ -254,6 +260,11 @@
       "detail": ""
     },
     {
+      "check": "bridge_coupon_product.(coupon_upc, product_id, campaign_id) unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
       "check": "transaction_line.product_id -> dim_product",
       "passed": true,
       "detail": ""
@@ -280,6 +291,16 @@
     },
     {
       "check": "bridge.product_id -> dim_product",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge.campaign_id -> dim_campaign",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge.coupon_upc -> dim_coupon",
       "passed": true,
       "detail": ""
     },
@@ -336,11 +357,11 @@
   "passed": true,
   "summary": {
     "total_canonical_tables": 12,
-    "checks_run": 20,
+    "checks_run": 23,
     "checks_failed": 0,
     "all_passed": true
   },
-  "build_seconds": 129.7,
+  "build_seconds": 96.2,
   "source": "dunnhumby The Complete Journey (real data)",
   "db_path": "data\\processed\\bazaro.db",
   "parquet_dir": "data\\processed\\canonical"

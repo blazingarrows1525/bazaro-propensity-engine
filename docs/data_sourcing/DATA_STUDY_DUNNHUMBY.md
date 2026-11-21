@@ -47,7 +47,7 @@
 
 ## Target feasibility on this real data
 - **Target A (premium trade-up ≤30d after coupon): SUPPORTED.** Anchor = campaign exposure window; positive = purchase of a `BRAND=Private` product in the target COMMODITY within 30 days of exposure. Customer, premium flag, category, exposure window, purchases with day — all present and clean. Limitation: exposure is campaign-level (document in model card); define "target category" from the campaign's coupon pool commodities.
-- **Target B (membership signup ≤90d): NOT SUPPORTED — no membership table.** Unchanged. Requires real mentor data (no synthetic, per D-13).
+- **Target B (membership signup ≤90d): NOT SUPPORTED — no membership table.** Unchanged. The mentor confirmed no real data will come; Target B now uses a clearly labelled synthetic membership layer on these households (D-14).
 
 ## Canonical-schema mapping (confirmed source fields)
 Customer=household_key · Store=STORE_ID (582) · Product=PRODUCT_ID (+MANUFACTURER, BRAND, DEPARTMENT/COMMODITY/SUB_COMMODITY, CURR_SIZE) · Basket=BASKET_ID · BasketLine=transaction_data row · Loyalty signal=RETAIL_DISC (loyalty-card discount) + campaign history · Coupon=COUPON_UPC · Campaign=CAMPAIGN (+desc window) · Redemption=coupon_redempt · Promotion=causal_data · Membership=**absent (mentor)**.

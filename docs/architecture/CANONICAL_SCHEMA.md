@@ -3,7 +3,7 @@
 > Every table/column below maps to a **verified** source field in dunnhumby Complete Journey
 > (see `docs/data_sourcing/DATA_STUDY_DUNNHUMBY.md`). No field is invented to complete the model.
 > Membership is **absent in the source** and is kept as a documented placeholder for mentor data
-> (Target B), never populated with synthetic rows (policy D-13).
+> (Target B) with real rows; it stays empty because dunnhumby has no membership data, and the clearly labelled synthetic layer is separate, in data/synthetic/ (D-14).
 
 ## Design principles
 - Star-ish model: conformed dimensions + fact tables at explicit grains.
@@ -44,8 +44,8 @@
 | start_day, end_day | campaign_desc.START_DAY/END_DAY | **exposure window** |
 
 ### `dim_coupon` (grain: 1 row / coupon_upc)
-| coupon_upc (PK) | coupon.COUPON_UPC | unique to household+campaign (per User Guide) |
-| campaign_id (FK) | coupon.CAMPAIGN | |
+| coupon_upc (PK) | coupon.COUPON_UPC | 1,135 coupons |
+| n_campaigns | count of distinct coupon.CAMPAIGN | 171 coupons belong to 2 to 6 campaigns, so no single campaign is stored here (B-03) |
 
 ## Facts
 
@@ -73,7 +73,7 @@
 | campaign_type | campaign_table.DESCRIPTION |
 > Join to `dim_campaign` for `[start_day, end_day]` = the exposure window.
 
-### `bridge_coupon_product` (grain: coupon × product) — 124,548 rows
+### `bridge_coupon_product` (grain: coupon × product × campaign) — 119,384 rows (raw 124,548 less 5,164 exact duplicates; B-03)
 | coupon_upc (FK), product_id (FK), campaign_id (FK) | coupon.* |
 
 ### `fact_coupon_redemption` (grain: household × coupon × day) — 2,318 rows
@@ -83,7 +83,7 @@
 | product_id (FK), store_id (FK), week_no, display, mailer | causal_data.* |
 
 ### `fact_membership` — **placeholder, EMPTY** (mentor data only; Target B)
-| customer_id, signup_day, eligibility, status | **NOT in dunnhumby** — awaiting mentor data; never synthetic (D-13) |
+| customer_id, signup_day, eligibility, status | **NOT in dunnhumby**. Real table stays empty; the SYNTHETIC equivalent is `data/synthetic/bazaro_plus_membership_SYNTHETIC.parquet` (D-14) |
 
 ## Cardinalities (supported by source)
 - customer 1:N transaction_line · store 1:N transaction_line · product 1:N transaction_line

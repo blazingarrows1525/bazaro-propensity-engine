@@ -14,13 +14,18 @@ def campaign_target_commodities(coupon: pd.DataFrame, product: pd.DataFrame, mod
     """Map each campaign -> set of target commodities from its coupon pool.
 
     mode='private' (default): commodities with >=1 private-label product in the pool.
+    mode='flag': commodities with >=1 product whose precomputed `is_premium` flag is 1
+                 (e.g. the price-tier flag from bazaro.features.premium_tier).
     mode='any': all commodities in the pool.
     Returns columns [CAMPAIGN, COMMODITY_DESC].
     """
-    cp = coupon.merge(product[["PRODUCT_ID", "COMMODITY_DESC", "BRAND"]], on="PRODUCT_ID", how="left")
+    cols = ["PRODUCT_ID", "COMMODITY_DESC", "BRAND"] + (["is_premium"] if "is_premium" in product else [])
+    cp = coupon.merge(product[cols], on="PRODUCT_ID", how="left")
     cp = cp.dropna(subset=["COMMODITY_DESC"])
     if mode == "private":
         cp = cp[cp["BRAND"] == "Private"]
+    elif mode == "flag":
+        cp = cp[cp["is_premium"] == 1]
     out = cp[["CAMPAIGN", "COMMODITY_DESC"]].drop_duplicates().reset_index(drop=True)
     return out
 
@@ -40,7 +45,13 @@ def build_target_a_labels(
         max_day = int(transactions["DAY"].max())
 
     prod = product.copy()
-    prod["is_premium"] = (prod["BRAND"] == "Private").astype("int8")
+    if mode == "flag":
+        # premium is whatever the caller's precomputed flag says (price-tier workaround)
+        if "is_premium" not in prod:
+            raise ValueError("mode='flag' needs an is_premium column on `product`")
+        prod["is_premium"] = prod["is_premium"].fillna(0).astype("int8")
+    else:
+        prod["is_premium"] = (prod["BRAND"] == "Private").astype("int8")
 
     # --- observations: exposure (household x campaign) x target commodity ---
     targets = campaign_target_commodities(coupon, prod, mode=mode)  # CAMPAIGN, COMMODITY_DESC

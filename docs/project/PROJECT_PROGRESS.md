@@ -3,16 +3,16 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-16 (after Day 14 evaluation + model card).
+> **Last updated:** 2026-11-21 (mentor guidance applied: synthetic Target B, rolling-origin check, premium sensitivity, DPDP note).
 
 ## Overall status
 
 | Phase | Theme | Progress |
 |---|---|---|
-| **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **~95%** (privacy/DPDP governance note pending) |
-| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **~90%** (Target B blocked; X5 uplift module optional) |
+| **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **100%** (DPDP note done; coupon-bridge defect B-03 fixed) |
+| **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **100%** (Target B on SYNTHETIC labels; X5 uplift is a stretch goal) |
 | **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **0%** |
-| **Overall toward final deliverable** | | **≈ 60%** |
+| **Overall toward final deliverable** | | **≈ 68%** |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
@@ -22,13 +22,15 @@
 | Architecture diagram | ⬜ | (ER done; system arch pending) |
 | ER diagram | ✅ (+ visual ER/schema artifact) | `docs/architecture/ER_DIAGRAM.md` |
 | Data-sourcing note | ✅ | `docs/data_sourcing/` |
-| Data-quality report | ✅ (20/20 integrity checks on canonical DB) | `reports/data_quality/cleaning_report.md` |
+| Data-quality report | ✅ (23/23 integrity checks on canonical DB) | `reports/data_quality/cleaning_report.md` |
 | Study guide (data collection & exploration) | ✅ (markdown + shareable PDF) | `docs/project/DATA_COLLECTION_AND_EXPLORATION.{md,pdf}` |
-| Model card | ✅ | `docs/model_card/MODEL_CARD_TARGET_A.md` |
-| Dockerfile | ⬜ | pending (Day 16) |
+| Model cards | ✅ Target A (real) + Target B (SYNTHETIC labels) | `docs/model_card/` |
+| Synthetic Target B assumptions + dictionary | ✅ | `docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md` |
+| DPDP governance note | ✅ | `docs/governance/DPDP_GOVERNANCE_NOTE.md` |
+| Dockerfile | ⬜ | pending (Day 15–16; mentor: Docker even for local runs, D-17) |
 | Live API URL | ⬜ (local only planned; no fake URLs) | pending (Day 15) |
 | Dashboard URL | ⬜ (local Streamlit planned) | pending (Day 17) |
-| 10–12 slide deck | ⬜ | pending (Day 21) |
+| 10–12 slide deck | ⬜ | pending (Day 21; light theme, Excalidraw diagrams) |
 
 ## Task checklist (21-day plan)
 
@@ -39,19 +41,23 @@
 - ✅ Day 3 — Raw data acquired, checksummed, provenance registered (dunnhumby + UCI)
 - ✅ Day 4 — Initial profiling (all 8 dunnhumby tables, real counts)
 - ✅ Day 5 — Canonical schema + ER diagram + data dictionary
-- ✅ Day 6 — Canonical DB build + validation pipeline (`scripts/build_canonical_db.py`: 12 tables, SQLite + parquet, 20/20 PK/FK/range checks in plain pandas; pandera deferred as optional)
-- 🟡 Day 7 — Data-quality report ✅ (`reports/data_quality/`) + foundation sign-off ✅ · **privacy/DPDP governance note still pending**
+- ✅ Day 6 — Canonical DB build + validation pipeline (`scripts/build_canonical_db.py`: 12 tables, SQLite + parquet, 23/23 PK/FK/range checks in plain pandas (20 originally, 3 added with the B-03 fix); pandera deferred as optional)
+- ✅ Day 7 — Data-quality report + foundation sign-off + DPDP governance note (`docs/governance/DPDP_GOVERNANCE_NOTE.md`)
+- ✅ B-03 fixed 2026-11-21: coupon bridge keyed on coupon × product × campaign (restores 7,238 links); canonical rebuilt, Target A features and models retrained, every metric moved in the third decimal only
 
 ### Phase B — Analysis & modelling
 - ✅ Day 8 — EDA (9 figures + findings) *(done early)*
 - 🟡 Day 9 — Temporal & category analysis — partial (covered within EDA)
 - ✅ Day 10 — **Point-in-time feature engineering** (`src/bazaro/features/point_in_time.py`, 14 unit tests incl. future-perturbation invariance, real-data leakage audit; see `docs/features/FEATURE_DICTIONARY.md`, `reports/features/feature_report.md`)
 - ✅ Day 11 — **Target A label construction** (leakage-safe, 11/11 tests pass) *(done early)*
-- ⛔ Day 11 — **Target B label construction** — **BLOCKED: needs real mentor membership data** (no synthetic)
-- ✅ Day 12 — Baseline models: chronological split (train ≤477 / valid ≤575 / test >575), DummyClassifier + Logistic Regression + isotonic calibration on valid; **test: lift 6.3×, PR-AUC 8.0× base, ECE 0.013 — all three brief targets met** (`docs/models/BASELINE_MODELS.md`, `reports/evaluation/baseline_report.md`)
-- ✅ Day 13 — LightGBM (early stop + isotonic on valid): **test PR-AUC 0.558 (8.4× base), lift 6.43×, ECE 0.003** — beats LR on every metric; LR regularisation check shows demographic coefficients were noise (`docs/models/GBM_MODEL.md`, `reports/evaluation/gbm_report.md`)
+- ✅ Day 11 — **Target B (SYNTHETIC)**: seeded membership generator on real households, 90-day labels on 18 monthly scoring days, 11 integrity checks + leakage audit (`docs/synthetic/`, `docs/features/TARGET_B_LABEL_SPEC.md`, `reports/synthetic/target_b_build_report.md`)
+- ✅ Target B models on an embargoed chronological split: LightGBM test PR-AUC 2.52× base, lift 3.55×, ECE 0.016, beating the spend rule and the logistic baseline (`reports/evaluation/target_b_report.md`). **Synthetic labels — not real signup performance.**
+- ✅ Day 12 — Baseline models: chronological split (train ≤477 / valid ≤575 / test >575), DummyClassifier + Logistic Regression + isotonic calibration on valid; **test: lift 6.3×, PR-AUC 8.0× base, ECE 0.012 — all three brief targets met** (`docs/models/BASELINE_MODELS.md`, `reports/evaluation/baseline_report.md`)
+- ✅ Day 13 — LightGBM (early stop + isotonic on valid): **test PR-AUC 0.556 (8.3× base), lift 6.42×, ECE 0.003** (retrained after B-03) — beats LR on every metric; LR regularisation check shows demographic coefficients were noise (`docs/models/GBM_MODEL.md`, `reports/evaluation/gbm_report.md`)
 - ✅ Day 14 — Evaluation figures (lift/capture, PR, reliability), SHAP global + local explanations, **model card** (`docs/model_card/MODEL_CARD_TARGET_A.md`, `reports/evaluation/model_evaluation.md`, `reports/figures/model/`)
-- ⬜ (supplementary) — X5 RetailHero uplift module (incremental margin)
+- ✅ Target A rolling-origin check at origins 412/504/587 by wave, campaign type and new vs habitual (`reports/evaluation/rolling_origin_target_a.md`)
+- ✅ Target A premium-definition sensitivity: price tier still meets all brief targets (`reports/evaluation/premium_tier_sensitivity.md`)
+- ⬜ (stretch goal only, per mentor) — X5 RetailHero uplift module
 
 ### Phase C — Engineering & delivery
 - ⬜ Day 15 — FastAPI scoring service
@@ -65,23 +71,26 @@
 ## Blockers
 | ID | Blocker | Impact | Needs |
 |---|---|---|---|
-| B-02 | Target B has no real public membership data; synthetic prohibited | Target B cannot be modelled | **Send mentor request; mentor supplies real data** |
 | B-01 | Kaggle CLI absent | minor (dunnhumby obtained manually) | — |
+| ~~B-02~~ | ~~Target B had no real data~~ | resolved 2026-11-21 by D-14 (synthetic, labelled) | — |
 
 ## What's verified & real so far
 - Primary dataset downloaded, checksummed, profiled: 2,500 households, 2.6M lines, 582 stores, 2 yrs.
-- Canonical DB: 12 tables / 39.6M rows, 20/20 integrity checks pass (commit `7562141`).
+- Canonical DB: 12 tables / 39.6M rows, 23/23 integrity checks pass (rebuilt 2026-11-21 for B-03).
 - Premium flag real & auditable (`BRAND=Private`, 13,816 products).
 - Target A labels: 408,404 observations, **7.62% positive base rate**, 0 censored, leakage-tested.
 - Target A features: 408,404 × **62 features** (6 families; 90/365-day windows), built in ~15 s from the canonical DB; 30/30 tests pass; real-data leakage audit invariant at cutoffs 224/435/659. 41.3% of observations have no prior purchase in the target commodity (ratios NaN by design).
 
-- Baselines (out-of-time test, 146,326 obs, base rate 6.67%): dummy = chance; calibrated LR PR-AUC 0.537, ROC-AUC 0.906, top-decile lift 6.31×, ECE 0.013. Caveat: most lift is habitual premium buyers (new-to-premium segment lift 3.1×, PR-AUC 0.026 on 1% base rate).
+- Baselines (out-of-time test, 146,326 obs, base rate 6.67%): dummy = chance; calibrated LR PR-AUC 0.537, ROC-AUC 0.906, top-decile lift 6.31×, ECE 0.012. Caveat: most lift is habitual premium buyers (new-to-premium segment lift 3.1×, PR-AUC 0.026 on 1% base rate).
 
-- LightGBM (same split): calibrated test PR-AUC 0.558, ROC-AUC 0.914, lift 6.43×, ECE 0.003; gain dominated by `cc_premium_lines_ever` (51%) + `cc_premium_recency_days` (19%).
+- LightGBM (same split): calibrated test PR-AUC 0.556, ROC-AUC 0.914, lift 6.42×, ECE 0.003; gain dominated by `cc_premium_lines_ever` (53%) + `cc_premium_recency_days` (19%).
+
+- Target B (SYNTHETIC labels): 2,500 real households, 43.8% join over the programme, 28,872 label rows, 2,807 positives; test fold 180 positives from 119 households.
 
 - Day 14: decile 1 captures 64% of positives (43% hit rate), reliability on the diagonal in all 10 bins; SHAP: category premium share/buyers + household premium history in the category carry ~55% of |SHAP|.
 
 ## Next step (when you say go)
-**Phase C — FastAPI scoring service (Day 15)** — load `lightgbm_calibrated.joblib`, expose
-`/score` (features in → calibrated probability + top SHAP reasons out) and `/health`, with
-integration tests; then Docker (Day 16) and the Streamlit dashboard (Day 17).
+**Phase C — FastAPI scoring service in Docker (Days 15–16)** — serve both models with provenance
+on every response (Target A real, Target B SYNTHETIC), `/health`, top SHAP reasons, integration
+tests, and a committed Dockerfile used even for local runs. Then the Streamlit dashboard with
+separate Target A and Target B panels (Days 17–18).

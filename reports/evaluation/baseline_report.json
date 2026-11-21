@@ -71,159 +71,159 @@
       }
     },
     "logistic_regression": {
-      "fit_seconds": 8.5,
+      "fit_seconds": 7.1,
       "valid": {
         "n": 139359,
         "positives": 9859,
         "base_rate": 0.07074534116921045,
-        "pr_auc": 0.5685670595051577,
-        "pr_auc_over_base_rate": 8.036812744251879,
-        "roc_auc": 0.9108166812284876,
-        "top_decile_lift": 6.3768687357993405,
-        "ece": 0.002946889524738083
+        "pr_auc": 0.5687263555177026,
+        "pr_auc_over_base_rate": 8.039064426269553,
+        "roc_auc": 0.9107504618205502,
+        "top_decile_lift": 6.374840147049285,
+        "ece": 0.002876963700973999
       },
       "test": {
         "n": 146326,
         "positives": 9766,
         "base_rate": 0.06674138567308613,
-        "pr_auc": 0.5463265616187158,
-        "pr_auc_over_base_rate": 8.185723986833935,
-        "roc_auc": 0.9064994479490254,
-        "top_decile_lift": 6.314592895891938,
-        "ece": 0.014193293194288609
+        "pr_auc": 0.5464124181601323,
+        "pr_auc_over_base_rate": 8.187010393170132,
+        "roc_auc": 0.9064678848259585,
+        "top_decile_lift": 6.310497165134103,
+        "ece": 0.012896267718559527
       },
       "test_segments": {
         "prior_premium_buyers": {
           "n": 44461,
           "positives": 8719,
           "base_rate": 0.19610445109196825,
-          "pr_auc": 0.5954750083618797,
-          "pr_auc_over_base_rate": 3.0365195947674657,
-          "roc_auc": 0.8096411521166055,
-          "top_decile_lift": 3.610921773082897,
-          "ece": 0.043367779981104485
+          "pr_auc": 0.5955882928885852,
+          "pr_auc_over_base_rate": 3.037097269195938,
+          "roc_auc": 0.8096348113551921,
+          "top_decile_lift": 3.6063350194810138,
+          "ece": 0.040138265679861826
         },
         "new_to_premium_in_commodity": {
           "n": 101865,
           "positives": 1047,
           "base_rate": 0.010278309527315566,
-          "pr_auc": 0.027216972700226945,
-          "pr_auc_over_base_rate": 2.6480008826252317,
-          "roc_auc": 0.7443107264145669,
+          "pr_auc": 0.027047966101175904,
+          "pr_auc_over_base_rate": 2.631557848038475,
+          "roc_auc": 0.7438195484527776,
           "top_decile_lift": 3.103954616015749,
-          "ece": 0.001503282869354137
+          "ece": 0.0010638876568975465
         },
         "earliest_in_group_only": {
           "n": 33746,
           "positives": 1988,
           "base_rate": 0.058910685710899066,
-          "pr_auc": 0.4134718474114108,
-          "pr_auc_over_base_rate": 7.018622214660699,
-          "roc_auc": 0.8851826241788534,
-          "top_decile_lift": 5.663312616439377,
-          "ece": 0.017795461970585524
+          "pr_auc": 0.413545469052055,
+          "pr_auc_over_base_rate": 7.019871930900729,
+          "roc_auc": 0.88510658066416,
+          "top_decile_lift": 5.668342201356285,
+          "ece": 0.016617220362232257
         },
         "campaign_TypeA": {
           "n": 142758,
           "positives": 9436,
           "base_rate": 0.06609787192311464,
-          "pr_auc": 0.5386869357572535,
-          "pr_auc_over_base_rate": 8.149837809965451,
-          "roc_auc": 0.9051709433453603,
-          "top_decile_lift": 6.284354518342502,
-          "ece": 0.01398467977180238
+          "pr_auc": 0.5387335538153306,
+          "pr_auc_over_base_rate": 8.150543098301078,
+          "roc_auc": 0.9050977564864949,
+          "top_decile_lift": 6.273756955916967,
+          "ece": 0.012673332307848584
         },
         "campaign_TypeB": {
           "n": 3568,
           "positives": 330,
           "base_rate": 0.09248878923766816,
-          "pr_auc": 0.7392305676060609,
-          "pr_auc_over_base_rate": 7.992650500661894,
-          "roc_auc": 0.9439712130570684,
-          "top_decile_lift": 7.026364485188014,
-          "ece": 0.023650709787184983
+          "pr_auc": 0.7404087377642086,
+          "pr_auc_over_base_rate": 8.00538901922029,
+          "roc_auc": 0.9446235049693974,
+          "top_decile_lift": 7.05665053900348,
+          "ece": 0.02217537873175683
         }
       },
       "top_coefficients": [
         {
           "feature": "num__missingindicator_cc_premium_recency_days",
-          "coef": -0.6145
+          "coef": -0.6142
         },
         {
           "feature": "cat__demo_classification_3_Level10",
-          "coef": -0.5273
+          "coef": -0.5353
         },
         {
           "feature": "num__cc_premium_lines_ever",
-          "coef": 0.4951
+          "coef": 0.495
         },
         {
           "feature": "num__comm_n_buyers_365",
-          "coef": 0.4489
-        },
-        {
-          "feature": "cat__demo_homeowner_Probable Renter",
-          "coef": 0.3988
+          "coef": 0.4441
         },
         {
           "feature": "cat__campaign_type_TypeB",
-          "coef": -0.388
+          "coef": -0.437
+        },
+        {
+          "feature": "cat__demo_homeowner_Probable Renter",
+          "coef": 0.4009
         },
         {
           "feature": "num__comm_premium_spend_share_365",
-          "coef": 0.3192
+          "coef": 0.3211
         },
         {
           "feature": "cat__demo_classification_3_Level11",
-          "coef": 0.3148
+          "coef": 0.3204
+        },
+        {
+          "feature": "cat__campaign_type_TypeA",
+          "coef": 0.2848
         },
         {
           "feature": "cat__demo_homeowner_Probable Owner",
-          "coef": -0.2819
+          "coef": -0.284
         },
         {
           "feature": "num__cc_n_lines_365",
-          "coef": -0.2814
+          "coef": -0.2752
         },
         {
           "feature": "num__cust_spend_365",
-          "coef": 0.2708
+          "coef": 0.2731
         },
         {
           "feature": "num__cc_n_baskets_365",
-          "coef": 0.2704
-        },
-        {
-          "feature": "cat__demo_classification_4_2",
-          "coef": 0.2492
+          "coef": 0.2725
         },
         {
           "feature": "num__cust_spend_90",
-          "coef": -0.2474
+          "coef": -0.2506
         },
         {
           "feature": "cat__demo_classification_4_4",
-          "coef": -0.2428
+          "coef": -0.2318
         },
         {
-          "feature": "cat__campaign_type_TypeC",
-          "coef": 0.2288
+          "feature": "cat__demo_classification_4_2",
+          "coef": 0.2266
         },
         {
           "feature": "num__cust_n_baskets_90",
-          "coef": 0.2125
+          "coef": 0.2136
         },
         {
           "feature": "num__cust_premium_lines_90",
-          "coef": 0.2069
+          "coef": 0.2039
         },
         {
           "feature": "num__cc_premium_recency_days",
           "coef": -0.1955
         },
         {
-          "feature": "cat__demo_kid_category_None/Unknown",
-          "coef": -0.1784
+          "feature": "num__cc_premium_line_share_ever",
+          "coef": 0.177
         }
       ]
     },
@@ -232,72 +232,72 @@
         "n": 139359,
         "positives": 9859,
         "base_rate": 0.07074534116921045,
-        "pr_auc": 0.5606408117978914,
-        "pr_auc_over_base_rate": 7.924773596849817,
-        "roc_auc": 0.911311718003776,
-        "top_decile_lift": 6.388025973924646,
-        "ece": 7.791374206785376e-19
+        "pr_auc": 0.5599573707882467,
+        "pr_auc_over_base_rate": 7.915113017109166,
+        "roc_auc": 0.9112406851666411,
+        "top_decile_lift": 6.390054562674701,
+        "ece": 2.847650677066499e-18
       },
       "test": {
         "n": 146326,
         "positives": 9766,
         "base_rate": 0.06674138567308613,
-        "pr_auc": 0.5371629390713752,
-        "pr_auc_over_base_rate": 8.048423532926279,
-        "roc_auc": 0.9061889530179006,
-        "top_decile_lift": 6.3094732324446445,
-        "ece": 0.012955637472050877
+        "pr_auc": 0.537011965494018,
+        "pr_auc_over_base_rate": 8.046161464558434,
+        "roc_auc": 0.9061520001545239,
+        "top_decile_lift": 6.312545030513021,
+        "ece": 0.0121334770091117
       },
       "test_segments": {
         "prior_premium_buyers": {
           "n": 44461,
           "positives": 8719,
           "base_rate": 0.19610445109196825,
-          "pr_auc": 0.5860039688874992,
-          "pr_auc_over_base_rate": 2.988223702340532,
-          "roc_auc": 0.8094697863007452,
-          "top_decile_lift": 3.5971615122772462,
-          "ece": 0.035705602384129224
+          "pr_auc": 0.5859774060496084,
+          "pr_auc_over_base_rate": 2.9880882498419123,
+          "roc_auc": 0.8095615652924278,
+          "top_decile_lift": 3.598308200677717,
+          "ece": 0.03357404194374034
         },
         "new_to_premium_in_commodity": {
           "n": 101865,
           "positives": 1047,
           "base_rate": 0.010278309527315566,
-          "pr_auc": 0.026268428772737433,
-          "pr_auc_over_base_rate": 2.5557148967859584,
-          "roc_auc": 0.7411380542311929,
-          "top_decile_lift": 3.1326065047789706,
-          "ece": 0.003098651461140644
+          "pr_auc": 0.026051550734928618,
+          "pr_auc_over_base_rate": 2.534614341560175,
+          "roc_auc": 0.7404289265290346,
+          "top_decile_lift": 3.046650838489304,
+          "ece": 0.002856966831063218
         },
         "earliest_in_group_only": {
           "n": 33746,
           "positives": 1988,
           "base_rate": 0.058910685710899066,
-          "pr_auc": 0.40476288226037094,
-          "pr_auc_over_base_rate": 6.870788845451951,
-          "roc_auc": 0.8845625392888852,
-          "top_decile_lift": 5.6733717862731945,
-          "ece": 0.01737686727176421
+          "pr_auc": 0.40483757154103295,
+          "pr_auc_over_base_rate": 6.87205668472017,
+          "roc_auc": 0.8844664038770059,
+          "top_decile_lift": 5.668342201356285,
+          "ece": 0.016783524197317864
         },
         "campaign_TypeA": {
           "n": 142758,
           "positives": 9436,
           "base_rate": 0.06609787192311464,
-          "pr_auc": 0.5295167503002052,
-          "pr_auc_over_base_rate": 8.011101339482481,
-          "roc_auc": 0.9048917488847087,
-          "top_decile_lift": 6.277995980887181,
-          "ece": 0.012783399772588497
+          "pr_auc": 0.5292881189152453,
+          "pr_auc_over_base_rate": 8.007642356941775,
+          "roc_auc": 0.9048128737509029,
+          "top_decile_lift": 6.280115493372288,
+          "ece": 0.011958273085704293
         },
         "campaign_TypeB": {
           "n": 3568,
           "positives": 330,
           "base_rate": 0.09248878923766816,
-          "pr_auc": 0.729565489928192,
-          "pr_auc_over_base_rate": 7.888150509284209,
-          "roc_auc": 0.9420845265502461,
-          "top_decile_lift": 7.086936592818946,
-          "ece": 0.020871870564712916
+          "pr_auc": 0.7309458376782267,
+          "pr_auc_over_base_rate": 7.903074996472464,
+          "roc_auc": 0.942789694349299,
+          "top_decile_lift": 7.05665053900348,
+          "ece": 0.019646825337614394
         }
       }
     }
@@ -308,17 +308,17 @@
   },
   "verdict_vs_targets": {
     "top_decile_lift": {
-      "value": 6.3094732324446445,
+      "value": 6.312545030513021,
       "target": 3.0,
       "met": true
     },
     "pr_auc_over_base_rate": {
-      "value": 8.048423532926279,
+      "value": 8.046161464558434,
       "target": 4.0,
       "met": true
     },
     "ece": {
-      "value": 0.012955637472050877,
+      "value": 0.0121334770091117,
       "target": 0.02,
       "met": true
     }

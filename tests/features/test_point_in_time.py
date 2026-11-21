@@ -4,8 +4,8 @@ Two layers (same pattern as tests/data/test_target_a_labels.py):
  1. Property tests on the REAL produced feature matrix
     (data/processed/features/target_a_features.parquet) — skipped if not built.
  2. Deterministic unit tests on tiny in-test tables. These fixtures exist only to pin
-    down window/cutoff/leakage logic — they are NOT modelling data (no-synthetic policy
-    D-13 is about modelling data; brief §19.3 asks for controlled leakage tests).
+    down window/cutoff/leakage logic — they are NOT modelling data (data policy
+    D-13/D-14 is about modelling data; brief §19.3 asks for controlled leakage tests).
 
 The one rule every feature must obey:  a feature for an observation with cutoff day C
 may use ONLY rows with day < C (strictly before). Rows at day == C or later are the

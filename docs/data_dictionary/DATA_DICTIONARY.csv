@@ -22,7 +22,7 @@ dim_campaign,campaign_type,campaign_desc.DESCRIPTION,enum(TypeA;TypeB;TypeC),,no
 dim_campaign,start_day,campaign_desc.START_DAY,int,,no,safe,keep,yes,exposure window start A
 dim_campaign,end_day,campaign_desc.END_DAY,int,,no,safe,keep,yes,exposure window end
 dim_coupon,coupon_upc,coupon.COUPON_UPC,bigint,PK,no,safe,keep,yes,-
-dim_coupon,campaign_id,coupon.CAMPAIGN,int,FK,no,safe,keep,yes,-
+dim_coupon,n_campaigns,count of coupon.CAMPAIGN,int,,no,safe,keep,-,coupon in 1-6 campaigns (B-03)
 fact_transaction_line,basket_id,transaction_data.BASKET_ID,bigint,FK,no,safe,keep,agg,-
 fact_transaction_line,customer_id,transaction_data.household_key,int,FK,no,quasi,tokenize,id,grain
 fact_transaction_line,store_id,transaction_data.STORE_ID,int,FK,no,quasi,keep,yes,no
@@ -51,7 +51,12 @@ fact_promotion,store_id,causal_data.STORE_ID,int,FK,no,safe,keep,yes,-
 fact_promotion,week_no,causal_data.WEEK_NO,int,,no,safe,keep,yes,-
 fact_promotion,display,causal_data.display,category,,no,safe,keep,yes,in-store display
 fact_promotion,mailer,causal_data.mailer,category,,no,safe,keep,yes,mailer feature
-fact_membership,customer_id,MENTOR-DATA-ONLY,int,FK,na,quasi,tokenize,-,Target B grain
-fact_membership,signup_day,MENTOR-DATA-ONLY,int,,na,sensitive,keep,-,Target B label
-fact_membership,eligibility,MENTOR-DATA-ONLY,category,,na,sensitive,keep,-,eligibility
-fact_membership,status,MENTOR-DATA-ONLY,category,,na,sensitive,keep,-,exclusion
+fact_membership,(all),none in dunnhumby,-,-,-,-,-,-,real table kept EMPTY (D-14)
+synthetic_membership,customer_id,dim_customer.customer_id (real),int,FK,no,quasi,tokenize,id,Target B grain
+synthetic_membership,first_eligible_day,SYNTHETIC (rule on real baskets),int,,yes,internal,keep,no,eligibility audit
+synthetic_membership,signup_day,SYNTHETIC generator v1.0.0 seed 20261121,int,,yes,internal,keep,no,Target B label source
+synthetic_membership,cancel_day,SYNTHETIC,int,,yes,internal,keep,no,status
+synthetic_membership,status_at_end,SYNTHETIC,category,,no,internal,keep,no,status
+synthetic_membership,is_synthetic,constant 1,int,,no,public,keep,no,provenance
+target_b_labels,label,SYNTHETIC (signup within 90d of scoring day),int,,no,internal,keep,target,Target B label
+target_b_labels,scoring_day,scoring calendar (every 28 days from 120),int,,no,public,keep,no,feature cutoff

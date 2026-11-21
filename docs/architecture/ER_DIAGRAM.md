@@ -1,7 +1,7 @@
 # ER DIAGRAM — Bazaro canonical model (dunnhumby-grounded)
 
 > Reflects only relationships the real source supports. `fact_membership` is shown dashed/empty —
-> it has **no source data** and awaits a real mentor dataset (Target B); it is never synthetic.
+> it has **no real source data** (Target B), so it stays empty. A clearly labelled SYNTHETIC membership layer on the same household keys lives in `data/synthetic/` (D-14).
 
 ```mermaid
 erDiagram
@@ -13,7 +13,7 @@ erDiagram
     dim_customer ||--o{ fact_campaign_exposure : "receives"
     dim_campaign ||--o{ fact_campaign_exposure : "targets"
 
-    dim_campaign ||--o{ dim_coupon : "includes"
+    dim_campaign ||--o{ bridge_coupon_product : "offers"
     dim_coupon   ||--o{ bridge_coupon_product : "redeemable_for"
     dim_product  ||--o{ bridge_coupon_product : "covered_by"
 
@@ -59,7 +59,7 @@ erDiagram
     }
     dim_coupon {
         bigint coupon_upc PK
-        int campaign_id FK
+        int n_campaigns
     }
     fact_transaction_line {
         bigint basket_id FK

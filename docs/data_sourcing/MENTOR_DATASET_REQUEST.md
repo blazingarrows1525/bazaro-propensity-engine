@@ -1,6 +1,9 @@
 # MENTOR DATASET REQUEST (DRAFT) — Target B membership labels
 
-> **Status: DRAFT for the project owner to review and send.** The brief explicitly states:
+> **Status: ANSWERED 2026-11-21.** No real membership data will be provided; synthetic Target B approved (D-14).
+> Original draft kept below for the record.
+>
+> **Former status: DRAFT for the project owner to review and send.** The brief explicitly states:
 > *"If you cannot find a suitable dataset, ask your mentor, who will provide a dataset for this assessment."*
 > This request is **evidence-backed** and asks only for what the public search could not supply.
 > Do not send until the project owner approves. (Mentor may be on the exam/festival break — see RISK R-06.)

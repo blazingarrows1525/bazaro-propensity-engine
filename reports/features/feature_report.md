@@ -2,7 +2,7 @@
 
 > Features built from **real** dunnhumby data strictly before each observation's cutoff day (`day < feature_cutoff_day`). Definitions: `docs/features/FEATURE_DICTIONARY.md`.
 
-- Observations: **408,404**  ·  Features: **62**  ·  Windows: [90, 365] days  ·  Build: 14.5s
+- Observations: **408,404**  ·  Features: **62**  ·  Windows: [90, 365] days  ·  Build: 13.7s
 - Positive base rate (from labels, not stored in matrix): 0.0762
 - Observations with no pre-cutoff purchase history: 0.00%  ·  no history in the target commodity: 41.30%
 - Features by family: `cust`=24, `cc`=17, `demo`=8, `camp`=7, `hist`=4, `comm`=2
@@ -13,9 +13,9 @@ _perturb every transaction/redemption/exposure row at or after the cutoff (scale
 
 | Cutoff day | Observations checked | Future tx rows perturbed | Invariant | Seconds |
 |--:|--:|--:|---|--:|
-| 224 | 12,616 | 1,968,005 | PASS | 4.8 |
-| 435 | 122,086 | 1,122,076 | PASS | 15.0 |
-| 659 | 408,404 | 220,825 | PASS | 41.5 |
+| 224 | 12,616 | 1,968,005 | PASS | 4.4 |
+| 435 | 122,086 | 1,122,076 | PASS | 14.4 |
+| 659 | 408,404 | 220,825 | PASS | 38.5 |
 
 **Result: ALL INVARIANT — no leakage detected**
 
@@ -92,11 +92,11 @@ Flagged by the screen (|AUC−0.5| > 0.35): ['cc_premium_lines_ever', 'cc_premiu
 | `hist_prior_redemption_rate` | hist | float64 | 0.203 | 0.232 | 0.000 | 0.000 | 10.000 | 0.524 |
 | `campaign_type` | camp | string | 0.000 | 3 unique — TypeA:400,908, TypeB:7,236, TypeC:260 | | | | |
 | `camp_window_len` | camp | int64 | 0.000 | 49.611 | 48.000 | 32.000 | 65.000 | 0.479 |
-| `camp_n_coupons` | camp | int64 | 0.000 | 183.748 | 187.000 | 2.000 | 194.000 | 0.464 |
-| `camp_n_products_in_commodity` | camp | int64 | 0.000 | 202.301 | 99.000 | 1.000 | 2406.000 | 0.526 |
-| `camp_n_premium_products_in_commodity` | camp | float64 | 0.000 | 36.406 | 15.000 | 0.000 | 510.000 | 0.661 |
-| `camp_n_coupons_in_commodity` | camp | int64 | 0.000 | 2.323 | 2.000 | 1.000 | 12.000 | 0.602 |
-| `camp_premium_product_share_in_commodity` | camp | float64 | 0.000 | 0.377 | 0.226 | 0.000 | 1.000 | 0.661 |
+| `camp_n_coupons` | camp | int64 | 0.000 | 203.111 | 209.000 | 2.000 | 209.000 | 0.492 |
+| `camp_n_products_in_commodity` | camp | int64 | 0.000 | 205.129 | 102.000 | 1.000 | 2406.000 | 0.533 |
+| `camp_n_premium_products_in_commodity` | camp | float64 | 0.000 | 36.499 | 15.000 | 1.000 | 510.000 | 0.662 |
+| `camp_n_coupons_in_commodity` | camp | int64 | 0.000 | 2.483 | 2.000 | 1.000 | 12.000 | 0.613 |
+| `camp_premium_product_share_in_commodity` | camp | float64 | 0.000 | 0.361 | 0.218 | 0.006 | 1.000 | 0.655 |
 | `demo_classification_1` | demo | string | 0.442 | 6 unique — Age Group4:81,835, Age Group3:56,035, Age Group2:39,223 | | | | |
 | `demo_classification_2` | demo | string | 0.442 | 3 unique — X:97,764, Y:96,477, Z:33,793 | | | | |
 | `demo_classification_3` | demo | string | 0.442 | 12 unique — Level5:56,358, Level4:48,396, Level6:25,872 | | | | |

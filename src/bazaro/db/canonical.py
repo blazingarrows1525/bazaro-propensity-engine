@@ -92,12 +92,17 @@ def build_dim_campaign(campaign_desc: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_dim_coupon(coupon: pd.DataFrame) -> pd.DataFrame:
-    """1 row / coupon_upc (+ its campaign)."""
-    df = (coupon.rename(columns={"COUPON_UPC": "coupon_upc", "CAMPAIGN": "campaign_id"})
-          [["coupon_upc", "campaign_id"]].copy())
-    df["coupon_upc"] = df["coupon_upc"].astype("int64")
-    df["campaign_id"] = df["campaign_id"].astype("int64")
-    return df.drop_duplicates("coupon_upc").reset_index(drop=True)
+    """1 row / coupon_upc, with the number of campaigns it belongs to.
+
+    A coupon UPC can belong to several campaigns (171 of 1,135 do, up to 6), so no single
+    campaign_id is stored here. The coupon x product x campaign mapping lives in
+    bridge_coupon_product (B-03).
+    """
+    df = coupon.rename(columns={"COUPON_UPC": "coupon_upc", "CAMPAIGN": "campaign_id"})
+    out = df.groupby("coupon_upc")["campaign_id"].nunique().rename("n_campaigns").reset_index()
+    out["coupon_upc"] = out["coupon_upc"].astype("int64")
+    out["n_campaigns"] = out["n_campaigns"].astype("int64")
+    return out
 
 
 # ─────────────────────────── facts ─────────────────────────────
@@ -150,12 +155,17 @@ def build_fact_campaign_exposure(campaign_table: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_bridge_coupon_product(coupon: pd.DataFrame) -> pd.DataFrame:
-    """Grain: coupon x product (which products each coupon is valid on)."""
+    """Grain: coupon x product x campaign (which products each coupon covers, in each campaign).
+
+    The same coupon UPC can appear in several campaigns, so the campaign is part of the key.
+    Deduplicating on (coupon, product) alone used to keep only the first campaign and dropped
+    7,238 real coupon-campaign links (B-03). Only exact duplicate rows are removed now.
+    """
     df = coupon.rename(columns={
         "COUPON_UPC": "coupon_upc", "PRODUCT_ID": "product_id", "CAMPAIGN": "campaign_id"})
     for c in ("coupon_upc", "product_id", "campaign_id"):
         df[c] = df[c].astype("int64")
-    return df.drop_duplicates(["coupon_upc", "product_id"]).reset_index(drop=True)
+    return df[["coupon_upc", "product_id", "campaign_id"]].drop_duplicates().reset_index(drop=True)
 
 
 def build_fact_coupon_redemption(coupon_redempt: pd.DataFrame) -> pd.DataFrame:
@@ -181,7 +191,8 @@ def clean_promotion_chunk(chunk: pd.DataFrame) -> pd.DataFrame:
 
 
 def empty_fact_membership() -> pd.DataFrame:
-    """EMPTY placeholder (Target B). Never populated with synthetic rows (D-13)."""
+    """EMPTY: dunnhumby has no membership data. The canonical layer holds real data only;
+    the SYNTHETIC Target B membership layer lives in data/synthetic/ (D-14)."""
     return pd.DataFrame({
         "customer_id": pd.Series([], dtype="int64"),
         "observation_day": pd.Series([], dtype="int64"),
@@ -222,6 +233,11 @@ def validate_canonical(dims: dict, facts: dict, promo_stats: dict) -> dict:
     record("fact_transaction_line", ftl, "txn_line_id")
     record("fact_campaign_exposure", facts["fact_campaign_exposure"])
     record("bridge_coupon_product", facts["bridge_coupon_product"])
+    bkey = ["coupon_upc", "product_id", "campaign_id"]
+    bdups = int(facts["bridge_coupon_product"].duplicated(bkey).sum())
+    rep["tables"]["bridge_coupon_product"].update({"pk": bkey, "duplicate_pk": bdups})
+    _check(rep, "bridge_coupon_product.(coupon_upc, product_id, campaign_id) unique", bdups == 0,
+           f"{bdups} duplicate keys")
     record("fact_coupon_redemption", facts["fact_coupon_redemption"])
     record("fact_membership", facts["fact_membership"])
     rep["tables"]["fact_promotion"] = {"rows": promo_stats["rows"],
@@ -241,6 +257,8 @@ def validate_canonical(dims: dict, facts: dict, promo_stats: dict) -> dict:
     _ri(rep, "campaign_exposure.customer_id -> dim_customer", facts["fact_campaign_exposure"]["customer_id"], cust_ids)
     _ri(rep, "campaign_exposure.campaign_id -> dim_campaign", facts["fact_campaign_exposure"]["campaign_id"], camp_ids)
     _ri(rep, "bridge.product_id -> dim_product", facts["bridge_coupon_product"]["product_id"], prod_ids)
+    _ri(rep, "bridge.campaign_id -> dim_campaign", facts["bridge_coupon_product"]["campaign_id"], camp_ids)
+    _ri(rep, "bridge.coupon_upc -> dim_coupon", facts["bridge_coupon_product"]["coupon_upc"], coup_ids)
     _ri(rep, "redemption.coupon_upc -> dim_coupon", facts["fact_coupon_redemption"]["coupon_upc"], coup_ids)
     _ri(rep, "promotion.product_id -> dim_product", promo_stats["product_ids"], prod_ids)
     _ri(rep, "promotion.store_id -> dim_store", promo_stats["store_ids"], store_ids)

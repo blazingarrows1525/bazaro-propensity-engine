@@ -4,7 +4,7 @@ Two layers:
  1. Property tests on the REAL produced labels (data/processed/target_a_labels.parquet).
  2. Deterministic boundary-logic tests using tiny in-test tables. These are unit-test
     fixtures to verify window/censoring/leakage logic — NOT project modelling data
-    (the no-synthetic policy D-13 is about modelling data, and the brief §19.3 explicitly
+    (the data policy D-13/D-14 is about modelling data, and the brief §19.3 explicitly
     asks for controlled label-test fixtures).
 """
 import os, sys
@@ -106,3 +106,22 @@ def test_censoring_excludes_incomplete_window():
     # exposure_day=100, window end=130; if max_day=120 the window is incomplete -> excluded
     lab = _labels_for_purchase_days([110], max_day=120)
     assert len(lab) == 0
+
+
+def test_precomputed_premium_flag_overrides_brand():
+    # flag mode: the price-tier flag decides; product 200 (National) is flagged premium, 100 is not
+    product, coupon, ctab, cdesc = _fixtures()
+    product = product.assign(is_premium=[0, 1])
+    coupon = pd.DataFrame({"COUPON_UPC": [1, 2], "PRODUCT_ID": [100, 200], "CAMPAIGN": [1, 1]})
+    tx = pd.DataFrame({"household_key": [1, 1], "PRODUCT_ID": [100, 200], "DAY": [105, 140]})
+    lab = build_target_a_labels(tx, product, ctab, cdesc, coupon, mode="flag", max_day=200)
+    assert len(lab) == 1 and lab["label"].iloc[0] == 0      # the private buy at 105 no longer counts
+    tx2 = pd.DataFrame({"household_key": [1], "PRODUCT_ID": [200], "DAY": [110]})
+    assert build_target_a_labels(tx2, product, ctab, cdesc, coupon, mode="flag", max_day=200)["label"].iloc[0] == 1
+
+
+def test_flag_mode_requires_the_flag_column():
+    product, coupon, ctab, cdesc = _fixtures()
+    tx = pd.DataFrame({"household_key": [1], "PRODUCT_ID": [100], "DAY": [110]})
+    with pytest.raises(ValueError):
+        build_target_a_labels(tx, product, ctab, cdesc, coupon, mode="flag", max_day=200)

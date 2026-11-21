@@ -3,9 +3,9 @@
 > Canonical database built from **real** dunnhumby data. Cleaning = standardisation + validation, not fabricated row edits.
 
 - Source: dunnhumby The Complete Journey (real data)
-- Build time: 129.7s
+- Build time: 96.2s
 - SQLite DB: `data\processed\bazaro.db`  ·  Parquet: `data\processed\canonical/`
-- Checks: **20** run, **0** failed  →  **ALL PASSED**
+- Checks: **23** run, **0** failed  →  **ALL PASSED**
 
 ## Table row counts
 
@@ -19,7 +19,7 @@
 | `dim_coupon` | 1,135 | coupon_upc | 0 |
 | `fact_transaction_line` | 2,595,732 | txn_line_id | 0 |
 | `fact_campaign_exposure` | 7,208 | — | — |
-| `bridge_coupon_product` | 112,146 | — | — |
+| `bridge_coupon_product` | 119,384 | ['coupon_upc', 'product_id', 'campaign_id'] | 0 |
 | `fact_coupon_redemption` | 2,318 | — | — |
 | `fact_membership` | 0 | — | — |
 | `fact_promotion` | 36,786,524 | — | — |
@@ -35,12 +35,15 @@
 | dim_campaign.campaign_id unique | PASS |  |
 | dim_coupon.coupon_upc unique | PASS |  |
 | fact_transaction_line.txn_line_id unique | PASS |  |
+| bridge_coupon_product.(coupon_upc, product_id, campaign_id) unique | PASS |  |
 | transaction_line.product_id -> dim_product | PASS |  |
 | transaction_line.customer_id -> dim_customer | PASS |  |
 | transaction_line.store_id -> dim_store | PASS |  |
 | campaign_exposure.customer_id -> dim_customer | PASS |  |
 | campaign_exposure.campaign_id -> dim_campaign | PASS |  |
 | bridge.product_id -> dim_product | PASS |  |
+| bridge.campaign_id -> dim_campaign | PASS |  |
+| bridge.coupon_upc -> dim_coupon | PASS |  |
 | redemption.coupon_upc -> dim_coupon | PASS |  |
 | promotion.product_id -> dim_product | PASS |  |
 | promotion.store_id -> dim_store | PASS |  |

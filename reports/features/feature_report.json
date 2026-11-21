@@ -14,7 +14,7 @@
     90,
     365
   ],
-  "build_seconds": 14.5,
+  "build_seconds": 13.7,
   "positive_base_rate": 0.07622,
   "no_history_rate": 0.0,
   "no_commodity_history_rate": 0.41298,
@@ -87,7 +87,7 @@
         "future_tx_rows_perturbed": 1968005,
         "invariant": true,
         "detail": "",
-        "seconds": 4.8
+        "seconds": 4.4
       },
       {
         "cutoff_day": 435,
@@ -95,7 +95,7 @@
         "future_tx_rows_perturbed": 1122076,
         "invariant": true,
         "detail": "",
-        "seconds": 15.0
+        "seconds": 14.4
       },
       {
         "cutoff_day": 659,
@@ -103,7 +103,7 @@
         "future_tx_rows_perturbed": 220825,
         "invariant": true,
         "detail": "",
-        "seconds": 41.5
+        "seconds": 38.5
       }
     ]
   },
@@ -734,12 +734,12 @@
       "family": "camp",
       "dtype": "int64",
       "null_rate": 0.0,
-      "mean": 183.74798,
-      "std": 24.0793,
+      "mean": 203.11087,
+      "std": 26.30579,
       "min": 2.0,
-      "p50": 187.0,
-      "max": 194.0,
-      "univariate_auc": 0.4643,
+      "p50": 209.0,
+      "max": 209.0,
+      "univariate_auc": 0.492,
       "suspicious": false
     },
     {
@@ -747,12 +747,12 @@
       "family": "camp",
       "dtype": "int64",
       "null_rate": 0.0,
-      "mean": 202.30146,
-      "std": 309.90246,
+      "mean": 205.12892,
+      "std": 309.071,
       "min": 1.0,
-      "p50": 99.0,
+      "p50": 102.0,
       "max": 2406.0,
-      "univariate_auc": 0.5258,
+      "univariate_auc": 0.5335,
       "suspicious": false
     },
     {
@@ -760,12 +760,12 @@
       "family": "camp",
       "dtype": "float64",
       "null_rate": 0.0,
-      "mean": 36.40605,
-      "std": 59.41657,
-      "min": 0.0,
+      "mean": 36.49895,
+      "std": 59.51289,
+      "min": 1.0,
       "p50": 15.0,
       "max": 510.0,
-      "univariate_auc": 0.661,
+      "univariate_auc": 0.662,
       "suspicious": false
     },
     {
@@ -773,12 +773,12 @@
       "family": "camp",
       "dtype": "int64",
       "null_rate": 0.0,
-      "mean": 2.32294,
-      "std": 1.62144,
+      "mean": 2.48341,
+      "std": 1.77082,
       "min": 1.0,
       "p50": 2.0,
       "max": 12.0,
-      "univariate_auc": 0.6023,
+      "univariate_auc": 0.6126,
       "suspicious": false
     },
     {
@@ -786,12 +786,12 @@
       "family": "camp",
       "dtype": "float64",
       "null_rate": 0.0,
-      "mean": 0.37739,
-      "std": 0.3437,
-      "min": 0.0,
-      "p50": 0.22619,
+      "mean": 0.361,
+      "std": 0.33505,
+      "min": 0.00595,
+      "p50": 0.21845,
       "max": 1.0,
-      "univariate_auc": 0.6609,
+      "univariate_auc": 0.6552,
       "suspicious": false
     },
     {

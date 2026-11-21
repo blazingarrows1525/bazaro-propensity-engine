@@ -13,7 +13,7 @@
       "future_tx_rows_perturbed": 1968005,
       "invariant": true,
       "detail": "",
-      "seconds": 4.8
+      "seconds": 4.4
     },
     {
       "cutoff_day": 435,
@@ -21,7 +21,7 @@
       "future_tx_rows_perturbed": 1122076,
       "invariant": true,
       "detail": "",
-      "seconds": 15.0
+      "seconds": 14.4
     },
     {
       "cutoff_day": 659,
@@ -29,7 +29,7 @@
       "future_tx_rows_perturbed": 220825,
       "invariant": true,
       "detail": "",
-      "seconds": 41.5
+      "seconds": 38.5
     }
   ]
 }

@@ -42,7 +42,7 @@
 
 ## dim_coupon
 | coupon_upc | coupon.COUPON_UPC | bigint | PK | no | safe | yes | — |
-| campaign_id | coupon.CAMPAIGN | int | FK | no | safe | yes | — |
+| n_campaigns | count of coupon.CAMPAIGN | int | | no | safe | — | a coupon can be in up to 6 campaigns (B-03) |
 
 ## fact_transaction_line (grain: basket × product line)
 | Column | Source | Type | Key | Null | Privacy | Feature? | Target use |
@@ -66,7 +66,7 @@
 | campaign_id | campaign_table.CAMPAIGN | int | FK | no | safe | yes | — |
 | campaign_type | campaign_table.DESCRIPTION | cat | | no | safe | yes | exposure reliability |
 
-## bridge_coupon_product
+## bridge_coupon_product (grain: coupon × product × campaign; B-03)
 | coupon_upc | coupon.COUPON_UPC | bigint | FK | no | safe | — | — |
 | product_id | coupon.PRODUCT_ID | int | FK | no | safe | — | target-category pool |
 | campaign_id | coupon.CAMPAIGN | int | FK | no | safe | — | — |
@@ -84,7 +84,7 @@
 | display | causal_data.display | cat | | no | safe | yes | in-store display |
 | mailer | causal_data.mailer | cat | | no | safe | yes | mailer feature |
 
-## fact_membership — EMPTY placeholder (Target B, mentor data only; never synthetic)
+## fact_membership — EMPTY (no real membership data). The SYNTHETIC Target B layer is documented in `docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md` (D-14)
 | customer_id | (mentor) | int | FK | — | quasi | — | **Target B grain** |
 | signup_day | (mentor) | int | | — | sensitive | — | **Target B label** |
 | eligibility, status | (mentor) | cat | | — | sensitive | — | eligibility/exclusion |
