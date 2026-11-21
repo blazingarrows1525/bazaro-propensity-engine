@@ -114,7 +114,7 @@ household appears once per scoring date while it remains eligible and has not jo
 
 ## 5. Validation
 
-`validate_target_b` runs on every build and fails the build on any violation. Each check has a
+`validate_target_b` runs 13 checks on every build and fails the build on any violation. Each check has a
 unit test that deliberately breaks the data and confirms the check catches it.
 
 | Check | What it guards against |
@@ -130,6 +130,7 @@ unit test that deliberately breaks the data and confirms the check catches it.
 | complete_follow_up | incomplete 90-day windows |
 | label_matches_signup | labels that disagree with the events |
 | no_duplicate_rows | the same household scored twice on one date |
+| scoring_after_launch | scoring dates before the programme exists |
 
 Feature leakage is tested twice. A unit test changes and duplicates every row on or after a
 cutoff and requires identical features. A real-data audit repeats this at cutoffs 148, 344 and

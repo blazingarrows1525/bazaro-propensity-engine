@@ -21,7 +21,7 @@ gitignored because they derive from licensed data. Rebuild them with `scripts/tr
 docker compose up --build -d
 ```
 
-Interactive docs are then at http://localhost:8000/docs. If port 8000 is taken, choose another host port:
+Interactive docs are then at http://localhost:8000/docs. The same command also starts the dashboard at http://localhost:8501 (see `docs/dashboard/DASHBOARD.md`). If port 8000 is taken, choose another host port:
 
 ```bash
 BAZARO_PORT=8010 docker compose up --build -d

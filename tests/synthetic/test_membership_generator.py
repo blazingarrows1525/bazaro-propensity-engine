@@ -195,6 +195,10 @@ def test_validate_passes_on_generated_data(generated, act):
     ("wrong_label", "label_matches_signup"),
     ("ineligible_row", "population_is_eligible"),
     ("label_broken_link", "label_customers_exist"),
+    ("missing_record", "every_household_has_a_record"),
+    ("bad_status", "status_consistent_with_dates"),
+    ("duplicate_label_row", "no_duplicate_rows"),
+    ("scoring_before_launch", "scoring_after_launch"),
 ])
 def test_validate_catches_each_defect(generated, act, break_it, check):
     m, lab = generated
@@ -223,5 +227,14 @@ def test_validate_catches_each_defect(generated, act, break_it, check):
         lab2 = pd.concat([lab2, row], ignore_index=True)
     elif break_it == "label_broken_link":
         lab2.loc[lab2.index[0], "customer_id"] = 999_999
+    elif break_it == "missing_record":
+        m2 = m2.iloc[1:]
+    elif break_it == "bad_status":
+        never = m2.index[m2["status_at_end"] == "never_joined"]
+        m2.loc[never[0], "status_at_end"] = "active"
+    elif break_it == "duplicate_label_row":
+        lab2 = pd.concat([lab2, lab2.iloc[[0]]], ignore_index=True)
+    elif break_it == "scoring_before_launch":
+        lab2.loc[lab2.index[0], "scoring_day"] = PROGRAM["launch_day"] - 20
     rep = validate_target_b(m2, lab2, act)
     assert not rep[check]["passed"]

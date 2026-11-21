@@ -20,7 +20,9 @@ scripts/
 notebooks/
 reports/
 !reports/evaluation/
-reports/evaluation/*.md
+!reports/synthetic/
+!reports/features/target_a_features_sample.csv
+reports/**/*.md
 *.parquet
 *.joblib
 *.pkl

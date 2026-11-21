@@ -3,7 +3,7 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-21 (scoring API in Docker done, Days 15–16).
+> **Last updated:** 2026-11-21 (dashboard done, Days 17–18).
 
 ## Overall status
 
@@ -11,8 +11,8 @@
 |---|---|---|
 | **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **100%** (DPDP note done; coupon-bridge defect B-03 fixed) |
 | **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **100%** (Target B on SYNTHETIC labels; X5 uplift is a stretch goal) |
-| **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **~30%** (API + Docker done) |
-| **Overall toward final deliverable** | | **≈ 75%** |
+| **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **~60%** (API, Docker, dashboard done) |
+| **Overall toward final deliverable** | | **≈ 85%** |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
@@ -29,7 +29,7 @@
 | DPDP governance note | ✅ | `docs/governance/DPDP_GOVERNANCE_NOTE.md` |
 | Dockerfile | ✅ (+ docker-compose, non-root, health check, pinned deps) | `Dockerfile`, `docker-compose.yml` |
 | API | ✅ local, in Docker: `http://localhost:8000/docs` (no public URL; none is claimed) | `docs/api/API.md` |
-| Dashboard URL | ⬜ (local Streamlit planned) | pending (Day 17) |
+| Dashboard | ✅ local, in Docker: `http://localhost:8501` (no public URL; none is claimed) | `docs/dashboard/DASHBOARD.md` |
 | 10–12 slide deck | ⬜ | pending (Day 21; light theme, Excalidraw diagrams) |
 
 ## Task checklist (21-day plan)
@@ -50,7 +50,7 @@
 - 🟡 Day 9 — Temporal & category analysis — partial (covered within EDA)
 - ✅ Day 10 — **Point-in-time feature engineering** (`src/bazaro/features/point_in_time.py`, 14 unit tests incl. future-perturbation invariance, real-data leakage audit; see `docs/features/FEATURE_DICTIONARY.md`, `reports/features/feature_report.md`)
 - ✅ Day 11 — **Target A label construction** (leakage-safe, 11/11 tests pass) *(done early)*
-- ✅ Day 11 — **Target B (SYNTHETIC)**: seeded membership generator on real households, 90-day labels on 18 monthly scoring days, 11 integrity checks + leakage audit (`docs/synthetic/`, `docs/features/TARGET_B_LABEL_SPEC.md`, `reports/synthetic/target_b_build_report.md`)
+- ✅ Day 11 — **Target B (SYNTHETIC)**: seeded membership generator on real households, 90-day labels on 18 monthly scoring days, 13 integrity checks + leakage audit (`docs/synthetic/`, `docs/features/TARGET_B_LABEL_SPEC.md`, `reports/synthetic/target_b_build_report.md`)
 - ✅ Target B models on an embargoed chronological split: LightGBM test PR-AUC 2.52× base, lift 3.55×, ECE 0.016, beating the spend rule and the logistic baseline (`reports/evaluation/target_b_report.md`). **Synthetic labels — not real signup performance.**
 - ✅ Day 12 — Baseline models: chronological split (train ≤477 / valid ≤575 / test >575), DummyClassifier + Logistic Regression + isotonic calibration on valid; **test: lift 6.3×, PR-AUC 8.0× base, ECE 0.012 — all three brief targets met** (`docs/models/BASELINE_MODELS.md`, `reports/evaluation/baseline_report.md`)
 - ✅ Day 13 — LightGBM (early stop + isotonic on valid): **test PR-AUC 0.556 (8.3× base), lift 6.42×, ECE 0.003** (retrained after B-03) — beats LR on every metric; LR regularisation check shows demographic coefficients were noise (`docs/models/GBM_MODEL.md`, `reports/evaluation/gbm_report.md`)
@@ -62,8 +62,8 @@
 ### Phase C — Engineering & delivery
 - ✅ Day 15 — FastAPI scoring service: `/health`, `/models`, `/score/{target}` with calibrated probability + TreeSHAP reasons, provenance on every response (`src/bazaro/api/`, `docs/api/API.md`)
 - ✅ Day 16 — Docker + integration tests: 16 API tests; container smoke test gives identical scores to local scoring for 50 real Target A and 50 Target B rows (`scripts/smoke_test_api.py`)
-- ⬜ Day 17 — Streamlit dashboard (foundation)
-- ⬜ Day 18 — Campaign analytics dashboard pages
+- ✅ Day 17 — Streamlit dashboard in Docker beside the API: overview, Target A model quality, Target B (SYNTHETIC) page, live household scoring via the API (`src/bazaro/dashboard/`, `docs/dashboard/DASHBOARD.md`)
+- ✅ Day 18 — Campaign planner: budget slider with expected purchases against random targeting, variation between campaign waves, new versus habitual buyers
 - ⬜ Day 19 — Documentation completion (README, model card, API docs)
 - ⬜ Day 20 — Final integration + QA (full pipeline + all tests)
 - ⬜ Day 21 — Final prototype + 10–12 slide deck + demo script
@@ -90,6 +90,6 @@
 - Day 14: decile 1 captures 64% of positives (43% hit rate), reliability on the diagonal in all 10 bins; SHAP: category premium share/buyers + household premium history in the category carry ~55% of |SHAP|.
 
 ## Next step (when you say go)
-**Streamlit dashboard (Days 17–18)**, run in Docker beside the API: separate Target A (real) and
-Target B (SYNTHETIC) panels, decile and calibration views, rolling-origin results by wave, and
-per-household explanations from the API.
+**Documentation completion (Day 19)** — a README with the architecture, the one-command Docker
+run, the reproduction steps and the provenance rules; an architecture diagram in Excalidraw.
+Then final integration and QA (Day 20) and the 10–12 slide deck with a demo script (Day 21).
