@@ -3,7 +3,7 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-21 (documentation done, Day 19).
+> **Last updated:** 2026-11-21 (Days 20–21 done: QA and final deck).
 
 ## Overall status
 
@@ -11,8 +11,8 @@
 |---|---|---|
 | **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **100%** (DPDP note done; coupon-bridge defect B-03 fixed) |
 | **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **100%** (Target B on SYNTHETIC labels; X5 uplift is a stretch goal) |
-| **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **~75%** (API, Docker, dashboard, docs done; QA and deck left) |
-| **Overall toward final deliverable** | | **≈ 90%** |
+| **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **100%** |
+| **Overall toward final deliverable** | | **100%** of the 21-day plan (uplift remains an optional stretch goal) |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
@@ -30,7 +30,7 @@
 | Dockerfile | ✅ (+ docker-compose, non-root, health check, pinned deps) | `Dockerfile`, `docker-compose.yml` |
 | API | ✅ local, in Docker: `http://localhost:8000/docs` (no public URL; none is claimed) | `docs/api/API.md` |
 | Dashboard | ✅ local, in Docker: `http://localhost:8501` (no public URL; none is claimed) | `docs/dashboard/DASHBOARD.md` |
-| 10–12 slide deck | ⬜ | pending (Day 21; light theme, Excalidraw diagrams) |
+| 10–12 slide deck | ✅ 12 slides, light theme, Excalidraw diagrams + demo script | `docs/presentations/` |
 
 ## Task checklist (21-day plan)
 
@@ -65,8 +65,8 @@
 - ✅ Day 17 — Streamlit dashboard in Docker beside the API: overview, Target A model quality, Target B (SYNTHETIC) page, live household scoring via the API (`src/bazaro/dashboard/`, `docs/dashboard/DASHBOARD.md`)
 - ✅ Day 18 — Campaign planner: budget slider with expected purchases against random targeting, variation between campaign waves, new versus habitual buyers
 - ✅ Day 19 — Documentation: top-level README (results, one-command Docker run, reproduction steps, rules), architecture doc and Excalidraw diagram
-- ⬜ Day 20 — Final integration + QA (full pipeline + all tests)
-- ⬜ Day 21 — Final prototype + 10–12 slide deck + demo script
+- ✅ Day 20 — Final integration + QA: one-command clean rebuild from raw data (10 steps, 408 s) reproduced every committed result; containers healthy; smoke test passed; 126 tests passed, none skipped (`reports/qa/QA_REPORT.md`, `scripts/run_pipeline.py`)
+- ✅ Day 21 — 12-slide deck (light theme, two Excalidraw diagrams, live dashboard screenshot) and demo script with expected values and fallbacks (`docs/presentations/`)
 
 ## Blockers
 | ID | Blocker | Impact | Needs |
@@ -89,7 +89,7 @@
 
 - Day 14: decile 1 captures 64% of positives (43% hit rate), reliability on the diagonal in all 10 bins; SHAP: category premium share/buyers + household premium history in the category carry ~55% of |SHAP|.
 
-## Next step (when you say go)
-**Final integration and QA (Day 20)** — rebuild everything from raw data in a clean run, start the
-containers, run the smoke test and the full test suite, and fix anything found. Then the 10–12
-slide deck with a demo script (Day 21): light theme, minimal visuals, Excalidraw diagrams.
+## Status
+The 21-day plan is complete. Open, optional items: the X5 RetailHero uplift module (stretch goal),
+and swapping in real Bazaro Plus events for the synthetic Target B layer if they ever become available.
+Nothing has been pushed to GitHub.

@@ -14,7 +14,7 @@
     90,
     365
   ],
-  "build_seconds": 13.7,
+  "build_seconds": 15.8,
   "positive_base_rate": 0.07622,
   "no_history_rate": 0.0,
   "no_commodity_history_rate": 0.41298,
@@ -87,7 +87,7 @@
         "future_tx_rows_perturbed": 1968005,
         "invariant": true,
         "detail": "",
-        "seconds": 4.4
+        "seconds": 5.0
       },
       {
         "cutoff_day": 435,
@@ -95,7 +95,7 @@
         "future_tx_rows_perturbed": 1122076,
         "invariant": true,
         "detail": "",
-        "seconds": 14.4
+        "seconds": 16.7
       },
       {
         "cutoff_day": 659,
@@ -103,7 +103,7 @@
         "future_tx_rows_perturbed": 220825,
         "invariant": true,
         "detail": "",
-        "seconds": 38.5
+        "seconds": 41.1
       }
     ]
   },

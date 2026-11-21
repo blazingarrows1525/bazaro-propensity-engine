@@ -2,7 +2,7 @@
 
 > Real dunnhumby data, same chronological split and metric code as Day 12. Early stopping and isotonic calibration use the validation fold only; the test fold is untouched until final scoring. Design: `docs/models/GBM_MODEL.md`.
 
-LightGBM: best iteration 171 (early stopping on valid, PR-AUC), fit 3.2s, params `num_leaves=31, lr=0.03, min_child_samples=200, lambda_l2=10.0`.
+LightGBM: best iteration 171 (early stopping on valid, PR-AUC), fit 4.0s, params `num_leaves=31, lr=0.03, min_child_samples=200, lambda_l2=10.0`.
 
 ## Test-set comparison (out-of-time)
 

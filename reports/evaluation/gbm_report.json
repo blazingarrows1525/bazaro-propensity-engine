@@ -32,7 +32,7 @@
   },
   "models": {
     "lightgbm": {
-      "fit_seconds": 3.2,
+      "fit_seconds": 4.0,
       "best_iteration": 171,
       "early_stopping_on": "valid",
       "params": {

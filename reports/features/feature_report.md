@@ -2,7 +2,7 @@
 
 > Features built from **real** dunnhumby data strictly before each observation's cutoff day (`day < feature_cutoff_day`). Definitions: `docs/features/FEATURE_DICTIONARY.md`.
 
-- Observations: **408,404**  ·  Features: **62**  ·  Windows: [90, 365] days  ·  Build: 13.7s
+- Observations: **408,404**  ·  Features: **62**  ·  Windows: [90, 365] days  ·  Build: 15.8s
 - Positive base rate (from labels, not stored in matrix): 0.0762
 - Observations with no pre-cutoff purchase history: 0.00%  ·  no history in the target commodity: 41.30%
 - Features by family: `cust`=24, `cc`=17, `demo`=8, `camp`=7, `hist`=4, `comm`=2
@@ -13,9 +13,9 @@ _perturb every transaction/redemption/exposure row at or after the cutoff (scale
 
 | Cutoff day | Observations checked | Future tx rows perturbed | Invariant | Seconds |
 |--:|--:|--:|---|--:|
-| 224 | 12,616 | 1,968,005 | PASS | 4.4 |
-| 435 | 122,086 | 1,122,076 | PASS | 14.4 |
-| 659 | 408,404 | 220,825 | PASS | 38.5 |
+| 224 | 12,616 | 1,968,005 | PASS | 5.0 |
+| 435 | 122,086 | 1,122,076 | PASS | 16.7 |
+| 659 | 408,404 | 220,825 | PASS | 41.1 |
 
 **Result: ALL INVARIANT — no leakage detected**
 

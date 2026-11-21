@@ -71,7 +71,7 @@
       }
     },
     "logistic_regression": {
-      "fit_seconds": 7.1,
+      "fit_seconds": 7.9,
       "valid": {
         "n": 139359,
         "positives": 9859,

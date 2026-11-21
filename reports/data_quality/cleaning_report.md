@@ -3,7 +3,7 @@
 > Canonical database built from **real** dunnhumby data. Cleaning = standardisation + validation, not fabricated row edits.
 
 - Source: dunnhumby The Complete Journey (real data)
-- Build time: 96.2s
+- Build time: 103.3s
 - SQLite DB: `data\processed\bazaro.db`  ·  Parquet: `data\processed\canonical/`
 - Checks: **23** run, **0** failed  →  **ALL PASSED**
 

@@ -361,7 +361,7 @@
     "checks_failed": 0,
     "all_passed": true
   },
-  "build_seconds": 96.2,
+  "build_seconds": 103.3,
   "source": "dunnhumby The Complete Journey (real data)",
   "db_path": "data\\processed\\bazaro.db",
   "parquet_dir": "data\\processed\\canonical"

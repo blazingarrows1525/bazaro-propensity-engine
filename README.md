@@ -89,6 +89,12 @@ The dunnhumby data cannot be redistributed. Download it and place it as describe
 | 9. Target B data | `python -I scripts/build_target_b.py` | synthetic membership, labels, features, checks |
 | 10. Target B models | `python -I scripts/train_target_b.py` | calibrated model bundle |
 
+Or run all ten steps in order with one command, which stops at the first failure (about 7 minutes):
+
+```bash
+python -I scripts/run_pipeline.py
+```
+
 Then start the containers and check them:
 
 ```bash
@@ -132,6 +138,7 @@ checks, models, the API and every dashboard page.
 - Labels: [Target A spec](docs/features/TARGET_A_LABEL_SPEC.md), [Target B spec](docs/features/TARGET_B_LABEL_SPEC.md)
 - Serving: [API](docs/api/API.md), [dashboard](docs/dashboard/DASHBOARD.md)
 - Governance: [DPDP note](docs/governance/DPDP_GOVERNANCE_NOTE.md), [decision log](docs/project/DECISION_LOG.md), [progress](docs/project/PROJECT_PROGRESS.md)
+- Quality and presentation: [QA report](reports/qa/QA_REPORT.md), [final deck and demo script](docs/presentations/README.md)
 
 ## Limitations
 

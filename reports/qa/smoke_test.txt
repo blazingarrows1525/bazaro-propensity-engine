@@ -1,0 +1,5 @@
+health: 200 ok {'target_a': (True, 'real'), 'target_b': (True, 'SYNTHETIC')}
+target_a: 50 rows, provenance=real, max |API - local| = 0.00e+00, mean p = 0.047, top reason of row 0 = comm_n_buyers_365
+target_b: 50 rows, provenance=SYNTHETIC, max |API - local| = 0.00e+00, mean p = 0.094, top reason of row 0 = cust_n_baskets_90
+bad input -> 422, unknown target -> 404
+SMOKE TEST PASSED
