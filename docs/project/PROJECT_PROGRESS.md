@@ -3,7 +3,7 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-21 (dashboard done, Days 17–18).
+> **Last updated:** 2026-11-21 (documentation done, Day 19).
 
 ## Overall status
 
@@ -11,15 +11,15 @@
 |---|---|---|
 | **A — Data foundation** (Days 1–7) | Research, acquire, validate, schema | **100%** (DPDP note done; coupon-bridge defect B-03 fixed) |
 | **B — Analysis & modelling** (Days 8–14) | EDA, features, labels, models, evaluation | **100%** (Target B on SYNTHETIC labels; X5 uplift is a stretch goal) |
-| **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **~60%** (API, Docker, dashboard done) |
-| **Overall toward final deliverable** | | **≈ 85%** |
+| **C — Engineering & delivery** (Days 15–21) | API, Docker, dashboard, tests, docs, deck | **~75%** (API, Docker, dashboard, docs done; QA and deck left) |
+| **Overall toward final deliverable** | | **≈ 90%** |
 
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
 |---|---|---|
 | GitHub repo w/ regular commits | 🟡 (local git, 12 commits; not pushed to GitHub yet) | this repo |
 | Data dictionary | ✅ | `docs/data_dictionary/` |
-| Architecture diagram | ⬜ | (ER done; system arch pending) |
+| Architecture diagram | ✅ Excalidraw source + PNG | `docs/architecture/architecture.excalidraw`, `docs/architecture/ARCHITECTURE.md` |
 | ER diagram | ✅ (+ visual ER/schema artifact) | `docs/architecture/ER_DIAGRAM.md` |
 | Data-sourcing note | ✅ | `docs/data_sourcing/` |
 | Data-quality report | ✅ (23/23 integrity checks on canonical DB) | `reports/data_quality/cleaning_report.md` |
@@ -64,7 +64,7 @@
 - ✅ Day 16 — Docker + integration tests: 16 API tests; container smoke test gives identical scores to local scoring for 50 real Target A and 50 Target B rows (`scripts/smoke_test_api.py`)
 - ✅ Day 17 — Streamlit dashboard in Docker beside the API: overview, Target A model quality, Target B (SYNTHETIC) page, live household scoring via the API (`src/bazaro/dashboard/`, `docs/dashboard/DASHBOARD.md`)
 - ✅ Day 18 — Campaign planner: budget slider with expected purchases against random targeting, variation between campaign waves, new versus habitual buyers
-- ⬜ Day 19 — Documentation completion (README, model card, API docs)
+- ✅ Day 19 — Documentation: top-level README (results, one-command Docker run, reproduction steps, rules), architecture doc and Excalidraw diagram
 - ⬜ Day 20 — Final integration + QA (full pipeline + all tests)
 - ⬜ Day 21 — Final prototype + 10–12 slide deck + demo script
 
@@ -90,6 +90,6 @@
 - Day 14: decile 1 captures 64% of positives (43% hit rate), reliability on the diagonal in all 10 bins; SHAP: category premium share/buyers + household premium history in the category carry ~55% of |SHAP|.
 
 ## Next step (when you say go)
-**Documentation completion (Day 19)** — a README with the architecture, the one-command Docker
-run, the reproduction steps and the provenance rules; an architecture diagram in Excalidraw.
-Then final integration and QA (Day 20) and the 10–12 slide deck with a demo script (Day 21).
+**Final integration and QA (Day 20)** — rebuild everything from raw data in a clean run, start the
+containers, run the smoke test and the full test suite, and fix anything found. Then the 10–12
+slide deck with a demo script (Day 21): light theme, minimal visuals, Excalidraw diagrams.

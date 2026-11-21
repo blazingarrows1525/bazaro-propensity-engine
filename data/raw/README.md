@@ -9,7 +9,7 @@ tracked in `docs/data_sourcing/DATASET_MANIFEST.csv`.
 - **Acquired:** 2026-11-12. **zip sha256:** `5e0a3d72fe8562fe0ab995f70fb58b74359e8ec4bbccd1521e2b137da0558f9a`.
 - **Contents:** 8 CSVs + User Guide PDF. 2,500 households, 2.6M transaction lines, 582 stores, ~2 years (DAY 1–711).
 - **Premium flag CONFIRMED:** `product.BRAND` = National/Private (13,816 private-label). 44 dept / 308 commodity / 2,383 sub-commodity hierarchy.
-- **Role:** PRIMARY — supports Target A (premium trade-up after campaign exposure) + full canonical schema. **No membership → Target B needs mentor data.**
+- **Role:** PRIMARY — supports Target A (premium trade-up after campaign exposure) + full canonical schema. **No membership table: Target B uses a clearly labelled synthetic layer on these households (D-14).**
 - **Licence:** academic/classroom use (no explicit licence text on source page); **do not redistribute**; raw kept out of git.
 - Full study: `docs/data_sourcing/DATA_STUDY_DUNNHUMBY.md`.
 
