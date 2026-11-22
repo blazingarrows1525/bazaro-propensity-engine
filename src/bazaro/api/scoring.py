@@ -7,6 +7,9 @@ The calibrated probability is the isotonic map of that raw score.
 Provenance is attached to every model and travels with every response:
     target_a  real dunnhumby data
     target_b  SYNTHETIC labels (see docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md)
+
+Model versions are not declared here: they come from the artifact manifest
+(src/bazaro/models/manifest.py), checked against the bundle's SHA256 at load time.
 """
 from __future__ import annotations
 
@@ -18,21 +21,21 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from bazaro.models import manifest as mf
 from bazaro.models.gbm import to_lgbm_frame
 
 MODEL_SPECS = {
     "target_a": {
-        "file": "lightgbm_calibrated.joblib",
-        "version": "1.1",
-        "question": "P(household buys a private-label product in the target category within 30 days of coupon exposure)",
+        "file": mf.MODEL_VERSIONS["target_a"]["file"],
+        "question": ("P(household buys a private-label product in the target category within the 30 days "
+                     "[exposure day, exposure day + 30) after coupon exposure)"),
         "provenance": "real",
         "disclaimer": "Propensity, not uplift: a high score does not mean the coupon causes the purchase.",
         "model_card": "docs/model_card/MODEL_CARD_TARGET_A.md",
         "report": ("gbm_report.json", ("models", "lightgbm_calibrated", "test")),
     },
     "target_b": {
-        "file": "target_b_lightgbm_calibrated.joblib",
-        "version": "1.0",
+        "file": mf.MODEL_VERSIONS["target_b"]["file"],
         "question": "P(eligible non-member joins Bazaro Plus within 90 days of the scoring day)",
         "provenance": "SYNTHETIC",
         "disclaimer": ("Trained on SYNTHETIC membership labels built on real households. Scores show the "
@@ -57,6 +60,12 @@ class ScoringModel:
     categories: dict
     spec: dict
     metrics: dict = field(default_factory=dict)
+    version: str | None = None           # from the manifest, None when unverified
+    sha256: str | None = None
+
+    @property
+    def version_status(self) -> str:
+        return "verified" if self.version is not None else "unverified"
 
     @property
     def num_cols(self):
@@ -64,7 +73,9 @@ class ScoringModel:
 
     def metadata(self) -> dict:
         s = self.spec
-        return {"version": s["version"], "question": s["question"], "provenance": s["provenance"],
+        return {"version": self.version, "version_status": self.version_status,
+                "artifact_sha256_prefix": self.sha256[:12] if self.sha256 else None,
+                "question": s["question"], "provenance": s["provenance"],
                 "disclaimer": s["disclaimer"], "model_card": s["model_card"], "features": self.features,
                 "categorical_features": {c: self.categories.get(c, []) for c in self.cat_cols},
                 "test_metrics": self.metrics}
@@ -75,7 +86,7 @@ class ScoringModel:
         unknown = sorted({k for r in records for k in r} - known)
         if unknown:
             raise ScoringError(f"unknown feature(s): {', '.join(unknown)}")
-        missing = [[f for f in self.features if f not in r] for r in records]
+        missing = [[f for f in self.features if f not in r or r[f] is None] for r in records]
         X = pd.DataFrame([{f: r.get(f) for f in self.features} for r in records], columns=self.features)
         warnings = [[] for _ in records]
         for c in self.num_cols:
@@ -130,14 +141,23 @@ def _metrics(report_dir: Path | None, spec: dict) -> dict:
     return {k: d[k] for k in keep if k in d}
 
 
-def load_model(target: str, model_dir: Path, report_dir: Path | None = None) -> ScoringModel:
+def load_model(target: str, model_dir: Path, report_dir: Path | None = None,
+               manifest: dict | None = None) -> ScoringModel:
+    """Load one bundle. Raises FileNotFoundError, or manifest.ManifestMismatch when the bundle on
+    disk is not the one the manifest describes (the pickle is then never unpickled)."""
     spec = MODEL_SPECS[target]
+    path = Path(model_dir) / spec["file"]
+    if not path.exists():
+        raise FileNotFoundError(spec["file"])
+    entry = mf.verify(target, model_dir, manifest)   # before unpickling anything
     # joblib/pickle is only safe for trusted files. These bundles are produced locally by
     # scripts/train_gbm.py and scripts/train_target_b.py and mounted read-only; never load
     # a bundle from an untrusted source.
-    b = joblib.load(Path(model_dir) / spec["file"])
+    b = joblib.load(path)
     model = b["model"]
     return ScoringModel(target=target, model=model, calibrator=b["calibrator"],
                         features=list(model.feature_name_), cat_cols=list(b["cat_cols"]),
                         categories={k: list(v) for k, v in b["categories"].items()}, spec=spec,
-                        metrics=_metrics(report_dir, spec))
+                        metrics=_metrics(report_dir, spec),
+                        version=entry["model_version"] if entry else None,
+                        sha256=entry["sha256"] if entry else None)

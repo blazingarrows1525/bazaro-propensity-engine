@@ -77,6 +77,9 @@ def main():
     fig.tight_layout(); fig.savefig(FIG / "01_lift_and_capture.png", dpi=130); plt.close(fig)
 
     prec, recall, _ = precision_recall_curve(yte, p)
+    # 101-point interpolated curve for the frontend: precision(r) = max precision at recall >= r
+    grid = np.round(np.linspace(0, 1, 101), 2)
+    pr_points = [{"recall": float(g), "precision": round(float(prec[recall >= g].max()), 5)} for g in grid]
     fig, ax = plt.subplots(1, 2, figsize=(11, 4))
     ax[0].plot(recall, prec, color="#2a6f97"); ax[0].axhline(metrics["base_rate"], color="grey", ls="--", lw=1, label=f"base rate {metrics['base_rate']:.3f}")
     ax[0].set_xlabel("recall"); ax[0].set_ylabel("precision"); ax[0].set_title(f"Precision–recall (PR-AUC {metrics['pr_auc']:.3f})"); ax[0].legend()
@@ -133,6 +136,7 @@ def main():
     rep = {"source": "dunnhumby The Complete Journey (real data) — calibrated LightGBM, test fold",
            "test_metrics": metrics, "decile_table": dec.round(5).to_dict(orient="records"),
            "reliability_table": rel.round(5).to_dict(orient="records"),
+           "pr_curve": {"kind": "interpolated precision at 101 recall levels, test fold", "points": pr_points},
            "shap": {"sample_rows": int(len(idx)), "seed": SEED,
                     "global_mean_abs_share": [{"feature": k, "share": round(float(v), 4)} for k, v in share.head(25).items()],
                     "local_examples": locals_},

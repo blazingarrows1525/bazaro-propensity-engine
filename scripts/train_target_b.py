@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from bazaro.models.gbm import DEFAULT_PARAMS, fit_lgbm, to_lgbm_frame  # noqa: E402  (lightgbm first)
+from bazaro.models.manifest import write_manifest  # noqa: E402
 
 import joblib  # noqa: E402
 import numpy as np  # noqa: E402
@@ -102,6 +103,7 @@ def main():
     joblib.dump({"model": gbm, "calibrator": iso, "categories": cats, "cat_cols": cat_cols,
                  "num_cols": num_cols, "target": "B (SYNTHETIC)", "split": TARGET_B_SPLIT},
                 MODEL_DIR / "target_b_lightgbm_calibrated.joblib")
+    write_manifest(MODEL_DIR, ["target_b"])  # version + SHA256 of the served bundle
 
     groups = te["customer_id"].to_numpy()
     first = (te.sort_values("cutoff_day").drop_duplicates("customer_id").index)

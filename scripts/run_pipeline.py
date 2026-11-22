@@ -11,6 +11,7 @@ Steps (each is an existing script, run with `python -I` from the repository root
      8  premium sensitivity         scripts/premium_tier_sensitivity.py
      9  Target B data (SYNTHETIC)   scripts/build_target_b.py
     10  Target B models             scripts/train_target_b.py
+    11  frontend data export        scripts/export_web_data.py  (allowlisted aggregates for apps/web)
 
 Writes reports/qa/pipeline_run.json (step, seconds, exit code). Logs go to reports/qa/logs/
 (gitignored). Run:  python -I scripts/run_pipeline.py [--from N]
@@ -39,12 +40,13 @@ STEPS = [
     ("premium sensitivity", ["scripts/premium_tier_sensitivity.py"]),
     ("Target B data (SYNTHETIC)", ["scripts/build_target_b.py"]),
     ("Target B models", ["scripts/train_target_b.py"]),
+    ("frontend data export", ["scripts/export_web_data.py"]),
 ]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--from", dest="start", type=int, default=1, help="first step to run (1-10)")
+    ap.add_argument("--from", dest="start", type=int, default=1, help="first step to run (1-11)")
     start = ap.parse_args().start
     (QA / "logs").mkdir(parents=True, exist_ok=True)
     if not RAW_CSV.exists():

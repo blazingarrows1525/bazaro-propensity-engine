@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-11-22T22:56:12Z",
+    "source_reports": [
+      "reports/data_quality/cleaning_report.json",
+      "reports/features/feature_report.json",
+      "reports/features/leakage_audit.json"
+    ],
+    "data_source": "dunnhumby The Complete Journey (real data)",
+    "provenance": "REAL",
+    "model_version": null,
+    "model_version_status": "not_applicable",
+    "evaluation_period": "full dataset: relative days 1-711",
+    "definition_version": null
+  },
+  "dataset": {
+    "name": "dunnhumby The Complete Journey",
+    "geography": "United States (grocery retailer)",
+    "currency": "USD",
+    "days": "relative day indices 1-711 (no calendar dates)",
+    "licence_note": "Academic and classroom use; raw data is not redistributed."
+  },
+  "summary": {
+    "total_canonical_tables": 12,
+    "checks_run": 23,
+    "checks_failed": 0,
+    "all_passed": true
+  },
+  "tables": [
+    {
+      "table": "dim_product",
+      "rows": 92353,
+      "columns": 8,
+      "primary_key": "product_id",
+      "duplicate_keys": 0,
+      "null_cells": 0
+    },
+    {
+      "table": "dim_customer",
+      "rows": 2500,
+      "columns": 9,
+      "primary_key": "customer_id",
+      "duplicate_keys": 0,
+      "null_cells": 11893
+    },
+    {
+      "table": "dim_store",
+      "rows": 582,
+      "columns": 1,
+      "primary_key": "store_id",
+      "duplicate_keys": 0,
+      "null_cells": 0
+    },
+    {
+      "table": "dim_calendar",
+      "rows": 711,
+      "columns": 3,
+      "primary_key": "day",
+      "duplicate_keys": 0,
+      "null_cells": 0
+    },
+    {
+      "table": "dim_campaign",
+      "rows": 30,
+      "columns": 5,
+      "primary_key": "campaign_id",
+      "duplicate_keys": 0,
+      "null_cells": 0
+    },
+    {
+      "table": "dim_coupon",
+      "rows": 1135,
+      "columns": 2,
+      "primary_key": "coupon_upc",
+      "duplicate_keys": 0,
+      "null_cells": 0
+    },
+    {
+      "table": "fact_transaction_line",
+      "rows": 2595732,
+      "columns": 14,
+      "primary_key": "txn_line_id",
+      "duplicate_keys": 0,
+      "null_cells": 14466
+    },
+    {
+      "table": "fact_campaign_exposure",
+      "rows": 7208,
+      "columns": 3,
+      "primary_key": null,
+      "duplicate_keys": null,
+      "null_cells": 0
+    },
+    {
+      "table": "bridge_coupon_product",
+      "rows": 119384,
+      "columns": 3,
+      "primary_key": "coupon_upc + product_id + campaign_id",
+      "duplicate_keys": 0,
+      "null_cells": 0
+    },
+    {
+      "table": "fact_coupon_redemption",
+      "rows": 2318,
+      "columns": 4,
+      "primary_key": null,
+      "duplicate_keys": null,
+      "null_cells": 0
+    },
+    {
+      "table": "fact_membership",
+      "rows": 0,
+      "columns": 5,
+      "primary_key": null,
+      "duplicate_keys": null,
+      "null_cells": 0
+    },
+    {
+      "table": "fact_promotion",
+      "rows": 36786524,
+      "columns": 5,
+      "primary_key": null,
+      "duplicate_keys": null,
+      "null_cells": 0
+    }
+  ],
+  "checks": [
+    {
+      "check": "dim_product.product_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_customer.customer_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_store.store_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_calendar.day unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_campaign.campaign_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_coupon.coupon_upc unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fact_transaction_line.txn_line_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge_coupon_product.(coupon_upc, product_id, campaign_id) unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction_line.product_id -> dim_product",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction_line.customer_id -> dim_customer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction_line.store_id -> dim_store",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "campaign_exposure.customer_id -> dim_customer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "campaign_exposure.campaign_id -> dim_campaign",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge.product_id -> dim_product",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge.campaign_id -> dim_campaign",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge.coupon_upc -> dim_coupon",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "redemption.coupon_upc -> dim_coupon",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "promotion.product_id -> dim_product",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "promotion.store_id -> dim_store",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction.quantity >= 0",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction.sales_value >= 0",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction.day in 1..711",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction.week_no in 1..102",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "observations": [
+    {
+      "observation": "positive retail_disc rows",
+      "count": 36,
+      "pct": 0.0014,
+      "note": "loyalty-discount reversals/adjustments; discounts are normally <= 0. Tiny fraction — kept verbatim, not altered."
+    },
+    {
+      "observation": "zero-quantity rows (loyalty_price null)",
+      "count": 14466,
+      "pct": 0.5573,
+      "note": "per-unit loyalty_price is undefined when quantity=0; left null by design."
+    }
+  ],
+  "feature_missingness": {
+    "no_history_rate": 0.0,
+    "no_commodity_history_rate": 0.413,
+    "by_family": [
+      {
+        "family": "cust",
+        "features": 24,
+        "mean_null_rate": 0.0006,
+        "max_null_rate": 0.0046
+      },
+      {
+        "family": "cc",
+        "features": 17,
+        "mean_null_rate": 0.1546,
+        "max_null_rate": 0.6901
+      },
+      {
+        "family": "comm",
+        "features": 2,
+        "mean_null_rate": 0.0,
+        "max_null_rate": 0.0
+      },
+      {
+        "family": "hist",
+        "features": 4,
+        "mean_null_rate": 0.2566,
+        "max_null_rate": 0.8233
+      },
+      {
+        "family": "campaign",
+        "features": 1,
+        "mean_null_rate": 0.0,
+        "max_null_rate": 0.0
+      },
+      {
+        "family": "camp",
+        "features": 6,
+        "mean_null_rate": 0.0,
+        "max_null_rate": 0.0
+      },
+      {
+        "family": "demo",
+        "features": 8,
+        "mean_null_rate": 0.3864,
+        "max_null_rate": 0.4416
+      }
+    ],
+    "highest": [
+      {
+        "feature": "hist_redemption_recency_days",
+        "null_rate": 0.8233
+      },
+      {
+        "feature": "cc_premium_recency_days",
+        "null_rate": 0.6901
+      },
+      {
+        "feature": "cc_premium_spend_share_90",
+        "null_rate": 0.6671
+      },
+      {
+        "feature": "cc_premium_spend_share_365",
+        "null_rate": 0.4442
+      },
+      {
+        "feature": "demo_classification_1",
+        "null_rate": 0.4416
+      },
+      {
+        "feature": "demo_classification_2",
+        "null_rate": 0.4416
+      },
+      {
+        "feature": "demo_classification_3",
+        "null_rate": 0.4416
+      },
+      {
+        "feature": "demo_classification_4",
+        "null_rate": 0.4416
+      },
+      {
+        "feature": "demo_classification_5",
+        "null_rate": 0.4416
+      },
+      {
+        "feature": "demo_homeowner",
+        "null_rate": 0.4416
+      }
+    ]
+  },
+  "leakage_audit": {
+    "method": "perturb every transaction/redemption/exposure row at or after the cutoff (scale, re-key, reassign product, duplicate onto cutoff day) and rebuild; features for observations with cutoff <= that day must be identical",
+    "cutoffs": [
+      224,
+      435,
+      659
+    ],
+    "all_invariant": true
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-11-22T22:56:12Z",
+    "source_reports": [
+      "reports/evaluation/model_evaluation.json",
+      "reports/evaluation/target_b_report.json"
+    ],
+    "data_source": "dunnhumby The Complete Journey (US grocer)",
+    "provenance": "REAL",
+    "model_version": "2.0",
+    "model_version_status": "manifest",
+    "evaluation_period": "Target A test fold, 20,000-row random sample (seed 42)",
+    "definition_version": null
+  },
+  "semantics": "TreeSHAP contributions are in the raw (uncalibrated) model's log-odds. A positive value raises the raw score and a negative value lowers it. They are not percentage-point changes to the calibrated probability, and they explain the model, not customer behaviour.",
+  "global_target_a": [
+    {
+      "feature": "cc_premium_lines_ever",
+      "share": 0.1685
+    },
+    {
+      "feature": "cc_premium_recency_days",
+      "share": 0.1533
+    },
+    {
+      "feature": "comm_premium_spend_share_365",
+      "share": 0.1411
+    },
+    {
+      "feature": "comm_n_buyers_365",
+      "share": 0.1132
+    },
+    {
+      "feature": "cc_premium_line_share_ever",
+      "share": 0.0519
+    },
+    {
+      "feature": "cc_recency_days",
+      "share": 0.0507
+    },
+    {
+      "feature": "cc_premium_spend_share_365",
+      "share": 0.0353
+    },
+    {
+      "feature": "cust_premium_lines_90",
+      "share": 0.0308
+    },
+    {
+      "feature": "cc_spend_365",
+      "share": 0.0222
+    },
+    {
+      "feature": "cc_premium_spend_365",
+      "share": 0.0222
+    },
+    {
+      "feature": "cust_tenure_days",
+      "share": 0.0195
+    },
+    {
+      "feature": "cc_n_baskets_365",
+      "share": 0.0169
+    },
+    {
+      "feature": "camp_premium_product_share_in_commodity",
+      "share": 0.0152
+    },
+    {
+      "feature": "cc_n_baskets_90",
+      "share": 0.0118
+    },
+    {
+      "feature": "cc_premium_spend_90",
+      "share": 0.0115
+    },
+    {
+      "feature": "cust_premium_line_share_365",
+      "share": 0.0105
+    },
+    {
+      "feature": "cust_premium_line_share_90",
+      "share": 0.0082
+    },
+    {
+      "feature": "demo_classification_3",
+      "share": 0.0078
+    },
+    {
+      "feature": "cc_premium_spend_share_90",
+      "share": 0.0076
+    },
+    {
+      "feature": "cust_retail_disc_share_365",
+      "share": 0.0075
+    },
+    {
+      "feature": "cc_share_of_wallet_365",
+      "share": 0.0058
+    },
+    {
+      "feature": "cust_n_lines_90",
+      "share": 0.0057
+    },
+    {
+      "feature": "cust_avg_basket_value_90",
+      "share": 0.0056
+    },
+    {
+      "feature": "cust_recency_days",
+      "share": 0.0053
+    },
+    {
+      "feature": "cc_spend_90",
+      "share": 0.0053
+    }
+  ],
+  "beeswarm_figure": "figures/shap_beeswarm_target_a.png",
+  "target_b_gain_share": {
+    "provenance": "SYNTHETIC",
+    "rows": [
+      {
+        "feature": "cust_n_baskets_90",
+        "share": 0.2411
+      },
+      {
+        "feature": "cust_coupon_line_share_365",
+        "share": 0.1733
+      },
+      {
+        "feature": "cust_coupon_disc_share_365",
+        "share": 0.0985
+      },
+      {
+        "feature": "cust_tenure_days",
+        "share": 0.0911
+      },
+      {
+        "feature": "cust_premium_spend_90",
+        "share": 0.0449
+      },
+      {
+        "feature": "cust_n_lines_90",
+        "share": 0.0434
+      },
+      {
+        "feature": "cust_premium_lines_90",
+        "share": 0.0425
+      },
+      {
+        "feature": "cust_retail_disc_share_365",
+        "share": 0.0414
+      },
+      {
+        "feature": "cust_recency_days",
+        "share": 0.0391
+      },
+      {
+        "feature": "cust_premium_spend_share_365",
+        "share": 0.0345
+      },
+      {
+        "feature": "cust_avg_basket_value_365",
+        "share": 0.0209
+      },
+      {
+        "feature": "cust_spend_90",
+        "share": 0.0194
+      },
+      {
+        "feature": "cust_premium_line_share_365",
+        "share": 0.0167
+      },
+      {
+        "feature": "cust_premium_lines_365",
+        "share": 0.0116
+      },
+      {
+        "feature": "demo_classification_3",
+        "share": 0.0114
+      }
+    ]
+  },
+  "illustrative_example": {
+    "available": true,
+    "input": "Demo feature vector — aggregate medians, not a real household",
+    "model_version": "2.0",
+    "probability": 0.04516,
+    "raw_log_odds": -2.8624,
+    "base_log_odds": -3.2665,
+    "reasons": [
+      {
+        "feature": "cc_premium_recency_days",
+        "input_value": 100.0,
+        "contribution_log_odds": 0.4854,
+        "direction": "raises"
+      },
+      {
+        "feature": "cc_premium_lines_ever",
+        "input_value": 0.0,
+        "contribution_log_odds": -0.2786,
+        "direction": "lowers"
+      },
+      {
+        "feature": "cc_premium_line_share_ever",
+        "input_value": 0.087,
+        "contribution_log_odds": 0.1516,
+        "direction": "raises"
+      },
+      {
+        "feature": "cc_premium_spend_share_365",
+        "input_value": 0.0377,
+        "contribution_log_odds": 0.1262,
+        "direction": "raises"
+      },
+      {
+        "feature": "cc_recency_days",
+        "input_value": 70.0,
+        "contribution_log_odds": 0.0904,
+        "direction": "raises"
+      },
+      {
+        "feature": "cc_n_baskets_365",
+        "input_value": 1.0,
+        "contribution_log_odds": -0.0776,
+        "direction": "lowers"
+      },
+      {
+        "feature": "cust_tenure_days",
+        "input_value": 447.0,
+        "contribution_log_odds": -0.0458,
+        "direction": "lowers"
+      },
+      {
+        "feature": "cc_premium_spend_365",
+        "input_value": 0.0,
+        "contribution_log_odds": -0.042,
+        "direction": "lowers"
+      }
+    ],
+    "n_missing_features": 8
+  }
+}

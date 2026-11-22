@@ -1,0 +1,13 @@
+Frontend test summary (Docker, 2026-11-23)
+
+docker compose --profile tools run --rm web-tests   -> ESLint clean; TypeScript strict clean; Vitest 10 files, 105 passed
+docker compose --profile tools run --rm web-e2e     -> Playwright 57 passed, 0 failed (1.5 min, Chromium 1.65.1)
+docker compose build web-public                     -> next build + scan-public-build: OK, 788 data-derived and private markers checked, none found
+
+e2e coverage: 10 routes render (no NaN/undefined values, no console errors), 404 page, landing CTAs and evidence numbers,
+sidebar navigation and aria-current, skip link, Target B SYNTHETIC banner above the first metric, data lineage, chart data tables,
+campaign planner slider/number/reset, live Target A and Target B scoring (SYNTHETIC inside the result), invalid input,
+BFF allowlist / 64 KB cap / record cap / no-store, security headers, API origin absent from page and bundles,
+public build (results withheld, scoring disabled): every route renders with the withheld notice, no /api/ request, no headline value on any route, SYNTHETIC label kept, scoring disabled with BFF 503 not_configured, axe WCAG 2.2 A/AA (no serious or critical) on 10 routes,
+no horizontal overflow on 10 routes at 1440/1280/1024/768/430/390/375/320 px, mobile drawer focus trap and return,
+reduced motion and small screens keep the 3D fallback, WebGL disabled keeps the fallback, no 3D chunk on workspace pages.

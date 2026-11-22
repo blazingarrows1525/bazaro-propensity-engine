@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-11-22T22:56:12Z",
+    "source_reports": [
+      "reports/uplift/uplift_report.json"
+    ],
+    "data_source": "X5 RetailHero randomised SMS campaign (a different retailer; never joined to dunnhumby)",
+    "provenance": "EXTERNAL STUDY",
+    "model_version": null,
+    "model_version_status": "not_applicable",
+    "evaluation_period": "held-out test split of 40,008 clients",
+    "definition_version": null
+  },
+  "statement": "A separate retailer and a separate randomised experiment. It is not Bazaro campaign evidence and is not joined to the dunnhumby data.",
+  "average_treatment_effect": 0.03324,
+  "rates": {
+    "treated": 0.63653,
+    "control": 0.60329
+  },
+  "split": {
+    "train": 120023,
+    "valid": 40008,
+    "test": 40008
+  },
+  "best_model": "class transformation",
+  "methods": [
+    {
+      "method": "random",
+      "uplift_at_30": 0.0373,
+      "uplift_at_30_95ci": [
+        0.0204,
+        0.0569
+      ],
+      "qini_auc": 0.0002,
+      "qini_auc_95ci": [
+        -0.001,
+        0.0015
+      ]
+    },
+    {
+      "method": "propensity only",
+      "uplift_at_30": 0.0189,
+      "uplift_at_30_95ci": [
+        0.0089,
+        0.031
+      ],
+      "qini_auc": -0.00061,
+      "qini_auc_95ci": [
+        -0.0018,
+        0.0007
+      ]
+    },
+    {
+      "method": "two-model",
+      "uplift_at_30": 0.0647,
+      "uplift_at_30_95ci": [
+        0.0445,
+        0.0819
+      ],
+      "qini_auc": 0.0037,
+      "qini_auc_95ci": [
+        0.0022,
+        0.0051
+      ]
+    },
+    {
+      "method": "class transformation",
+      "uplift_at_30": 0.0806,
+      "uplift_at_30_95ci": [
+        0.0633,
+        0.0985
+      ],
+      "qini_auc": 0.00533,
+      "qini_auc_95ci": [
+        0.0041,
+        0.0066
+      ]
+    }
+  ],
+  "scenario_per_10000": {
+    "sms_everyone": 332.4,
+    "sms_top_30pct_by_class transformation": 241.8,
+    "sms_top_30pct_by_propensity": 56.6
+  }
+}

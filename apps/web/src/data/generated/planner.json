@@ -1,0 +1,1014 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-11-22T22:56:12Z",
+    "source_reports": [
+      "reports/evaluation/model_evaluation.json",
+      "reports/evaluation/rolling_origin_target_a.json",
+      "reports/evaluation/gbm_report.json"
+    ],
+    "data_source": "dunnhumby The Complete Journey (US grocer, relative days, USD)",
+    "provenance": "REAL",
+    "model_version": "2.0",
+    "model_version_status": "manifest",
+    "evaluation_period": "Target A test fold (exposure days 587-659); deciles of the calibrated LightGBM score",
+    "definition_version": null
+  },
+  "method": "Offers are ranked by the calibrated LightGBM score on the test fold. Targeting the top share takes whole deciles; inside a partly taken decile, offers are assumed to convert at that decile's observed rate. Random targeting of the same number of offers converts at the overall base rate.",
+  "caveat": "Historical propensity scenario — not a causal estimate of coupon impact. Some customers would have purchased without a coupon.",
+  "totals": {
+    "offers": 146326,
+    "purchases": 9604,
+    "base_rate": 0.06563
+  },
+  "curve": [
+    {
+      "share_pct": 1,
+      "offers": 1463,
+      "expected_purchases": 617.9,
+      "share_of_purchases": 0.06434,
+      "hit_rate": 0.42226,
+      "random_purchases": 96.0,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 2,
+      "offers": 2927,
+      "expected_purchases": 1235.8,
+      "share_of_purchases": 0.12867,
+      "hit_rate": 0.42226,
+      "random_purchases": 192.1,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 3,
+      "offers": 4390,
+      "expected_purchases": 1853.6,
+      "share_of_purchases": 0.19301,
+      "hit_rate": 0.42226,
+      "random_purchases": 288.1,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 4,
+      "offers": 5853,
+      "expected_purchases": 2471.5,
+      "share_of_purchases": 0.25734,
+      "hit_rate": 0.42226,
+      "random_purchases": 384.2,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 5,
+      "offers": 7316,
+      "expected_purchases": 3089.4,
+      "share_of_purchases": 0.32168,
+      "hit_rate": 0.42226,
+      "random_purchases": 480.2,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 6,
+      "offers": 8780,
+      "expected_purchases": 3707.3,
+      "share_of_purchases": 0.38602,
+      "hit_rate": 0.42226,
+      "random_purchases": 576.2,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 7,
+      "offers": 10243,
+      "expected_purchases": 4325.2,
+      "share_of_purchases": 0.45035,
+      "hit_rate": 0.42226,
+      "random_purchases": 672.3,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 8,
+      "offers": 11706,
+      "expected_purchases": 4943.1,
+      "share_of_purchases": 0.51469,
+      "hit_rate": 0.42226,
+      "random_purchases": 768.3,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 9,
+      "offers": 13169,
+      "expected_purchases": 5560.9,
+      "share_of_purchases": 0.57902,
+      "hit_rate": 0.42226,
+      "random_purchases": 864.4,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 10,
+      "offers": 14633,
+      "expected_purchases": 6178.8,
+      "share_of_purchases": 0.64336,
+      "hit_rate": 0.42226,
+      "random_purchases": 960.4,
+      "lift_vs_random": 6.4336
+    },
+    {
+      "share_pct": 11,
+      "offers": 16096,
+      "expected_purchases": 6345.3,
+      "share_of_purchases": 0.6607,
+      "hit_rate": 0.39422,
+      "random_purchases": 1056.4,
+      "lift_vs_random": 6.0064
+    },
+    {
+      "share_pct": 12,
+      "offers": 17559,
+      "expected_purchases": 6511.7,
+      "share_of_purchases": 0.67802,
+      "hit_rate": 0.37085,
+      "random_purchases": 1152.5,
+      "lift_vs_random": 5.6502
+    },
+    {
+      "share_pct": 13,
+      "offers": 19022,
+      "expected_purchases": 6678.1,
+      "share_of_purchases": 0.69535,
+      "hit_rate": 0.35107,
+      "random_purchases": 1248.5,
+      "lift_vs_random": 5.3488
+    },
+    {
+      "share_pct": 14,
+      "offers": 20486,
+      "expected_purchases": 6844.5,
+      "share_of_purchases": 0.71268,
+      "hit_rate": 0.33411,
+      "random_purchases": 1344.6,
+      "lift_vs_random": 5.0905
+    },
+    {
+      "share_pct": 15,
+      "offers": 21949,
+      "expected_purchases": 7010.9,
+      "share_of_purchases": 0.73,
+      "hit_rate": 0.31942,
+      "random_purchases": 1440.6,
+      "lift_vs_random": 4.8667
+    },
+    {
+      "share_pct": 16,
+      "offers": 23412,
+      "expected_purchases": 7177.3,
+      "share_of_purchases": 0.74733,
+      "hit_rate": 0.30656,
+      "random_purchases": 1536.6,
+      "lift_vs_random": 4.6708
+    },
+    {
+      "share_pct": 17,
+      "offers": 24875,
+      "expected_purchases": 7343.7,
+      "share_of_purchases": 0.76465,
+      "hit_rate": 0.29522,
+      "random_purchases": 1632.7,
+      "lift_vs_random": 4.498
+    },
+    {
+      "share_pct": 18,
+      "offers": 26339,
+      "expected_purchases": 7510.1,
+      "share_of_purchases": 0.78198,
+      "hit_rate": 0.28514,
+      "random_purchases": 1728.7,
+      "lift_vs_random": 4.3443
+    },
+    {
+      "share_pct": 19,
+      "offers": 27802,
+      "expected_purchases": 7676.5,
+      "share_of_purchases": 0.7993,
+      "hit_rate": 0.27611,
+      "random_purchases": 1824.8,
+      "lift_vs_random": 4.2069
+    },
+    {
+      "share_pct": 20,
+      "offers": 29265,
+      "expected_purchases": 7842.9,
+      "share_of_purchases": 0.81663,
+      "hit_rate": 0.26799,
+      "random_purchases": 1920.8,
+      "lift_vs_random": 4.0831
+    },
+    {
+      "share_pct": 21,
+      "offers": 30728,
+      "expected_purchases": 7922.6,
+      "share_of_purchases": 0.82492,
+      "hit_rate": 0.25782,
+      "random_purchases": 2016.8,
+      "lift_vs_random": 3.9282
+    },
+    {
+      "share_pct": 22,
+      "offers": 32192,
+      "expected_purchases": 8002.2,
+      "share_of_purchases": 0.83321,
+      "hit_rate": 0.24858,
+      "random_purchases": 2112.9,
+      "lift_vs_random": 3.7873
+    },
+    {
+      "share_pct": 23,
+      "offers": 33655,
+      "expected_purchases": 8081.7,
+      "share_of_purchases": 0.8415,
+      "hit_rate": 0.24014,
+      "random_purchases": 2208.9,
+      "lift_vs_random": 3.6587
+    },
+    {
+      "share_pct": 24,
+      "offers": 35118,
+      "expected_purchases": 8161.3,
+      "share_of_purchases": 0.84979,
+      "hit_rate": 0.2324,
+      "random_purchases": 2305.0,
+      "lift_vs_random": 3.5408
+    },
+    {
+      "share_pct": 25,
+      "offers": 36582,
+      "expected_purchases": 8240.9,
+      "share_of_purchases": 0.85807,
+      "hit_rate": 0.22528,
+      "random_purchases": 2401.0,
+      "lift_vs_random": 3.4323
+    },
+    {
+      "share_pct": 26,
+      "offers": 38045,
+      "expected_purchases": 8320.5,
+      "share_of_purchases": 0.86636,
+      "hit_rate": 0.2187,
+      "random_purchases": 2497.0,
+      "lift_vs_random": 3.3322
+    },
+    {
+      "share_pct": 27,
+      "offers": 39508,
+      "expected_purchases": 8400.1,
+      "share_of_purchases": 0.87465,
+      "hit_rate": 0.21262,
+      "random_purchases": 2593.1,
+      "lift_vs_random": 3.2394
+    },
+    {
+      "share_pct": 28,
+      "offers": 40971,
+      "expected_purchases": 8479.7,
+      "share_of_purchases": 0.88294,
+      "hit_rate": 0.20697,
+      "random_purchases": 2689.1,
+      "lift_vs_random": 3.1534
+    },
+    {
+      "share_pct": 29,
+      "offers": 42435,
+      "expected_purchases": 8559.3,
+      "share_of_purchases": 0.89123,
+      "hit_rate": 0.20171,
+      "random_purchases": 2785.2,
+      "lift_vs_random": 3.0732
+    },
+    {
+      "share_pct": 30,
+      "offers": 43898,
+      "expected_purchases": 8638.9,
+      "share_of_purchases": 0.89951,
+      "hit_rate": 0.1968,
+      "random_purchases": 2881.2,
+      "lift_vs_random": 2.9984
+    },
+    {
+      "share_pct": 31,
+      "offers": 45361,
+      "expected_purchases": 8679.6,
+      "share_of_purchases": 0.90374,
+      "hit_rate": 0.19134,
+      "random_purchases": 2977.2,
+      "lift_vs_random": 2.9153
+    },
+    {
+      "share_pct": 32,
+      "offers": 46824,
+      "expected_purchases": 8720.2,
+      "share_of_purchases": 0.90797,
+      "hit_rate": 0.18623,
+      "random_purchases": 3073.3,
+      "lift_vs_random": 2.8374
+    },
+    {
+      "share_pct": 33,
+      "offers": 48288,
+      "expected_purchases": 8760.8,
+      "share_of_purchases": 0.9122,
+      "hit_rate": 0.18143,
+      "random_purchases": 3169.3,
+      "lift_vs_random": 2.7642
+    },
+    {
+      "share_pct": 34,
+      "offers": 49751,
+      "expected_purchases": 8801.4,
+      "share_of_purchases": 0.91643,
+      "hit_rate": 0.17691,
+      "random_purchases": 3265.4,
+      "lift_vs_random": 2.6954
+    },
+    {
+      "share_pct": 35,
+      "offers": 51214,
+      "expected_purchases": 8842.0,
+      "share_of_purchases": 0.92065,
+      "hit_rate": 0.17265,
+      "random_purchases": 3361.4,
+      "lift_vs_random": 2.6304
+    },
+    {
+      "share_pct": 36,
+      "offers": 52677,
+      "expected_purchases": 8882.6,
+      "share_of_purchases": 0.92488,
+      "hit_rate": 0.16862,
+      "random_purchases": 3457.4,
+      "lift_vs_random": 2.5691
+    },
+    {
+      "share_pct": 37,
+      "offers": 54141,
+      "expected_purchases": 8923.2,
+      "share_of_purchases": 0.92911,
+      "hit_rate": 0.16481,
+      "random_purchases": 3553.5,
+      "lift_vs_random": 2.5111
+    },
+    {
+      "share_pct": 38,
+      "offers": 55604,
+      "expected_purchases": 8963.8,
+      "share_of_purchases": 0.93334,
+      "hit_rate": 0.16121,
+      "random_purchases": 3649.5,
+      "lift_vs_random": 2.4561
+    },
+    {
+      "share_pct": 39,
+      "offers": 57067,
+      "expected_purchases": 9004.4,
+      "share_of_purchases": 0.93756,
+      "hit_rate": 0.15779,
+      "random_purchases": 3745.6,
+      "lift_vs_random": 2.404
+    },
+    {
+      "share_pct": 40,
+      "offers": 58530,
+      "expected_purchases": 9045.0,
+      "share_of_purchases": 0.94179,
+      "hit_rate": 0.15453,
+      "random_purchases": 3841.6,
+      "lift_vs_random": 2.3545
+    },
+    {
+      "share_pct": 41,
+      "offers": 59994,
+      "expected_purchases": 9071.0,
+      "share_of_purchases": 0.9445,
+      "hit_rate": 0.1512,
+      "random_purchases": 3937.6,
+      "lift_vs_random": 2.3037
+    },
+    {
+      "share_pct": 42,
+      "offers": 61457,
+      "expected_purchases": 9097.0,
+      "share_of_purchases": 0.94721,
+      "hit_rate": 0.14802,
+      "random_purchases": 4033.7,
+      "lift_vs_random": 2.2553
+    },
+    {
+      "share_pct": 43,
+      "offers": 62920,
+      "expected_purchases": 9123.0,
+      "share_of_purchases": 0.94991,
+      "hit_rate": 0.14499,
+      "random_purchases": 4129.7,
+      "lift_vs_random": 2.2091
+    },
+    {
+      "share_pct": 44,
+      "offers": 64383,
+      "expected_purchases": 9149.0,
+      "share_of_purchases": 0.95262,
+      "hit_rate": 0.1421,
+      "random_purchases": 4225.8,
+      "lift_vs_random": 2.165
+    },
+    {
+      "share_pct": 45,
+      "offers": 65847,
+      "expected_purchases": 9175.0,
+      "share_of_purchases": 0.95533,
+      "hit_rate": 0.13934,
+      "random_purchases": 4321.8,
+      "lift_vs_random": 2.123
+    },
+    {
+      "share_pct": 46,
+      "offers": 67310,
+      "expected_purchases": 9201.0,
+      "share_of_purchases": 0.95803,
+      "hit_rate": 0.1367,
+      "random_purchases": 4417.8,
+      "lift_vs_random": 2.0827
+    },
+    {
+      "share_pct": 47,
+      "offers": 68773,
+      "expected_purchases": 9227.0,
+      "share_of_purchases": 0.96074,
+      "hit_rate": 0.13417,
+      "random_purchases": 4513.9,
+      "lift_vs_random": 2.0441
+    },
+    {
+      "share_pct": 48,
+      "offers": 70236,
+      "expected_purchases": 9253.0,
+      "share_of_purchases": 0.96345,
+      "hit_rate": 0.13174,
+      "random_purchases": 4609.9,
+      "lift_vs_random": 2.0072
+    },
+    {
+      "share_pct": 49,
+      "offers": 71700,
+      "expected_purchases": 9279.0,
+      "share_of_purchases": 0.96616,
+      "hit_rate": 0.12941,
+      "random_purchases": 4706.0,
+      "lift_vs_random": 1.9717
+    },
+    {
+      "share_pct": 50,
+      "offers": 73163,
+      "expected_purchases": 9305.0,
+      "share_of_purchases": 0.96886,
+      "hit_rate": 0.12718,
+      "random_purchases": 4802.0,
+      "lift_vs_random": 1.9377
+    },
+    {
+      "share_pct": 51,
+      "offers": 74626,
+      "expected_purchases": 9318.8,
+      "share_of_purchases": 0.9703,
+      "hit_rate": 0.12487,
+      "random_purchases": 4898.0,
+      "lift_vs_random": 1.9026
+    },
+    {
+      "share_pct": 52,
+      "offers": 76090,
+      "expected_purchases": 9332.6,
+      "share_of_purchases": 0.97174,
+      "hit_rate": 0.12265,
+      "random_purchases": 4994.1,
+      "lift_vs_random": 1.8687
+    },
+    {
+      "share_pct": 53,
+      "offers": 77553,
+      "expected_purchases": 9346.4,
+      "share_of_purchases": 0.97318,
+      "hit_rate": 0.12052,
+      "random_purchases": 5090.1,
+      "lift_vs_random": 1.8362
+    },
+    {
+      "share_pct": 54,
+      "offers": 79016,
+      "expected_purchases": 9360.2,
+      "share_of_purchases": 0.97461,
+      "hit_rate": 0.11846,
+      "random_purchases": 5186.2,
+      "lift_vs_random": 1.8048
+    },
+    {
+      "share_pct": 55,
+      "offers": 80479,
+      "expected_purchases": 9374.0,
+      "share_of_purchases": 0.97605,
+      "hit_rate": 0.11648,
+      "random_purchases": 5282.2,
+      "lift_vs_random": 1.7746
+    },
+    {
+      "share_pct": 56,
+      "offers": 81943,
+      "expected_purchases": 9387.8,
+      "share_of_purchases": 0.97749,
+      "hit_rate": 0.11457,
+      "random_purchases": 5378.2,
+      "lift_vs_random": 1.7455
+    },
+    {
+      "share_pct": 57,
+      "offers": 83406,
+      "expected_purchases": 9401.6,
+      "share_of_purchases": 0.97892,
+      "hit_rate": 0.11272,
+      "random_purchases": 5474.3,
+      "lift_vs_random": 1.7174
+    },
+    {
+      "share_pct": 58,
+      "offers": 84869,
+      "expected_purchases": 9415.4,
+      "share_of_purchases": 0.98036,
+      "hit_rate": 0.11094,
+      "random_purchases": 5570.3,
+      "lift_vs_random": 1.6903
+    },
+    {
+      "share_pct": 59,
+      "offers": 86332,
+      "expected_purchases": 9429.2,
+      "share_of_purchases": 0.9818,
+      "hit_rate": 0.10922,
+      "random_purchases": 5666.4,
+      "lift_vs_random": 1.6641
+    },
+    {
+      "share_pct": 60,
+      "offers": 87796,
+      "expected_purchases": 9443.0,
+      "share_of_purchases": 0.98323,
+      "hit_rate": 0.10756,
+      "random_purchases": 5762.4,
+      "lift_vs_random": 1.6387
+    },
+    {
+      "share_pct": 61,
+      "offers": 89259,
+      "expected_purchases": 9449.2,
+      "share_of_purchases": 0.98388,
+      "hit_rate": 0.10586,
+      "random_purchases": 5858.4,
+      "lift_vs_random": 1.6129
+    },
+    {
+      "share_pct": 62,
+      "offers": 90722,
+      "expected_purchases": 9455.4,
+      "share_of_purchases": 0.98453,
+      "hit_rate": 0.10422,
+      "random_purchases": 5954.5,
+      "lift_vs_random": 1.5879
+    },
+    {
+      "share_pct": 63,
+      "offers": 92185,
+      "expected_purchases": 9461.6,
+      "share_of_purchases": 0.98517,
+      "hit_rate": 0.10264,
+      "random_purchases": 6050.5,
+      "lift_vs_random": 1.5638
+    },
+    {
+      "share_pct": 64,
+      "offers": 93649,
+      "expected_purchases": 9467.8,
+      "share_of_purchases": 0.98582,
+      "hit_rate": 0.1011,
+      "random_purchases": 6146.6,
+      "lift_vs_random": 1.5403
+    },
+    {
+      "share_pct": 65,
+      "offers": 95112,
+      "expected_purchases": 9474.0,
+      "share_of_purchases": 0.98646,
+      "hit_rate": 0.09961,
+      "random_purchases": 6242.6,
+      "lift_vs_random": 1.5176
+    },
+    {
+      "share_pct": 66,
+      "offers": 96575,
+      "expected_purchases": 9480.2,
+      "share_of_purchases": 0.98711,
+      "hit_rate": 0.09816,
+      "random_purchases": 6338.6,
+      "lift_vs_random": 1.4956
+    },
+    {
+      "share_pct": 67,
+      "offers": 98038,
+      "expected_purchases": 9486.4,
+      "share_of_purchases": 0.98775,
+      "hit_rate": 0.09676,
+      "random_purchases": 6434.7,
+      "lift_vs_random": 1.4743
+    },
+    {
+      "share_pct": 68,
+      "offers": 99502,
+      "expected_purchases": 9492.6,
+      "share_of_purchases": 0.9884,
+      "hit_rate": 0.0954,
+      "random_purchases": 6530.7,
+      "lift_vs_random": 1.4535
+    },
+    {
+      "share_pct": 69,
+      "offers": 100965,
+      "expected_purchases": 9498.8,
+      "share_of_purchases": 0.98905,
+      "hit_rate": 0.09408,
+      "random_purchases": 6626.8,
+      "lift_vs_random": 1.4334
+    },
+    {
+      "share_pct": 70,
+      "offers": 102428,
+      "expected_purchases": 9505.0,
+      "share_of_purchases": 0.98969,
+      "hit_rate": 0.0928,
+      "random_purchases": 6722.8,
+      "lift_vs_random": 1.4138
+    },
+    {
+      "share_pct": 71,
+      "offers": 103891,
+      "expected_purchases": 9510.8,
+      "share_of_purchases": 0.99029,
+      "hit_rate": 0.09155,
+      "random_purchases": 6818.8,
+      "lift_vs_random": 1.3948
+    },
+    {
+      "share_pct": 72,
+      "offers": 105355,
+      "expected_purchases": 9516.6,
+      "share_of_purchases": 0.9909,
+      "hit_rate": 0.09033,
+      "random_purchases": 6914.9,
+      "lift_vs_random": 1.3762
+    },
+    {
+      "share_pct": 73,
+      "offers": 106818,
+      "expected_purchases": 9522.4,
+      "share_of_purchases": 0.9915,
+      "hit_rate": 0.08915,
+      "random_purchases": 7010.9,
+      "lift_vs_random": 1.3582
+    },
+    {
+      "share_pct": 74,
+      "offers": 108281,
+      "expected_purchases": 9528.2,
+      "share_of_purchases": 0.99211,
+      "hit_rate": 0.08799,
+      "random_purchases": 7107.0,
+      "lift_vs_random": 1.3407
+    },
+    {
+      "share_pct": 75,
+      "offers": 109744,
+      "expected_purchases": 9534.0,
+      "share_of_purchases": 0.99271,
+      "hit_rate": 0.08687,
+      "random_purchases": 7203.0,
+      "lift_vs_random": 1.3236
+    },
+    {
+      "share_pct": 76,
+      "offers": 111208,
+      "expected_purchases": 9539.8,
+      "share_of_purchases": 0.99331,
+      "hit_rate": 0.08578,
+      "random_purchases": 7299.0,
+      "lift_vs_random": 1.307
+    },
+    {
+      "share_pct": 77,
+      "offers": 112671,
+      "expected_purchases": 9545.6,
+      "share_of_purchases": 0.99392,
+      "hit_rate": 0.08472,
+      "random_purchases": 7395.1,
+      "lift_vs_random": 1.2908
+    },
+    {
+      "share_pct": 78,
+      "offers": 114134,
+      "expected_purchases": 9551.4,
+      "share_of_purchases": 0.99452,
+      "hit_rate": 0.08369,
+      "random_purchases": 7491.1,
+      "lift_vs_random": 1.275
+    },
+    {
+      "share_pct": 79,
+      "offers": 115598,
+      "expected_purchases": 9557.2,
+      "share_of_purchases": 0.99513,
+      "hit_rate": 0.08268,
+      "random_purchases": 7587.2,
+      "lift_vs_random": 1.2597
+    },
+    {
+      "share_pct": 80,
+      "offers": 117061,
+      "expected_purchases": 9563.0,
+      "share_of_purchases": 0.99573,
+      "hit_rate": 0.08169,
+      "random_purchases": 7683.2,
+      "lift_vs_random": 1.2447
+    },
+    {
+      "share_pct": 81,
+      "offers": 118524,
+      "expected_purchases": 9566.6,
+      "share_of_purchases": 0.99611,
+      "hit_rate": 0.08071,
+      "random_purchases": 7779.2,
+      "lift_vs_random": 1.2298
+    },
+    {
+      "share_pct": 82,
+      "offers": 119987,
+      "expected_purchases": 9570.2,
+      "share_of_purchases": 0.99648,
+      "hit_rate": 0.07976,
+      "random_purchases": 7875.3,
+      "lift_vs_random": 1.2152
+    },
+    {
+      "share_pct": 83,
+      "offers": 121451,
+      "expected_purchases": 9573.8,
+      "share_of_purchases": 0.99686,
+      "hit_rate": 0.07883,
+      "random_purchases": 7971.3,
+      "lift_vs_random": 1.201
+    },
+    {
+      "share_pct": 84,
+      "offers": 122914,
+      "expected_purchases": 9577.4,
+      "share_of_purchases": 0.99723,
+      "hit_rate": 0.07792,
+      "random_purchases": 8067.4,
+      "lift_vs_random": 1.1872
+    },
+    {
+      "share_pct": 85,
+      "offers": 124377,
+      "expected_purchases": 9581.0,
+      "share_of_purchases": 0.9976,
+      "hit_rate": 0.07703,
+      "random_purchases": 8163.4,
+      "lift_vs_random": 1.1737
+    },
+    {
+      "share_pct": 86,
+      "offers": 125840,
+      "expected_purchases": 9584.6,
+      "share_of_purchases": 0.99798,
+      "hit_rate": 0.07616,
+      "random_purchases": 8259.4,
+      "lift_vs_random": 1.1604
+    },
+    {
+      "share_pct": 87,
+      "offers": 127304,
+      "expected_purchases": 9588.2,
+      "share_of_purchases": 0.99835,
+      "hit_rate": 0.07532,
+      "random_purchases": 8355.5,
+      "lift_vs_random": 1.1475
+    },
+    {
+      "share_pct": 88,
+      "offers": 128767,
+      "expected_purchases": 9591.8,
+      "share_of_purchases": 0.99873,
+      "hit_rate": 0.07449,
+      "random_purchases": 8451.5,
+      "lift_vs_random": 1.1349
+    },
+    {
+      "share_pct": 89,
+      "offers": 130230,
+      "expected_purchases": 9595.4,
+      "share_of_purchases": 0.9991,
+      "hit_rate": 0.07368,
+      "random_purchases": 8547.6,
+      "lift_vs_random": 1.1226
+    },
+    {
+      "share_pct": 90,
+      "offers": 131693,
+      "expected_purchases": 9599.0,
+      "share_of_purchases": 0.99948,
+      "hit_rate": 0.07289,
+      "random_purchases": 8643.6,
+      "lift_vs_random": 1.1105
+    },
+    {
+      "share_pct": 91,
+      "offers": 133157,
+      "expected_purchases": 9599.5,
+      "share_of_purchases": 0.99953,
+      "hit_rate": 0.07209,
+      "random_purchases": 8739.6,
+      "lift_vs_random": 1.0984
+    },
+    {
+      "share_pct": 92,
+      "offers": 134620,
+      "expected_purchases": 9600.0,
+      "share_of_purchases": 0.99958,
+      "hit_rate": 0.07131,
+      "random_purchases": 8835.7,
+      "lift_vs_random": 1.0865
+    },
+    {
+      "share_pct": 93,
+      "offers": 136083,
+      "expected_purchases": 9600.5,
+      "share_of_purchases": 0.99964,
+      "hit_rate": 0.07055,
+      "random_purchases": 8931.7,
+      "lift_vs_random": 1.0749
+    },
+    {
+      "share_pct": 94,
+      "offers": 137546,
+      "expected_purchases": 9601.0,
+      "share_of_purchases": 0.99969,
+      "hit_rate": 0.0698,
+      "random_purchases": 9027.8,
+      "lift_vs_random": 1.0635
+    },
+    {
+      "share_pct": 95,
+      "offers": 139010,
+      "expected_purchases": 9601.5,
+      "share_of_purchases": 0.99974,
+      "hit_rate": 0.06907,
+      "random_purchases": 9123.8,
+      "lift_vs_random": 1.0524
+    },
+    {
+      "share_pct": 96,
+      "offers": 140473,
+      "expected_purchases": 9602.0,
+      "share_of_purchases": 0.99979,
+      "hit_rate": 0.06835,
+      "random_purchases": 9219.8,
+      "lift_vs_random": 1.0414
+    },
+    {
+      "share_pct": 97,
+      "offers": 141936,
+      "expected_purchases": 9602.5,
+      "share_of_purchases": 0.99984,
+      "hit_rate": 0.06765,
+      "random_purchases": 9315.9,
+      "lift_vs_random": 1.0308
+    },
+    {
+      "share_pct": 98,
+      "offers": 143399,
+      "expected_purchases": 9603.0,
+      "share_of_purchases": 0.9999,
+      "hit_rate": 0.06697,
+      "random_purchases": 9411.9,
+      "lift_vs_random": 1.0203
+    },
+    {
+      "share_pct": 99,
+      "offers": 144863,
+      "expected_purchases": 9603.5,
+      "share_of_purchases": 0.99995,
+      "hit_rate": 0.06629,
+      "random_purchases": 9508.0,
+      "lift_vs_random": 1.01
+    },
+    {
+      "share_pct": 100,
+      "offers": 146326,
+      "expected_purchases": 9604.0,
+      "share_of_purchases": 1.0,
+      "hit_rate": 0.06563,
+      "random_purchases": 9604.0,
+      "lift_vs_random": 1.0
+    }
+  ],
+  "waves": [
+    {
+      "origin": 412,
+      "wave": "day 412 (TypeA)",
+      "n": 94688,
+      "base_rate": 0.0884,
+      "top_decile_lift": 5.89
+    },
+    {
+      "origin": 412,
+      "wave": "day 435 (TypeB)",
+      "n": 2640,
+      "base_rate": 0.0254,
+      "top_decile_lift": 8.06
+    },
+    {
+      "origin": 412,
+      "wave": "day 463 (TypeB)",
+      "n": 123,
+      "base_rate": 0.122,
+      "top_decile_lift": 3.154
+    },
+    {
+      "origin": 412,
+      "wave": "day 477 (TypeB)",
+      "n": 510,
+      "base_rate": 0.3529,
+      "top_decile_lift": 2.611
+    },
+    {
+      "origin": 504,
+      "wave": "day 504 (TypeA)",
+      "n": 138933,
+      "base_rate": 0.0695,
+      "top_decile_lift": 6.55
+    },
+    {
+      "origin": 504,
+      "wave": "day 531 (TypeC)",
+      "n": 224,
+      "base_rate": 0.0625,
+      "top_decile_lift": 3.478
+    },
+    {
+      "origin": 587,
+      "wave": "day 587 (TypeA)",
+      "n": 142758,
+      "base_rate": 0.065,
+      "top_decile_lift": 6.435
+    },
+    {
+      "origin": 587,
+      "wave": "day 624 (TypeB)",
+      "n": 406,
+      "base_rate": 0.4901,
+      "top_decile_lift": 1.941
+    },
+    {
+      "origin": 587,
+      "wave": "day 646 (TypeB)",
+      "n": 2562,
+      "base_rate": 0.0301,
+      "top_decile_lift": 8.156
+    },
+    {
+      "origin": 587,
+      "wave": "day 659 (TypeB)",
+      "n": 600,
+      "base_rate": 0.0817,
+      "top_decile_lift": 4.49
+    }
+  ],
+  "buyer_segments": [
+    {
+      "key": "prior_premium_buyers",
+      "display": "Prior private-label buyers in the category",
+      "n": 44461,
+      "base_rate": 0.19296,
+      "top_decile_lift": 3.72462
+    },
+    {
+      "key": "new_to_premium_in_commodity",
+      "display": "New to private label in the category",
+      "n": 101865,
+      "base_rate": 0.01006,
+      "top_decile_lift": 3.71689
+    }
+  ]
+}

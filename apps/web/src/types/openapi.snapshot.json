@@ -1,0 +1,445 @@
+{
+  "api_version": "2.0",
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": [
+      "get"
+    ],
+    "/models": [
+      "get"
+    ],
+    "/score/{target}": [
+      "post"
+    ]
+  },
+  "schemas": {
+    "HealthResponse": {
+      "properties": {
+        "models": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/ModelHealth"
+          },
+          "title": "Models",
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "degraded"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "models"
+      ],
+      "title": "HealthResponse",
+      "type": "object"
+    },
+    "ModelHealth": {
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Public-safe reason the model is not loaded",
+          "title": "Error"
+        },
+        "loaded": {
+          "title": "Loaded",
+          "type": "boolean"
+        },
+        "provenance": {
+          "title": "Provenance",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Model version from the verified artifact manifest; null if unverified",
+          "title": "Version"
+        },
+        "version_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "unavailable"
+          ],
+          "title": "Version Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loaded",
+        "version",
+        "version_status",
+        "provenance"
+      ],
+      "title": "ModelHealth",
+      "type": "object"
+    },
+    "ModelMetadata": {
+      "properties": {
+        "artifact_sha256_prefix": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Artifact Sha256 Prefix"
+        },
+        "categorical_features": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Categorical Features",
+          "type": "object"
+        },
+        "disclaimer": {
+          "title": "Disclaimer",
+          "type": "string"
+        },
+        "features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Features",
+          "type": "array"
+        },
+        "model_card": {
+          "title": "Model Card",
+          "type": "string"
+        },
+        "provenance": {
+          "title": "Provenance",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "test_metrics": {
+          "$ref": "#/components/schemas/ModelTestMetrics"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Version"
+        },
+        "version_status": {
+          "enum": [
+            "verified",
+            "unverified"
+          ],
+          "title": "Version Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "version_status",
+        "artifact_sha256_prefix",
+        "question",
+        "provenance",
+        "disclaimer",
+        "model_card",
+        "features",
+        "categorical_features",
+        "test_metrics"
+      ],
+      "title": "ModelMetadata",
+      "type": "object"
+    },
+    "ModelTestMetrics": {
+      "properties": {
+        "base_rate": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Base Rate"
+        },
+        "ece": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Ece"
+        },
+        "n": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "N"
+        },
+        "pr_auc": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Pr Auc"
+        },
+        "pr_auc_over_base_rate": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Pr Auc Over Base Rate"
+        },
+        "roc_auc": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Roc Auc"
+        },
+        "top_decile_lift": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Top Decile Lift"
+        }
+      },
+      "title": "ModelTestMetrics",
+      "type": "object"
+    },
+    "Reason": {
+      "properties": {
+        "contribution_log_odds": {
+          "description": "TreeSHAP contribution in raw (uncalibrated) log-odds",
+          "title": "Contribution Log Odds",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "raises",
+            "lowers"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "feature",
+        "value",
+        "contribution_log_odds",
+        "direction"
+      ],
+      "title": "Reason",
+      "type": "object"
+    },
+    "ScoreRequest": {
+      "properties": {
+        "records": {
+          "items": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Records",
+          "type": "array"
+        },
+        "top_k": {
+          "default": 5,
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Top K",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "records"
+      ],
+      "title": "ScoreRequest",
+      "type": "object"
+    },
+    "ScoreResponse": {
+      "properties": {
+        "disclaimer": {
+          "title": "Disclaimer",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Model Version"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "provenance": {
+          "title": "Provenance",
+          "type": "string"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/components/schemas/ScoreResult"
+          },
+          "title": "Results",
+          "type": "array"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "model_version",
+        "provenance",
+        "disclaimer",
+        "n",
+        "results"
+      ],
+      "title": "ScoreResponse",
+      "type": "object"
+    },
+    "ScoreResult": {
+      "properties": {
+        "base_log_odds": {
+          "title": "Base Log Odds",
+          "type": "number"
+        },
+        "missing_features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Features",
+          "type": "array"
+        },
+        "probability": {
+          "description": "Isotonic-calibrated probability",
+          "title": "Probability",
+          "type": "number"
+        },
+        "raw_log_odds": {
+          "title": "Raw Log Odds",
+          "type": "number"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/components/schemas/Reason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "probability",
+        "raw_log_odds",
+        "base_log_odds",
+        "reasons",
+        "missing_features",
+        "warnings"
+      ],
+      "title": "ScoreResult",
+      "type": "object"
+    }
+  }
+}
