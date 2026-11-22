@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-11-22T18:03:02Z",
+    "source_reports": [
+      "data_quality.json",
+      "explainability.json",
+      "features.json",
+      "planner.json",
+      "target_a.json",
+      "target_b.json",
+      "uplift.json"
+    ],
+    "data_source": "index of the aggregate export",
+    "provenance": "MIXED",
+    "model_version": null,
+    "model_version_status": "not_applicable",
+    "evaluation_period": "see each document",
+    "definition_version": null
+  },
+  "documents": {
+    "target_a.json": "REAL",
+    "planner.json": "REAL",
+    "target_b.json": "SYNTHETIC",
+    "features.json": "REAL",
+    "explainability.json": "REAL",
+    "data_quality.json": "REAL",
+    "uplift.json": "EXTERNAL STUDY"
+  },
+  "models": {
+    "target_a": {
+      "version": "2.0",
+      "status": "manifest"
+    },
+    "target_b": {
+      "version": "2.0",
+      "status": "manifest"
+    }
+  }
+}
