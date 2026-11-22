@@ -30,6 +30,7 @@ from sklearn.isotonic import IsotonicRegression  # noqa: E402
 from bazaro.evaluation.metrics import evaluate_scores  # noqa: E402
 from bazaro.evaluation.split import describe_split, purge_report, time_split  # noqa: E402
 from bazaro.models.baselines import make_logistic_pipeline, prepare_xy  # noqa: E402
+from bazaro.models.manifest import write_manifest  # noqa: E402
 
 FEATURES = ROOT / "data/processed/features/target_a_features.parquet"
 LABELS = ROOT / "data/processed/target_a_labels.parquet"
@@ -109,6 +110,7 @@ def main():
         "verdict_vs_targets": verdict(evaluate_scores(yte, c_te))}
     joblib.dump({"model": model, "categories": cats, "cat_cols": cat_cols, "calibrator": iso},
                 MODEL_DIR / "lightgbm_calibrated.joblib")
+    write_manifest(MODEL_DIR, ["target_a"])  # version + SHA256 of the served bundle
 
     # ---------------- LR regularisation sweep (chosen on VALID)
     log("logistic regularisation sweep (C chosen on valid) ...")
