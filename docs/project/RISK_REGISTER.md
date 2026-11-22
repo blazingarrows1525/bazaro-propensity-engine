@@ -1,5 +1,8 @@
 # RISK REGISTER
 
+> **Planning-phase register (2026-11-12 onwards), kept as history.** Current technical risks are
+> tracked in `docs/project/TECHNICAL_RISK_REGISTER.md`.
+
 > Likelihood (L) / Impact (I): Low / Med / High. Status updated each session.
 
 | ID | Risk | L | I | Mitigation | Status |

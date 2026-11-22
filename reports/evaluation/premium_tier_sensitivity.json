@@ -1,134 +1,545 @@
 {
-  "definition": {
-    "rule": "top third of median shelf unit price within sub-commodity",
-    "reference_period_days": [
-      1,
-      223
-    ],
-    "top_share": 0.3333333333333333,
-    "min_products_per_sub_commodity": 5
-  },
+  "definition_version": "2.0",
+  "price_reference_period": [
+    1,
+    223
+  ],
+  "min_group": 5,
   "official_labels_reproduced_from_canonical": true,
-  "product_overlap": {
-    "products": 92353,
-    "products_priced_in_reference_period": 48695,
-    "private_label_products": 13816,
-    "price_tier_products": 15920,
-    "share_of_private_label_in_price_tier": 0.1769,
-    "share_of_price_tier_that_is_private_label": 0.0925,
-    "median_price_pct_private_label": 0.3051,
-    "median_price_pct_national_brand": 0.5593
-  },
-  "label_counts": {
-    "private_label": {
-      "rows": 408404,
-      "base_rate": 0.0762
-    },
-    "price_tier": {
-      "rows": 637598,
-      "base_rate": 0.0589,
-      "target_commodities": 211
-    }
-  },
-  "label_agreement_on_common_observations": {
-    "common_observations": 354877,
-    "both_positive": 7641,
-    "private_only_positive": 20105,
-    "tier_only_positive": 14648
-  },
-  "models": {
-    "private_label (official)": {
-      "best_iteration": 171,
-      "folds": {
-        "train": {
-          "rows": 122719,
-          "base_rate": 0.0937
+  "protocol": "LightGBM, 200 trees, default settings, purged train fold -> validation fold; test fold unused",
+  "results": {
+    "A private label": {
+      "definition": "A",
+      "top_share": null,
+      "products": {
+        "products_in_scope": 92353,
+        "flagged_premium": 13816,
+        "unknown_products": 0,
+        "unknown_share": 0.0,
+        "status_counts": {
+          "CLASSIFIED": 92353
         },
-        "valid": {
-          "rows": 139359,
-          "base_rate": 0.0707
-        },
-        "test": {
-          "rows": 146326,
-          "base_rate": 0.0667
+        "purchase_lines_in_scope_unknown_share": 0.0,
+        "share_of_flagged_that_is_private_label": 1.0,
+        "departments_top5": {
+          "GROCERY": 8863,
+          "DRUG GM": 2492,
+          "PASTRY": 733,
+          "DELI": 449,
+          "MEAT-PCKGD": 421
         }
       },
-      "test": {
-        "n": 146326,
-        "positives": 9766,
-        "base_rate": 0.06674138567308613,
-        "pr_auc": 0.5563543240671991,
-        "pr_auc_over_base_rate": 8.335972027796126,
-        "roc_auc": 0.9136034990901926,
-        "top_decile_lift": 6.424153693664021,
-        "ece": 0.0027603979897262983
+      "labels": {
+        "rows": 408404,
+        "positives": 30548,
+        "base_rate": 0.0748,
+        "target_commodities": 162,
+        "campaigns": 20,
+        "habitual_share_of_rows": 0.3099
       },
-      "test_habitual": {
-        "n": 44461,
-        "positives": 8719,
-        "base_rate": 0.19610445109196825,
-        "pr_auc": 0.6061416702785993,
-        "pr_auc_over_base_rate": 3.0909123525928206,
-        "roc_auc": 0.8202747758690053,
-        "top_decile_lift": 3.7060969103219827,
-        "ece": 0.00758122732498614
-      },
-      "test_new_to_premium": {
-        "n": 101865,
-        "positives": 1047,
-        "base_rate": 0.010278309527315566,
-        "pr_auc": 0.03207826561901682,
-        "pr_auc_over_base_rate": 3.1209670747670946,
-        "roc_auc": 0.7891479787032618,
-        "top_decile_lift": 3.782049316745343,
-        "ece": 0.0007715223576978766
+      "validation": {
+        "valid_rows": 139157,
+        "overall": {
+          "n": 139157,
+          "positives": 9666,
+          "base_rate": 0.06946111226887616,
+          "pr_auc": 0.5833356047177496,
+          "pr_auc_over_base_rate": 8.398017043834873,
+          "roc_auc": 0.9172757781636749,
+          "top_decile_lift": 6.530999280837697
+        },
+        "habitual": {
+          "n": 42402,
+          "positives": 8623,
+          "base_rate": 0.20336304891278714,
+          "pr_auc": 0.6341101032862164,
+          "pr_auc_over_base_rate": 3.118118589764832,
+          "roc_auc": 0.8311277638133553,
+          "top_decile_lift": 3.684797076128469,
+          "ece": 0.0211079100570295
+        },
+        "new_to_premium": {
+          "n": 96755,
+          "positives": 1043,
+          "base_rate": 0.010779804661257816,
+          "pr_auc": 0.042265215117124236,
+          "pr_auc_over_base_rate": 3.920777457964866,
+          "roc_auc": 0.7941530527985363,
+          "top_decile_lift": 4.007463088833726,
+          "ece": 0.0028813814334423815
+        }
       }
     },
-    "price_tier (sensitivity)": {
-      "best_iteration": 100,
-      "folds": {
-        "train": {
-          "rows": 215430,
-          "base_rate": 0.0705
+    "B top 20%": {
+      "definition": "B",
+      "top_share": 0.2,
+      "products": {
+        "products_in_scope": 92353,
+        "flagged_premium": 6486,
+        "unknown_products": 61290,
+        "unknown_share": 0.6636,
+        "status_counts": {
+          "UNKNOWN_PRICE": 43658,
+          "CLASSIFIED": 31063,
+          "UNKNOWN_SIZE": 16148,
+          "GROUP_TOO_SMALL": 1484
         },
-        "valid": {
-          "rows": 201412,
-          "base_rate": 0.05
-        },
-        "test": {
-          "rows": 220756,
-          "base_rate": 0.0558
+        "purchase_lines_in_scope_unknown_share": 0.3018,
+        "share_of_flagged_that_is_private_label": 0.0763,
+        "departments_top5": {
+          "GROCERY": 4436,
+          "DRUG GM": 860,
+          "NUTRITION": 328,
+          "MEAT-PCKGD": 292,
+          "PRODUCE": 224
         }
       },
-      "test": {
-        "n": 220756,
-        "positives": 12324,
-        "base_rate": 0.05582634220587436,
-        "pr_auc": 0.4536038556083373,
-        "pr_auc_over_base_rate": 8.125265558964145,
-        "roc_auc": 0.9022632639701796,
-        "top_decile_lift": 6.19836220970794,
-        "ece": 0.0028231438746696307
+      "labels": {
+        "rows": 473990,
+        "positives": 15580,
+        "base_rate": 0.0329,
+        "target_commodities": 172,
+        "campaigns": 29,
+        "habitual_share_of_rows": 0.2053
       },
-      "test_habitual": {
-        "n": 68066,
-        "positives": 10789,
-        "base_rate": 0.15850791878470896,
-        "pr_auc": 0.5002918519450266,
-        "pr_auc_over_base_rate": 3.1562577805626266,
-        "roc_auc": 0.8045176849375936,
-        "top_decile_lift": 3.642384893187939,
-        "ece": 0.006212348061215948
+      "agreement_with_A": {
+        "common_observations": 293262,
+        "both_positive": 2971,
+        "A_only_positive": 19693,
+        "this_only_positive": 6321
+      }
+    },
+    "C top 20%": {
+      "definition": "C",
+      "top_share": 0.2,
+      "products": {
+        "products_in_scope": 13816,
+        "flagged_premium": 1158,
+        "unknown_products": 8267,
+        "unknown_share": 0.5984,
+        "status_counts": {
+          "CLASSIFIED": 5549,
+          "UNKNOWN_PRICE": 5497,
+          "UNKNOWN_SIZE": 1972,
+          "GROUP_TOO_SMALL": 798
+        },
+        "purchase_lines_in_scope_unknown_share": 0.3102,
+        "share_of_flagged_that_is_private_label": 1.0,
+        "departments_top5": {
+          "GROCERY": 967,
+          "MEAT-PCKGD": 59,
+          "DRUG GM": 43,
+          "SEAFOOD-PCKGD": 31,
+          "DELI": 28
+        }
       },
-      "test_new_to_premium": {
-        "n": 152690,
-        "positives": 1535,
-        "base_rate": 0.010053048660685049,
-        "pr_auc": 0.03666463004208272,
-        "pr_auc_over_base_rate": 3.6471155447072383,
-        "roc_auc": 0.8005537211463049,
-        "top_decile_lift": 4.234527687296417,
-        "ece": 0.0013305645562868564
+      "labels": {
+        "rows": 196150,
+        "positives": 2350,
+        "base_rate": 0.012,
+        "target_commodities": 82,
+        "campaigns": 13,
+        "habitual_share_of_rows": 0.0975
+      },
+      "validation": {
+        "valid_rows": 66774,
+        "overall": {
+          "n": 66774,
+          "positives": 738,
+          "base_rate": 0.011052205948423039,
+          "pr_auc": 0.2242031045549192,
+          "pr_auc_over_base_rate": 20.285823988550373,
+          "roc_auc": 0.9191316520954901,
+          "top_decile_lift": 7.302866833699784
+        },
+        "habitual": {
+          "n": 6150,
+          "positives": 504,
+          "base_rate": 0.08195121951219513,
+          "pr_auc": 0.3036591127016811,
+          "pr_auc_over_base_rate": 3.7053641728478945,
+          "roc_auc": 0.7669620717575021,
+          "top_decile_lift": 3.9087301587301586,
+          "ece": 0.00802509475250336
+        },
+        "new_to_premium": {
+          "n": 60624,
+          "positives": 234,
+          "base_rate": 0.003859857482185273,
+          "pr_auc": 0.02389326589676131,
+          "pr_auc_over_base_rate": 6.1901938107917,
+          "roc_auc": 0.8600797098064858,
+          "top_decile_lift": 5.127697636356716,
+          "ece": 0.0009378867308148606
+        }
+      },
+      "agreement_with_A": {
+        "common_observations": 196150,
+        "both_positive": 2350,
+        "A_only_positive": 18814,
+        "this_only_positive": 0
+      }
+    },
+    "B top 25%": {
+      "definition": "B",
+      "top_share": 0.25,
+      "products": {
+        "products_in_scope": 92353,
+        "flagged_premium": 7930,
+        "unknown_products": 61290,
+        "unknown_share": 0.6636,
+        "status_counts": {
+          "UNKNOWN_PRICE": 43658,
+          "CLASSIFIED": 31063,
+          "UNKNOWN_SIZE": 16148,
+          "GROUP_TOO_SMALL": 1484
+        },
+        "purchase_lines_in_scope_unknown_share": 0.3018,
+        "share_of_flagged_that_is_private_label": 0.0821,
+        "departments_top5": {
+          "GROCERY": 5437,
+          "DRUG GM": 1065,
+          "NUTRITION": 395,
+          "MEAT-PCKGD": 351,
+          "PRODUCE": 276
+        }
+      },
+      "labels": {
+        "rows": 494361,
+        "positives": 19755,
+        "base_rate": 0.04,
+        "target_commodities": 175,
+        "campaigns": 29,
+        "habitual_share_of_rows": 0.2382
+      },
+      "agreement_with_A": {
+        "common_observations": 299777,
+        "both_positive": 3769,
+        "A_only_positive": 19542,
+        "this_only_positive": 7984
+      }
+    },
+    "C top 25%": {
+      "definition": "C",
+      "top_share": 0.25,
+      "products": {
+        "products_in_scope": 13816,
+        "flagged_premium": 1459,
+        "unknown_products": 8267,
+        "unknown_share": 0.5984,
+        "status_counts": {
+          "CLASSIFIED": 5549,
+          "UNKNOWN_PRICE": 5497,
+          "UNKNOWN_SIZE": 1972,
+          "GROUP_TOO_SMALL": 798
+        },
+        "purchase_lines_in_scope_unknown_share": 0.3102,
+        "share_of_flagged_that_is_private_label": 1.0,
+        "departments_top5": {
+          "GROCERY": 1232,
+          "MEAT-PCKGD": 72,
+          "DRUG GM": 53,
+          "SEAFOOD-PCKGD": 35,
+          "DELI": 32
+        }
+      },
+      "labels": {
+        "rows": 204525,
+        "positives": 3176,
+        "base_rate": 0.0155,
+        "target_commodities": 86,
+        "campaigns": 13,
+        "habitual_share_of_rows": 0.1187
+      },
+      "validation": {
+        "valid_rows": 67851,
+        "overall": {
+          "n": 67851,
+          "positives": 1019,
+          "base_rate": 0.01501820164772811,
+          "pr_auc": 0.23586138014168917,
+          "pr_auc_over_base_rate": 15.70503484199583,
+          "roc_auc": 0.9092183719997565,
+          "top_decile_lift": 6.829319846002868
+        },
+        "habitual": {
+          "n": 7683,
+          "positives": 711,
+          "base_rate": 0.09254197579070675,
+          "pr_auc": 0.3122279522580842,
+          "pr_auc_over_base_rate": 3.3739062689154165,
+          "roc_auc": 0.7529868317957384,
+          "top_decile_lift": 3.541077513127356,
+          "ece": 0.0146676532542609
+        },
+        "new_to_premium": {
+          "n": 60168,
+          "positives": 308,
+          "base_rate": 0.005119000132961043,
+          "pr_auc": 0.025278428096242218,
+          "pr_auc_over_base_rate": 4.938157343164616,
+          "roc_auc": 0.8455554844420531,
+          "top_decile_lift": 4.675169271479725,
+          "ece": 0.00012605380016457606
+        }
+      },
+      "agreement_with_A": {
+        "common_observations": 204525,
+        "both_positive": 3176,
+        "A_only_positive": 18352,
+        "this_only_positive": 0
+      }
+    },
+    "B top 33%": {
+      "definition": "B",
+      "top_share": 0.3333,
+      "products": {
+        "products_in_scope": 92353,
+        "flagged_premium": 10738,
+        "unknown_products": 61290,
+        "unknown_share": 0.6636,
+        "status_counts": {
+          "UNKNOWN_PRICE": 43658,
+          "CLASSIFIED": 31063,
+          "UNKNOWN_SIZE": 16148,
+          "GROUP_TOO_SMALL": 1484
+        },
+        "purchase_lines_in_scope_unknown_share": 0.3018,
+        "share_of_flagged_that_is_private_label": 0.0877,
+        "departments_top5": {
+          "GROCERY": 7401,
+          "DRUG GM": 1410,
+          "NUTRITION": 506,
+          "MEAT-PCKGD": 492,
+          "PRODUCE": 386
+        }
+      },
+      "labels": {
+        "rows": 516610,
+        "positives": 28590,
+        "base_rate": 0.0553,
+        "target_commodities": 182,
+        "campaigns": 29,
+        "habitual_share_of_rows": 0.2916
+      },
+      "validation": {
+        "valid_rows": 161024,
+        "overall": {
+          "n": 161024,
+          "positives": 7358,
+          "base_rate": 0.045695051669316374,
+          "pr_auc": 0.3910710460654458,
+          "pr_auc_over_base_rate": 8.558279983914426,
+          "roc_auc": 0.8975016157347816,
+          "top_decile_lift": 6.19846433339387
+        },
+        "habitual": {
+          "n": 44515,
+          "positives": 6287,
+          "base_rate": 0.1412332921487139,
+          "pr_auc": 0.43846887720085137,
+          "pr_auc_over_base_rate": 3.1045716667084298,
+          "roc_auc": 0.7831050414880727,
+          "top_decile_lift": 3.55296500958709,
+          "ece": 0.0025874812562577242
+        },
+        "new_to_premium": {
+          "n": 116509,
+          "positives": 1071,
+          "base_rate": 0.009192422902951703,
+          "pr_auc": 0.03663449234837296,
+          "pr_auc_over_base_rate": 3.9852923146746826,
+          "roc_auc": 0.8051356188160971,
+          "top_decile_lift": 4.201644609435912,
+          "ece": 0.0027972351930367133
+        }
+      },
+      "agreement_with_A": {
+        "common_observations": 304865,
+        "both_positive": 5090,
+        "A_only_positive": 19037,
+        "this_only_positive": 11320
+      }
+    },
+    "C top 33%": {
+      "definition": "C",
+      "top_share": 0.3333,
+      "products": {
+        "products_in_scope": 13816,
+        "flagged_premium": 1952,
+        "unknown_products": 8267,
+        "unknown_share": 0.5984,
+        "status_counts": {
+          "CLASSIFIED": 5549,
+          "UNKNOWN_PRICE": 5497,
+          "UNKNOWN_SIZE": 1972,
+          "GROUP_TOO_SMALL": 798
+        },
+        "purchase_lines_in_scope_unknown_share": 0.3102,
+        "share_of_flagged_that_is_private_label": 1.0,
+        "departments_top5": {
+          "GROCERY": 1640,
+          "MEAT-PCKGD": 94,
+          "DRUG GM": 72,
+          "DELI": 56,
+          "SEAFOOD-PCKGD": 42
+        }
+      },
+      "labels": {
+        "rows": 214998,
+        "positives": 4753,
+        "base_rate": 0.0221,
+        "target_commodities": 89,
+        "campaigns": 13,
+        "habitual_share_of_rows": 0.1536
+      },
+      "validation": {
+        "valid_rows": 72159,
+        "overall": {
+          "n": 72159,
+          "positives": 1571,
+          "base_rate": 0.021771366011169777,
+          "pr_auc": 0.30253378189841285,
+          "pr_auc_over_base_rate": 13.895948547426844,
+          "roc_auc": 0.9070496742521499,
+          "top_decile_lift": 6.79812348540128
+        },
+        "habitual": {
+          "n": 10744,
+          "positives": 1187,
+          "base_rate": 0.11048026805658973,
+          "pr_auc": 0.37638967410001,
+          "pr_auc_over_base_rate": 3.4068497544486163,
+          "roc_auc": 0.7662716998236714,
+          "top_decile_lift": 3.578456534942497,
+          "ece": 0.01421310358985921
+        },
+        "new_to_premium": {
+          "n": 61415,
+          "positives": 384,
+          "base_rate": 0.006252544166734511,
+          "pr_auc": 0.02878536901159706,
+          "pr_auc_over_base_rate": 4.603784994393837,
+          "roc_auc": 0.8293117688142091,
+          "top_decile_lift": 4.4527624857538255,
+          "ece": 0.0009071627413942566
+        }
+      },
+      "agreement_with_A": {
+        "common_observations": 214998,
+        "both_positive": 4753,
+        "A_only_positive": 17663,
+        "this_only_positive": 0
+      }
+    },
+    "B top 40%": {
+      "definition": "B",
+      "top_share": 0.4,
+      "products": {
+        "products_in_scope": 92353,
+        "flagged_premium": 12844,
+        "unknown_products": 61290,
+        "unknown_share": 0.6636,
+        "status_counts": {
+          "UNKNOWN_PRICE": 43658,
+          "CLASSIFIED": 31063,
+          "UNKNOWN_SIZE": 16148,
+          "GROUP_TOO_SMALL": 1484
+        },
+        "purchase_lines_in_scope_unknown_share": 0.3018,
+        "share_of_flagged_that_is_private_label": 0.0877,
+        "departments_top5": {
+          "GROCERY": 8879,
+          "DRUG GM": 1719,
+          "NUTRITION": 587,
+          "MEAT-PCKGD": 568,
+          "PRODUCE": 451
+        }
+      },
+      "labels": {
+        "rows": 536563,
+        "positives": 35828,
+        "base_rate": 0.0668,
+        "target_commodities": 183,
+        "campaigns": 29,
+        "habitual_share_of_rows": 0.3224
+      },
+      "agreement_with_A": {
+        "common_observations": 309922,
+        "both_positive": 6270,
+        "A_only_positive": 18377,
+        "this_only_positive": 14372
+      }
+    },
+    "C top 40%": {
+      "definition": "C",
+      "top_share": 0.4,
+      "products": {
+        "products_in_scope": 13816,
+        "flagged_premium": 2317,
+        "unknown_products": 8267,
+        "unknown_share": 0.5984,
+        "status_counts": {
+          "CLASSIFIED": 5549,
+          "UNKNOWN_PRICE": 5497,
+          "UNKNOWN_SIZE": 1972,
+          "GROUP_TOO_SMALL": 798
+        },
+        "purchase_lines_in_scope_unknown_share": 0.3102,
+        "share_of_flagged_that_is_private_label": 1.0,
+        "departments_top5": {
+          "GROCERY": 1965,
+          "MEAT-PCKGD": 104,
+          "DRUG GM": 85,
+          "DELI": 60,
+          "SEAFOOD-PCKGD": 47
+        }
+      },
+      "labels": {
+        "rows": 220249,
+        "positives": 6801,
+        "base_rate": 0.0309,
+        "target_commodities": 90,
+        "campaigns": 15,
+        "habitual_share_of_rows": 0.1917
+      },
+      "validation": {
+        "valid_rows": 74313,
+        "overall": {
+          "n": 74313,
+          "positives": 2240,
+          "base_rate": 0.030142774480911818,
+          "pr_auc": 0.3681466984446827,
+          "pr_auc_over_base_rate": 12.21343107210701,
+          "roc_auc": 0.9098875879316805,
+          "top_decile_lift": 6.807394483795941
+        },
+        "habitual": {
+          "n": 13575,
+          "positives": 1805,
+          "base_rate": 0.13296500920810314,
+          "pr_auc": 0.4344829334570561,
+          "pr_auc_over_base_rate": 3.267648654670103,
+          "roc_auc": 0.7828479372647958,
+          "top_decile_lift": 3.5554771355953636,
+          "ece": 0.010992283263658028
+        },
+        "new_to_premium": {
+          "n": 60738,
+          "positives": 435,
+          "base_rate": 0.007161908525140768,
+          "pr_auc": 0.02780335113597348,
+          "pr_auc_over_base_rate": 3.8821148075787524,
+          "roc_auc": 0.8130369221637627,
+          "top_decile_lift": 4.229745779069636,
+          "ece": 0.0010340144441430893
+        }
+      },
+      "agreement_with_A": {
+        "common_observations": 220249,
+        "both_positive": 6801,
+        "A_only_positive": 16303,
+        "this_only_positive": 0
       }
     }
   }

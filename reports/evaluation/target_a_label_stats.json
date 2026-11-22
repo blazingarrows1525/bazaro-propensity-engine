@@ -1,8 +1,8 @@
 {
   "mode": "private",
   "observations": 408404,
-  "positives": 31129,
-  "positive_base_rate": 0.07622,
+  "positives": 30548,
+  "positive_base_rate": 0.0748,
   "unique_customers": 1545,
   "unique_commodities": 162,
   "unique_campaigns": 20,
@@ -14,18 +14,18 @@
   "by_campaign_type": {
     "TypeA": {
       "n": 400908,
-      "pos_rate": 0.076
+      "pos_rate": 0.07458
     },
     "TypeB": {
       "n": 7236,
-      "pos_rate": 0.08858
+      "pos_rate": 0.08734
     },
     "TypeC": {
       "n": 260,
-      "pos_rate": 0.06538
+      "pos_rate": 0.06154
     }
   },
-  "base_rate_earliest_only": 0.07012,
-  "pos_rate_prior_buyers": 0.21742,
-  "pos_rate_non_prior_buyers": 0.01281
+  "base_rate_earliest_only": 0.06872,
+  "pos_rate_prior_buyers": 0.2136,
+  "pos_rate_non_prior_buyers": 0.01246
 }

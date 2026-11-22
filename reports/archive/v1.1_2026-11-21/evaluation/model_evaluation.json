@@ -1,0 +1,434 @@
+{
+  "source": "dunnhumby The Complete Journey (real data) \u2014 calibrated LightGBM, test fold",
+  "test_metrics": {
+    "n": 146326,
+    "positives": 9766,
+    "base_rate": 0.06674138567308613,
+    "pr_auc": 0.5563543240671991,
+    "pr_auc_over_base_rate": 8.335972027796126,
+    "roc_auc": 0.9136034990901926,
+    "top_decile_lift": 6.424153693664021,
+    "ece": 0.0027603979897262983
+  },
+  "decile_table": [
+    {
+      "decile": 1,
+      "n": 14633,
+      "positives": 6274,
+      "positive_rate": 0.42876,
+      "lift": 6.42415,
+      "cum_capture": 0.64243,
+      "min_score": 0.15588,
+      "mean_score": 0.42754
+    },
+    {
+      "decile": 2,
+      "n": 14633,
+      "positives": 1703,
+      "positive_rate": 0.11638,
+      "lift": 1.74376,
+      "cum_capture": 0.81681,
+      "min_score": 0.07223,
+      "mean_score": 0.11063
+    },
+    {
+      "decile": 3,
+      "n": 14633,
+      "positives": 809,
+      "positive_rate": 0.05529,
+      "lift": 0.82836,
+      "cum_capture": 0.89965,
+      "min_score": 0.03717,
+      "mean_score": 0.04854
+    },
+    {
+      "decile": 4,
+      "n": 14633,
+      "positives": 423,
+      "positive_rate": 0.02891,
+      "lift": 0.43312,
+      "cum_capture": 0.94297,
+      "min_score": 0.01767,
+      "mean_score": 0.02334
+    },
+    {
+      "decile": 5,
+      "n": 14633,
+      "positives": 256,
+      "positive_rate": 0.01749,
+      "lift": 0.26213,
+      "cum_capture": 0.96918,
+      "min_score": 0.01204,
+      "mean_score": 0.01437
+    },
+    {
+      "decile": 6,
+      "n": 14633,
+      "positives": 139,
+      "positive_rate": 0.0095,
+      "lift": 0.14233,
+      "cum_capture": 0.98341,
+      "min_score": 0.00692,
+      "mean_score": 0.00904
+    },
+    {
+      "decile": 7,
+      "n": 14632,
+      "positives": 90,
+      "positive_rate": 0.00615,
+      "lift": 0.09216,
+      "cum_capture": 0.99263,
+      "min_score": 0.00346,
+      "mean_score": 0.00499
+    },
+    {
+      "decile": 8,
+      "n": 14632,
+      "positives": 43,
+      "positive_rate": 0.00294,
+      "lift": 0.04403,
+      "cum_capture": 0.99703,
+      "min_score": 0.00178,
+      "mean_score": 0.00292
+    },
+    {
+      "decile": 9,
+      "n": 14632,
+      "positives": 25,
+      "positive_rate": 0.00171,
+      "lift": 0.0256,
+      "cum_capture": 0.99959,
+      "min_score": 0.00165,
+      "mean_score": 0.00165
+    },
+    {
+      "decile": 10,
+      "n": 14632,
+      "positives": 4,
+      "positive_rate": 0.00027,
+      "lift": 0.0041,
+      "cum_capture": 1.0,
+      "min_score": 0.0,
+      "mean_score": 0.00068
+    }
+  ],
+  "reliability_table": [
+    {
+      "bin": 1,
+      "lo": 0.0,
+      "hi": 0.1,
+      "n": 123420,
+      "mean_predicted": 0.01687,
+      "observed_rate": 0.01898
+    },
+    {
+      "bin": 2,
+      "lo": 0.1,
+      "hi": 0.2,
+      "n": 9717,
+      "mean_predicted": 0.13837,
+      "observed_rate": 0.14706
+    },
+    {
+      "bin": 3,
+      "lo": 0.2,
+      "hi": 0.3,
+      "n": 4704,
+      "mean_predicted": 0.24577,
+      "observed_rate": 0.24575
+    },
+    {
+      "bin": 4,
+      "lo": 0.3,
+      "hi": 0.4,
+      "n": 2250,
+      "mean_predicted": 0.34882,
+      "observed_rate": 0.34844
+    },
+    {
+      "bin": 5,
+      "lo": 0.4,
+      "hi": 0.5,
+      "n": 1718,
+      "mean_predicted": 0.44624,
+      "observed_rate": 0.45867
+    },
+    {
+      "bin": 6,
+      "lo": 0.5,
+      "hi": 0.6,
+      "n": 1158,
+      "mean_predicted": 0.54914,
+      "observed_rate": 0.54318
+    },
+    {
+      "bin": 7,
+      "lo": 0.6,
+      "hi": 0.7,
+      "n": 1051,
+      "mean_predicted": 0.65342,
+      "observed_rate": 0.63368
+    },
+    {
+      "bin": 8,
+      "lo": 0.7,
+      "hi": 0.8,
+      "n": 934,
+      "mean_predicted": 0.76305,
+      "observed_rate": 0.76445
+    },
+    {
+      "bin": 9,
+      "lo": 0.8,
+      "hi": 0.9,
+      "n": 804,
+      "mean_predicted": 0.87272,
+      "observed_rate": 0.87935
+    },
+    {
+      "bin": 10,
+      "lo": 0.9,
+      "hi": 1.0,
+      "n": 570,
+      "mean_predicted": 0.96043,
+      "observed_rate": 0.96667
+    }
+  ],
+  "shap": {
+    "sample_rows": 20000,
+    "seed": 42,
+    "global_mean_abs_share": [
+      {
+        "feature": "cc_premium_lines_ever",
+        "share": 0.1526
+      },
+      {
+        "feature": "comm_premium_spend_share_365",
+        "share": 0.1432
+      },
+      {
+        "feature": "comm_n_buyers_365",
+        "share": 0.1369
+      },
+      {
+        "feature": "cc_premium_recency_days",
+        "share": 0.1321
+      },
+      {
+        "feature": "cc_recency_days",
+        "share": 0.0456
+      },
+      {
+        "feature": "cc_premium_line_share_ever",
+        "share": 0.0326
+      },
+      {
+        "feature": "cust_premium_lines_90",
+        "share": 0.0301
+      },
+      {
+        "feature": "cc_premium_spend_365",
+        "share": 0.022
+      },
+      {
+        "feature": "cc_spend_365",
+        "share": 0.0216
+      },
+      {
+        "feature": "cc_premium_spend_share_365",
+        "share": 0.0203
+      },
+      {
+        "feature": "camp_premium_product_share_in_commodity",
+        "share": 0.0188
+      },
+      {
+        "feature": "cust_tenure_days",
+        "share": 0.0179
+      },
+      {
+        "feature": "cc_n_baskets_365",
+        "share": 0.0146
+      },
+      {
+        "feature": "cc_share_of_wallet_365",
+        "share": 0.0139
+      },
+      {
+        "feature": "cust_premium_line_share_365",
+        "share": 0.0125
+      },
+      {
+        "feature": "cc_n_baskets_90",
+        "share": 0.011
+      },
+      {
+        "feature": "cc_premium_spend_90",
+        "share": 0.0099
+      },
+      {
+        "feature": "demo_classification_3",
+        "share": 0.0089
+      },
+      {
+        "feature": "cust_premium_spend_90",
+        "share": 0.0085
+      },
+      {
+        "feature": "cust_premium_line_share_90",
+        "share": 0.0084
+      },
+      {
+        "feature": "cust_spend_90",
+        "share": 0.008
+      },
+      {
+        "feature": "cust_recency_days",
+        "share": 0.0077
+      },
+      {
+        "feature": "cust_avg_basket_value_90",
+        "share": 0.0073
+      },
+      {
+        "feature": "cust_retail_disc_share_365",
+        "share": 0.0073
+      },
+      {
+        "feature": "cust_avg_basket_value_365",
+        "share": 0.0069
+      }
+    ],
+    "local_examples": {
+      "high_score": {
+        "observation_id": 383941,
+        "campaign_type": "TypeA",
+        "target_commodity": "FLUID MILK PRODUCTS",
+        "label": 1,
+        "calibrated_probability": 1.0,
+        "base_value_log_odds": -3.3986,
+        "top_contributions": [
+          {
+            "feature": "cc_premium_lines_ever",
+            "value": 76.0,
+            "shap_log_odds": 2.1969
+          },
+          {
+            "feature": "cc_premium_recency_days",
+            "value": 3.0,
+            "shap_log_odds": 1.1118
+          },
+          {
+            "feature": "comm_n_buyers_365",
+            "value": 2251.0,
+            "shap_log_odds": 0.4862
+          },
+          {
+            "feature": "comm_premium_spend_share_365",
+            "value": 0.8896,
+            "shap_log_odds": 0.4186
+          },
+          {
+            "feature": "cc_n_baskets_90",
+            "value": 12.0,
+            "shap_log_odds": 0.3894
+          },
+          {
+            "feature": "cc_n_baskets_365",
+            "value": 53.0,
+            "shap_log_odds": 0.2181
+          },
+          {
+            "feature": "cc_premium_line_share_ever",
+            "value": 0.9744,
+            "shap_log_odds": 0.1911
+          },
+          {
+            "feature": "cc_premium_spend_365",
+            "value": 93.37,
+            "shap_log_odds": 0.1804
+          },
+          {
+            "feature": "cust_premium_lines_90",
+            "value": 363.0,
+            "shap_log_odds": 0.167
+          },
+          {
+            "feature": "cc_recency_days",
+            "value": 3.0,
+            "shap_log_odds": 0.156
+          }
+        ]
+      },
+      "low_score": {
+        "observation_id": 137373,
+        "campaign_type": "TypeA",
+        "target_commodity": "FLORAL BALLOONS",
+        "label": 0,
+        "calibrated_probability": 0.0,
+        "base_value_log_odds": -3.3986,
+        "top_contributions": [
+          {
+            "feature": "comm_n_buyers_365",
+            "value": 168.0,
+            "shap_log_odds": -0.7079
+          },
+          {
+            "feature": "comm_premium_spend_share_365",
+            "value": 0.0081,
+            "shap_log_odds": -0.6853
+          },
+          {
+            "feature": "cc_premium_lines_ever",
+            "value": 0.0,
+            "shap_log_odds": -0.3046
+          },
+          {
+            "feature": "cc_premium_recency_days",
+            "value": null,
+            "shap_log_odds": -0.2948
+          },
+          {
+            "feature": "cust_premium_lines_90",
+            "value": 283.0,
+            "shap_log_odds": 0.1163
+          },
+          {
+            "feature": "camp_premium_product_share_in_commodity",
+            "value": 0.006,
+            "shap_log_odds": -0.1032
+          },
+          {
+            "feature": "cc_recency_days",
+            "value": null,
+            "shap_log_odds": -0.0954
+          },
+          {
+            "feature": "cc_premium_line_share_ever",
+            "value": null,
+            "shap_log_odds": -0.0735
+          },
+          {
+            "feature": "cc_spend_365",
+            "value": 0.0,
+            "shap_log_odds": -0.0521
+          },
+          {
+            "feature": "cust_tenure_days",
+            "value": 474.0,
+            "shap_log_odds": -0.0506
+          }
+        ]
+      }
+    }
+  },
+  "figures": [
+    "01_lift_and_capture.png",
+    "02_pr_and_reliability.png",
+    "03_shap_global_bar.png",
+    "04_shap_beeswarm.png",
+    "05_shap_local_high_score.png",
+    "05_shap_local_low_score.png",
+    "06_rolling_origin.png"
+  ]
+}

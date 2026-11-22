@@ -160,18 +160,25 @@ def page_target_a(R):
                    "evaluation period is one TypeA wave, so TypeB and TypeC results are thin evidence.")
 
     if R["premium"]:
-        st.subheader("Premium definition: private label vs price tier")
+        st.subheader("Premium definitions A, B and C (validation fold only)")
         p = R["premium"]
-        rows = [{"definition": k, "test rows": v["test"]["n"], "base rate": v["test"]["base_rate"],
-                 "PR-AUC ÷ base": v["test"]["pr_auc_over_base_rate"], "lift": v["test"]["top_decile_lift"],
-                 "ECE": v["test"]["ece"]} for k, v in p["models"].items()]
-        st.dataframe(pd.DataFrame(rows).style.format({"test rows": "{:,}", "base rate": "{:.1%}",
-                                                     "PR-AUC ÷ base": "{:.2f}×", "lift": "{:.2f}×", "ECE": "{:.4f}"}),
-                     hide_index=True, use_container_width=True)
-        o = p["product_overlap"]
-        st.caption(f"Private-label products sit at the {o['median_price_pct_private_label']:.0%} price percentile of "
-                   f"their sub-commodity, against {o['median_price_pct_national_brand']:.0%} for national brands. "
-                   "Both definitions meet the brief targets, but they pick out different purchases.")
+        rows = []
+        for k, v in p["results"].items():
+            val = (v.get("validation") or {}).get("overall") or {}
+            rows.append({"definition": k, "premium products": v["products"]["flagged_premium"],
+                         "unknown purchase lines": v["products"]["purchase_lines_in_scope_unknown_share"],
+                         "label rows": v["labels"]["rows"], "positives": v["labels"]["positives"],
+                         "base rate": v["labels"]["base_rate"],
+                         "validation lift": val.get("top_decile_lift")})
+        st.dataframe(pd.DataFrame(rows).style.format(
+            {"premium products": "{:,}", "unknown purchase lines": "{:.0%}", "label rows": "{:,}",
+             "positives": "{:,}", "base rate": "{:.1%}", "validation lift": "{:.2f}×"}, na_rep="not modelled"),
+            hide_index=True, use_container_width=True)
+        st.caption("A is private label (the official label). B is the top unit-price tier of each sub-commodity "
+                   "across all brands; C is private label in the top unit-price tier among private-label products. "
+                   "Products that cannot be price-classified are UNKNOWN, not non-premium. Every definition is "
+                   "learnable, so the choice is a business decision awaiting owner/mentor approval (D-23). "
+                   "The test fold was not used.")
 
     st.subheader("What drives the score (mean |SHAP| share)")
     shap = pd.DataFrame(ev["shap"]["global_mean_abs_share"]).head(10)

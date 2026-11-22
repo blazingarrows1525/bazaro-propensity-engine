@@ -36,8 +36,9 @@ Journey"** — **real** data from a US grocer: **2,500 households, 2 years, 2.6 
 **Important honesty points you should know:**
 - Time is stored as **"day 1 to 711"**, not real calendar dates → we can study weekly patterns but
   **cannot** map real Indian festivals. The data is a **US** grocer standing in for Bazaro.
-- There is **no membership table** → **Target B cannot be built on this data.** It needs **real data
-  from your mentor** (we won't fake it — your "no synthetic" rule).
+- There is **no membership table** → Target B cannot be built on real membership data. *(Superseded on
+  2026-11-21, decision D-14: the mentor approved a clearly labelled synthetic membership layer on these
+  households; see `docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md`.)*
 - "**Exposure**" (got the campaign) is not the same as "**redemption**" (used the coupon), which is not
   the same as "**bought premium**" (the outcome). We model the real outcome: a premium purchase.
 

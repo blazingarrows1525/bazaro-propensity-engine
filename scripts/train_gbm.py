@@ -28,7 +28,7 @@ import pandas as pd  # noqa: E402
 from sklearn.isotonic import IsotonicRegression  # noqa: E402
 
 from bazaro.evaluation.metrics import evaluate_scores  # noqa: E402
-from bazaro.evaluation.split import describe_split, time_split  # noqa: E402
+from bazaro.evaluation.split import describe_split, purge_report, time_split  # noqa: E402
 from bazaro.models.baselines import make_logistic_pipeline, prepare_xy  # noqa: E402
 
 FEATURES = ROOT / "data/processed/features/target_a_features.parquet"
@@ -78,7 +78,7 @@ def main():
     Xte, _, _ = prepare_xy(test.drop(columns=meta))
     ytr, yva, yte = (p["label"].to_numpy() for p in (train, valid, test))
     report = {"source": "dunnhumby The Complete Journey (real data) — Target A features v1",
-              "split": describe_split(train, valid, test), "models": {},
+              "split": describe_split(train, valid, test), "purge": purge_report(df), "models": {},
               "calibration": {"method": "isotonic", "fit_on": "valid"}, "targets_from_brief": TARGETS}
 
     # ---------------- LightGBM

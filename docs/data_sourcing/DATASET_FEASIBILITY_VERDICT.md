@@ -46,7 +46,12 @@ It is the **best-fit and most feasible single base**:
 ### SECONDARY (programmatic, for the incremental-margin / uplift module) → **X5 RetailHero**
 The brief's goal is *"expected incremental margin vs today's blanket campaign"* — that is **uplift**, and **propensity alone cannot establish it**. X5 is the only base found with a **real randomized treatment/control**, so it is the right place to demonstrate true incrementality. Loaded programmatically, kept as a **separate study** (never merged as the same customers as dunnhumby).
 
-### TARGET B (membership) → REAL mentor data only (NO synthetic — owner policy D-13)
+> **SUPERSEDED (2026-11-21, decision D-14).** The mentor confirmed that no real membership data
+> will be provided and approved a clearly labelled synthetic membership layer on the real dunnhumby
+> households. The section below is the 2026-11-12 position, kept as history. Current design:
+> `docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md`.
+
+### TARGET B (membership) → REAL mentor data only (NO synthetic — owner policy D-13) — *superseded, see note above*
 No public retail dataset has membership-signup labels, and **synthetic data is prohibited for this project.** Therefore Target B can be built **only** on a real mentor-provided membership dataset:
 1. **Send the mentor request now** (membership signup history) — this is now **mandatory and blocking**, not optional. Brief explicitly permits mentor data.
 2. **Until real membership data arrives, Target B is held as a documented feasibility gap — it is NOT simulated.** The project ships Target A on real data; Target B ships as a model only if/when the mentor supplies real labels.

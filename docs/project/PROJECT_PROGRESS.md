@@ -68,6 +68,17 @@
 - ✅ Day 20 — Final integration + QA: one-command clean rebuild from raw data (10 steps, 408 s) reproduced every committed result; containers healthy; smoke test passed; 126 tests passed, none skipped (`reports/qa/QA_REPORT.md`, `scripts/run_pipeline.py`)
 - ✅ Day 21 — 12-slide deck (light theme, two Excalidraw diagrams, live dashboard screenshot) and demo script with expected values and fallbacks (`docs/presentations/`)
 
+### Phase D — Mentor-feedback refinement (v2.0, 2026-11-22, branch `feature/mentor-feedback-refinement`)
+- ✅ Audit: `docs/project/REPOSITORY_AUDIT.md`, `MENTOR_FEEDBACK_TRACEABILITY.md`, `IMPLEMENTATION_BACKLOG.md`, `TECHNICAL_RISK_REGISTER.md`
+- ✅ P0-03 Target A label window made half-open, `[C, C+30)` (D-20)
+- ✅ P0-04 Purged chronological split: 510 train and 202 validation rows whose window had not closed are removed (D-22)
+- ✅ P0-01 Premium classification v2: definitions A, B and C, unit prices from parsed pack sizes, UNKNOWN statuses (D-23, official definition awaits approval)
+- ✅ P0-02 Premium definitions compared on the validation fold only (`reports/evaluation/premium_tier_sensitivity.md`)
+- ✅ P0-05 Generator v2.0.0: synthetic offers replace the real-campaign driver; 20/20 integrity checks (D-21)
+- ✅ P0-07 Pipeline and tests run in Docker (`Dockerfile.pipeline`, `tools` profile, D-24); full rebuild passed, 10 steps, 814 s
+- ✅ P0-06 Results updated: Target A LightGBM 8.40×, lift 6.43×, ECE 0.003; Target B LightGBM 1.78×, lift 2.21×, ECE 0.010 (SYNTHETIC). v1.1 reports archived in `reports/archive/v1.1_2026-11-21/`
+- ⏳ Owner/mentor decision on the official premium definition (D-23)
+
 ## Blockers
 | ID | Blocker | Impact | Needs |
 |---|---|---|---|

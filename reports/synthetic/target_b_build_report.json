@@ -2,14 +2,15 @@
   "banner": "SYNTHETIC membership and SYNTHETIC Target B labels, generated on REAL dunnhumby households and transactions. Results show whether the pipeline learns the simulated process; they are not evidence about real membership signups.",
   "provenance": {
     "transactions": "real (dunnhumby)",
-    "campaign_exposures": "real (dunnhumby)",
     "household_ids": "real (dunnhumby)",
+    "campaign_exposures": "real (dunnhumby); features only, not used by the generator",
+    "membership_offers": "SYNTHETIC",
     "membership_events": "SYNTHETIC",
     "target_b_labels": "SYNTHETIC",
     "features": "real behaviour, as-of scoring day"
   },
   "generator": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "seed": 20261121,
     "program": {
       "name": "Bazaro Plus (SYNTHETIC programme)",
@@ -29,8 +30,8 @@
       "baskets_60": 0.35,
       "coupon_line_share_180": 0.4,
       "premium_line_share_180": 0.2,
-      "recent_campaign_exposure": 0.6,
-      "exposure_window_days": 21,
+      "recent_membership_offer": 0.6,
+      "offer_window_days": 21,
       "launch_boost": 1.0,
       "launch_decay_days": 42.0,
       "drive_start_day": 400,
@@ -39,153 +40,185 @@
       "household_sd": 0.8,
       "cancel_intercept": -3.2,
       "cancel_taste": 0.5
+    },
+    "offers": {
+      "first_day": 134,
+      "cadence_days": 28,
+      "share": 0.25
     }
+  },
+  "offers": {
+    "offers_sent": 7842,
+    "households_offered": 2114,
+    "offer_days": [
+      134,
+      162,
+      190,
+      218,
+      246,
+      274,
+      302,
+      330,
+      358,
+      386,
+      414,
+      442,
+      470,
+      498,
+      526,
+      554,
+      582,
+      610,
+      638,
+      666,
+      694
+    ]
   },
   "membership": {
     "households": 2500,
     "status_at_end": {
-      "never_joined": 1398,
-      "active": 703,
-      "cancelled": 393,
+      "never_joined": 1365,
+      "active": 721,
+      "cancelled": 408,
       "never_eligible": 6
     },
-    "joined_share": 0.4384,
+    "joined_share": 0.4516,
     "signups_by_quarter_of_programme": {
-      "days 120-209": 327,
-      "days 210-299": 198,
-      "days 300-389": 136,
-      "days 390-479": 184,
-      "days 480-569": 104,
-      "days 570-659": 97,
-      "days 660-711": 50
+      "days 120-209": 349,
+      "days 210-299": 208,
+      "days 300-389": 139,
+      "days 390-479": 190,
+      "days 480-569": 95,
+      "days 570-659": 95,
+      "days 660-711": 53
     }
   },
   "behaviour_check": {
     "join_rate_by_programme_spend_quartile": {
-      "Q1 (low)": 0.1952,
-      "Q2": 0.3312,
-      "Q3": 0.5168,
-      "Q4 (high)": 0.7104
+      "Q1 (low)": 0.2128,
+      "Q2": 0.3568,
+      "Q3": 0.5296,
+      "Q4 (high)": 0.7072
     },
     "join_rate_by_programme_basket_quartile": {
-      "Q1 (low)": 0.192,
-      "Q2": 0.3392,
-      "Q3": 0.4848,
-      "Q4 (high)": 0.7376
+      "Q1 (low)": 0.2032,
+      "Q2": 0.3696,
+      "Q3": 0.5024,
+      "Q4 (high)": 0.7312
     }
   },
   "labels": {
     "horizon_days": 90,
-    "rows": 28872,
-    "positives": 2807,
+    "rows": 28409,
+    "positives": 2851,
     "by_scoring_day": [
       {
         "scoring_day": 120,
         "eligible_non_members": 2075,
-        "positives": 307,
-        "rate": 0.148
+        "positives": 327,
+        "rate": 0.1576
       },
       {
         "scoring_day": 148,
-        "eligible_non_members": 2096,
-        "positives": 263,
-        "rate": 0.1255
+        "eligible_non_members": 2090,
+        "positives": 282,
+        "rate": 0.1349
       },
       {
         "scoring_day": 176,
-        "eligible_non_members": 2000,
-        "positives": 228,
-        "rate": 0.114
+        "eligible_non_members": 1981,
+        "positives": 236,
+        "rate": 0.1191
       },
       {
         "scoring_day": 204,
-        "eligible_non_members": 1861,
-        "positives": 197,
-        "rate": 0.1059
+        "eligible_non_members": 1841,
+        "positives": 206,
+        "rate": 0.1119
       },
       {
         "scoring_day": 232,
-        "eligible_non_members": 1772,
-        "positives": 160,
-        "rate": 0.0903
+        "eligible_non_members": 1748,
+        "positives": 169,
+        "rate": 0.0967
       },
       {
         "scoring_day": 260,
-        "eligible_non_members": 1722,
-        "positives": 133,
-        "rate": 0.0772
+        "eligible_non_members": 1700,
+        "positives": 139,
+        "rate": 0.0818
       },
       {
         "scoring_day": 288,
-        "eligible_non_members": 1679,
-        "positives": 127,
-        "rate": 0.0756
+        "eligible_non_members": 1649,
+        "positives": 128,
+        "rate": 0.0776
       },
       {
         "scoring_day": 316,
-        "eligible_non_members": 1609,
-        "positives": 130,
-        "rate": 0.0808
+        "eligible_non_members": 1577,
+        "positives": 129,
+        "rate": 0.0818
       },
       {
         "scoring_day": 344,
-        "eligible_non_members": 1587,
-        "positives": 190,
-        "rate": 0.1197
+        "eligible_non_members": 1556,
+        "positives": 179,
+        "rate": 0.115
       },
       {
         "scoring_day": 372,
-        "eligible_non_members": 1537,
-        "positives": 186,
-        "rate": 0.121
+        "eligible_non_members": 1506,
+        "positives": 189,
+        "rate": 0.1255
       },
       {
         "scoring_day": 400,
-        "eligible_non_members": 1499,
-        "positives": 176,
-        "rate": 0.1174
+        "eligible_non_members": 1468,
+        "positives": 183,
+        "rate": 0.1247
       },
       {
         "scoring_day": 428,
-        "eligible_non_members": 1436,
-        "positives": 132,
-        "rate": 0.0919
+        "eligible_non_members": 1405,
+        "positives": 130,
+        "rate": 0.0925
       },
       {
         "scoring_day": 456,
-        "eligible_non_members": 1394,
-        "positives": 100,
-        "rate": 0.0717
+        "eligible_non_members": 1363,
+        "positives": 99,
+        "rate": 0.0726
       },
       {
         "scoring_day": 484,
-        "eligible_non_members": 1388,
-        "positives": 100,
-        "rate": 0.072
+        "eligible_non_members": 1351,
+        "positives": 94,
+        "rate": 0.0696
       },
       {
         "scoring_day": 512,
-        "eligible_non_members": 1366,
-        "positives": 103,
-        "rate": 0.0754
+        "eligible_non_members": 1332,
+        "positives": 96,
+        "rate": 0.0721
       },
       {
         "scoring_day": 540,
-        "eligible_non_members": 1314,
-        "positives": 95,
-        "rate": 0.0723
+        "eligible_non_members": 1284,
+        "positives": 89,
+        "rate": 0.0693
       },
       {
         "scoring_day": 568,
-        "eligible_non_members": 1283,
-        "positives": 91,
-        "rate": 0.0709
+        "eligible_non_members": 1255,
+        "positives": 88,
+        "rate": 0.0701
       },
       {
         "scoring_day": 596,
-        "eligible_non_members": 1254,
-        "positives": 89,
-        "rate": 0.071
+        "eligible_non_members": 1228,
+        "positives": 88,
+        "rate": 0.0717
       }
     ]
   },
@@ -197,11 +230,11 @@
       "test_start": 546
     },
     "train": {
-      "rows": 14814,
-      "positives": 1545,
-      "base_rate": 0.1043,
+      "rows": 14661,
+      "positives": 1616,
+      "base_rate": 0.1102,
       "unique_households": 2430,
-      "unique_positive_households": 684,
+      "unique_positive_households": 717,
       "scoring_days": [
         120,
         148,
@@ -214,28 +247,28 @@
       ]
     },
     "valid": {
-      "rows": 2830,
-      "positives": 232,
-      "base_rate": 0.082,
-      "unique_households": 1503,
-      "unique_positive_households": 164,
+      "rows": 2768,
+      "positives": 229,
+      "base_rate": 0.0827,
+      "unique_households": 1471,
+      "unique_positive_households": 162,
       "scoring_days": [
         428,
         456
       ]
     },
     "test": {
-      "rows": 2537,
-      "positives": 180,
+      "rows": 2483,
+      "positives": 176,
       "base_rate": 0.0709,
-      "unique_households": 1337,
-      "unique_positive_households": 119,
+      "unique_households": 1307,
+      "unique_positive_households": 116,
       "scoring_days": [
         568,
         596
       ]
     },
-    "dropped_in_embargo_gaps": 8691
+    "dropped_in_embargo_gaps": 8497
   },
   "integrity_checks": {
     "membership_customers_exist": {
@@ -302,19 +335,54 @@
       "passed": true,
       "violations": 0,
       "detail": ">= 2 real baskets in the 90 days before s"
+    },
+    "offer_customers_exist": {
+      "passed": true,
+      "violations": 0,
+      "detail": "every offer points at a real dunnhumby household"
+    },
+    "offer_days_on_cadence": {
+      "passed": true,
+      "violations": 0,
+      "detail": "offers every 28 days from day 134"
+    },
+    "offers_inside_program": {
+      "passed": true,
+      "violations": 0,
+      "detail": ""
+    },
+    "no_duplicate_offers": {
+      "passed": true,
+      "violations": 0,
+      "detail": ""
+    },
+    "offers_marked_synthetic": {
+      "passed": true,
+      "violations": 0,
+      "detail": ""
+    },
+    "no_offer_after_signup": {
+      "passed": true,
+      "violations": 0,
+      "detail": "an offer goes to a non-member: offer day on or before the signup day"
+    },
+    "offer_recipients_eligible": {
+      "passed": true,
+      "violations": 0,
+      "detail": "recipients are eligible on the offer day"
     }
   },
   "leakage_audit": {
     "148": {
-      "rows": 2096,
+      "rows": 2090,
       "invariant": true
     },
     "344": {
-      "rows": 1587,
+      "rows": 1556,
       "invariant": true
     },
     "568": {
-      "rows": 1283,
+      "rows": 1255,
       "invariant": true
     }
   },

@@ -1,0 +1,31 @@
+# Bazaro Propensity Engine — pipeline and test tools image
+#
+# Holds the pinned Python dependencies only. Code, data and outputs are bind-mounted from the
+# repository at run time (see the `tools` profile in docker-compose.yml), so:
+#   * no licensed data is ever copied into an image, and
+#   * the container always runs the current checkout.
+# data/raw is mounted read-only on top, so the pipeline cannot modify raw source files.
+#
+#   docker compose --profile tools build
+#   docker compose --profile tools run --rm pipeline        # rebuild everything from raw data
+#   docker compose --profile tools run --rm tests           # full test suite
+#
+# It runs as root because a bind-mounted checkout must stay writable for the pipeline's outputs
+# on every host OS; the API and dashboard images, which serve requests, run as a non-root user.
+FROM python:3.10-slim-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app/src \
+    MPLBACKEND=Agg
+
+WORKDIR /app
+COPY requirements-pipeline.txt /tmp/requirements-pipeline.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-pipeline.txt
+
+CMD ["python", "-I", "scripts/run_pipeline.py"]

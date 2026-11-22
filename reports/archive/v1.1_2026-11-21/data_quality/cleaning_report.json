@@ -1,0 +1,368 @@
+{
+  "tables": {
+    "dim_product": {
+      "rows": 92353,
+      "columns": [
+        "product_id",
+        "manufacturer_id",
+        "department",
+        "brand",
+        "commodity_desc",
+        "sub_commodity_desc",
+        "curr_size",
+        "is_premium"
+      ],
+      "pk": "product_id",
+      "duplicate_pk": 0,
+      "null_counts": {
+        "product_id": 0,
+        "manufacturer_id": 0,
+        "department": 0,
+        "brand": 0,
+        "commodity_desc": 0,
+        "sub_commodity_desc": 0,
+        "curr_size": 0,
+        "is_premium": 0
+      }
+    },
+    "dim_customer": {
+      "rows": 2500,
+      "columns": [
+        "customer_id",
+        "classification_1",
+        "classification_2",
+        "classification_3",
+        "HOMEOWNER_DESC",
+        "classification_5",
+        "classification_4",
+        "KID_CATEGORY_DESC",
+        "has_demographics"
+      ],
+      "pk": "customer_id",
+      "duplicate_pk": 0,
+      "null_counts": {
+        "customer_id": 0,
+        "classification_1": 1699,
+        "classification_2": 1699,
+        "classification_3": 1699,
+        "HOMEOWNER_DESC": 1699,
+        "classification_5": 1699,
+        "classification_4": 1699,
+        "KID_CATEGORY_DESC": 1699,
+        "has_demographics": 0
+      }
+    },
+    "dim_store": {
+      "rows": 582,
+      "columns": [
+        "store_id"
+      ],
+      "pk": "store_id",
+      "duplicate_pk": 0,
+      "null_counts": {
+        "store_id": 0
+      }
+    },
+    "dim_calendar": {
+      "rows": 711,
+      "columns": [
+        "day",
+        "week_no",
+        "rel_weekday"
+      ],
+      "pk": "day",
+      "duplicate_pk": 0,
+      "null_counts": {
+        "day": 0,
+        "week_no": 0,
+        "rel_weekday": 0
+      }
+    },
+    "dim_campaign": {
+      "rows": 30,
+      "columns": [
+        "campaign_type",
+        "campaign_id",
+        "start_day",
+        "end_day",
+        "window_len"
+      ],
+      "pk": "campaign_id",
+      "duplicate_pk": 0,
+      "null_counts": {
+        "campaign_type": 0,
+        "campaign_id": 0,
+        "start_day": 0,
+        "end_day": 0,
+        "window_len": 0
+      }
+    },
+    "dim_coupon": {
+      "rows": 1135,
+      "columns": [
+        "coupon_upc",
+        "n_campaigns"
+      ],
+      "pk": "coupon_upc",
+      "duplicate_pk": 0,
+      "null_counts": {
+        "coupon_upc": 0,
+        "n_campaigns": 0
+      }
+    },
+    "fact_transaction_line": {
+      "rows": 2595732,
+      "columns": [
+        "txn_line_id",
+        "customer_id",
+        "basket_id",
+        "day",
+        "product_id",
+        "quantity",
+        "sales_value",
+        "store_id",
+        "retail_disc",
+        "trans_time",
+        "week_no",
+        "coupon_disc",
+        "coupon_match_disc",
+        "loyalty_price"
+      ],
+      "pk": "txn_line_id",
+      "duplicate_pk": 0,
+      "null_counts": {
+        "txn_line_id": 0,
+        "customer_id": 0,
+        "basket_id": 0,
+        "day": 0,
+        "product_id": 0,
+        "quantity": 0,
+        "sales_value": 0,
+        "store_id": 0,
+        "retail_disc": 0,
+        "trans_time": 0,
+        "week_no": 0,
+        "coupon_disc": 0,
+        "coupon_match_disc": 0,
+        "loyalty_price": 14466
+      }
+    },
+    "fact_campaign_exposure": {
+      "rows": 7208,
+      "columns": [
+        "campaign_type",
+        "customer_id",
+        "campaign_id"
+      ],
+      "null_counts": {
+        "campaign_type": 0,
+        "customer_id": 0,
+        "campaign_id": 0
+      }
+    },
+    "bridge_coupon_product": {
+      "rows": 119384,
+      "columns": [
+        "coupon_upc",
+        "product_id",
+        "campaign_id"
+      ],
+      "null_counts": {
+        "coupon_upc": 0,
+        "product_id": 0,
+        "campaign_id": 0
+      },
+      "pk": [
+        "coupon_upc",
+        "product_id",
+        "campaign_id"
+      ],
+      "duplicate_pk": 0
+    },
+    "fact_coupon_redemption": {
+      "rows": 2318,
+      "columns": [
+        "customer_id",
+        "day",
+        "coupon_upc",
+        "campaign_id"
+      ],
+      "null_counts": {
+        "customer_id": 0,
+        "day": 0,
+        "coupon_upc": 0,
+        "campaign_id": 0
+      }
+    },
+    "fact_membership": {
+      "rows": 0,
+      "columns": [
+        "customer_id",
+        "observation_day",
+        "eligibility",
+        "signed_up_within_90d",
+        "status"
+      ],
+      "null_counts": {
+        "customer_id": 0,
+        "observation_day": 0,
+        "eligibility": 0,
+        "signed_up_within_90d": 0,
+        "status": 0
+      }
+    },
+    "fact_promotion": {
+      "rows": 36786524,
+      "columns": [
+        "product_id",
+        "store_id",
+        "week_no",
+        "display",
+        "mailer"
+      ],
+      "note": "streamed in chunks"
+    }
+  },
+  "checks": [
+    {
+      "check": "dim_product.product_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_customer.customer_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_store.store_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_calendar.day unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_campaign.campaign_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dim_coupon.coupon_upc unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fact_transaction_line.txn_line_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge_coupon_product.(coupon_upc, product_id, campaign_id) unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction_line.product_id -> dim_product",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction_line.customer_id -> dim_customer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction_line.store_id -> dim_store",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "campaign_exposure.customer_id -> dim_customer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "campaign_exposure.campaign_id -> dim_campaign",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge.product_id -> dim_product",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge.campaign_id -> dim_campaign",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge.coupon_upc -> dim_coupon",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "redemption.coupon_upc -> dim_coupon",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "promotion.product_id -> dim_product",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "promotion.store_id -> dim_store",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction.quantity >= 0",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction.sales_value >= 0",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction.day in 1..711",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "transaction.week_no in 1..102",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "observations": [
+    {
+      "observation": "positive retail_disc rows",
+      "count": 36,
+      "pct": 0.0014,
+      "note": "loyalty-discount reversals/adjustments; discounts are normally <= 0. Tiny fraction \u2014 kept verbatim, not altered."
+    },
+    {
+      "observation": "zero-quantity rows (loyalty_price null)",
+      "count": 14466,
+      "pct": 0.5573,
+      "note": "per-unit loyalty_price is undefined when quantity=0; left null by design."
+    }
+  ],
+  "passed": true,
+  "summary": {
+    "total_canonical_tables": 12,
+    "checks_run": 23,
+    "checks_failed": 0,
+    "all_passed": true
+  },
+  "build_seconds": 103.3,
+  "source": "dunnhumby The Complete Journey (real data)",
+  "db_path": "data\\processed\\bazaro.db",
+  "parquet_dir": "data\\processed\\canonical"
+}

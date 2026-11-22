@@ -130,7 +130,7 @@ def main():
            "model_info": info, "results": results,
            "lightgbm_gain_share_top15": {k: round(float(v), 4) for k, v in gain.head(15).items()},
            "generator_drivers": {k: COEF[k] for k in ("log_spend_60", "baskets_60", "coupon_line_share_180",
-                                                       "premium_line_share_180", "recent_campaign_exposure",
+                                                       "premium_line_share_180", "recent_membership_offer",
                                                        "household_sd")}}
     (REPORT_DIR / "target_b_report.json").write_text(json.dumps(rep, indent=2, default=str), encoding="utf-8")
     write_md(rep)

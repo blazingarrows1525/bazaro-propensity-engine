@@ -48,13 +48,17 @@ The missing-indicator matters: 41 % of observations have no history in the targe
   population (stable sort, deterministic ties).
 - **ECE** = Σ_b (n_b/N)·|mean(y_b) − mean(p_b)| over 10 equal-width probability bins.
 
-## 5. Results (test fold, out-of-time) — from the first real run
+## 5. Results (test fold, out-of-time) — v2.0 run, 2026-11-22
+
+Half-open 30-day window and purged split (train 122,209, valid 139,157, test 146,326 rows).
 
 | Model | PR-AUC | ÷ base | ROC-AUC | Top-decile lift | ECE |
 |---|--:|--:|--:|--:|--:|
-| dummy_prior | 0.067 | 1.00× | 0.500 | 1.00× | 0.027 |
-| logistic_regression | 0.546 | 8.19× | 0.907 | 6.31× | 0.013 |
-| **logistic_regression_calibrated** | **0.537** | **8.05×** | **0.906** | **6.31×** | **0.012** |
+| dummy_prior | 0.066 | 1.00× | 0.500 | 1.00× | 0.025 |
+| logistic_regression | 0.542 | 8.26× | 0.907 | 6.33× | 0.013 |
+| **logistic_regression_calibrated** | **0.533** | **8.12×** | **0.906** | **6.32×** | **0.012** |
+
+The first real run gave 8.05×, 6.31× and 0.012 for the calibrated model.
 
 All three brief targets are met by the calibrated logistic baseline on the out-of-time test fold.
 

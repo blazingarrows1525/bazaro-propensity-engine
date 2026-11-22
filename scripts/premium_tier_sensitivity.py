@@ -1,17 +1,22 @@
-"""Target A sensitivity: private-label flag vs price-tier premium flag (real data).
+"""Target A premium-definition comparison (P0-02, real data). It does NOT choose a definition.
 
-The mentor's point: private label is not the same as premium. This script rebuilds Target A
-with a price-based definition (bazaro.features.premium_tier: top third of shelf unit price in
-the sub-commodity, priced on days 1..223 only) and trains the same calibrated LightGBM on the
-same chronological split. Nothing is tuned for the new definition.
+The mentor's instruction: private label is not the same as premium. This script compares three
+candidate business targets built from bazaro.features.premium_tier (definition version 2):
 
-Steps
-    1. Check that the canonical tables reproduce the official private-label labels exactly.
-    2. Measure how far the two definitions overlap (products and positive outcomes).
-    3. Build labels + features under the price-tier definition, train, score the test fold once.
+    A    private label (BRAND == Private)                      the current official label
+    B    top price tier by unit price, all brands              a price-premium sensitivity
+    C    private label in the top price tier among private label  the premium-private-label proxy
+
+B and C are computed at top shares 20 / 25 / 33 / 40 % as candidate definitions, not as a search for
+the best score. For each definition the report gives coverage, unknown shares, overlap with private
+label, campaign/category coverage, label counts, new-to-premium vs habitual coverage, and how far the
+qualifying purchases differ from definition A.
+
+Model performance is measured under a locked protocol: LightGBM with fixed settings (no tuning per
+definition) trained on the purged training fold and scored on the VALIDATION fold only. The final
+test fold is never used here, so nothing about the choice of definition can leak into it.
 
 Outputs: reports/evaluation/premium_tier_sensitivity.json + .md   (committed, statistics only)
-         data/processed/target_a_labels_price_tier.parquet        (gitignored)
 Run:  python -I scripts/premium_tier_sensitivity.py
 """
 from __future__ import annotations
@@ -23,30 +28,35 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from bazaro.models.gbm import fit_lgbm, to_lgbm_frame  # noqa: E402  (lightgbm first)
+from bazaro.models.gbm import DEFAULT_PARAMS, to_lgbm_frame  # noqa: E402  (lightgbm first)
 
+import lightgbm as lgb  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from sklearn.isotonic import IsotonicRegression  # noqa: E402
 
 from bazaro.evaluation.metrics import evaluate_scores  # noqa: E402
 from bazaro.evaluation.split import time_split  # noqa: E402
 from bazaro.features.point_in_time import build_feature_matrix  # noqa: E402
-from bazaro.features.premium_tier import MIN_PRODUCTS, REFERENCE_END_DAY, TOP_SHARE, price_tier_flags  # noqa: E402
+from bazaro.features.premium_tier import (DEFINITION_VERSION, MIN_GROUP, REFERENCE_END_DAY,  # noqa: E402
+                                          classify_products)
 from bazaro.labels.target_a import build_target_a_labels  # noqa: E402
 from bazaro.models.baselines import prepare_xy  # noqa: E402
 
 CANON = ROOT / "data/processed/canonical"
-
 OFFICIAL_LABELS = ROOT / "data/processed/target_a_labels.parquet"
-OFFICIAL_FEATURES = ROOT / "data/processed/features/target_a_features.parquet"
-OUT_LABELS = ROOT / "data/processed/target_a_labels_price_tier.parquet"
 REPORT_DIR = ROOT / "reports/evaluation"
 KEYS = ["customer_id", "campaign_id", "target_commodity"]
+SHARES = (0.20, 0.25, 1 / 3, 0.40)
+MODELLED = [("A", None), ("B", 1 / 3), ("C", 0.20), ("C", 0.25), ("C", 1 / 3), ("C", 0.40)]
+N_TREES = 200          # fixed for every definition: no per-definition tuning
 
 
 def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def name(defn, share):
+    return "A private label" if defn == "A" else f"{defn} top {share:.0%}"
 
 
 def raw_schema(t):
@@ -64,24 +74,54 @@ def raw_schema(t):
     )
 
 
-def train_and_score(labels, feats):
+def flag_for(cls, defn):
+    if defn == "A":
+        return cls["is_private_label"].astype("Int8")
+    return cls["is_premium_price_tier_all_brands"] if defn == "B" else cls["is_premium_private_label"]
+
+
+def status_for(cls, defn):
+    if defn == "A":
+        return pd.Series("CLASSIFIED", index=cls.index)
+    return cls["status_all_brands"] if defn == "B" else cls["status_private_label"]
+
+
+def product_stats(cls, defn, lines):
+    flag, status = flag_for(cls, defn), status_for(cls, defn)
+    pl = cls["is_private_label"] == 1
+    scope = pl if defn == "C" else pd.Series(True, index=cls.index)
+    unknown = scope & status.isin(["UNKNOWN_PRICE", "UNKNOWN_SIZE", "GROUP_TOO_SMALL"])
+    flagged = flag.fillna(0) == 1
+    by_status = status[scope].value_counts().to_dict()
+    lines_scope = lines["product_id"].isin(cls.loc[scope, "product_id"])
+    line_unknown = lines["product_id"].isin(cls.loc[unknown, "product_id"])
+    return {"products_in_scope": int(scope.sum()), "flagged_premium": int(flagged.sum()),
+            "unknown_products": int(unknown.sum()), "unknown_share": round(float(unknown.sum() / max(scope.sum(), 1)), 4),
+            "status_counts": {k: int(v) for k, v in by_status.items()},
+            "purchase_lines_in_scope_unknown_share": round(float(line_unknown.sum() / max(lines_scope.sum(), 1)), 4),
+            "share_of_flagged_that_is_private_label": round(float((flagged & pl).sum() / max(flagged.sum(), 1)), 4),
+            "departments_top5": {k: int(v) for k, v in cls.loc[flagged, "department"].value_counts().head(5).items()}}
+
+
+def validation_metrics(labels, feats):
+    """Fixed-settings LightGBM: purged train fold -> validation fold. The test fold is not touched."""
     df = feats.merge(labels[["observation_id", "label"]], on="observation_id", how="inner")
-    tr, va, te = time_split(df)
-    Xtr, _, cat_cols = prepare_xy(tr.drop(columns="label"))
+    tr, va, _ = time_split(df)
+    Xtr, _, cat = prepare_xy(tr.drop(columns="label"))
     Xva, _, _ = prepare_xy(va.drop(columns="label"))
-    Xte, _, _ = prepare_xy(te.drop(columns="label"))
-    ytr, yva, yte = (p["label"].to_numpy() for p in (tr, va, te))
-    model, info = fit_lgbm(Xtr, ytr, Xva, yva, cat_cols)
-    cats = info["categories"]
-    iso = IsotonicRegression(out_of_bounds="clip").fit(model.predict_proba(to_lgbm_frame(Xva, cat_cols, cats))[:, 1], yva)
-    p = iso.predict(model.predict_proba(to_lgbm_frame(Xte, cat_cols, cats))[:, 1])
-    habit = (te["cc_premium_lines_ever"].fillna(0) > 0).to_numpy()
-    return {"best_iteration": info["best_iteration"],
-            "folds": {f: {"rows": int(len(x)), "base_rate": round(float(x["label"].mean()), 4)}
-                      for f, x in (("train", tr), ("valid", va), ("test", te))},
-            "test": evaluate_scores(yte, p),
-            "test_habitual": evaluate_scores(yte[habit], p[habit]),
-            "test_new_to_premium": evaluate_scores(yte[~habit], p[~habit])}
+    Xl = to_lgbm_frame(Xtr, cat)
+    cats = {c: list(Xl[c].cat.categories) for c in cat}
+    m = lgb.LGBMClassifier(**dict(DEFAULT_PARAMS, n_estimators=N_TREES)).fit(
+        Xl, np.ascontiguousarray(tr["label"], dtype=np.float64), categorical_feature=list(cat))
+    p = m.predict_proba(to_lgbm_frame(Xva, cat, cats))[:, 1]
+    y = va["label"].to_numpy()
+    habit = (va["cc_premium_lines_ever"].fillna(0) > 0).to_numpy()
+    out = {"valid_rows": int(len(va)), "overall": evaluate_scores(y, p)}
+    for seg, mask in (("habitual", habit), ("new_to_premium", ~habit)):
+        if 0 < y[mask].sum() < mask.sum():
+            out[seg] = evaluate_scores(y[mask], p[mask])
+    out["overall"].pop("ece", None)   # uncalibrated scores: compare ranking only
+    return out
 
 
 def main():
@@ -99,115 +139,117 @@ def main():
     raw = raw_schema(t)
     prod = t["dim_product"].rename(columns={"product_id": "PRODUCT_ID", "commodity_desc": "COMMODITY_DESC", "brand": "BRAND"})
 
-    # 1. reproduce the official labels from the canonical tables
     official = pd.read_parquet(OFFICIAL_LABELS)
     repro = build_target_a_labels(raw["transactions"], prod[["PRODUCT_ID", "COMMODITY_DESC", "BRAND"]],
                                   raw["campaign_table"], raw["campaign_desc"], raw["coupon"], mode="private")
     both = official[KEYS + ["label"]].astype({"target_commodity": str}).merge(
-        repro[KEYS + ["label"]].astype({"target_commodity": str}), on=KEYS, how="outer",
-        suffixes=("_o", "_r"), indicator=True)
+        repro[KEYS + ["label"]].astype({"target_commodity": str}), on=KEYS, how="outer", suffixes=("_o", "_r"), indicator=True)
     reproduced = bool((both["_merge"] == "both").all() and (both["label_o"] == both["label_r"]).all())
-    log(f"canonical reproduces official labels: {reproduced} ({len(official):,} vs {len(repro):,})")
+    log(f"canonical tables reproduce the official labels: {reproduced}")
     if not reproduced:
         raise SystemExit("canonical tables do not reproduce the official labels; stopping")
 
-    # 2. the price-tier flag and its overlap with the private-label flag
-    flags = price_tier_flags(t["tx"], t["dim_product"])
-    dp = t["dim_product"].merge(flags, on="product_id", how="left")
-    priv, tier = dp["is_premium"] == 1, dp["is_premium_tier"] == 1
-    sold = dp["shelf_unit_price"].notna()
-    overlap = {"products": int(len(dp)), "products_priced_in_reference_period": int(sold.sum()),
-               "private_label_products": int(priv.sum()), "price_tier_products": int(tier.sum()),
-               "share_of_private_label_in_price_tier": round(float(tier[priv & sold].mean()), 4),
-               "share_of_price_tier_that_is_private_label": round(float(priv[tier].mean()), 4),
-               "median_price_pct_private_label": round(float(dp.loc[priv, "price_pct_in_sub_commodity"].median()), 4),
-               "median_price_pct_national_brand": round(float(dp.loc[~priv, "price_pct_in_sub_commodity"].median()), 4)}
-    log(f"overlap: {overlap}")
+    lines = t["tx"][["product_id"]]
+    results, label_sets = {}, {}
+    for share in SHARES:
+        cls = classify_products(t["tx"], t["dim_product"], top_share=share)
+        cls = cls.merge(t["dim_product"][["product_id", "department"]], on="product_id", how="left")
+        for defn in ("A", "B", "C"):
+            if defn == "A" and share != SHARES[0]:
+                continue
+            key = name(defn, share)
+            r = {"definition": defn, "top_share": None if defn == "A" else round(share, 4),
+                 "products": product_stats(cls, defn, lines)}
+            prod_d = prod[["PRODUCT_ID", "COMMODITY_DESC", "BRAND"]].merge(
+                pd.DataFrame({"PRODUCT_ID": cls["product_id"], "is_premium": flag_for(cls, defn).fillna(0).astype("int8")}),
+                on="PRODUCT_ID", how="left")
+            lab = build_target_a_labels(raw["transactions"], prod_d, raw["campaign_table"], raw["campaign_desc"],
+                                        raw["coupon"], mode="flag")
+            r["labels"] = {"rows": int(len(lab)), "positives": int(lab["label"].sum()),
+                           "base_rate": round(float(lab["label"].mean()), 4),
+                           "target_commodities": int(lab["target_commodity"].nunique()),
+                           "campaigns": int(lab["campaign_id"].nunique()),
+                           "habitual_share_of_rows": round(float(lab["prior_premium_in_commodity"].mean()), 4)}
+            label_sets[key] = lab
+            if (defn, None if defn == "A" else share) in [(d, s) for d, s in MODELLED]:
+                log(f"  {key}: features + locked validation model ...")
+                dim_prod_d = t["dim_product"][["product_id", "commodity_desc"]].merge(
+                    pd.DataFrame({"product_id": cls["product_id"], "is_premium": flag_for(cls, defn).fillna(0).astype("int8")}),
+                    on="product_id")
+                feats = build_feature_matrix(lab, t["tx"], dim_prod_d, t["dim_customer"], t["dim_campaign"],
+                                             t["exposures"], t["bridge"], t["redemptions"])
+                r["validation"] = validation_metrics(lab, feats)
+            results[key] = r
+            log(f"  {key}: products flagged {r['products']['flagged_premium']:,}, label rows {r['labels']['rows']:,}, "
+                f"base rate {r['labels']['base_rate']:.4f}")
 
-    # 3. labels + features + model under the price-tier definition
-    prod_t = prod.merge(flags.rename(columns={"product_id": "PRODUCT_ID"})[["PRODUCT_ID", "is_premium_tier"]], on="PRODUCT_ID", how="left")
-    prod_t = prod_t[["PRODUCT_ID", "COMMODITY_DESC", "BRAND", "is_premium_tier"]].rename(columns={"is_premium_tier": "is_premium"})
-    lab_t = build_target_a_labels(raw["transactions"], prod_t, raw["campaign_table"], raw["campaign_desc"], raw["coupon"], mode="flag")
-    lab_t.to_parquet(OUT_LABELS, index=False)
-    log(f"price-tier labels: {len(lab_t):,} rows, base rate {lab_t['label'].mean():.4f}")
-    common = official.merge(lab_t, on=KEYS, suffixes=("_private", "_tier"))
-    agree = {"common_observations": int(len(common)),
-             "both_positive": int(((common["label_private"] == 1) & (common["label_tier"] == 1)).sum()),
-             "private_only_positive": int(((common["label_private"] == 1) & (common["label_tier"] == 0)).sum()),
-             "tier_only_positive": int(((common["label_private"] == 0) & (common["label_tier"] == 1)).sum())}
+    a = label_sets["A private label"]
+    for key, lab in label_sets.items():
+        if key == "A private label":
+            continue
+        c = a[KEYS + ["label"]].merge(lab[KEYS + ["label"]], on=KEYS, suffixes=("_a", "_x"))
+        results[key]["agreement_with_A"] = {
+            "common_observations": int(len(c)),
+            "both_positive": int(((c.label_a == 1) & (c.label_x == 1)).sum()),
+            "A_only_positive": int(((c.label_a == 1) & (c.label_x == 0)).sum()),
+            "this_only_positive": int(((c.label_a == 0) & (c.label_x == 1)).sum())}
 
-    dim_prod_t = t["dim_product"][["product_id", "commodity_desc"]].merge(flags[["product_id", "is_premium_tier"]], on="product_id") \
-        .rename(columns={"is_premium_tier": "is_premium"})
-    log("building price-tier features ...")
-    feats_t = build_feature_matrix(lab_t, t["tx"], dim_prod_t, t["dim_customer"], t["dim_campaign"],
-                                   t["exposures"], t["bridge"], t["redemptions"])
-    log("training LightGBM on both definitions (same split, same settings) ...")
-    res = {"private_label (official)": train_and_score(official, pd.read_parquet(OFFICIAL_FEATURES)),
-           "price_tier (sensitivity)": train_and_score(lab_t, feats_t)}
-    for k, v in res.items():
-        m = v["test"]
-        log(f"  {k:26s} base {m['base_rate']:.4f} PR-AUC {m['pr_auc']:.3f} ({m['pr_auc_over_base_rate']:.2f}x) lift {m['top_decile_lift']:.2f} ECE {m['ece']:.4f}")
-
-    rep = {"definition": {"rule": "top third of median shelf unit price within sub-commodity",
-                          "reference_period_days": [1, REFERENCE_END_DAY], "top_share": TOP_SHARE,
-                          "min_products_per_sub_commodity": MIN_PRODUCTS},
-           "official_labels_reproduced_from_canonical": reproduced,
-           "product_overlap": overlap,
-           "label_counts": {"private_label": {"rows": int(len(official)), "base_rate": round(float(official["label"].mean()), 4)},
-                            "price_tier": {"rows": int(len(lab_t)), "base_rate": round(float(lab_t["label"].mean()), 4),
-                                           "target_commodities": int(lab_t["target_commodity"].nunique())}},
-           "label_agreement_on_common_observations": agree,
-           "models": res}
+    rep = {"definition_version": DEFINITION_VERSION, "price_reference_period": [1, REFERENCE_END_DAY],
+           "min_group": MIN_GROUP, "official_labels_reproduced_from_canonical": reproduced,
+           "protocol": f"LightGBM, {N_TREES} trees, default settings, purged train fold -> validation fold; test fold unused",
+           "results": results}
     (REPORT_DIR / "premium_tier_sensitivity.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
     write_md(rep)
     log("done.")
 
 
 def write_md(r):
-    o, a = r["product_overlap"], r["label_agreement_on_common_observations"]
-    L = ["# Target A — premium definition sensitivity (real data)", "",
-         "> Private label is not the same as premium. This check rebuilds Target A with a price-based premium flag "
-         "and trains the same calibrated LightGBM on the same chronological split. Nothing is tuned for the new definition.", "",
-         "## Definition", "",
-         f"A product is **price-tier premium** if its median shelf unit price on days 1–{r['definition']['reference_period_days'][1]} "
-         "is in the top third of its sub-commodity (sub-commodities with at least "
-         f"{r['definition']['min_products_per_sub_commodity']} priced products). Shelf price adds back retail and "
-         "coupon-match discounts. The reference period ends before the first Target A cutoff (day 224), so the flag uses no future data. "
-         "Pack size is not normalised, because the size field is free text.", "",
-         f"Check: the canonical tables reproduce the official private-label labels exactly: **{'yes' if r['official_labels_reproduced_from_canonical'] else 'no'}**.", "",
-         "## How far the two flags overlap", "",
-         "| Measure | Value |", "|---|--:|",
-         f"| Products | {o['products']:,} |",
-         f"| Priced in the reference period | {o['products_priced_in_reference_period']:,} |",
-         f"| Private-label products | {o['private_label_products']:,} |",
-         f"| Price-tier premium products | {o['price_tier_products']:,} |",
-         f"| Private-label products that are price-tier premium | {o['share_of_private_label_in_price_tier']:.1%} |",
-         f"| Price-tier premium products that are private label | {o['share_of_price_tier_that_is_private_label']:.1%} |",
-         f"| Median price percentile in sub-commodity, private label | {o['median_price_pct_private_label']:.2f} |",
-         f"| Median price percentile in sub-commodity, national brand | {o['median_price_pct_national_brand']:.2f} |",
-         "", "## Labels", "", "| Definition | Observations | Base rate |", "|---|--:|--:|"]
-    for k, v in r["label_counts"].items():
-        L.append(f"| {k.replace('_', ' ')} | {v['rows']:,} | {v['base_rate']:.2%} |")
-    L += ["", f"On the {a['common_observations']:,} observations both definitions share: {a['both_positive']:,} are positive under both, "
-          f"{a['private_only_positive']:,} only under private label, {a['tier_only_positive']:,} only under price tier.", "",
-          "## Calibrated LightGBM, out-of-time test fold", "",
-          "| Definition | Test rows | Base rate | PR-AUC | ÷ base | ROC-AUC | Lift | ECE | New-to-premium lift | Habitual lift |",
-          "|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
-    for k, v in r["models"].items():
-        m = v["test"]
-        L.append(f"| {k} | {m['n']:,} | {m['base_rate']:.3f} | {m['pr_auc']:.3f} | {m['pr_auc_over_base_rate']:.2f}× | {m['roc_auc']:.3f} | "
-                 f"{m['top_decile_lift']:.2f}× | {m['ece']:.4f} | {v['test_new_to_premium']['top_decile_lift']:.2f}× | {v['test_habitual']['top_decile_lift']:.2f}× |")
-    t = r["models"]["price_tier (sensitivity)"]["test"]
-    L += ["", "## Reading", "",
-          f"- Private label is mostly a value tier here: its median price percentile is {o['median_price_pct_private_label']:.2f}, "
-          f"against {o['median_price_pct_national_brand']:.2f} for national brands, and only "
-          f"{o['share_of_private_label_in_price_tier']:.0%} of private-label products are in the top price third.",
-          "- The two definitions mostly disagree on which purchases count, so they are different targets, not two "
-          "measurements of one target.",
-          f"- The pipeline is robust to the choice: under the price-tier definition the model still meets all three brief "
-          f"targets (PR-AUC {t['pr_auc_over_base_rate']:.2f}× base, lift {t['top_decile_lift']:.2f}×, ECE {t['ece']:.4f}).",
-          "- Limits: no pack-size normalisation; 47% of products were not sold in the reference period and are treated as "
-          "non-premium; the flag is fixed at day 223 and does not track later price changes."]
+    L = ["# Target A — premium definition comparison (real data)", "",
+         "> Private label is not the same as premium. This report compares three candidate business targets. "
+         "It does **not** pick one: the choice rests on business validity, and needs owner/mentor approval. "
+         f"Model numbers use a locked protocol ({r['protocol']}).", "",
+         "| Code | Definition |", "|---|---|",
+         "| A | private label (BRAND == Private): a store-brand flag |",
+         "| B | top price tier by unit price within sub-commodity and size dimension, all brands |",
+         "| C | private label in the top price tier among private-label products of the same group |", "",
+         f"Prices: median shelf price per item, days 1–{r['price_reference_period'][1]} only (before the first cutoff, day 224). "
+         f"Unit price uses parsed pack sizes; groups need at least {r['min_group']} comparable products. "
+         "Unclassifiable products are UNKNOWN, never silently non-premium.", "",
+         "## Products", "",
+         "| Definition | In scope | Flagged | Unknown | Unknown share | Unknown share of purchase lines | Flagged that are private label |",
+         "|---|--:|--:|--:|--:|--:|--:|"]
+    for k, x in r["results"].items():
+        p = x["products"]
+        L.append(f"| {k} | {p['products_in_scope']:,} | {p['flagged_premium']:,} | {p['unknown_products']:,} | "
+                 f"{p['unknown_share']:.1%} | {p['purchase_lines_in_scope_unknown_share']:.1%} | {p['share_of_flagged_that_is_private_label']:.0%} |")
+    L += ["", "## Labels", "",
+          "| Definition | Rows | Positives | Base rate | Categories | Habitual share of rows | Positive under both this and A | Only A | Only this |",
+          "|---|--:|--:|--:|--:|--:|--:|--:|--:|"]
+    for k, x in r["results"].items():
+        lb, ag = x["labels"], x.get("agreement_with_A")
+        agree = (f"{ag['both_positive']:,} | {ag['A_only_positive']:,} | {ag['this_only_positive']:,}" if ag else "— | — | —")
+        L.append(f"| {k} | {lb['rows']:,} | {lb['positives']:,} | {lb['base_rate']:.2%} | {lb['target_commodities']} | "
+                 f"{lb['habitual_share_of_rows']:.1%} | {agree} |")
+    L += ["", "## Locked validation-fold model (ranking only; test fold not used)", "",
+          "| Definition | Valid rows | Base rate | PR-AUC ÷ base | ROC-AUC | Top-decile lift | New-to-premium lift | Habitual lift |",
+          "|---|--:|--:|--:|--:|--:|--:|--:|"]
+    for k, x in r["results"].items():
+        v = x.get("validation")
+        if not v:
+            continue
+        o = v["overall"]
+        L.append(f"| {k} | {v['valid_rows']:,} | {o['base_rate']:.2%} | {o['pr_auc_over_base_rate']:.2f}× | {o['roc_auc']:.3f} | "
+                 f"{o['top_decile_lift']:.2f}× | {v.get('new_to_premium', {}).get('top_decile_lift', float('nan')):.2f}× | "
+                 f"{v.get('habitual', {}).get('top_decile_lift', float('nan')):.2f}× |")
+    L += ["", "Reading guide: a definition should be chosen for what Bazaro means by premium, then checked for "
+          "coverage (unknown shares) and enough positives. The model columns show the pipeline can learn each target; "
+          "they are not the selection criterion.", "",
+          "**Do not compare PR-AUC ÷ base rate across definitions.** Its ceiling is 1 ÷ base rate, so a rarer target "
+          "(C top 20%, base rate about 1%) can score a much higher ratio without being a better model or a better "
+          "definition. Lift and ROC-AUC are the more comparable columns, and they are close for every definition.", "",
+          "Unknown products are mostly products never sold in the reference period (days 1–223). Weighted by "
+          "purchases, about 30% of lines fall on unclassifiable products under B and C; under the label rule these "
+          "purchases do not count as premium, which makes B and C conservative."]
     (REPORT_DIR / "premium_tier_sensitivity.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 

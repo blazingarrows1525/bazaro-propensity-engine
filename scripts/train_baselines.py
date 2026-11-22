@@ -2,7 +2,8 @@
 
 Models:  dummy_prior (DummyClassifier) · logistic_regression (raw) · logistic_regression_calibrated
          (isotonic, fitted on the VALIDATION fold only — never on test).
-Split:   bazaro.evaluation.split.time_split (train <= 477 < valid <= 575 < test).
+Split:   bazaro.evaluation.split.time_split (train <= 477 < valid <= 575 < test), purged so every
+         training/validation label window closes before the next fold's first scoring day.
 Metrics: bazaro.evaluation.metrics (PR-AUC, top-decile lift, ECE, ROC-AUC) vs brief targets.
 
 Outputs:
@@ -25,7 +26,7 @@ from sklearn.calibration import CalibratedClassifierCV
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from bazaro.evaluation.metrics import evaluate_scores  # noqa: E402
-from bazaro.evaluation.split import describe_split, time_split  # noqa: E402
+from bazaro.evaluation.split import describe_split, purge_report, time_split  # noqa: E402
 from bazaro.models.baselines import make_dummy_pipeline, make_logistic_pipeline, prepare_xy  # noqa: E402
 
 FEATURES = ROOT / "data/processed/features/target_a_features.parquet"
@@ -64,7 +65,9 @@ def main():
 
     train, valid, test = time_split(df)
     split_info = describe_split(train, valid, test)
-    log(f"split: train={len(train):,} valid={len(valid):,} test={len(test):,}")
+    split_info["purge"] = purge_report(df)
+    log(f"split: train={len(train):,} valid={len(valid):,} test={len(test):,} "
+        f"(purged: train {split_info['purge']['train']['purged_rows']}, valid {split_info['purge']['valid']['purged_rows']})")
 
     meta_cols = ["label", "is_earliest_in_group"]
     Xtr, num_cols, cat_cols = prepare_xy(train.drop(columns=meta_cols))
@@ -146,6 +149,10 @@ def write_markdown(r):
     for f in ("train", "valid", "test"):
         d = s[f]
         L.append(f"| {f} | {d['min_cutoff']}–{d['max_cutoff']} | {d['n_campaigns']} | {d['n']:,} | {d['positives']:,} | {d['base_rate']:.4f} |")
+    p = s["purge"]
+    L += ["", f"Purged so every label window closes before the next fold starts: {p['train']['purged_rows']:,} training rows "
+          f"(cutoffs {p['train']['purged_cutoffs']}) and {p['valid']['purged_rows']:,} validation rows "
+          f"(cutoffs {p['valid']['purged_cutoffs']}) removed; no test rows removed."]
     L += ["", f"Inputs: {r['numeric_features']} numeric + {len(r['categorical_features'])} categorical features "
           f"({', '.join(r['categorical_features'])}).", "",
           "## Test-set results (out-of-time)", ""] + HDR

@@ -2,7 +2,8 @@
 
 Origins are the starts of the TypeA waves at days 412 and 504, plus the final period from 587.
 At origin O each model learns only from observations whose outcome window closed before O.
-The Target A window is [cutoff, cutoff + 30] inclusive, so the rule is cutoff_day + 31 <= O and is evaluated on observations scored from O to the next origin.
+The Target A window is the half-open [cutoff, cutoff + 30), last day cutoff + 29, so the rule is
+cutoff_day + 30 <= O. Each origin is evaluated on observations scored from O to the next origin.
 
 To keep every origin on equal terms, nothing is tuned per origin:
     LightGBM : the Day 13 parameters with a fixed tree count (the Day 13 early-stopping result)
@@ -99,11 +100,11 @@ def main():
     df = feats.merge(lab, on="observation_id", how="inner").reset_index(drop=True)
     X_all, num_cols, cat_cols = prepare_xy(df.drop(columns="label"))
     y_all = df["label"].to_numpy()
-    report = {"protocol": {"origins": ORIGINS, "outcome_window_days": "cutoff..cutoff+30 inclusive (train rule: cutoff + 31 <= origin)", "lightgbm_trees": N_TREES,
+    report = {"protocol": {"origins": ORIGINS, "outcome_window_days": "[cutoff, cutoff+30) half-open (train rule: cutoff + 30 <= origin)", "lightgbm_trees": N_TREES,
                            "logistic_C": LR_C, "calibration": "isotonic on grouped out-of-fold scores inside the training window"},
               "origins": []}
 
-    for f in rolling_origin_folds(df, ORIGINS, horizon=OUTCOME_WINDOW_DAYS + 1):
+    for f in rolling_origin_folds(df, ORIGINS, horizon=OUTCOME_WINDOW_DAYS):   # window_end = cutoff + 30 is exclusive
         tr, ev = f["train"], f["eval"]
         Xtr, ytr, Xev, yev = X_all[tr], y_all[tr], X_all[ev], y_all[ev]
         g = df.loc[tr, "cutoff_day"].to_numpy()
@@ -150,7 +151,7 @@ def plot(r):
 
 def write_md(r):
     L = ["# Target A — rolling-origin check (real data)", "",
-         "> Each origin trains only on observations whose 30-day outcome window (cutoff to cutoff + 30, inclusive) "
+         "> Each origin trains only on observations whose 30-day outcome window ([cutoff, cutoff + 30), half-open) "
          "closed before the origin, then scores "
          f"the campaigns from that origin to the next. Settings are fixed across origins ({r['protocol']['lightgbm_trees']} trees, C = 0.1); "
          "calibration uses out-of-fold scores inside the training window. The official test result in the model "

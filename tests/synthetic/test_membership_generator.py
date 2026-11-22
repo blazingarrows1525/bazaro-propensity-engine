@@ -13,9 +13,9 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 from bazaro.synthetic.membership import (  # noqa: E402
-    PROGRAM, build_activity, eligible_mask, simulate_membership)
+    OFFERS, PROGRAM, build_activity, eligible_mask, is_offer_day, simulate_membership, simulate_programme)
 from bazaro.labels.target_b import (  # noqa: E402
-    HORIZON_DAYS, build_target_b_labels, scoring_days, validate_target_b)
+    HORIZON_DAYS, build_target_b_labels, scoring_days, validate_offers, validate_target_b)
 
 
 # ---------------------------------------------------------------- fixtures
@@ -42,13 +42,13 @@ def act():
 
 
 @pytest.fixture(scope="module")
-def exposures():
-    return pd.DataFrame({"customer_id": [1, 2, 3], "start_day": [224, 224, 412]})
+def programme(act):
+    return simulate_programme(act, seed=1)
 
 
 @pytest.fixture(scope="module")
-def generated(act, exposures):
-    m = simulate_membership(act, exposures, seed=1)
+def generated(act, programme):
+    m = programme[0]
     lab = build_target_b_labels(m, act, days=scoring_days())
     return m, lab
 
@@ -81,12 +81,62 @@ def test_customer_without_transactions_is_never_eligible(act):
 
 
 # ---------------------------------------------------------------- generator
-def test_generator_is_deterministic_for_a_fixed_seed(act, exposures):
-    a = simulate_membership(act, exposures, seed=7)
-    b = simulate_membership(act, exposures, seed=7)
+def test_generator_is_deterministic_for_a_fixed_seed(act):
+    a, oa = simulate_programme(act, seed=7)
+    b, ob = simulate_programme(act, seed=7)
     pd.testing.assert_frame_equal(a, b)
-    c = simulate_membership(act, exposures, seed=8)
+    pd.testing.assert_frame_equal(oa, ob)
+    c, oc = simulate_programme(act, seed=8)
     assert not a["signup_day"].equals(c["signup_day"])
+    assert len(c) == len(a)                       # another seed never adds or clones households
+
+
+# ---------------------------------------------------------------- synthetic offers (generator v2)
+def test_offers_are_synthetic_on_cadence_and_inside_the_programme(programme):
+    _, offers = programme
+    assert len(offers) > 0
+    assert offers["provenance"].eq("synthetic_membership_offer").all() and (offers["is_synthetic"] == 1).all()
+    assert all(is_offer_day(int(d)) for d in offers["offer_day"].unique())
+    assert offers["offer_day"].min() >= OFFERS["first_day"]
+    assert offers["offer_day"].max() <= PROGRAM["data_end_day"]
+    assert not offers.duplicated(["customer_id", "offer_day"]).any()
+
+
+def test_offers_go_only_to_eligible_non_members(programme, act):
+    m, offers = programme
+    rep = validate_offers(offers, m, act)
+    assert [k for k, v in rep.items() if not v["passed"]] == []
+
+
+def test_offer_share_is_roughly_the_configured_share(programme, act):
+    m, offers = programme
+    day = int(offers["offer_day"].min())
+    signup = m.set_index("customer_id")["signup_day"].reindex(act.customer_ids).astype("Float64").to_numpy(dtype=float, na_value=np.nan)
+    pool = eligible_mask(act, day) & ~(signup < day)
+    share = (offers["offer_day"] == day).sum() / pool.sum()
+    assert abs(share - OFFERS["share"]) < 0.1
+
+
+@pytest.mark.parametrize("break_it, check", [
+    ("unknown_customer", "offer_customers_exist"),
+    ("off_cadence", "offer_days_on_cadence"),
+    ("after_signup", "no_offer_after_signup"),
+    ("ineligible", "offer_recipients_eligible"),
+])
+def test_validate_offers_catches_each_defect(programme, act, break_it, check):
+    m, offers = programme
+    o = offers.copy()
+    if break_it == "unknown_customer":
+        o.loc[o.index[0], "customer_id"] = 999_999
+    elif break_it == "off_cadence":
+        o.loc[o.index[0], "offer_day"] = int(o.loc[o.index[0], "offer_day"]) + 1
+    elif break_it == "after_signup":
+        joined = m.dropna(subset=["signup_day"]).sort_values("signup_day").iloc[0]
+        day = next(d for d in range(OFFERS["first_day"], 712, OFFERS["cadence_days"]) if d > int(joined["signup_day"]))
+        o = pd.concat([o, o.iloc[[0]].assign(customer_id=int(joined["customer_id"]), offer_day=day)], ignore_index=True)
+    elif break_it == "ineligible":
+        o = pd.concat([o, o.iloc[[0]].assign(customer_id=301)], ignore_index=True)   # 301 never shops
+    assert not validate_offers(o, m, act)[check]["passed"]
 
 
 def test_one_synthetic_record_per_household(generated, act):
@@ -127,9 +177,9 @@ def test_status_matches_dates(generated):
     assert m.loc[st == "never_eligible", "first_eligible_day"].isna().all()
 
 
-def test_behaviour_drives_signup(act, exposures):
+def test_behaviour_drives_signup(act):
     """Heavier spenders join more often than light ones: believable, not a coin flip."""
-    m = simulate_membership(act, exposures, seed=3)
+    m = simulate_membership(act, seed=3)
     spend = pd.Series(act.window_sum("spend", 1, 712), index=act.customer_ids)
     joined = m.set_index("customer_id")["signup_day"].notna()
     top, bottom = spend >= spend.quantile(0.75), spend <= spend.quantile(0.25)
