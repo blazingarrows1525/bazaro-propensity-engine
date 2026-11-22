@@ -53,8 +53,8 @@ output.
 
 **Vercel (Hobby, personal scope).** The project settings are in `DEPLOYMENT_DECISIONS.md`: root
 directory `apps/web`, build command `npm run build:public`, `BAZARO_HTTPS=true`, and no API origin,
-token or publication variable. Pull requests get preview deployments; merging to `master` deploys
-production. To roll back, promote the previous production deployment in the Vercel dashboard, or
+token or publication variable. Pull requests get preview deployments, which are protected by Vercel
+Authentication. Merging to `master` deploys production at https://bazaro-propensity-engine-web.vercel.app. To roll back, promote the previous production deployment in the Vercel dashboard, or
 revert the merge commit.
 
 ## 3. Public live scoring (blocked)

@@ -91,9 +91,12 @@ If a port is taken, choose others:
 BAZARO_PORT=8010 BAZARO_DASHBOARD_PORT=8502 BAZARO_WEB_PORT=3010 docker compose up --build -d
 ```
 
-The analytics-only public preview (same image, no API, no model) runs with
-`docker compose --profile public-preview up -d web-public` on port 3001. Nothing is deployed
-publicly; see [the deployment runbook](docs/frontend/DEPLOYMENT_RUNBOOK.md).
+**Public website:** https://bazaro-propensity-engine-web.vercel.app (Vercel Hobby). It shows the
+site shell and the methodology. Dataset-derived results are withheld pending the data owner's
+permission, and live scoring is disabled. The same public build runs locally with
+`docker compose --profile public-preview up -d --build web-public` on port 3001. See
+[the deployment runbook](docs/frontend/DEPLOYMENT_RUNBOOK.md) and
+[the post-deployment audit](docs/frontend/POST_DEPLOYMENT_AUDIT.md).
 
 Stop everything:
 
