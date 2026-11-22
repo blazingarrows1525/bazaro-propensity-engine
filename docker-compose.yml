@@ -1,9 +1,13 @@
 # Everything runs through Docker, also on a laptop (mentor instruction):
-#   docker compose --profile tools run --rm pipeline   rebuild data, models and reports from raw data
-#   docker compose --profile tools run --rm tests      run the full test suite
-#   docker compose up -d --build                       serve the API and dashboard
-#   API        http://localhost:8000/docs   (host port: BAZARO_PORT, default 8000)
-#   Dashboard  http://localhost:8501        (host port: BAZARO_DASHBOARD_PORT, default 8501)
+#   docker compose --profile tools run --rm pipeline    rebuild data, models, reports and the web export
+#   docker compose --profile tools run --rm tests       run the Python test suite
+#   docker compose up -d --build                        serve the web app, the API and the legacy dashboard
+#   docker compose --profile tools run --rm web-tests   frontend lint, type check and unit tests
+#   docker compose --profile tools run --rm web-e2e     frontend end-to-end, accessibility and screenshot tests
+#
+#   Web app    http://localhost:3000        (host port: BAZARO_WEB_PORT, default 3000)
+#   API        http://localhost:8000/docs   (host port: BAZARO_PORT, default 8000; local only)
+#   Dashboard  http://localhost:8501        (legacy Streamlit; host port: BAZARO_DASHBOARD_PORT)
 x-tools: &tools
   build:
     context: .
@@ -14,6 +18,12 @@ x-tools: &tools
   volumes:
     - ./:/app                         # current checkout: code, data, artifacts, reports
     - ./data/raw:/app/data/raw:ro     # raw source files can never be modified
+
+# The web image is built from apps/web only: raw data, reports and model bundles are outside
+# its build context and can never be copied into it.
+x-web-build: &web-build
+  context: ./apps/web
+  dockerfile: ../../Dockerfile.web
 
 services:
   pipeline:
@@ -49,3 +59,57 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+
+  web:
+    build:
+      <<: *web-build
+      target: runtime
+    image: bazaro-web:1.0
+    container_name: bazaro-web
+    environment:
+      BAZARO_API_ORIGIN: http://api:8000   # server-only; the browser never sees it
+    ports:
+      - "${BAZARO_WEB_PORT:-3000}:3000"
+    # Starts after the API but never waits for it to be healthy: the analytics pages work
+    # without the API, and scoring then reports "unreachable" or "degraded" honestly.
+    depends_on:
+      api:
+        condition: service_started
+        required: false
+    restart: unless-stopped
+
+  # The public analytics-only build: the same image with no API configured. No model, no
+  # row-level data, no scoring; the scoring and system pages say so.
+  web-public:
+    image: bazaro-web:1.0
+    container_name: bazaro-web-public
+    profiles: ["tools", "public-preview"]
+    ports:
+      - "${BAZARO_WEB_PUBLIC_PORT:-3001}:3000"
+    restart: "no"
+
+  web-tests:
+    build:
+      <<: *web-build
+      target: test
+    image: bazaro-web-test:1.0
+    profiles: ["tools"]
+    command: ["npm", "run", "check"]
+
+  web-e2e:
+    build:
+      <<: *web-build
+      target: e2e
+    image: bazaro-web-e2e:1.0
+    profiles: ["tools"]
+    environment:
+      BASE_URL: http://web:3000
+      PUBLIC_URL: http://web-public:3000
+    volumes:
+      - ./apps/web/test-results:/e2e/test-results
+      - ./docs/frontend/screenshots:/e2e/screenshots
+    depends_on:
+      web:
+        condition: service_healthy
+      web-public:
+        condition: service_healthy
