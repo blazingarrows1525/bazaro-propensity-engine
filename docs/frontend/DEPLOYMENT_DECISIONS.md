@@ -39,6 +39,20 @@ recording it.
 | `BAZARO_API_ORIGIN`, `BAZARO_API_ACCESS_TOKEN` | **unset** | No backend is connected |
 | Any other `NEXT_PUBLIC_*` | none | Nothing secret in the browser |
 
+## Project as created (2026-11-23, read back from the Vercel API)
+
+- Project `bazaro-propensity-engine-web` in the owner's personal Hobby scope. It is linked to the
+  GitHub repo, with production branch `master` and root directory `apps/web`.
+- Build command `npm run build:public`, framework Next.js, Node 24.x. The app's `engines` field
+  allows `>=24 <27`; Docker uses Node 26.
+- `sourceFilesOutsideRootDirectory: false` was set when the project was created.
+- Environment variables: only `BAZARO_HTTPS=true` (production and preview).
+- Vercel Authentication was on as created: `ssoProtection.deploymentType = all_except_custom_domains`.
+- The project was created with no initial deployment. A deployment triggered through the API from
+  the feature branch was assigned target `production`. It was cancelled during its build, before
+  it served anything, so that production comes only from `master` after the PR is merged. Previews
+  come from the Git integration on push.
+
 ## Residual risks and recommendations for the owner
 
 1. **Model-training opt-out.** Under the terms, content on Hobby may be used for AI/ML training.
