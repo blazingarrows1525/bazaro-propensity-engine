@@ -44,7 +44,8 @@ Status as verified on 2026-11-23. `[x]` = checked with evidence in POST_IMPLEMEN
 - [x] Security headers set and tested (CSP, nosniff, referrer, frame, permissions; HSTS/COOP on HTTPS builds)
 - [x] Public live scoring disabled
 - [x] Public build withholds dataset-derived results; the output scan fails the build on any export value
-- [x] No deployment URL claimed before it is verified
+- [x] Deployed to Vercel and verified: https://bazaro-propensity-engine-web.vercel.app (POST_DEPLOYMENT_AUDIT.md)
+- [ ] Owner: Vercel AI-training opt-out; consider removing committed samples from Git
 - [x] O-2 decided by the owner: Vercel Hobby, personal non-commercial use (DEPLOYMENT_DECISIONS.md)
 - [ ] O-3 / written permission to publish dataset-derived results (PUBLICATION_PERMISSION_REVIEW.md)
 - [ ] Owner decision D-23 (premium definition)
