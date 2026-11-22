@@ -43,8 +43,9 @@ recording it.
 
 - Project `bazaro-propensity-engine-web` in the owner's personal Hobby scope. It is linked to the
   GitHub repo, with production branch `master` and root directory `apps/web`.
-- Build command `npm run build:public`, framework Next.js, Node 24.x. The app's `engines` field
-  allows `>=24 <27`; Docker uses Node 26.
+- Build command `npm run build:public`, framework Next.js. The project setting says Node 24.x, but
+  Vercel follows the app's `engines` field (`>=24 <27`) and builds with Node 26.x, the same major
+  version as the Docker image (build log warning).
 - `sourceFilesOutsideRootDirectory: false` was set when the project was created.
 - Environment variables: only `BAZARO_HTTPS=true` (production and preview).
 - Vercel Authentication was on as created: `ssoProtection.deploymentType = all_except_custom_domains`.
