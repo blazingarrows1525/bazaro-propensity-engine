@@ -21,29 +21,34 @@ Open it at [excalidraw.com](https://excalidraw.com) to edit it.
 
 ## Results
 
-**Target A** (real data, out-of-time test fold, 146,326 offers, base rate 6.7%)
+Version 2.0, rebuilt in Docker on 2026-11-22 with a half-open 30-day label window, a purged
+split and synthetic-offer generator v2. v1.1 results are archived in `reports/archive/v1.1_2026-11-21/`.
+
+**Target A** (real data, out-of-time test fold, 146,326 offers, base rate 6.6%)
 
 | Model | PR-AUC ÷ base rate | Top-decile lift | ECE |
 |---|--:|--:|--:|
 | Brief target | ≥ 4× | ≥ 3× | ≤ 0.02 |
-| Logistic regression, calibrated | 8.05× | 6.31× | 0.012 |
-| **LightGBM, calibrated** | **8.34×** | **6.42×** | **0.003** |
+| Logistic regression, calibrated | 8.12× | 6.32× | 0.012 |
+| **LightGBM, calibrated** | **8.40×** | **6.43×** | **0.003** |
 
-The top decile of scores holds 64% of all conversions, at a 43% hit rate. A rolling-origin
-check over three campaign waves keeps lift between 5.9× and 6.5×. Calibration needs recent
-data: at the earliest origin the ECE is 0.023, just above the target. A price-based premium
-definition also meets all three targets.
+The top decile of scores holds 64% of all conversions, at a 42% hit rate. A rolling-origin
+check over three campaign waves keeps lift between 5.9× and 6.6×. Calibration needs recent
+data: at the earliest origin the ECE is 0.0200, a hair above the 0.02 target. The official label is a
+private-label (store-brand) purchase. Price-based definitions B and C were compared on the
+validation fold only, and the choice of official definition awaits owner/mentor approval (D-23).
 
-**Target B** (SYNTHETIC labels, test fold 2,537 rows, base rate 7.1%)
+**Target B** (SYNTHETIC labels, test fold 2,483 rows, base rate 7.1%)
 
 | Model | PR-AUC ÷ base rate | Top-decile lift | ECE |
 |---|--:|--:|--:|
-| Rule: rank by 90-day spend | 1.76× | 2.22× | n/a |
-| Logistic regression, calibrated | 1.82× | 2.72× | 0.026 |
-| **LightGBM, calibrated** | **2.52×** | **3.55×** | **0.016** |
+| Rule: rank by 90-day spend | 1.42× | 1.70× | n/a |
+| Logistic regression, calibrated | 1.44× | 2.27× | 0.029 |
+| **LightGBM, calibrated** | **1.78×** | **2.21×** | **0.010** |
 
-LightGBM recovers the drivers that the generator planted. That is the claim Target B supports,
-and nothing more.
+Scores fell from v1 (2.52×, lift 3.55×) because generator v2 no longer uses real campaign
+exposures, which the model could see as a feature. LightGBM still recovers the behavioural drivers
+that the generator planted. That is the claim Target B supports, and nothing more.
 
 ## Uplift stretch goal
 
@@ -80,8 +85,22 @@ docker compose down
 ## Reproduce from raw data
 
 The dunnhumby data cannot be redistributed. Download it and place it as described in
-[data/raw/README.md](data/raw/README.md). Then run these steps in order, with Python 3.10 and
-`pip install -r requirements.txt`:
+[data/raw/README.md](data/raw/README.md). Then rebuild everything and run the tests **in Docker**
+(the `tools` profile mounts your checkout; raw data is mounted read-only and never copied into an image):
+
+```bash
+docker compose --profile tools build
+```
+
+```bash
+docker compose --profile tools run --rm pipeline
+```
+
+```bash
+docker compose --profile tools run --rm tests
+```
+
+The pipeline command runs these ten steps in order and stops at the first failure:
 
 | Step | Command | Output |
 |---|---|---|
@@ -92,39 +111,34 @@ The dunnhumby data cannot be redistributed. Download it and place it as describe
 | 5. LightGBM | `python -I scripts/train_gbm.py` | calibrated model bundle |
 | 6. Explanations | `python -I scripts/explain_model.py` | figures, SHAP |
 | 7. Rolling origin | `python -I scripts/rolling_origin_target_a.py` | results by campaign wave |
-| 8. Premium sensitivity | `python -I scripts/premium_tier_sensitivity.py` | private label against price tier |
-| 9. Target B data | `python -I scripts/build_target_b.py` | synthetic membership, labels, features, checks |
+| 8. Premium definitions | `python -I scripts/premium_tier_sensitivity.py` | definitions A, B and C compared (validation fold only) |
+| 9. Target B data | `python -I scripts/build_target_b.py` | synthetic membership and offers, labels, features, checks |
 | 10. Target B models | `python -I scripts/train_target_b.py` | calibrated model bundle |
 
 The optional uplift study needs the X5 files (see [data/raw/README.md](data/raw/README.md)); run `python -I scripts/build_x5_features.py`, then `python -I scripts/train_uplift.py`.
 
-Or run all ten main steps in order with one command, which stops at the first failure (about 7 minutes):
+Each step can also be run on its own inside the same container, for example
+`docker compose --profile tools run --rm pipeline python -I scripts/train_gbm.py`.
+
+Then start the services and check them against locally loaded models:
 
 ```bash
-python -I scripts/run_pipeline.py
+docker compose up -d --build
 ```
-
-Then start the containers and check them:
 
 ```bash
-python -I scripts/smoke_test_api.py --url http://localhost:8000
+docker compose --profile tools run --rm pipeline python -I scripts/smoke_test_api.py --url http://host.docker.internal:8000
 ```
 
-Run the tests with:
-
-```bash
-python -m pytest
-```
-
-There are 126 tests. They cover leakage, labels, the synthetic generator and its integrity
-checks, models, the API and every dashboard page.
+The test suite covers leakage, label boundaries, the purged split, premium classification, the
+synthetic generator and its integrity checks, models, the API and every dashboard page.
 
 ## Rules this project keeps
 
 - **Provenance is always visible.** Every Target B table, chart, report, API response and dashboard view is marked SYNTHETIC.
 - **No synthetic data outside Target B.** Target A, the EDA and all features use real data only.
 - **No leakage.** A feature at cutoff day *C* uses only days before *C*. Tests and a real-data audit change every row on or after the cutoff and require identical features.
-- **Honest evaluation.** Chronological splits with embargo gaps, a test fold scored once, calibration checked, and segment and wave breakdowns reported.
+- **Honest evaluation.** Chronological splits where every training and validation label has matured before the next fold starts (purged for Target A, 90-day embargo gaps for Target B), calibration fitted on validation only, and segment and wave breakdowns reported. Every use of the Target A test fold is logged in its model card.
 - **Propensity is not uplift.** Scores rank likely buyers. They do not measure what a coupon causes.
 - **No licensed data in git or in images.** Raw data, the canonical database and model bundles are gitignored. Docker images hold code and aggregate reports only.
 

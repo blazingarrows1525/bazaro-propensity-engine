@@ -1,5 +1,10 @@
 """Target A label construction — premium trade-up within 30 days of coupon exposure.
 
+Outcome window (label definition v2, 2026-11-22): the half-open interval
+[exposure_day, exposure_day + 30), i.e. 30 day indices, exposure_day .. exposure_day + 29.
+`window_end` is exclusive. A row is kept only if its last window day (window_end - 1) is in the data.
+(v1 used [exposure_day, exposure_day + 30] inclusive, 31 day indices; see the decision log, D-20.)
+
 Leakage-safe by construction. See docs/features/TARGET_A_LABEL_SPEC.md.
 Importable (build_target_a_labels) and unit-testable on small fixtures.
 """
@@ -65,10 +70,10 @@ def build_target_a_labels(
 
     obs["feature_cutoff_day"] = obs["exposure_day"].astype(int)
     obs["window_start"] = obs["exposure_day"].astype(int)
-    obs["window_end"] = obs["exposure_day"].astype(int) + window
+    obs["window_end"] = obs["exposure_day"].astype(int) + window          # exclusive
 
-    # --- right-censoring: require fully observed window ---
-    obs["complete_follow_up"] = obs["window_end"] <= max_day
+    # --- right-censoring: the last window day (window_end - 1) must be observed ---
+    obs["complete_follow_up"] = obs["window_end"] - 1 <= max_day
     censored = int((~obs["complete_follow_up"]).sum())
     obs = obs[obs["complete_follow_up"]].drop(columns="complete_follow_up").reset_index(drop=True)
 
@@ -85,7 +90,7 @@ def build_target_a_labels(
         if days is None:
             return 0
         lo = np.searchsorted(days, ws, side="left")
-        hi = np.searchsorted(days, we, side="right")
+        hi = np.searchsorted(days, we, side="left")     # half-open: day `we` itself is outside
         return int(hi > lo)
 
     def prior_row(cid, comm, cutoff):

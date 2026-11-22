@@ -1,76 +1,76 @@
 {
-  "python": "3.10.11",
-  "total_seconds": 408.5,
+  "python": "3.10.22",
+  "total_seconds": 814.3,
   "passed": true,
   "steps": [
     {
       "step": 1,
       "name": "canonical database",
       "script": "scripts/build_canonical_db.py",
-      "seconds": 105.8,
+      "seconds": 326.1,
       "exit_code": 0
     },
     {
       "step": 2,
       "name": "Target A labels",
       "script": "scripts/build_target_a_labels.py",
-      "seconds": 8.2,
+      "seconds": 9.1,
       "exit_code": 0
     },
     {
       "step": 3,
       "name": "Target A features + leakage audit",
       "script": "scripts/build_features.py",
-      "seconds": 86.8,
+      "seconds": 89.2,
       "exit_code": 0
     },
     {
       "step": 4,
       "name": "baselines",
       "script": "scripts/train_baselines.py",
-      "seconds": 14.6,
+      "seconds": 26.4,
       "exit_code": 0
     },
     {
       "step": 5,
       "name": "LightGBM",
       "script": "scripts/train_gbm.py",
-      "seconds": 27.9,
+      "seconds": 45.3,
       "exit_code": 0
     },
     {
       "step": 6,
       "name": "explanations",
       "script": "scripts/explain_model.py",
-      "seconds": 14.6,
+      "seconds": 11.9,
       "exit_code": 0
     },
     {
       "step": 7,
       "name": "rolling-origin check",
       "script": "scripts/rolling_origin_target_a.py",
-      "seconds": 78.4,
+      "seconds": 135.2,
       "exit_code": 0
     },
     {
       "step": 8,
       "name": "premium sensitivity",
       "script": "scripts/premium_tier_sensitivity.py",
-      "seconds": 45.8,
+      "seconds": 133.2,
       "exit_code": 0
     },
     {
       "step": 9,
       "name": "Target B data (SYNTHETIC)",
       "script": "scripts/build_target_b.py",
-      "seconds": 21.2,
+      "seconds": 21.1,
       "exit_code": 0
     },
     {
       "step": 10,
       "name": "Target B models",
       "script": "scripts/train_target_b.py",
-      "seconds": 5.2,
+      "seconds": 16.9,
       "exit_code": 0
     }
   ]

@@ -1,51 +1,51 @@
 # Target A — rolling-origin check (real data)
 
-> Each origin trains only on observations whose 30-day outcome window (cutoff to cutoff + 30, inclusive) closed before the origin, then scores the campaigns from that origin to the next. Settings are fixed across origins (171 trees, C = 0.1); calibration uses out-of-fold scores inside the training window. The official test result in the model card is unchanged.
+> Each origin trains only on observations whose 30-day outcome window ([cutoff, cutoff + 30), half-open) closed before the origin, then scores the campaigns from that origin to the next. Settings are fixed across origins (115 trees, C = 0.1); calibration uses out-of-fold scores inside the training window. The official test result in the model card is unchanged.
 
 ## Overall by origin
 
 | Origin | Train rows | Eval rows | TypeA share of eval | Model | Base rate | PR-AUC | ÷ base | Lift | ECE | Mean predicted |
 |--:|--:|--:|--:|---|--:|--:|--:|--:|--:|--:|
-| 412 | 24,758 | 97,961 | 96.7% | LightGBM | 0.090 | 0.583 | 6.49× | 5.86× | 0.0231 | 0.113 |
-| 412 | 24,758 | 97,961 | 96.7% | logistic | 0.090 | 0.553 | 6.15× | 5.75× | 0.0622 | 0.152 |
-| 504 | 122,209 | 139,359 | 99.7% | LightGBM | 0.071 | 0.577 | 8.16× | 6.49× | 0.0025 | 0.073 |
-| 504 | 122,209 | 139,359 | 99.7% | logistic | 0.071 | 0.559 | 7.90× | 6.39× | 0.0073 | 0.064 |
-| 587 | 261,876 | 146,326 | 97.6% | LightGBM | 0.067 | 0.562 | 8.41× | 6.45× | 0.0049 | 0.062 |
-| 587 | 261,876 | 146,326 | 97.6% | logistic | 0.067 | 0.543 | 8.14× | 6.28× | 0.0108 | 0.056 |
+| 412 | 24,758 | 97,961 | 96.7% | LightGBM | 0.088 | 0.582 | 6.61× | 5.94× | 0.0200 | 0.108 |
+| 412 | 24,758 | 97,961 | 96.7% | logistic | 0.088 | 0.553 | 6.27× | 5.79× | 0.0565 | 0.145 |
+| 504 | 122,209 | 139,359 | 99.7% | LightGBM | 0.069 | 0.573 | 8.25× | 6.55× | 0.0033 | 0.073 |
+| 504 | 122,209 | 139,359 | 99.7% | logistic | 0.069 | 0.556 | 8.01× | 6.41× | 0.0069 | 0.063 |
+| 587 | 261,876 | 146,326 | 97.6% | LightGBM | 0.066 | 0.557 | 8.49× | 6.48× | 0.0036 | 0.062 |
+| 587 | 261,876 | 146,326 | 97.6% | logistic | 0.066 | 0.539 | 8.21× | 6.29× | 0.0105 | 0.056 |
 
 ## By segment, wave and campaign type
 
 | Origin | Segment | n | Base rate | LightGBM PR-AUC | LightGBM lift | LightGBM ECE | Logistic PR-AUC | Logistic lift | Logistic ECE |
 |--:|---|--:|--:|--:|--:|--:|--:|--:|--:|
-| 412 | habitual (prior premium buyer in category) | 30,793 | 0.253 | 0.638 | 3.21× | 0.0357 | 0.612 | 3.06× | 0.1011 |
-| 412 | new to premium in category | 67,168 | 0.015 | 0.039 | 3.11× | 0.0173 | 0.030 | 2.64× | 0.0444 |
-| 412 | wave day 412 (TypeA) | 94,688 | 0.090 | 0.578 | 5.81× | 0.0236 | 0.549 | 5.69× | 0.0632 |
-| 412 | wave day 435 (TypeB) | 2,640 | 0.025 | 0.519 | 8.06× | 0.0151 | 0.459 | 7.91× | 0.0324 |
-| 412 | wave day 463 (TypeB) | 123 | 0.130 | 0.391 | 2.37× | 0.0450 | 0.291 | 2.96× | 0.0841 |
-| 412 | wave day 477 (TypeB) | 510 | 0.355 | 0.841 | 2.65× | 0.0435 | 0.785 | 2.60× | 0.0504 |
-| 412 | all TypeA | 94,688 | 0.090 | 0.578 | 5.81× | 0.0236 | 0.549 | 5.69× | 0.0632 |
-| 412 | all TypeB | 3,273 | 0.081 | 0.746 | 7.48× | 0.0115 | 0.682 | 7.41× | 0.0339 |
-| 504 | habitual (prior premium buyer in category) | 42,424 | 0.207 | 0.628 | 3.66× | 0.0081 | 0.609 | 3.60× | 0.0211 |
-| 504 | new to premium in category | 96,935 | 0.011 | 0.042 | 4.03× | 0.0003 | 0.032 | 3.30× | 0.0013 |
-| 504 | wave day 504 (TypeA) | 138,933 | 0.071 | 0.578 | 6.49× | 0.0025 | 0.559 | 6.39× | 0.0072 |
-| 504 | wave day 531 (TypeC) | 224 | 0.067 | 0.357 | 3.90× | 0.0289 | 0.393 | 4.54× | 0.0389 |
+| 412 | habitual (prior premium buyer in category) | 30,793 | 0.248 | 0.637 | 3.26× | 0.0342 | 0.611 | 3.14× | 0.0929 |
+| 412 | new to premium in category | 67,168 | 0.015 | 0.036 | 3.17× | 0.0135 | 0.029 | 2.60× | 0.0399 |
+| 412 | wave day 412 (TypeA) | 94,688 | 0.088 | 0.577 | 5.89× | 0.0207 | 0.548 | 5.75× | 0.0576 |
+| 412 | wave day 435 (TypeB) | 2,640 | 0.025 | 0.520 | 8.06× | 0.0119 | 0.464 | 7.91× | 0.0264 |
+| 412 | wave day 463 (TypeB) | 123 | 0.122 | 0.362 | 3.15× | 0.0452 | 0.260 | 2.52× | 0.0564 |
+| 412 | wave day 477 (TypeB) | 510 | 0.353 | 0.840 | 2.61× | 0.0436 | 0.802 | 2.61× | 0.0369 |
+| 412 | all TypeA | 94,688 | 0.088 | 0.577 | 5.89× | 0.0207 | 0.548 | 5.75× | 0.0576 |
+| 412 | all TypeB | 3,273 | 0.080 | 0.746 | 7.54× | 0.0110 | 0.702 | 7.54× | 0.0282 |
+| 504 | habitual (prior premium buyer in category) | 42,424 | 0.203 | 0.623 | 3.70× | 0.0118 | 0.606 | 3.65× | 0.0201 |
+| 504 | new to premium in category | 96,935 | 0.011 | 0.040 | 3.99× | 0.0004 | 0.031 | 3.24× | 0.0012 |
+| 504 | wave day 504 (TypeA) | 138,933 | 0.069 | 0.573 | 6.55× | 0.0034 | 0.556 | 6.42× | 0.0069 |
+| 504 | wave day 531 (TypeC) | 224 | 0.062 | 0.332 | 3.48× | 0.0286 | 0.323 | 3.48× | 0.0359 |
 | 504 | wave day 575 (TypeB) | 202 | — | too few positives (5) | | | | | |
-| 504 | all TypeA | 138,933 | 0.071 | 0.578 | 6.49× | 0.0025 | 0.559 | 6.39× | 0.0072 |
+| 504 | all TypeA | 138,933 | 0.069 | 0.573 | 6.55× | 0.0034 | 0.556 | 6.42× | 0.0069 |
 | 504 | all TypeB | 202 | — | too few positives (5) | | | | | |
-| 504 | all TypeC | 224 | 0.067 | 0.357 | 3.90× | 0.0289 | 0.393 | 4.54× | 0.0389 |
-| 587 | habitual (prior premium buyer in category) | 44,461 | 0.196 | 0.611 | 3.71× | 0.0159 | 0.593 | 3.65× | 0.0308 |
-| 587 | new to premium in category | 101,865 | 0.010 | 0.036 | 3.89× | 0.0002 | 0.027 | 3.13× | 0.0021 |
-| 587 | wave day 587 (TypeA) | 142,758 | 0.066 | 0.554 | 6.41× | 0.0049 | 0.536 | 6.26× | 0.0106 |
-| 587 | wave day 624 (TypeB) | 406 | 0.498 | 0.874 | 1.96× | 0.0349 | 0.869 | 1.91× | 0.0572 |
-| 587 | wave day 646 (TypeB) | 2,562 | 0.030 | 0.477 | 8.05× | 0.0079 | 0.411 | 7.67× | 0.0106 |
-| 587 | wave day 659 (TypeB) | 600 | 0.083 | 0.447 | 4.60× | 0.0196 | 0.441 | 4.40× | 0.0417 |
-| 587 | all TypeA | 142,758 | 0.066 | 0.554 | 6.41× | 0.0049 | 0.536 | 6.26× | 0.0106 |
-| 587 | all TypeB | 3,568 | 0.092 | 0.753 | 7.18× | 0.0089 | 0.739 | 7.18× | 0.0196 |
+| 504 | all TypeC | 224 | 0.062 | 0.332 | 3.48× | 0.0286 | 0.323 | 3.48× | 0.0359 |
+| 587 | habitual (prior premium buyer in category) | 44,461 | 0.193 | 0.606 | 3.72× | 0.0117 | 0.588 | 3.67× | 0.0301 |
+| 587 | new to premium in category | 101,865 | 0.010 | 0.034 | 3.97× | 0.0001 | 0.026 | 3.23× | 0.0020 |
+| 587 | wave day 587 (TypeA) | 142,758 | 0.065 | 0.549 | 6.43× | 0.0036 | 0.531 | 6.25× | 0.0103 |
+| 587 | wave day 624 (TypeB) | 406 | 0.490 | 0.872 | 1.94× | 0.0289 | 0.866 | 1.89× | 0.0627 |
+| 587 | wave day 646 (TypeB) | 2,562 | 0.030 | 0.487 | 8.16× | 0.0073 | 0.415 | 7.90× | 0.0098 |
+| 587 | wave day 659 (TypeB) | 600 | 0.082 | 0.455 | 4.49× | 0.0204 | 0.447 | 4.69× | 0.0420 |
+| 587 | all TypeA | 142,758 | 0.065 | 0.549 | 6.43× | 0.0036 | 0.531 | 6.25× | 0.0103 |
+| 587 | all TypeB | 3,568 | 0.091 | 0.752 | 7.29× | 0.0069 | 0.736 | 7.13× | 0.0201 |
 
 ## Reading
 
-- Ranking holds at every origin: LightGBM lift 5.86× to 6.49×, and it beats the logistic baseline on PR-AUC and ECE at each origin.
-- Calibration depends on recent data. At origin 412, trained on only two earlier TypeA waves, LightGBM predicts a mean of 0.113 against an observed 0.090, and its ECE 0.0231 misses the 0.02 target. Later origins, with more waves to learn from, pass.
+- Ranking holds at every origin: LightGBM lift 5.94× to 6.55×, and it beats the logistic baseline on PR-AUC and ECE at each origin.
+- Calibration depends on recent data. At origin 412, trained on only two earlier TypeA waves, LightGBM predicts a mean of 0.108 against an observed 0.088, and its ECE 0.0200 misses the 0.02 target. Later origins, with more waves to learn from, pass.
 - New-to-premium households keep a lift above 3× at every origin, but on a base rate near 1%, so their PR-AUC stays low.
 - Every evaluation period is dominated by one TypeA wave, so these results say little about TypeB or TypeC campaigns. The model is not claimed to generalise equally to them.
 - Segments with fewer than 100 rows or 10 positives are listed but not scored.

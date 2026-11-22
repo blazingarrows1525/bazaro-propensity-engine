@@ -20,21 +20,23 @@ unknown), takes categoricals natively (no one-hot blow-up on anonymised demograp
 | `feature_fraction`, `bagging_fraction` | 0.8 / 0.8 | de-correlate trees |
 | `random_state` | 42 | deterministic (tested) |
 
-Chosen iteration on the first real run: **208**. Calibration: isotonic on validation scores only.
-The test fold is touched exactly once, for the final numbers.
+Chosen iteration in the v2.0 run (half-open window, purged split, 2026-11-22): **115** (208 on the
+first run). Calibration: isotonic on validation scores only. No setting was chosen from test-fold
+numbers; every test-fold use is listed in the Target A model card, section 5.
 
-## 2. Results (test fold, out-of-time)
+## 2. Results (test fold, out-of-time, v2.0)
 
 | Model | PR-AUC | ÷ base | ROC-AUC | Top-decile lift | ECE |
 |---|--:|--:|--:|--:|--:|
-| dummy_prior | 0.067 | 1.00× | 0.500 | 1.00× | 0.027 |
-| logistic_regression_calibrated | 0.537 | 8.05× | 0.906 | 6.31× | 0.012 |
-| lightgbm | 0.566 | 8.49× | 0.914 | 6.43× | 0.006 |
-| **lightgbm_calibrated** | **0.556** | **8.34×** | **0.914** | **6.42×** | **0.003** |
+| dummy_prior | 0.066 | 1.00× | 0.500 | 1.00× | 0.025 |
+| logistic_regression_calibrated | 0.533 | 8.12× | 0.906 | 6.32× | 0.012 |
+| lightgbm | 0.562 | 8.55× | 0.913 | 6.46× | 0.007 |
+| **lightgbm_calibrated** | **0.552** | **8.40×** | **0.913** | **6.43×** | **0.003** |
 
-All three brief targets are met. LightGBM improves on the logistic baseline on every metric, most
-visibly on calibration (ECE 0.003 vs 0.012) and on the hard *new-to-premium* segment (PR-AUC 0.032
-vs 0.026, lift 3.8× vs 3.0× on a 1 % base rate). The ranking gain is modest (+0.02 PR-AUC): the
+v1.1 gave 8.34×, 6.42× and 0.003 for the calibrated LightGBM (archived in
+`reports/archive/v1.1_2026-11-21/`). All three brief targets are met. LightGBM improves on the
+logistic baseline on every metric, most visibly on calibration (ECE 0.003 vs 0.012) and on the hard
+*new-to-premium* segment (PR-AUC 0.032 vs 0.026, lift 3.7× vs 3.1× on a 1 % base rate). The ranking gain is modest (+0.02 PR-AUC): the
 signal is dominated by a few history features and a linear model already captures most of it.
 
 ## 3. What drives it

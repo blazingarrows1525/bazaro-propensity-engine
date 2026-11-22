@@ -1,12 +1,13 @@
 """Build Target B: SYNTHETIC Bazaro Plus membership -> SYNTHETIC labels -> REAL behaviour features.
 
 PROVENANCE (shown on every output)
-    real transactions, real campaign exposures, real household IDs  (dunnhumby)
-    SYNTHETIC membership events  (bazaro.synthetic.membership, fixed seed)
+    real transactions and household IDs  (dunnhumby); real campaign exposures feed FEATURES only
+    SYNTHETIC membership events and SYNTHETIC membership offers  (bazaro.synthetic.membership v2, fixed seed)
     SYNTHETIC Target B labels    (bazaro.labels.target_b)
 
 Inputs : data/processed/canonical/*.parquet  (real, from scripts/build_canonical_db.py)
 Outputs: data/synthetic/bazaro_plus_membership_SYNTHETIC.parquet        (gitignored, reproducible)
+         data/synthetic/bazaro_plus_offers_SYNTHETIC.parquet             (gitignored, reproducible)
          data/synthetic/target_b_labels_SYNTHETIC.parquet                (gitignored, reproducible)
          data/processed/features/target_b_features.parquet               (gitignored)
          reports/synthetic/target_b_build_report.json + .md              (committed, statistics only)
@@ -29,9 +30,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from bazaro.evaluation.split import TARGET_B_SPLIT, embargo_split  # noqa: E402
 from bazaro.features.target_b import build_target_b_features  # noqa: E402
 from bazaro.labels.target_b import (HORIZON_DAYS, build_target_b_labels, scoring_days,  # noqa: E402
-                                    validate_target_b)
+                                    validate_offers, validate_target_b)
 from bazaro.synthetic.membership import (COEF, DEFAULT_SEED, ELIGIBILITY, GENERATOR_VERSION,  # noqa: E402
-                                         PROGRAM, build_activity, simulate_membership)
+                                         OFFERS, PROGRAM, build_activity, simulate_programme)
 
 CANON = ROOT / "data/processed/canonical"
 SYN = ROOT / "data/synthetic"
@@ -101,9 +102,9 @@ def main():
     act = build_activity(txp, t["dim_customer"]["customer_id"].to_numpy())
 
     log(f"simulating SYNTHETIC membership (seed={args.seed}, v{GENERATOR_VERSION}) ...")
-    mem = simulate_membership(act, t["exposures"], seed=args.seed)
+    mem, offers = simulate_programme(act, seed=args.seed)
     labels = build_target_b_labels(mem, act, days=scoring_days())
-    checks = validate_target_b(mem, labels, act)
+    checks = {**validate_target_b(mem, labels, act), **validate_offers(offers, mem, act)}
     failed = [k for k, v in checks.items() if not v["passed"]]
     log(f"  membership={len(mem):,}  label rows={len(labels):,}  positives={int(labels['label'].sum()):,}  "
         f"failed checks={failed}")
@@ -117,6 +118,7 @@ def main():
         raise SystemExit("leakage audit failed")
 
     mem.to_parquet(SYN / "bazaro_plus_membership_SYNTHETIC.parquet", index=False)
+    offers.to_parquet(SYN / "bazaro_plus_offers_SYNTHETIC.parquet", index=False)
     labels.to_parquet(SYN / "target_b_labels_SYNTHETIC.parquet", index=False)
     feats.to_parquet(FEAT / "target_b_features.parquet", index=False)
     mem.sample(50, random_state=0).sort_values("customer_id").to_csv(
@@ -135,11 +137,14 @@ def main():
     signups = mem["signup_day"].dropna().astype(int)
     rep = {
         "banner": BANNER,
-        "provenance": {"transactions": "real (dunnhumby)", "campaign_exposures": "real (dunnhumby)",
-                       "household_ids": "real (dunnhumby)", "membership_events": "SYNTHETIC",
+        "provenance": {"transactions": "real (dunnhumby)", "household_ids": "real (dunnhumby)",
+                       "campaign_exposures": "real (dunnhumby); features only, not used by the generator",
+                       "membership_offers": "SYNTHETIC", "membership_events": "SYNTHETIC",
                        "target_b_labels": "SYNTHETIC", "features": "real behaviour, as-of scoring day"},
         "generator": {"version": GENERATOR_VERSION, "seed": args.seed, "program": PROGRAM,
-                      "eligibility": ELIGIBILITY, "coefficients": COEF},
+                      "eligibility": ELIGIBILITY, "coefficients": COEF, "offers": OFFERS},
+        "offers": {"offers_sent": int(len(offers)), "households_offered": int(offers["customer_id"].nunique()),
+                   "offer_days": sorted(int(d) for d in offers["offer_day"].unique())},
         "membership": {"households": int(len(mem)),
                        "status_at_end": {k: int(v) for k, v in mem["status_at_end"].value_counts().items()},
                        "joined_share": round(float(mem["signup_day"].notna().mean()), 4),

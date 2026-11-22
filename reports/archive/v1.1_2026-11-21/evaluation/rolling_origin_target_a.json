@@ -1,0 +1,673 @@
+{
+  "protocol": {
+    "origins": [
+      412,
+      504,
+      587
+    ],
+    "outcome_window_days": "cutoff..cutoff+30 inclusive (train rule: cutoff + 31 <= origin)",
+    "lightgbm_trees": 171,
+    "logistic_C": 0.1,
+    "calibration": "isotonic on grouped out-of-fold scores inside the training window"
+  },
+  "origins": [
+    {
+      "origin": 412,
+      "next_origin": 504,
+      "train_rows": 24758,
+      "train_cutoffs": [
+        224,
+        237,
+        259,
+        323,
+        346,
+        351,
+        356,
+        372
+      ],
+      "eval_rows": 97961,
+      "eval_type_share": {
+        "TypeA": 0.9666,
+        "TypeB": 0.0334
+      },
+      "models": {
+        "LightGBM": {
+          "overall": {
+            "n": 97961,
+            "positives": 8809,
+            "base_rate": 0.0899235410010106,
+            "pr_auc": 0.5832223687922743,
+            "pr_auc_over_base_rate": 6.485758482150072,
+            "roc_auc": 0.9030604488475493,
+            "top_decile_lift": 5.859377674662605,
+            "ece": 0.023063420647593855,
+            "mean_predicted": 0.11288934196482835
+          },
+          "habitual (prior premium buyer in category)": {
+            "n": 30793,
+            "positives": 7783,
+            "base_rate": 0.25275224888773423,
+            "pr_auc": 0.6378073306374452,
+            "pr_auc_over_base_rate": 2.523448687179603,
+            "roc_auc": 0.8074316799286693,
+            "top_decile_lift": 3.2139680889584525,
+            "ece": 0.035651708994393974,
+            "mean_predicted": 0.28809340282603124
+          },
+          "new to premium in category": {
+            "n": 67168,
+            "positives": 1026,
+            "base_rate": 0.015275131014768937,
+            "pr_auc": 0.039308522600863566,
+            "pr_auc_over_base_rate": 2.5733672963497116,
+            "roc_auc": 0.7415946834924187,
+            "top_decile_lift": 3.1090692174666064,
+            "ece": 0.017292351640581353,
+            "mean_predicted": 0.03256748265535028
+          },
+          "wave day 412 (TypeA)": {
+            "n": 94688,
+            "positives": 8545,
+            "base_rate": 0.09024374788779993,
+            "pr_auc": 0.577970516097305,
+            "pr_auc_over_base_rate": 6.404549119745069,
+            "roc_auc": 0.9009343513592496,
+            "top_decile_lift": 5.805611721436975,
+            "ece": 0.02364809464192053,
+            "mean_predicted": 0.11382966732096413
+          },
+          "wave day 435 (TypeB)": {
+            "n": 2640,
+            "positives": 67,
+            "base_rate": 0.02537878787878788,
+            "pr_auc": 0.5187506290209053,
+            "pr_auc_over_base_rate": 20.44032329276403,
+            "roc_auc": 0.9154596237622613,
+            "top_decile_lift": 8.059701492537314,
+            "ece": 0.015138209708842948,
+            "mean_predicted": 0.03719600247855988
+          },
+          "wave day 463 (TypeB)": {
+            "n": 123,
+            "positives": 16,
+            "base_rate": 0.13008130081300814,
+            "pr_auc": 0.39133029817046844,
+            "pr_auc_over_base_rate": 3.008351667185476,
+            "roc_auc": 0.7391939252336449,
+            "top_decile_lift": 2.3653846153846154,
+            "ece": 0.04503596229397539,
+            "mean_predicted": 0.12442743096514035
+          },
+          "wave day 477 (TypeB)": {
+            "n": 510,
+            "positives": 181,
+            "base_rate": 0.35490196078431374,
+            "pr_auc": 0.840835678151578,
+            "pr_auc_over_base_rate": 2.3692055019740597,
+            "roc_auc": 0.9110396480209576,
+            "top_decile_lift": 2.6519337016574585,
+            "ece": 0.04352721569767158,
+            "mean_predicted": 0.3273475850529115
+          },
+          "all TypeA": {
+            "n": 94688,
+            "positives": 8545,
+            "base_rate": 0.09024374788779993,
+            "pr_auc": 0.577970516097305,
+            "pr_auc_over_base_rate": 6.404549119745069,
+            "roc_auc": 0.9009343513592496,
+            "top_decile_lift": 5.805611721436975,
+            "ece": 0.02364809464192053,
+            "mean_predicted": 0.11382966732096413
+          },
+          "all TypeB": {
+            "n": 3273,
+            "positives": 264,
+            "base_rate": 0.08065994500458296,
+            "pr_auc": 0.7461525075087528,
+            "pr_auc_over_base_rate": 9.250595291955106,
+            "roc_auc": 0.9529888868747294,
+            "top_decile_lift": 7.483993902439024,
+            "ece": 0.01153471636978806,
+            "mean_predicted": 0.08568569780907279
+          }
+        },
+        "logistic": {
+          "overall": {
+            "n": 97961,
+            "positives": 8809,
+            "base_rate": 0.0899235410010106,
+            "pr_auc": 0.5530518650466452,
+            "pr_auc_over_base_rate": 6.1502456296781025,
+            "roc_auc": 0.8944398593247199,
+            "top_decile_lift": 5.745867839818309,
+            "ece": 0.06224639590632674,
+            "mean_predicted": 0.15216993690733735
+          },
+          "habitual (prior premium buyer in category)": {
+            "n": 30793,
+            "positives": 7783,
+            "base_rate": 0.25275224888773423,
+            "pr_auc": 0.6122606918980208,
+            "pr_auc_over_base_rate": 2.422374853606033,
+            "roc_auc": 0.7988251927849748,
+            "top_decile_lift": 3.0623900575847127,
+            "ece": 0.10108467961220963,
+            "mean_predicted": 0.3538369284999438
+          },
+          "new to premium in category": {
+            "n": 67168,
+            "positives": 1026,
+            "base_rate": 0.015275131014768937,
+            "pr_auc": 0.03049763332284737,
+            "pr_auc_over_base_rate": 1.9965546150380236,
+            "roc_auc": 0.7088903780943159,
+            "top_decile_lift": 2.6412468900735124,
+            "ece": 0.044441082808493675,
+            "mean_predicted": 0.059716213823262615
+          },
+          "wave day 412 (TypeA)": {
+            "n": 94688,
+            "positives": 8545,
+            "base_rate": 0.09024374788779993,
+            "pr_auc": 0.548759755772928,
+            "pr_auc_over_base_rate": 6.080861761805385,
+            "roc_auc": 0.8922607241988055,
+            "top_decile_lift": 5.694437943259892,
+            "ece": 0.06322532349490367,
+            "mean_predicted": 0.15346907138270355
+          },
+          "wave day 435 (TypeB)": {
+            "n": 2640,
+            "positives": 67,
+            "base_rate": 0.02537878787878788,
+            "pr_auc": 0.4589909687856269,
+            "pr_auc_over_base_rate": 18.085614292448582,
+            "roc_auc": 0.9072660405705634,
+            "top_decile_lift": 7.910447761194029,
+            "ece": 0.032448024692755394,
+            "mean_predicted": 0.057042637368434825
+          },
+          "wave day 463 (TypeB)": {
+            "n": 123,
+            "positives": 16,
+            "base_rate": 0.13008130081300814,
+            "pr_auc": 0.290842823085712,
+            "pr_auc_over_base_rate": 2.235854202471411,
+            "roc_auc": 0.7517523364485982,
+            "top_decile_lift": 2.956730769230769,
+            "ece": 0.08414374408406651,
+            "mean_predicted": 0.19662982909578328
+          },
+          "wave day 477 (TypeB)": {
+            "n": 510,
+            "positives": 181,
+            "base_rate": 0.35490196078431374,
+            "pr_auc": 0.7846438027591678,
+            "pr_auc_over_base_rate": 2.210874803354561,
+            "roc_auc": 0.8898554131891383,
+            "top_decile_lift": 2.596685082872928,
+            "ece": 0.050389049472169434,
+            "mean_predicted": 0.3926700522799728
+          },
+          "all TypeA": {
+            "n": 94688,
+            "positives": 8545,
+            "base_rate": 0.09024374788779993,
+            "pr_auc": 0.548759755772928,
+            "pr_auc_over_base_rate": 6.080861761805385,
+            "roc_auc": 0.8922607241988055,
+            "top_decile_lift": 5.694437943259892,
+            "ece": 0.06322532349490367,
+            "mean_predicted": 0.15346907138270355
+          },
+          "all TypeB": {
+            "n": 3273,
+            "positives": 264,
+            "base_rate": 0.08065994500458296,
+            "pr_auc": 0.6823115790785433,
+            "pr_auc_over_base_rate": 8.459112872439668,
+            "roc_auc": 0.9466694613130306,
+            "top_decile_lift": 7.408398004434589,
+            "ece": 0.03392598786869399,
+            "mean_predicted": 0.11458593287327692
+          }
+        }
+      }
+    },
+    {
+      "origin": 504,
+      "next_origin": 587,
+      "train_rows": 122209,
+      "train_cutoffs": [
+        224,
+        237,
+        259,
+        323,
+        346,
+        351,
+        356,
+        372,
+        412,
+        435,
+        463
+      ],
+      "eval_rows": 139359,
+      "eval_type_share": {
+        "TypeA": 0.9969,
+        "TypeC": 0.0016,
+        "TypeB": 0.0014
+      },
+      "models": {
+        "LightGBM": {
+          "overall": {
+            "n": 139359,
+            "positives": 9859,
+            "base_rate": 0.07074534116921045,
+            "pr_auc": 0.5771835339708491,
+            "pr_auc_over_base_rate": 8.158608389354251,
+            "roc_auc": 0.9169306268580029,
+            "top_decile_lift": 6.487426822677363,
+            "ece": 0.002549719899646973,
+            "mean_predicted": 0.0725726663961136
+          },
+          "habitual (prior premium buyer in category)": {
+            "n": 42424,
+            "positives": 8783,
+            "base_rate": 0.2070290401659438,
+            "pr_auc": 0.628322559571547,
+            "pr_auc_over_base_rate": 3.034948908944929,
+            "roc_auc": 0.8316191027385377,
+            "top_decile_lift": 3.6633780537568708,
+            "ece": 0.008109627213253326,
+            "mean_predicted": 0.21332532889903458
+          },
+          "new to premium in category": {
+            "n": 96935,
+            "positives": 1076,
+            "base_rate": 0.011100221798112138,
+            "pr_auc": 0.04188261192612513,
+            "pr_auc_over_base_rate": 3.7731328876012444,
+            "roc_auc": 0.7914082374162392,
+            "top_decile_lift": 4.033249210219329,
+            "ece": 0.0002651765589653108,
+            "mean_predicted": 0.01097168683224172
+          },
+          "wave day 504 (TypeA)": {
+            "n": 138933,
+            "positives": 9839,
+            "base_rate": 0.07081830810534574,
+            "pr_auc": 0.5777115541674471,
+            "pr_auc_over_base_rate": 8.157658233066972,
+            "roc_auc": 0.9171906642991482,
+            "top_decile_lift": 6.489153688769497,
+            "ece": 0.00252911030380354,
+            "mean_predicted": 0.07271401640741192
+          },
+          "wave day 531 (TypeC)": {
+            "n": 224,
+            "positives": 15,
+            "base_rate": 0.06696428571428571,
+            "pr_auc": 0.3567983991929536,
+            "pr_auc_over_base_rate": 5.328189427948107,
+            "roc_auc": 0.7864433811802233,
+            "top_decile_lift": 3.8956521739130436,
+            "ece": 0.028929223212416987,
+            "mean_predicted": 0.03803506250186872
+          },
+          "wave day 575 (TypeB)": {
+            "n": 202,
+            "positives": 5,
+            "too_few": true
+          },
+          "all TypeA": {
+            "n": 138933,
+            "positives": 9839,
+            "base_rate": 0.07081830810534574,
+            "pr_auc": 0.5777115541674471,
+            "pr_auc_over_base_rate": 8.157658233066972,
+            "roc_auc": 0.9171906642991482,
+            "top_decile_lift": 6.489153688769497,
+            "ece": 0.00252911030380354,
+            "mean_predicted": 0.07271401640741192
+          },
+          "all TypeB": {
+            "n": 202,
+            "positives": 5,
+            "too_few": true
+          },
+          "all TypeC": {
+            "n": 224,
+            "positives": 15,
+            "base_rate": 0.06696428571428571,
+            "pr_auc": 0.3567983991929536,
+            "pr_auc_over_base_rate": 5.328189427948107,
+            "roc_auc": 0.7864433811802233,
+            "top_decile_lift": 3.8956521739130436,
+            "ece": 0.028929223212416987,
+            "mean_predicted": 0.03803506250186872
+          }
+        },
+        "logistic": {
+          "overall": {
+            "n": 139359,
+            "positives": 9859,
+            "base_rate": 0.07074534116921045,
+            "pr_auc": 0.5586319689804681,
+            "pr_auc_over_base_rate": 7.896378188979517,
+            "roc_auc": 0.9104799444366336,
+            "top_decile_lift": 6.392083151424757,
+            "ece": 0.007298808678365947,
+            "mean_predicted": 0.06439917458309882
+          },
+          "habitual (prior premium buyer in category)": {
+            "n": 42424,
+            "positives": 8783,
+            "base_rate": 0.2070290401659438,
+            "pr_auc": 0.6090316072912724,
+            "pr_auc_over_base_rate": 2.94176897503415,
+            "roc_auc": 0.821339687648957,
+            "top_decile_lift": 3.599627534487018,
+            "ece": 0.021113481095556514,
+            "mean_predicted": 0.18904490211523145
+          },
+          "new to premium in category": {
+            "n": 96935,
+            "positives": 1076,
+            "base_rate": 0.011100221798112138,
+            "pr_auc": 0.0322463821409873,
+            "pr_auc_over_base_rate": 2.9050214245693344,
+            "roc_auc": 0.7546207989577008,
+            "top_decile_lift": 3.2990863355480684,
+            "ece": 0.001278212103714523,
+            "mean_predicted": 0.009847461117135081
+          },
+          "wave day 504 (TypeA)": {
+            "n": 138933,
+            "positives": 9839,
+            "base_rate": 0.07081830810534574,
+            "pr_auc": 0.5591648396308465,
+            "pr_auc_over_base_rate": 7.895766710482,
+            "roc_auc": 0.9106993873458991,
+            "top_decile_lift": 6.391587713182672,
+            "ece": 0.007241565958695074,
+            "mean_predicted": 0.06453230525501563
+          },
+          "wave day 531 (TypeC)": {
+            "n": 224,
+            "positives": 15,
+            "base_rate": 0.06696428571428571,
+            "pr_auc": 0.3928899453798085,
+            "pr_auc_over_base_rate": 5.867156517671807,
+            "roc_auc": 0.835725677830941,
+            "top_decile_lift": 4.544927536231884,
+            "ece": 0.03893627402665162,
+            "mean_predicted": 0.028028011687634097
+          },
+          "wave day 575 (TypeB)": {
+            "n": 202,
+            "positives": 5,
+            "too_few": true
+          },
+          "all TypeA": {
+            "n": 138933,
+            "positives": 9839,
+            "base_rate": 0.07081830810534574,
+            "pr_auc": 0.5591648396308465,
+            "pr_auc_over_base_rate": 7.895766710482,
+            "roc_auc": 0.9106993873458991,
+            "top_decile_lift": 6.391587713182672,
+            "ece": 0.007241565958695074,
+            "mean_predicted": 0.06453230525501563
+          },
+          "all TypeB": {
+            "n": 202,
+            "positives": 5,
+            "too_few": true
+          },
+          "all TypeC": {
+            "n": 224,
+            "positives": 15,
+            "base_rate": 0.06696428571428571,
+            "pr_auc": 0.3928899453798085,
+            "pr_auc_over_base_rate": 5.867156517671807,
+            "roc_auc": 0.835725677830941,
+            "top_decile_lift": 4.544927536231884,
+            "ece": 0.03893627402665162,
+            "mean_predicted": 0.028028011687634097
+          }
+        }
+      }
+    },
+    {
+      "origin": 587,
+      "next_origin": null,
+      "train_rows": 261876,
+      "train_cutoffs": [
+        224,
+        237,
+        259,
+        323,
+        346,
+        351,
+        356,
+        372,
+        412,
+        435,
+        463,
+        477,
+        504,
+        531
+      ],
+      "eval_rows": 146326,
+      "eval_type_share": {
+        "TypeA": 0.9756,
+        "TypeB": 0.0244
+      },
+      "models": {
+        "LightGBM": {
+          "overall": {
+            "n": 146326,
+            "positives": 9766,
+            "base_rate": 0.06674138567308613,
+            "pr_auc": 0.5615729949134491,
+            "pr_auc_over_base_rate": 8.41416445358441,
+            "roc_auc": 0.9154185863679941,
+            "top_decile_lift": 6.446680212832113,
+            "ece": 0.004945845711379304,
+            "mean_predicted": 0.06182028504245169
+          },
+          "habitual (prior premium buyer in category)": {
+            "n": 44461,
+            "positives": 8719,
+            "base_rate": 0.19610445109196825,
+            "pr_auc": 0.6111067621711929,
+            "pr_auc_over_base_rate": 3.116230961451245,
+            "roc_auc": 0.8234321429330329,
+            "top_decile_lift": 3.7106836639238665,
+            "ece": 0.015859649225785043,
+            "mean_predicted": 0.18032624062565938
+          },
+          "new to premium in category": {
+            "n": 101865,
+            "positives": 1047,
+            "base_rate": 0.010278309527315566,
+            "pr_auc": 0.03567420501420671,
+            "pr_auc_over_base_rate": 3.470824158330627,
+            "roc_auc": 0.7971308829401096,
+            "top_decile_lift": 3.887106242210492,
+            "ece": 0.00024484965684892594,
+            "mean_predicted": 0.010096009862703986
+          },
+          "wave day 587 (TypeA)": {
+            "n": 142758,
+            "positives": 9436,
+            "base_rate": 0.06609787192311464,
+            "pr_auc": 0.5538724845594114,
+            "pr_auc_over_base_rate": 8.379581194439641,
+            "roc_auc": 0.9139926461892541,
+            "top_decile_lift": 6.4104655112063735,
+            "ece": 0.004914376592127862,
+            "mean_predicted": 0.061219897723687744
+          },
+          "wave day 624 (TypeB)": {
+            "n": 406,
+            "positives": 202,
+            "base_rate": 0.4975369458128079,
+            "pr_auc": 0.8740790371051967,
+            "pr_auc_over_base_rate": 1.756812322102524,
+            "roc_auc": 0.8897665501844302,
+            "top_decile_lift": 1.9608790147307413,
+            "ece": 0.03489945704085407,
+            "mean_predicted": 0.480532941713452
+          },
+          "wave day 646 (TypeB)": {
+            "n": 2562,
+            "positives": 78,
+            "base_rate": 0.03044496487119438,
+            "pr_auc": 0.4766083282809507,
+            "pr_auc_over_base_rate": 15.654750475074303,
+            "roc_auc": 0.9202898550724637,
+            "top_decile_lift": 8.051780903920982,
+            "ece": 0.007926016977249426,
+            "mean_predicted": 0.025568024767551677
+          },
+          "wave day 659 (TypeB)": {
+            "n": 600,
+            "positives": 50,
+            "base_rate": 0.08333333333333333,
+            "pr_auc": 0.4465127918264968,
+            "pr_auc_over_base_rate": 5.358153501917962,
+            "roc_auc": 0.8656727272727273,
+            "top_decile_lift": 4.6000000000000005,
+            "ece": 0.019608418653813235,
+            "mean_predicted": 0.07613869348906568
+          },
+          "all TypeA": {
+            "n": 142758,
+            "positives": 9436,
+            "base_rate": 0.06609787192311464,
+            "pr_auc": 0.5538724845594114,
+            "pr_auc_over_base_rate": 8.379581194439641,
+            "roc_auc": 0.9139926461892541,
+            "top_decile_lift": 6.4104655112063735,
+            "ece": 0.004914376592127862,
+            "mean_predicted": 0.061219897723687744
+          },
+          "all TypeB": {
+            "n": 3568,
+            "positives": 330,
+            "base_rate": 0.09248878923766816,
+            "pr_auc": 0.752586929273348,
+            "pr_auc_over_base_rate": 8.137061101961532,
+            "roc_auc": 0.9520579482284238,
+            "top_decile_lift": 7.177794754265342,
+            "ece": 0.00886653178810892,
+            "mean_predicted": 0.08584217205256961
+          }
+        },
+        "logistic": {
+          "overall": {
+            "n": 146326,
+            "positives": 9766,
+            "base_rate": 0.06674138567308613,
+            "pr_auc": 0.5434929744111163,
+            "pr_auc_over_base_rate": 8.143267763022834,
+            "roc_auc": 0.9070332605613416,
+            "top_decile_lift": 6.283874915208176,
+            "ece": 0.010818462676805866,
+            "mean_predicted": 0.05620863924414913
+          },
+          "habitual (prior premium buyer in category)": {
+            "n": 44461,
+            "positives": 8719,
+            "base_rate": 0.19610445109196825,
+            "pr_auc": 0.5927290884474482,
+            "pr_auc_over_base_rate": 3.022517261321481,
+            "roc_auc": 0.8102115847905901,
+            "top_decile_lift": 3.651055867099379,
+            "ece": 0.030843765516937356,
+            "mean_predicted": 0.1662010089075169
+          },
+          "new to premium in category": {
+            "n": 101865,
+            "positives": 1047,
+            "base_rate": 0.010278309527315566,
+            "pr_auc": 0.027163680025842234,
+            "pr_auc_over_base_rate": 2.6428159177004957,
+            "roc_auc": 0.743776462500452,
+            "top_decile_lift": 3.1326065047789706,
+            "ece": 0.0021045676798397694,
+            "mean_predicted": 0.008200287527632221
+          },
+          "wave day 587 (TypeA)": {
+            "n": 142758,
+            "positives": 9436,
+            "base_rate": 0.06609787192311464,
+            "pr_auc": 0.5358873051101152,
+            "pr_auc_over_base_rate": 8.107481973602143,
+            "roc_auc": 0.9056225654286592,
+            "top_decile_lift": 6.256800856036111,
+            "ece": 0.01062015055033659,
+            "mean_predicted": 0.05573784205782047
+          },
+          "wave day 624 (TypeB)": {
+            "n": 406,
+            "positives": 202,
+            "base_rate": 0.4975369458128079,
+            "pr_auc": 0.869389830047324,
+            "pr_auc_over_base_rate": 1.7473874801941263,
+            "roc_auc": 0.8866239565132983,
+            "top_decile_lift": 1.9118570393624728,
+            "ece": 0.057192011797167465,
+            "mean_predicted": 0.4667265040249905
+          },
+          "wave day 646 (TypeB)": {
+            "n": 2562,
+            "positives": 78,
+            "base_rate": 0.03044496487119438,
+            "pr_auc": 0.4114540817549846,
+            "pr_auc_over_base_rate": 13.514684069952187,
+            "roc_auc": 0.9016216606796317,
+            "top_decile_lift": 7.6683627656390305,
+            "ece": 0.01056500821291726,
+            "mean_predicted": 0.020429991958020217
+          },
+          "wave day 659 (TypeB)": {
+            "n": 600,
+            "positives": 50,
+            "base_rate": 0.08333333333333333,
+            "pr_auc": 0.4414753591868493,
+            "pr_auc_over_base_rate": 5.297704310242192,
+            "roc_auc": 0.8591090909090908,
+            "top_decile_lift": 4.4,
+            "ece": 0.04174412025062294,
+            "mean_predicted": 0.04321648253072595
+          },
+          "all TypeA": {
+            "n": 142758,
+            "positives": 9436,
+            "base_rate": 0.06609787192311464,
+            "pr_auc": 0.5358873051101152,
+            "pr_auc_over_base_rate": 8.107481973602143,
+            "roc_auc": 0.9056225654286592,
+            "top_decile_lift": 6.256800856036111,
+            "ece": 0.01062015055033659,
+            "mean_predicted": 0.05573784205782047
+          },
+          "all TypeB": {
+            "n": 3568,
+            "positives": 330,
+            "base_rate": 0.09248878923766816,
+            "pr_auc": 0.7388112264283923,
+            "pr_auc_over_base_rate": 7.988116533019707,
+            "roc_auc": 0.9449566698485784,
+            "top_decile_lift": 7.177794754265342,
+            "ece": 0.0196429206637154,
+            "mean_predicted": 0.07504554079288944
+          }
+        }
+      }
+    }
+  ]
+}

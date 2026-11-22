@@ -1,7 +1,29 @@
-# Local run, always through Docker:  docker compose up --build
+# Everything runs through Docker, also on a laptop (mentor instruction):
+#   docker compose --profile tools run --rm pipeline   rebuild data, models and reports from raw data
+#   docker compose --profile tools run --rm tests      run the full test suite
+#   docker compose up -d --build                       serve the API and dashboard
 #   API        http://localhost:8000/docs   (host port: BAZARO_PORT, default 8000)
 #   Dashboard  http://localhost:8501        (host port: BAZARO_DASHBOARD_PORT, default 8501)
+x-tools: &tools
+  build:
+    context: .
+    dockerfile: Dockerfile.pipeline
+  image: bazaro-pipeline:1.0
+  profiles: ["tools"]
+  working_dir: /app
+  volumes:
+    - ./:/app                         # current checkout: code, data, artifacts, reports
+    - ./data/raw:/app/data/raw:ro     # raw source files can never be modified
+
 services:
+  pipeline:
+    <<: *tools
+    command: ["python", "-I", "scripts/run_pipeline.py"]
+
+  tests:
+    <<: *tools
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+
   api:
     build: .
     image: bazaro-api:1.0

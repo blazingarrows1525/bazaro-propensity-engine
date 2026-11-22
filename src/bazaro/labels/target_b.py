@@ -16,7 +16,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from bazaro.synthetic.membership import ELIGIBILITY, PROGRAM, Activity, eligible_mask
+from bazaro.synthetic.membership import ELIGIBILITY, OFFERS, PROGRAM, Activity, eligible_mask, is_offer_day
 
 HORIZON_DAYS = 90
 LABEL_PROVENANCE = "synthetic_target_b_label"
@@ -124,4 +124,33 @@ def validate_target_b(membership: pd.DataFrame, labels: pd.DataFrame, act: Activ
         not_elig += int((~e[pos.loc[g["customer_id"]].to_numpy()]).sum())
     _check(rep, "population_is_eligible", not_elig,
            f">= {ELIGIBILITY['min_baskets']} real baskets in the {ELIGIBILITY['window_days']} days before s")
+    return rep
+
+
+def validate_offers(offers: pd.DataFrame, membership: pd.DataFrame, act: Activity,
+                    offers_cfg: dict = OFFERS, program: dict = PROGRAM) -> dict:
+    """Integrity checks on the SYNTHETIC membership-offer events (generator v2).
+
+    An offer may only go to a real household that is eligible and not yet a member on the offer day,
+    and only on the declared offer cadence inside the programme.
+    """
+    rep: dict = {}
+    ids = set(act.customer_ids.tolist())
+    _check(rep, "offer_customers_exist", int((~offers["customer_id"].isin(ids)).sum()),
+           "every offer points at a real dunnhumby household")
+    _check(rep, "offer_days_on_cadence", int((~offers["offer_day"].map(lambda d: is_offer_day(int(d), offers_cfg))).sum()),
+           f"offers every {offers_cfg['cadence_days']} days from day {offers_cfg['first_day']}")
+    _check(rep, "offers_inside_program", int((offers["offer_day"] > program["data_end_day"]).sum()))
+    _check(rep, "no_duplicate_offers", int(offers.duplicated(["customer_id", "offer_day"]).sum()))
+    _check(rep, "offers_marked_synthetic",
+           int((offers["is_synthetic"] != 1).sum() + (offers["provenance"] != "synthetic_membership_offer").sum()))
+    signup = offers["customer_id"].map(membership.drop_duplicates("customer_id").set_index("customer_id")["signup_day"])
+    signup = signup.astype("Float64")
+    _check(rep, "no_offer_after_signup", int((signup.notna() & (signup < offers["offer_day"])).fillna(False).sum()),
+           "an offer goes to a non-member: offer day on or before the signup day")
+    pos = pd.Series(np.arange(len(act.customer_ids)), index=act.customer_ids)
+    bad = 0
+    for day, g in offers[offers["customer_id"].isin(ids)].groupby("offer_day"):
+        bad += int((~eligible_mask(act, int(day))[pos.loc[g["customer_id"]].to_numpy()]).sum())
+    _check(rep, "offer_recipients_eligible", bad, "recipients are eligible on the offer day")
     return rep

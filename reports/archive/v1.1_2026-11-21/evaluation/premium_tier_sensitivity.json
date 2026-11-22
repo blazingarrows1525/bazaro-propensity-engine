@@ -1,0 +1,135 @@
+{
+  "definition": {
+    "rule": "top third of median shelf unit price within sub-commodity",
+    "reference_period_days": [
+      1,
+      223
+    ],
+    "top_share": 0.3333333333333333,
+    "min_products_per_sub_commodity": 5
+  },
+  "official_labels_reproduced_from_canonical": true,
+  "product_overlap": {
+    "products": 92353,
+    "products_priced_in_reference_period": 48695,
+    "private_label_products": 13816,
+    "price_tier_products": 15920,
+    "share_of_private_label_in_price_tier": 0.1769,
+    "share_of_price_tier_that_is_private_label": 0.0925,
+    "median_price_pct_private_label": 0.3051,
+    "median_price_pct_national_brand": 0.5593
+  },
+  "label_counts": {
+    "private_label": {
+      "rows": 408404,
+      "base_rate": 0.0762
+    },
+    "price_tier": {
+      "rows": 637598,
+      "base_rate": 0.0589,
+      "target_commodities": 211
+    }
+  },
+  "label_agreement_on_common_observations": {
+    "common_observations": 354877,
+    "both_positive": 7641,
+    "private_only_positive": 20105,
+    "tier_only_positive": 14648
+  },
+  "models": {
+    "private_label (official)": {
+      "best_iteration": 171,
+      "folds": {
+        "train": {
+          "rows": 122719,
+          "base_rate": 0.0937
+        },
+        "valid": {
+          "rows": 139359,
+          "base_rate": 0.0707
+        },
+        "test": {
+          "rows": 146326,
+          "base_rate": 0.0667
+        }
+      },
+      "test": {
+        "n": 146326,
+        "positives": 9766,
+        "base_rate": 0.06674138567308613,
+        "pr_auc": 0.5563543240671991,
+        "pr_auc_over_base_rate": 8.335972027796126,
+        "roc_auc": 0.9136034990901926,
+        "top_decile_lift": 6.424153693664021,
+        "ece": 0.0027603979897262983
+      },
+      "test_habitual": {
+        "n": 44461,
+        "positives": 8719,
+        "base_rate": 0.19610445109196825,
+        "pr_auc": 0.6061416702785993,
+        "pr_auc_over_base_rate": 3.0909123525928206,
+        "roc_auc": 0.8202747758690053,
+        "top_decile_lift": 3.7060969103219827,
+        "ece": 0.00758122732498614
+      },
+      "test_new_to_premium": {
+        "n": 101865,
+        "positives": 1047,
+        "base_rate": 0.010278309527315566,
+        "pr_auc": 0.03207826561901682,
+        "pr_auc_over_base_rate": 3.1209670747670946,
+        "roc_auc": 0.7891479787032618,
+        "top_decile_lift": 3.782049316745343,
+        "ece": 0.0007715223576978766
+      }
+    },
+    "price_tier (sensitivity)": {
+      "best_iteration": 100,
+      "folds": {
+        "train": {
+          "rows": 215430,
+          "base_rate": 0.0705
+        },
+        "valid": {
+          "rows": 201412,
+          "base_rate": 0.05
+        },
+        "test": {
+          "rows": 220756,
+          "base_rate": 0.0558
+        }
+      },
+      "test": {
+        "n": 220756,
+        "positives": 12324,
+        "base_rate": 0.05582634220587436,
+        "pr_auc": 0.4536038556083373,
+        "pr_auc_over_base_rate": 8.125265558964145,
+        "roc_auc": 0.9022632639701796,
+        "top_decile_lift": 6.19836220970794,
+        "ece": 0.0028231438746696307
+      },
+      "test_habitual": {
+        "n": 68066,
+        "positives": 10789,
+        "base_rate": 0.15850791878470896,
+        "pr_auc": 0.5002918519450266,
+        "pr_auc_over_base_rate": 3.1562577805626266,
+        "roc_auc": 0.8045176849375936,
+        "top_decile_lift": 3.642384893187939,
+        "ece": 0.006212348061215948
+      },
+      "test_new_to_premium": {
+        "n": 152690,
+        "positives": 1535,
+        "base_rate": 0.010053048660685049,
+        "pr_auc": 0.03666463004208272,
+        "pr_auc_over_base_rate": 3.6471155447072383,
+        "roc_auc": 0.8005537211463049,
+        "top_decile_lift": 4.234527687296417,
+        "ece": 0.0013305645562868564
+      }
+    }
+  }
+}

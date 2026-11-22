@@ -32,13 +32,17 @@
   cutoff so features can be joined safely.)
 
 ## Outcome window & label
-- Window = `[exposure_day, exposure_day + 30]` (inclusive of start, +30 days).
+- **Window (label definition v2, 2026-11-22) = half-open `[exposure_day, exposure_day + 30)`**: 30 day
+  indices, `exposure_day` through `exposure_day + 29`. `window_end = exposure_day + 30` is **exclusive**.
 - **label = 1** if the household purchases **≥1 premium (BRAND=Private) product in
-  `target_commodity`** with `exposure_day ≤ day ≤ exposure_day + 30`; else **0**.
+  `target_commodity`** with `exposure_day ≤ day < exposure_day + 30`; else **0**.
+- *v1 (until 2026-11-21) used `[exposure_day, exposure_day + 30]` inclusive, which is 31 day indices.
+  On the real data 581 of 31,129 v1 positives (1.87%) came only from a purchase on day +30. Decision D-20.*
 - Uses actual `transaction_data` rows joined to `product` (auditable premium flag). No proxy.
 
 ## Right-censoring
-- Keep only observations with `exposure_day + 30 ≤ MAX_DAY` (MAX_DAY = 711, last transaction day).
+- Keep only observations whose last window day is observed: `window_end − 1 = exposure_day + 29 ≤ MAX_DAY`
+  (MAX_DAY = 711, last transaction day).
 - **Result on this data: 0 excluded** — every campaign starts ≤ day 659, so all 30-day windows are
   fully observed. (Guard implemented defensively regardless.)
 

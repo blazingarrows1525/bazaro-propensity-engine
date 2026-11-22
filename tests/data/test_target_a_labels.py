@@ -31,9 +31,8 @@ def test_window_is_exactly_30(real_labels):
 
 
 def test_complete_follow_up(real_labels):
-    # every outcome window must be fully observed (<= last transaction day)
-    assert (real_labels["window_end"] <= real_labels.attrs.get("max_day", 711)).all() or \
-           (real_labels["window_end"] <= 711).all()
+    # half-open window [window_start, window_end): its last day, window_end - 1, must be observed
+    assert (real_labels["window_end"] - 1 <= 711).all()
 
 
 def test_label_is_binary(real_labels):
@@ -68,14 +67,16 @@ def _labels_for_purchase_days(days, max_day=200):
 
 
 def test_positive_inside_window():
-    # exposure_day=100, window [100,130]; premium purchase at day 110 -> positive
+    # exposure_day=100, window [100, 130) = days 100..129; premium purchase at day 110 -> positive
     lab = _labels_for_purchase_days([110])
     assert lab["label"].iloc[0] == 1
 
 
-def test_boundary_inclusive_start_and_end():
-    assert _labels_for_purchase_days([100])["label"].iloc[0] == 1   # exactly start
-    assert _labels_for_purchase_days([130])["label"].iloc[0] == 1   # exactly end (start+30)
+def test_boundary_half_open_window():
+    # window is [exposure_day, exposure_day + 30): days 100..129, 30 day indices
+    assert _labels_for_purchase_days([100])["label"].iloc[0] == 1   # exposure day itself
+    assert _labels_for_purchase_days([129])["label"].iloc[0] == 1   # day +29, last day inside
+    assert _labels_for_purchase_days([130])["label"].iloc[0] == 0   # day +30 is outside
 
 
 def test_negative_before_and_after_window():
@@ -103,9 +104,11 @@ def test_prior_flag_strictly_before_cutoff():
 
 
 def test_censoring_excludes_incomplete_window():
-    # exposure_day=100, window end=130; if max_day=120 the window is incomplete -> excluded
-    lab = _labels_for_purchase_days([110], max_day=120)
-    assert len(lab) == 0
+    # window days 100..129: a row needs day 129 in the data
+    assert len(_labels_for_purchase_days([110], max_day=120)) == 0
+    assert len(_labels_for_purchase_days([110], max_day=128)) == 0   # one day short
+    kept = _labels_for_purchase_days([110], max_day=129)             # exactly complete
+    assert len(kept) == 1 and kept["label"].iloc[0] == 1
 
 
 def test_precomputed_premium_flag_overrides_brand():
