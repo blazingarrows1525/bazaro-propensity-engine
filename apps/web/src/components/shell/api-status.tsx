@@ -2,6 +2,7 @@
 
 import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { PUBLIC_DEPLOYMENT } from "@/lib/deployment";
 import type { BffResult, HealthView } from "@/lib/schemas/api";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +59,22 @@ export function describeHealth(result: BffResult<HealthView> | null): Described 
 
 const dot = { ok: "bg-success", warn: "bg-warning", neutral: "bg-baseline", bad: "bg-danger" } as const;
 
+/** Public builds have no API: say so without making any request. */
 export function ApiStatus() {
+  return PUBLIC_DEPLOYMENT ? <PublicStatus /> : <LiveApiStatus />;
+}
+
+function PublicStatus() {
+  return (
+    <span className="inline-flex min-w-[8.5rem] items-center gap-1.5 whitespace-nowrap rounded-control border border-border-control px-2 py-1 text-xs">
+      <span aria-hidden className="size-2 shrink-0 rounded-full bg-baseline" />
+      <span className="xl:hidden">Scoring off</span>
+      <span className="hidden xl:inline">Public demo · live scoring disabled</span>
+    </span>
+  );
+}
+
+function LiveApiStatus() {
   const { loading, result, refresh } = useHealth();
   const d = describeHealth(result);
   return (

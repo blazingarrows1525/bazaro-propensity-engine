@@ -64,6 +64,9 @@ services:
     build:
       <<: *web-build
       target: runtime
+      args:
+        BAZARO_DATA_PUBLICATION: full          # local build: aggregate export included
+        NEXT_PUBLIC_BAZARO_DEPLOYMENT: local   # local build: live scoring through the API
     image: bazaro-web:1.0
     container_name: bazaro-web
     environment:
@@ -78,10 +81,16 @@ services:
         required: false
     restart: unless-stopped
 
-  # The public analytics-only build: the same image with no API configured. No model, no
-  # row-level data, no scoring; the scoring and system pages say so.
+  # The public build, as deployed to Vercel: dataset-derived results withheld, live scoring
+  # disabled, no API configured, no model, no row-level data. Its build runs the output scan.
   web-public:
-    image: bazaro-web:1.0
+    build:
+      <<: *web-build
+      target: runtime
+      args:
+        BAZARO_DATA_PUBLICATION: withheld
+        NEXT_PUBLIC_BAZARO_DEPLOYMENT: public
+    image: bazaro-web-public:1.0
     container_name: bazaro-web-public
     profiles: ["tools", "public-preview"]
     ports:

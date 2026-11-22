@@ -24,8 +24,26 @@ import {
   UpliftDoc,
 } from "@/lib/schemas/export";
 import type { z } from "zod";
+import { WITHHELD } from "@/lib/deployment";
+
+export { PUBLICATION, WITHHELD } from "@/lib/deployment";
+
+/**
+ * In withheld builds the JSON imports above resolve to src/data/withheld.json (next.config.ts),
+ * so no derived value is bundled. Pages check WITHHELD before touching the data; any access
+ * that slips through throws at build time instead of rendering something wrong.
+ */
+function withheldDoc<T>(name: string): T {
+  return new Proxy({}, {
+    get(_t, prop) {
+      if (prop === "then" || typeof prop === "symbol") return undefined;
+      throw new Error(`${name} is withheld in this build (BAZARO_DATA_PUBLICATION is not "full")`);
+    },
+  }) as T;
+}
 
 function load<S extends z.ZodType>(name: string, schema: S, raw: unknown): z.infer<S> {
+  if (WITHHELD) return withheldDoc<z.infer<S>>(name);
   const r = schema.safeParse(raw);
   if (!r.success) {
     throw new Error(`Aggregate export ${name} does not match its schema: ${r.error.message}`);

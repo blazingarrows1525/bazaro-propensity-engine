@@ -39,7 +39,7 @@ export function ArchitectureDiagram() {
         <line x1={170} y1={126} x2={218} y2={126} stroke={INK} strokeWidth={1.5} markerEnd="url(#arch-arrow)" />
         <line x1={470} y1={96} x2={518} y2={96} stroke={INK} strokeWidth={1.5} markerEnd="url(#arch-arrow)" />
         <line x1={730} y1={96} x2={768} y2={96} stroke={INK} strokeWidth={1.5} markerEnd="url(#arch-arrow)" />
-        <text x={476} y={86} fontSize={11} fill="#4a5568">http://api:8000</text>
+        <text x={474} y={86} fontSize={11} fill="#4a5568">private network</text>
       </svg>
     </div>
   );

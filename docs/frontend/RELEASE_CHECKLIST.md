@@ -28,7 +28,7 @@ Status as verified on 2026-11-23. `[x]` = checked with evidence in POST_IMPLEMEN
 
 ## Engineering
 - [x] `next build` (in Docker) passes
-- [x] TypeScript strict, ESLint, Vitest (98), Playwright (55) pass in Docker
+- [x] TypeScript strict, ESLint, Vitest (105), Playwright (57) pass in Docker
 - [x] axe: no serious or critical violations on 10 routes
 - [x] Responsive checks at 8 widths; screenshots in `docs/frontend/screenshots/` (1440 and 390 px)
 - [x] Docker web image builds; Compose starts web beside api and dashboard
@@ -43,10 +43,12 @@ Status as verified on 2026-11-23. `[x]` = checked with evidence in POST_IMPLEMEN
 - [x] No licensed raw data or model bundle in the web image
 - [x] Security headers set and tested (CSP, nosniff, referrer, frame, permissions; HSTS/COOP on HTTPS builds)
 - [x] Public live scoring disabled
-- [x] No deployment URL claimed
-- [ ] Owner decisions O-2, O-3 before any public deployment
+- [x] Public build withholds dataset-derived results; the output scan fails the build on any export value
+- [x] No deployment URL claimed before it is verified
+- [x] O-2 decided by the owner: Vercel Hobby, personal non-commercial use (DEPLOYMENT_DECISIONS.md)
+- [ ] O-3 / written permission to publish dataset-derived results (PUBLICATION_PERMISSION_REVIEW.md)
 - [ ] Owner decision D-23 (premium definition)
-- [ ] Real Git author identity configured (O-5)
+- [x] Real Git author identity configured (O-5)
 
 ## Documentation
 - [x] README, ARCHITECTURE, API, DASHBOARD (legacy), DECISION_LOG (D-25–D-28), PROJECT_PROGRESS updated

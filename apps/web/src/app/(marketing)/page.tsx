@@ -6,7 +6,8 @@ import { ArchitectureDiagram } from "@/components/diagrams/architecture";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { ButtonLink } from "@/components/ui/button";
-import { headlineA, headlineB, planner, targetA, targetB } from "@/lib/data";
+import { WithheldNotice } from "@/components/provenance/withheld";
+import { headlineA, headlineB, planner, targetA, targetB, WITHHELD } from "@/lib/data";
 import { fmtDecimal, fmtPct, fmtRatio } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -35,9 +36,13 @@ const STEPS = [
 ] as const;
 
 export default function LandingPage() {
-  const a = headlineA();
-  const b = headlineB();
-  const top10 = planner.curve[9];
+  // Public builds withhold every dunnhumby-derived number (see lib/deployment.ts).
+  const d = WITHHELD
+    ? null
+    : { a: headlineA(), b: headlineB(), top10: planner.curve[9], base: planner.totals.base_rate,
+        period: targetA.meta.evaluation_period.replace("test fold: ", ""), typeA: targetA.test_campaign_type_share.TypeA ?? null,
+        question: targetA.definition.question, proxy: targetA.definition.outcome_proxy, gen: targetB.generator.version };
+  const question = "Will the household buy a private-label product in the promoted category within 30 days of coupon exposure?";
   return (
     <>
       {/* hero */}
@@ -72,16 +77,18 @@ export default function LandingPage() {
       {/* evidence strip */}
       <section id="evidence" aria-labelledby="evidence-title" className="scroll-mt-20 border-y border-border-subtle bg-surface">
         <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6">
+          {d ? (
+          <>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <h2 id="evidence-title" className="text-lg font-semibold">Evaluation evidence — Target A, out-of-time test</h2>
-            <ProvenanceBadge kind="real" detail={`dunnhumby, ${targetA.meta.evaluation_period.replace("test fold: ", "")}`} />
+            <ProvenanceBadge kind="real" detail={`dunnhumby, ${d.period}`} />
           </div>
           <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              [fmtRatio(a.pr_auc_over_base_rate), "PR-AUC over the base rate", "brief target 4× or more"],
-              [fmtRatio(a.top_decile_lift), "lift in the top-scored tenth", "brief target 3× or more"],
-              [fmtDecimal(a.ece), "calibration error (ECE)", "brief target 0.02 or less"],
-              [fmtPct(top10?.share_of_purchases, 0), "of purchases in the top 10% of scores", `hit rate ${fmtPct(top10?.hit_rate, 0)} vs ${fmtPct(planner.totals.base_rate)} base`],
+              [fmtRatio(d.a.pr_auc_over_base_rate), "PR-AUC over the base rate", "brief target 4× or more"],
+              [fmtRatio(d.a.top_decile_lift), "lift in the top-scored tenth", "brief target 3× or more"],
+              [fmtDecimal(d.a.ece), "calibration error (ECE)", "brief target 0.02 or less"],
+              [fmtPct(d.top10?.share_of_purchases, 0), "of purchases in the top 10% of scores", `hit rate ${fmtPct(d.top10?.hit_rate, 0)} vs ${fmtPct(d.base)} base`],
             ].map(([v, l, n]) => (
               <div key={l} className="border-l-2 border-target-a pl-4">
                 <dt className="text-sm text-muted-foreground">{l}</dt>
@@ -91,10 +98,23 @@ export default function LandingPage() {
             ))}
           </dl>
           <p className="mt-6 max-w-3xl text-xs text-muted-foreground">
-            Calibrated LightGBM on the held-out test fold of a US grocer&apos;s data. {fmtPct(targetA.test_campaign_type_share.TypeA ?? null, 0)} of that
+            Calibrated LightGBM on the held-out test fold of a US grocer&apos;s data. {fmtPct(d.typeA, 0)} of that
             fold is one campaign type. These are ranking and calibration results, not campaign revenue or incremental sales.
           </p>
-        </div>
+        
+          </>
+          ) : (
+            <>
+              <h2 id="evidence-title" className="mb-4 text-lg font-semibold">Evaluation evidence</h2>
+              <WithheldNotice>
+                <p className="text-muted-foreground">
+                  In the local build this strip shows the Target A out-of-time test results: ranking (PR-AUC over the base rate,
+                  top-decile lift), calibration error and the share of purchases in the top-scored tenth.
+                </p>
+              </WithheldNotice>
+            </>
+          )}
+          </div>
       </section>
 
       <div className="mx-auto max-w-[1280px] space-y-24 px-4 py-20 sm:px-6">
@@ -109,19 +129,21 @@ export default function LandingPage() {
             <article className="space-y-4 rounded-card border border-target-a/40 bg-surface p-6">
               <ProvenanceBadge kind="real" detail="dunnhumby" />
               <h3 className="text-2xl font-semibold">Target A — premium trade-up</h3>
-              <p className="text-muted-foreground">{targetA.definition.question}</p>
-              <p className="text-sm">
-                Test: PR-AUC {fmtRatio(a.pr_auc_over_base_rate)} the base rate, top-decile lift {fmtRatio(a.top_decile_lift)}, ECE {fmtDecimal(a.ece)}.
-              </p>
-              <p className="text-xs text-muted-foreground">Outcome: {targetA.definition.outcome_proxy}; the premium definition is still under review.</p>
+              <p className="text-muted-foreground">{question}</p>
+              {d ? (
+                <p className="text-sm">
+                  Test: PR-AUC {fmtRatio(d.a.pr_auc_over_base_rate)} the base rate, top-decile lift {fmtRatio(d.a.top_decile_lift)}, ECE {fmtDecimal(d.a.ece)}.
+                </p>
+              ) : null}
+              <p className="text-xs text-muted-foreground">Outcome: a private-label purchase, used as a proxy for premium; the premium definition is still under review.</p>
             </article>
             <article className="space-y-4 rounded-card border border-target-b/50 bg-surface p-6">
               <ProvenanceBadge kind="synthetic" />
               <h3 className="text-2xl font-semibold">Target B — membership signup</h3>
               <p className="text-muted-foreground">Will an eligible non-member join a membership programme within 90 days?</p>
               <SyntheticBanner compact>
-                The programme is simulated on real households (generator v{targetB.generator.version}). Scores like {fmtRatio(b.test.pr_auc_over_base_rate)}{" "}
-                show the pipeline learns the simulation, not real signup behaviour.
+                The programme is simulated on real households. Its scores show the pipeline learns the simulation, not real signup
+                behaviour.
               </SyntheticBanner>
             </article>
           </div>
@@ -157,8 +179,10 @@ export default function LandingPage() {
           <div className="space-y-5">
             <SectionHead n="04" eyebrow="Campaign decisions" title="Rank first, then decide how far down to go." />
             <p className="text-muted-foreground">
-              Targeting the top {top10?.share_pct}% of test offers would have reached {fmtPct(top10?.share_of_purchases, 0)} of the purchases that
-              happened. The campaign planner lets you move that cut-off.
+              {d
+                ? <>Targeting the top {d.top10?.share_pct}% of test offers would have reached {fmtPct(d.top10?.share_of_purchases, 0)} of the purchases that happened. </>
+                : <>The planner asks how many of the purchases that actually happened fell among the top-scored offers. </>}
+              The campaign planner lets you move that cut-off.
             </p>
             <Caveat title="propensity is not uplift">
               Many of those households would have bought private label anyway. Measuring what a coupon adds needs a controlled experiment.
@@ -172,7 +196,7 @@ export default function LandingPage() {
           <h2 id="integrity-title" className="sr-only">Methodology integrity</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["Exact label windows", `Target A uses the 30 days ${targetA.definition.window}; offers without a full window are excluded.`],
+              ["Exact label windows", "Target A uses the 30 days [C, C+30); offers without a full window are excluded."],
               ["Purged validation over time", "A row trains only if its outcome was known before the next fold starts; whole campaign waves stay together."],
               ["Calibrated on validation only", "Isotonic calibration and early stopping never see the test fold; calibration is re-checked across waves."],
               ["Synthetic is labelled synthetic", "Target B's simulated labels carry a SYNTHETIC label in every view, chart and score."],

@@ -3,13 +3,29 @@ import { CheckCircle2, CircleX } from "lucide-react";
 import { Metric, MetricGrid, PageHeader, Panel, Period, Section } from "@/components/dashboard/layout";
 import { LineageDiagram } from "@/components/diagrams/lineage";
 import { ProvenanceBadge } from "@/components/provenance/provenance";
+import { WithheldPage } from "@/components/provenance/withheld";
 import { DataTable } from "@/components/tables/data-table";
-import { dataQuality } from "@/lib/data";
+import { dataQuality, WITHHELD } from "@/lib/data";
 import { fmtCount, fmtPct } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Data quality" };
 
 export default function DataQualityPage() {
+  if (WITHHELD) {
+    return (
+      <WithheldPage
+        eyebrow="Trust & operations"
+        title="Data quality and provenance"
+        description="Aggregate evidence about the source data and the canonical layer. No raw rows or household records are part of this site in any build."
+        extra={<LineageDiagram />}
+        contents={[
+          "Source dataset context: a US grocer, relative day numbers, US dollars.",
+          "Canonical tables with row counts, keys, duplicate keys and empty cells, and 23 integrity checks.",
+          "Cleaning decisions and feature missingness.",
+        ]}
+      />
+    );
+  }
   const d = dataQuality;
   const totalRows = d.tables.reduce((s, t) => s + (t.rows ?? 0), 0);
   return (

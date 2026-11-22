@@ -228,7 +228,7 @@ export const ExplainabilityDoc = z.object({
   meta: Meta,
   semantics: z.string(),
   global_target_a: z.array(z.object({ feature: z.string(), share: z.number() })),
-  beeswarm_figure: z.string().startsWith("/figures/"),
+  beeswarm_figure: z.literal("figures/shap_beeswarm_target_a.png"),
   target_b_gain_share: z.object({ provenance: z.literal("SYNTHETIC"), rows: z.array(z.object({ feature: z.string(), share: z.number() })) }),
   illustrative_example: z.union([
     z.object({

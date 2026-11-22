@@ -41,8 +41,24 @@ const securityHeaders = [
     : []),
 ];
 
+/**
+ * Data publication gate (fail-closed). Unless BAZARO_DATA_PUBLICATION is exactly "full", every
+ * dunnhumby-derived export document and figure is replaced at build time by an empty stub, so the
+ * derived numbers cannot appear in any page, chunk or server bundle. Local Docker builds set
+ * "full"; the public (Vercel) build does not. scripts/scan-public-build.mjs verifies the output.
+ */
+const PUBLISH_DATA = process.env.BAZARO_DATA_PUBLICATION === "full";
+const EXPORT_DOCS = ["data_quality", "explainability", "features", "index", "planner", "target_a", "target_b", "uplift"];
+const withheldAliases: Record<string, string> = PUBLISH_DATA
+  ? {}
+  : {
+      ...Object.fromEntries(EXPORT_DOCS.map((d) => [`@/data/generated/${d}.json`, "./src/data/withheld.json"])),
+      "@/data/generated/figures/shap_beeswarm_target_a.png": "./src/data/withheld.png",
+    };
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  turbopack: { resolveAlias: withheldAliases },
   poweredByHeader: false,
   reactStrictMode: true,
   // Public, non-secret build stamp shown on the system page.

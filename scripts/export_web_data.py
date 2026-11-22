@@ -3,7 +3,7 @@
     docker compose --profile tools run --rm pipeline python -I scripts/export_web_data.py
 
 Reads the committed reports, writes apps/web/src/data/generated/*.json and copies the allowlisted
-aggregate figures to apps/web/public/figures/. The privacy validator runs before anything is
+aggregate figures to apps/web/src/data/generated/figures/. The privacy validator runs before anything is
 written and stops the export on any identifier, row-level record, path or secret-like value.
 See src/bazaro/webexport.py and docs/frontend/IMPLEMENTATION_ARCHITECTURE.md.
 """

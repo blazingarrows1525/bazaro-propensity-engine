@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema_version": 1,
-    "generated_at": "2026-11-22T18:50:26Z",
+    "generated_at": "2026-11-22T22:56:12Z",
     "source_reports": [
       "reports/evaluation/model_evaluation.json",
       "reports/evaluation/rolling_origin_target_a.json",

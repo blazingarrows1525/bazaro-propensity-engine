@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PUBLIC_URL } from "./routes";
+import { PUBLIC_URL, ROUTES } from "./routes";
 
 test.describe("local Docker build: live API", () => {
   test("system health separates 'responded' from 'models loaded' and shows verified versions", async ({ page }) => {
@@ -76,29 +76,52 @@ test.describe("local Docker build: live API", () => {
   });
 });
 
-test.describe("public analytics-only build (no API)", () => {
+test.describe("public build: results withheld, live scoring disabled", () => {
   test.use({ baseURL: PUBLIC_URL });
 
-  test("analytics pages work without the API", async ({ page }) => {
-    for (const path of ["/", "/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner"]) {
-      const res = await page.goto(path);
-      expect(res?.status()).toBe(200);
+  test("every route renders, says results are withheld and makes no API request", async ({ page }) => {
+    const apiCalls: string[] = [];
+    page.on("request", (r) => {
+      if (new URL(r.url()).pathname.startsWith("/api/")) apiCalls.push(r.url());
+    });
+    for (const r of ROUTES) {
+      const res = await page.goto(r.path);
+      expect(res?.status(), r.path).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(r.h1);
     }
-    await expect(page.getByText("64.3%").first()).toBeVisible();
+    for (const path of ["/", "/methodology", "/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability", "/app/data-quality"]) {
+      await page.goto(path);
+      await expect(page.getByRole("note", { name: "Results withheld" }).first(), path).toBeVisible();
+    }
+    expect(apiCalls).toEqual([]);
   });
 
-  test("scoring says it is unavailable and never shows a prediction", async ({ page, request }) => {
+  test("no dataset-derived headline value appears anywhere", async ({ page }) => {
+    for (const r of ROUTES) {
+      await page.goto(r.path);
+      const text = await page.locator("body").innerText();
+      for (const v of ["64.3%", "8.40×", "6.43×", "146,326", "408,404"]) expect(text, `${r.path} shows ${v}`).not.toContain(v);
+    }
+  });
+
+  test("Target B keeps its SYNTHETIC label", async ({ page }) => {
+    await page.goto("/app/target-b");
+    await expect(page.getByText("SYNTHETIC").first()).toBeVisible();
+  });
+
+  test("scoring is disabled and never shows a prediction", async ({ page, request }) => {
     await page.goto("/app/scoring");
     await expect(page.getByText("Live scoring is available in the local Docker build")).toBeVisible();
+    await expect(page.getByText(/no prediction is shown here/)).toBeVisible();
     await expect(page.getByRole("button", { name: /Score with/ })).toHaveCount(0);
     const r = await request.post("/api/score/target_a", { data: { records: [{ cust_spend_90: 1 }] } });
     expect(r.status()).toBe(503);
     expect(await r.json()).toMatchObject({ ok: false, code: "not_configured" });
   });
 
-  test("the header and system page say analytics-only", async ({ page }) => {
+  test("the header and system page say public demo, live scoring disabled", async ({ page }) => {
     await page.goto("/app/system");
-    await expect(page.getByRole("status").filter({ hasText: "Analytics-only build · no API" })).toBeAttached();
-    await expect(page.getByText("Live scoring is available in the local Docker build")).toBeVisible();
+    await expect(page.getByText("Public demo · live scoring disabled")).toBeVisible();
+    await expect(page.getByText("Public analytics-only deployment — live model scoring is disabled.")).toBeVisible();
   });
 });

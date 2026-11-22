@@ -24,7 +24,7 @@ from bazaro.models import manifest as mf
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = 1
 OUT_DIR = ROOT / "apps/web/src/data/generated"
-FIG_DIR = ROOT / "apps/web/public/figures"
+FIG_DIR = OUT_DIR / "figures"   # imported by the page; withheld builds alias it to a stub
 FIGURES = {"04_shap_beeswarm.png": "shap_beeswarm_target_a.png"}   # aggregate plots only
 
 DEMO_VECTOR_LABEL = "Demo feature vector — aggregate medians, not a real household"
@@ -379,7 +379,7 @@ def explainability_doc(now, demo_vectors):
                       "score and a negative value lowers it. They are not percentage-point changes to the calibrated "
                       "probability, and they explain the model, not customer behaviour."),
         "global_target_a": e["shap"]["global_mean_abs_share"],
-        "beeswarm_figure": "/figures/shap_beeswarm_target_a.png",
+        "beeswarm_figure": "figures/shap_beeswarm_target_a.png",
         "target_b_gain_share": {"provenance": "SYNTHETIC",
                                 "rows": [{"feature": k, "share": _r(v, 4)} for k, v in b["lightgbm_gain_share_top15"].items()]},
         "illustrative_example": _illustrative(demo_vectors),

@@ -15,7 +15,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "build:public": "next build && node scripts/scan-public-build.mjs",
+    "scan:public": "node scripts/scan-public-build.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

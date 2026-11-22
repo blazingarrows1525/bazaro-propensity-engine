@@ -82,3 +82,13 @@ cannot enter the web image by construction. The web container never mounts `arti
 ## ADR-16 Web health check never depends on the API
 `/api/healthz` checks only the web process. The `web` service starts after `api` but does not
 wait for it to be healthy (`required: false`), so analytics stay available when models are missing.
+
+## ADR-17 Fail-closed public build: results withheld, scoring disabled
+The dunnhumby terms do not clearly cover publishing derived results (`PUBLICATION_PERMISSION_REVIEW.md`),
+so the public build withholds them by default. `BAZARO_DATA_PUBLICATION=full` is required to include
+the export. Without it, Turbopack aliases every export file to a stub, the pages render a "Results
+withheld" notice, and `scripts/scan-public-build.mjs` fails the build if any export value reaches
+the output. `NEXT_PUBLIC_BAZARO_DEPLOYMENT` defaults to `public`, which renders scoring and status
+as disabled without making any request. Only the local Docker `web` service opts in to `full` and
+`local`. Rejected alternative: hiding values in the UI only, which would still ship them in RSC
+payloads and chunks.

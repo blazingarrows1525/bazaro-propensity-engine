@@ -6,13 +6,30 @@ import { ChartFrame } from "@/components/charts/chart-frame";
 import { BarListChart } from "@/components/charts/charts";
 import { PageHeader, Panel, Period, Prose, Section } from "@/components/dashboard/layout";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
+import { WithheldPage } from "@/components/provenance/withheld";
 import { DataTable } from "@/components/tables/data-table";
-import { explainability } from "@/lib/data";
+import beeswarm from "@/data/generated/figures/shap_beeswarm_target_a.png";
+import { explainability, WITHHELD } from "@/lib/data";
 import { fmtDecimal, fmtPct, fmtProbability, fmtSigned } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Explainability" };
 
 export default function ExplainabilityPage() {
+  if (WITHHELD) {
+    return (
+      <WithheldPage
+        eyebrow="Model intelligence"
+        title="Explainability"
+        badges={<ProvenanceBadge kind="real" detail="Target A" />}
+        description="Per-score reasons are TreeSHAP contributions in the raw model's log-odds: a positive value raises the raw score, a negative one lowers it. They are not percentage points of the calibrated probability, and they explain the model, not customer behaviour."
+        contents={[
+          "Global importance (share of mean |SHAP|) and a beeswarm of direction of effect.",
+          "An illustrative explanation of a demo feature vector built from aggregate medians — never a real household.",
+          "Target B feature importance, labelled SYNTHETIC.",
+        ]}
+      />
+    );
+  }
   const e = explainability;
   const ex = e.illustrative_example;
   const top = e.global_target_a.slice(0, 15);
@@ -69,10 +86,8 @@ export default function ExplainabilityPage() {
               An aggregate plot: no identifiers are shown.
             </p>
             <Image
-              src={e.beeswarm_figure}
+              src={beeswarm}
               alt="SHAP beeswarm for the top 20 Target A features. More, and more recent, private-label history in the category pushes scores up; categories with little private-label share push them down. Demographic features sit near zero."
-              width={1040}
-              height={1235}
               sizes="(min-width: 1280px) 520px, 100vw"
               className="h-auto w-full rounded-control border border-border-subtle bg-white"
             />

@@ -1,16 +1,33 @@
 import type { Metadata } from "next";
+import { WithheldPage } from "@/components/provenance/withheld";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Metric, MetricGrid, PageHeader, Panel, Period, Section } from "@/components/dashboard/layout";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { ModelStatusPanel } from "@/components/system/model-status";
-import { exportIndex, headlineA, headlineB, targetA, targetB } from "@/lib/data";
+import { exportIndex, headlineA, headlineB, targetA, targetB, WITHHELD } from "@/lib/data";
 import { fmtCount, fmtDecimal, fmtPct, fmtRatio, fmtTimestamp } from "@/lib/format";
 import { DEFS } from "@/lib/definitions";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default function OverviewPage() {
+  if (WITHHELD) {
+    return (
+      <WithheldPage
+        eyebrow="Workspace"
+        title="Overview"
+        description="Two separate prediction objectives: Target A is learned from real retail data (REAL); Target B is learned from a simulated membership programme (SYNTHETIC). Their results are never combined."
+        badges={<><ProvenanceBadge kind="real" detail="Target A" /><ProvenanceBadge kind="synthetic" detail="Target B" /></>}
+        contents={[
+          "Target A (REAL, dunnhumby): out-of-time test metrics — PR-AUC over the base rate, top-decile lift, calibration error, base rate.",
+          "Target B (SYNTHETIC): the same metrics on simulated membership labels, in a separate, labelled panel.",
+          "Live API and model status (local Docker build only).",
+          "Caveats: propensity is not uplift; US grocery data with relative days; one campaign type dominates the test; Target B is simulated.",
+        ]}
+      />
+    );
+  }
   const a = headlineA();
   const b = headlineB();
   const typeA = targetA.test_campaign_type_share.TypeA;

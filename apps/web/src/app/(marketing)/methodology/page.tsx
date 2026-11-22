@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Caveat, ExternalStudyNote, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { DataTable } from "@/components/tables/data-table";
-import { headlineA, headlineB, planner, targetA, targetB, uplift } from "@/lib/data";
+import { WithheldNotice } from "@/components/provenance/withheld";
+import { headlineA, headlineB, targetA, targetB, uplift, WITHHELD } from "@/lib/data";
 import { DEFS } from "@/lib/definitions";
 import { fmtCount, fmtDecimal, fmtPct, fmtRatio } from "@/lib/format";
 
@@ -34,9 +35,8 @@ function H2({ id, children }: { id: string; children: ReactNode }) {
 }
 
 export default function MethodologyPage() {
-  const a = headlineA();
-  const b = headlineB();
-  const t = targetA.split;
+  // In public builds every dunnhumby- or X5-derived value is withheld; v() shows a plain phrase instead.
+  const v = (full: () => ReactNode, alt: ReactNode): ReactNode => (WITHHELD ? alt : full());
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6">
       <header className="max-w-3xl space-y-4 pb-8">
@@ -66,37 +66,38 @@ export default function MethodologyPage() {
         </nav>
 
         <article className="prose-measure min-w-0 max-w-3xl space-y-5 leading-relaxed">
+          {WITHHELD ? <WithheldNotice /> : null}
           <H2 id="problem">Business problem and the two targets</H2>
           <p>
             Blanket promotions treat every household the same. A propensity model ranks households by how likely they are to do
             something, so a limited budget can go where it is most likely to be used. The project has two separate objectives:
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong>Target A (REAL):</strong> {targetA.definition.question}</li>
+            <li><strong>Target A (REAL):</strong> {v(() => targetA.definition.question, "will a household buy a private-label product in the promoted category within 30 days of coupon exposure?")}</li>
             <li><strong>Target B (SYNTHETIC):</strong> will an eligible non-member join a membership programme within 90 days? The programme is simulated.</li>
           </ul>
           <p>Their results are reported separately and never combined into one score.</p>
 
           <H2 id="target-a">Target A: labels, windows and features</H2>
           <p>
-            One observation is a <strong>{targetA.definition.grain}</strong>: a household exposed to a coupon campaign, for each category
-            the campaign promotes with private-label coupons ({fmtCount(targetA.label_stats.observations)} observations). The exposure day is
+            One observation is a <strong>{v(() => targetA.definition.grain, "household × campaign × promoted category")}</strong>: a household exposed to a coupon campaign, for each category
+            the campaign promotes with private-label coupons{v(() => <> ({fmtCount(targetA.label_stats.observations)} observations)</>, null)}. The exposure day is
             the cutoff <code>C</code>.
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong>Outcome window</strong> <code>{targetA.definition.window}</code>: {targetA.definition.window_note}. The label is 1 if the household buys a private-label product in the category in that window.</li>
+            <li><strong>Outcome window</strong> <code>[C, C+30)</code>: the exposure day C through day C+29. The label is 1 if the household buys a private-label product in the category in that window.</li>
             <li><strong>Features</strong> use only days before <code>C</code>, over 90-day and 365-day lookbacks and all prior history. A real-data audit changed every row on or after the cutoff and the features did not change.</li>
-            <li><strong>Censoring:</strong> {fmtCount(targetA.label_stats.censored_excluded)} offers whose window would run past the last data day ({targetA.label_stats.max_day}) are excluded, so every label has its full 30 days.</li>
+            <li><strong>Censoring:</strong> {v(() => <>{fmtCount(targetA.label_stats.censored_excluded)} offers</>, "Offers")} whose window would run past the last data day{v(() => <> ({targetA.label_stats.max_day})</>, null)} are excluded, so every label has its full 30 days.</li>
           </ul>
-          <Caveat title="campaign-level exposure">{targetA.definition.exposure_note}</Caveat>
+          <Caveat title="campaign-level exposure">Exposure is campaign-level: a household in a TypeA campaign may not have received every coupon counted.</Caveat>
 
           <H2 id="target-b">Target B: the synthetic membership programme</H2>
           <SyntheticBanner compact>Membership events, offers, signups, cancellations and labels are generated. Households and their shopping are real.</SyntheticBanner>
           <p>
-            The programme launches on day {targetB.generator.program.launch_day}. Every {targetB.generator.program.scoring_step_days} days, each
-            eligible non-member (at least {targetB.generator.eligibility.min_baskets} baskets in the last {targetB.generator.eligibility.window_days} days) is
-            scored; the label is a signup in <code>[s, s + {targetB.labels.horizon_days})</code>, with full follow-up required. Members never
-            re-join. Generator v{targetB.generator.version}, seed {targetB.generator.seed}; assumptions are in{" "}
+            The programme launches on day {v(() => targetB.generator.program.launch_day, "120")}. Every {v(() => targetB.generator.program.scoring_step_days, "28")} days, each
+            eligible non-member (at least {v(() => targetB.generator.eligibility.min_baskets, "2")} baskets in the last {v(() => targetB.generator.eligibility.window_days, "90")} days) is
+            scored; the label is a signup in <code>[s, s + 90)</code>, with full follow-up required. Members never
+            re-join. The generator has a fixed seed; assumptions are in{" "}
             <code>docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md</code>.
           </p>
           <p>
@@ -107,19 +108,16 @@ export default function MethodologyPage() {
 
           <H2 id="splits">Time, censoring and validation</H2>
           <p>
-            <strong>Target A</strong> is split chronologically by campaign start day: train up to day {t.train.max_cutoff}, validation days{" "}
-            {t.valid.min_cutoff}–{t.valid.max_cutoff}, test days {t.test.min_cutoff}–{t.test.max_cutoff}. The split is <strong>purged</strong>: a row
-            trains or calibrates only if its 30-day outcome window has closed before the next fold&apos;s first scoring day
-            ({fmtCount(targetA.purge.train?.purged_rows)} training and {fmtCount(targetA.purge.valid?.purged_rows)} validation rows removed). Whole
+            <strong>Target A</strong> is split chronologically by campaign start day: earliest campaigns for training, the next for validation, the latest for test{v(() => <> (train up to day {targetA.split.train.max_cutoff}, validation days {targetA.split.valid.min_cutoff}–{targetA.split.valid.max_cutoff}, test days {targetA.split.test.min_cutoff}–{targetA.split.test.max_cutoff})</>, null)}. The split is <strong>purged</strong>: a row
+            trains or calibrates only if its 30-day outcome window has closed before the next fold&apos;s first scoring day{v(() => <> ({fmtCount(targetA.purge.train?.purged_rows)} training and {fmtCount(targetA.purge.valid?.purged_rows)} validation rows removed)</>, null)}. Whole
             campaign waves stay on one side of each boundary.
           </p>
           <p>
-            <strong>Target B</strong> uses scoring days {targetB.folds.train?.scoring_days[0]}–{targetB.folds.train?.scoring_days.at(-1)} for training,{" "}
-            {targetB.folds.valid?.scoring_days.join(" and ")} for validation and {targetB.folds.test?.scoring_days.join(" and ")} for test, with 90-day
+            <strong>Target B</strong> uses the earliest scoring days for training, later ones for validation and the latest for test, with 90-day
             embargo gaps so no label overlaps the next fold.
           </p>
           <p>
-            A rolling-origin check retrains Target A at days {targetA.rolling_protocol.origins.join(", ")} with fixed settings, reporting each wave,
+            A rolling-origin check retrains Target A at three campaign-wave origins with fixed settings, reporting each wave,
             campaign type and new-versus-habitual buyers. The Target A test fold has been scored more than once after data and protocol
             corrections; no model, feature, threshold or definition was chosen from it (full log in the Target A model card).
           </p>
@@ -128,8 +126,7 @@ export default function MethodologyPage() {
           <p>
             Private label is not the same as premium. Three definitions are kept apart: <strong>A</strong> private label (the current official
             label, a store-brand proxy); <strong>B</strong> the top unit-price tier of each sub-commodity across all brands; <strong>C</strong>{" "}
-            private-label products in the top unit-price tier among private-label products. Unit prices come from parsed pack sizes and from days{" "}
-            {targetA.premium.price_reference_days[0]}–{targetA.premium.price_reference_days[1]} only; products that cannot be priced are UNKNOWN, not
+            private-label products in the top unit-price tier among private-label products. Unit prices come from parsed pack sizes and from an early reference period only; products that cannot be priced are UNKNOWN, not
             non-premium.
           </p>
           <Caveat title="decision pending (D-23)">
@@ -140,23 +137,38 @@ export default function MethodologyPage() {
           <H2 id="models">Models, baselines and calibration</H2>
           <p>
             Each target compares a dummy model (the training rate for everyone), a regularised logistic regression and LightGBM. Target B also has a
-            rule that ranks by real 90-day spend. LightGBM uses early stopping on the validation fold ({targetA.lightgbm_trees} trees for Target A).
+            rule that ranks by real 90-day spend. LightGBM uses early stopping on the validation fold.
             Probabilities are calibrated with isotonic regression fitted on the validation fold only.
           </p>
           <p>
-            Calibration depends on recent data: the base rate drifts down over time ({fmtPct(t.train.base_rate)} in training,{" "}
-            {fmtPct(t.test.base_rate)} in test), and at the earliest rolling origin the calibration error is 0.0200, a hair above the 0.02 target. Calibration
+            Calibration depends on recent data: the base rate drifts down over time {v(() => <>({fmtPct(targetA.split.train.base_rate)} in training, {fmtPct(targetA.split.test.base_rate)} in test), and at the earliest rolling origin the calibration error is 0.0200, a hair above the 0.02 target</>, <>, and with only two earlier campaign waves the calibration error reaches the target limit</>)}. Calibration
             should be refreshed on recent waves before any reuse.
           </p>
 
           <H2 id="metrics">Metrics</H2>
+          {WITHHELD ? (
+            <DataTable
+              caption="Metric definitions"
+              rows={[
+                { m: "PR-AUC ÷ base rate", d: DEFS.prAucRatio },
+                { m: "Top-decile lift", d: DEFS.lift },
+                { m: "ECE", d: DEFS.ece },
+                { m: "Base rate", d: DEFS.baseRate },
+              ]}
+              rowKey={(r) => r.m}
+              columns={[
+                { key: "m", header: "Metric", cell: (r) => r.m },
+                { key: "d", header: "Definition", cell: (r) => <span className="font-normal text-muted-foreground">{r.d}</span> },
+              ]}
+            />
+          ) : (
           <DataTable
             caption="Metric definitions and the headline values (separate populations: do not compare across targets)"
             rows={[
-              { m: "PR-AUC ÷ base rate", d: DEFS.prAucRatio, a: fmtRatio(a.pr_auc_over_base_rate), b: fmtRatio(b.test.pr_auc_over_base_rate) },
-              { m: "Top-decile lift", d: DEFS.lift, a: fmtRatio(a.top_decile_lift), b: fmtRatio(b.test.top_decile_lift) },
-              { m: "ECE", d: DEFS.ece, a: fmtDecimal(a.ece), b: fmtDecimal(b.test.ece) },
-              { m: "Base rate", d: DEFS.baseRate, a: fmtPct(a.base_rate), b: fmtPct(b.test.base_rate) },
+              { m: "PR-AUC ÷ base rate", d: DEFS.prAucRatio, a: fmtRatio(headlineA().pr_auc_over_base_rate), b: fmtRatio(headlineB().test.pr_auc_over_base_rate) },
+              { m: "Top-decile lift", d: DEFS.lift, a: fmtRatio(headlineA().top_decile_lift), b: fmtRatio(headlineB().test.top_decile_lift) },
+              { m: "ECE", d: DEFS.ece, a: fmtDecimal(headlineA().ece), b: fmtDecimal(headlineB().test.ece) },
+              { m: "Base rate", d: DEFS.baseRate, a: fmtPct(headlineA().base_rate), b: fmtPct(headlineB().test.base_rate) },
             ]}
             rowKey={(r) => r.m}
             columns={[
@@ -166,6 +178,7 @@ export default function MethodologyPage() {
               { key: "b", header: "Target B (SYNTHETIC)", align: "right", cell: (r) => r.b },
             ]}
           />
+          )}
 
           <H2 id="explanations">Explanations</H2>
           <p>
@@ -177,20 +190,23 @@ export default function MethodologyPage() {
           <H2 id="uplift">Propensity is not uplift</H2>
           <p>
             A high propensity often means a household already buys private label. Targeting it may reach purchases that would have happened
-            anyway. The campaign planner therefore reports purchases observed among the targeted offers ({planner.caveat.toLowerCase()}),
+            anyway. The campaign planner therefore reports purchases observed among the targeted offers (a historical propensity scenario, not a causal estimate of coupon impact),
             never incremental purchases or margin.
           </p>
           <ExternalStudyNote>
-            {uplift.statement} On X5&apos;s randomised SMS test ({fmtCount(uplift.split.test)} held-out clients), the average effect was{" "}
+            {v(() => <>{uplift.statement} On X5&apos;s randomised SMS test ({fmtCount(uplift.split.test)} held-out clients), the average effect was{" "}
             {fmtPct(uplift.average_treatment_effect)} (treated {fmtPct(uplift.rates.treated)} against control {fmtPct(uplift.rates.control)}).
             Ranking by an uplift model ({uplift.best_model}) found more of the customers the SMS moved than ranking by propensity did. It
-            illustrates the method; it is not evidence about Bazaro campaigns.
+            illustrates the method; it is not evidence about Bazaro campaigns.</>,
+            <>A separate retailer (X5 RetailHero) and a separate randomised SMS experiment, never joined to the dunnhumby data. In the
+            local build this section reports how an uplift model compared with ranking by propensity. It illustrates the method; it is
+            not evidence about Bazaro campaigns.</>)}
           </ExternalStudyNote>
 
           <H2 id="transfer">Transfer limits</H2>
           <ul className="list-disc space-y-1 pl-5">
             <li>The source is a US grocer with relative day numbers and US dollars, 2,500 households over 711 days. The pipeline transfers to an Indian grocer; the numbers do not.</li>
-            <li>{fmtPct(targetA.test_campaign_type_share.TypeA ?? null, 1)} of the Target A test fold is TypeA; other campaign types are thinly tested.</li>
+            <li>The Target A test fold is almost entirely TypeA campaigns{v(() => <> ({fmtPct(targetA.test_campaign_type_share.TypeA ?? null, 1)})</>, null)}; other campaign types are thinly tested.</li>
             <li>Bazaro&apos;s stores and members belong to the fictional brief. Nothing here scores real Bazaro customers.</li>
           </ul>
           <p className="pt-4">

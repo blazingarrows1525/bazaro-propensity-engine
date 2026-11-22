@@ -1,7 +1,14 @@
 # Deployment runbook
 
-**v1 delivery target: local Docker.** No public deployment exists, and none is started by this
-repository. Provider terms and prices: `DEPLOYMENT_COMPARISON.md` (read 2026-11-22; re-check).
+Two builds come from one codebase, fixed at build time (`src/lib/deployment.ts`):
+
+| Build | `BAZARO_DATA_PUBLICATION` | `NEXT_PUBLIC_BAZARO_DEPLOYMENT` | Contents |
+|---|---|---|---|
+| Local Docker `web` | `full` | `local` | full aggregate export, live scoring through the local API |
+| Public (Vercel, `web-public`) | unset → withheld | unset → public | site shell and methodology; dataset-derived results withheld; no API calls |
+
+The decisions behind the public build are in `DEPLOYMENT_DECISIONS.md` and
+`PUBLICATION_PERMISSION_REVIEW.md`. Provider comparison: `DEPLOYMENT_COMPARISON.md`.
 
 ## 1. Local Docker (official)
 
@@ -31,26 +38,24 @@ docker compose --profile tools run --rm web-tests    # lint, type check, Vitest
 docker compose --profile tools run --rm web-e2e      # Playwright + axe + responsive screenshots
 ```
 
-## 2. Public analytics-only preview (prepared, not deployed)
+## 2. Public build
 
-The same image with no `BAZARO_API_ORIGIN`:
+Locally, the same build Vercel makes:
 
 ```bash
-docker compose --profile public-preview up -d web-public      # http://localhost:${BAZARO_WEB_PUBLIC_PORT:-3001}
+docker compose --profile public-preview up -d --build web-public   # http://localhost:${BAZARO_WEB_PUBLIC_PORT:-3001}
+cd apps/web && npm run build:public                                 # next build + fail-closed output scan
 ```
 
-It contains the Next.js app, the allowlisted aggregate export and one aggregate figure. It contains
-no model bundle, no row-level data, no reports folder and no secrets, and it calls no API.
+It contains no dataset-derived values, no model bundle, no row-level data and no secrets, and it
+makes no API request. The build fails if the scan finds any export value or private marker in the
+output.
 
-Before deploying it anywhere, the owner must decide:
-
-1. **O-2** whether the use qualifies as "personal or non-commercial" under the Vercel Hobby terms
-   (they also allow Vercel to train on Hobby content unless opted out).
-2. That the aggregate numbers may be published (they derive from academic-use dunnhumby data).
-
-If both are yes, a Vercel project would use root directory `apps/web`, the default `npm ci` and
-`next build`, and **no** environment variables (`NEXT_PUBLIC_SITE_URL` only if a domain is chosen;
-it enables indexing of `/` and `/methodology`). Any Node host can instead run the Docker image.
+**Vercel (Hobby, personal scope).** The project settings are in `DEPLOYMENT_DECISIONS.md`: root
+directory `apps/web`, build command `npm run build:public`, `BAZARO_HTTPS=true`, and no API origin,
+token or publication variable. Pull requests get preview deployments; merging to `master` deploys
+production. To roll back, promote the previous production deployment in the Vercel dashboard, or
+revert the merge commit.
 
 ## 3. Public live scoring (blocked)
 

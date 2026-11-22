@@ -15,5 +15,7 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./src/test/setup.ts"],
+    // unit tests exercise the full local build; deployment.test.ts checks the public defaults
+    env: { BAZARO_DATA_PUBLICATION: "full", NEXT_PUBLIC_BAZARO_DEPLOYMENT: "local" },
   },
 });
