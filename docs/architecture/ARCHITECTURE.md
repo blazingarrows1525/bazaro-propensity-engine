@@ -37,12 +37,22 @@ The canonical `fact_membership` table stays empty, because dunnhumby has no memb
 | Service | Image | Reads | Exposes |
 |---|---|---|---|
 | `api` | `Dockerfile` | model bundles, mounted read-only; committed report JSON | `:8000` `/health`, `/models`, `/score/{target}` |
-| `dashboard` | `Dockerfile.dashboard` | committed aggregate reports; the API over the Docker network | `:8501` five pages |
+| `dashboard` | `Dockerfile.dashboard` | committed aggregate reports; the API over the Docker network | `:8501` five pages (legacy, kept until the web app is accepted) |
+| `web` | `Dockerfile.web` (context `apps/web` only) | the allowlisted aggregate export, built into the pages; the API over the Docker network via its server-side BFF | `:3000` landing, methodology, eight workspace pages, `/api/*` proxy |
+| `web-public` | same image, no API configured | the aggregate export only | `:3001` analytics-only preview (profile `public-preview`) |
 
-- **Startup order:** The dashboard starts only after the API passes its health check.
-- **Users:** Both containers run as a non-root user.
-- **Versions:** Pinned to the versions that trained the model bundles.
-- **Contents:** Neither image contains licensed rows or model files.
+- **Startup order:** The dashboard starts only after the API passes its health check. The web app
+  starts after the API but never waits for it: its analytics work without the API.
+- **Users:** All containers run as a non-root user.
+- **Versions:** Python images are pinned to the versions that trained the model bundles; the web
+  image pins Node 26 LTS and every npm package through its lockfile.
+- **Model versions:** The API checks each bundle against `artifacts/models/MANIFEST.json`
+  (SHA256 and library versions) before loading it, and reports only verified versions.
+- **Contents:** No image contains licensed rows; only the API container sees model files, through
+  a read-only mount.
+
+The frontend architecture is documented in `docs/frontend/IMPLEMENTATION_ARCHITECTURE.md`, with an
+editable diagram in `docs/frontend/FRONTEND_ARCHITECTURE.excalidraw`.
 
 ## 5. Where provenance is enforced
 
@@ -52,4 +62,6 @@ The canonical `fact_membership` table stays empty, because dunnhumby has no memb
 | Reports | Every Target B report opens with a SYNTHETIC banner |
 | API | `MODEL_SPECS` attaches provenance to every response and a disclaimer to every Target B response |
 | Dashboard | Target A and Target B have separate pages and panels, and every Target B view shows the banner |
+| Web export | `src/bazaro/webexport.py` fixes provenance per document (REAL / SYNTHETIC / EXTERNAL STUDY) and refuses identifiers, row-level records and paths |
+| Web app | Provenance badges in text, the SYNTHETIC banner above every Target B metric and inside every Target B score; X5 shown only as an external study |
 | Tests | Tests check that the Target B page and API responses carry the SYNTHETIC marker |

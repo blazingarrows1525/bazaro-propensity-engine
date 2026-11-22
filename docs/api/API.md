@@ -114,6 +114,22 @@ curl -s -X POST localhost:8000/score/target_b -H "Content-Type: application/json
   -d '{"records":[{"cust_n_baskets_90":30,"cust_coupon_line_share_365":0.2}],"top_k":3}'
 ```
 
+## Through the web app (BFF)
+
+The Next.js web app (`apps/web`) never lets the browser call this API. Its server-side route
+handlers proxy fixed paths only, with the API origin in the server-only `BAZARO_API_ORIGIN`
+(`http://api:8000` in Docker; unset in the analytics-only build):
+
+| Web route | Upstream | Limits |
+|---|---|---|
+| `GET /api/health[?fresh=1]` | `GET /health` | 3 s timeout, 15 s cache; maps to healthy / degraded / unreachable / waking / not configured |
+| `GET /api/models` | `GET /models` | 60 s cache; `model_card` paths are not forwarded |
+| `POST /api/score/target_a`, `/api/score/target_b` | `POST /score/{target}` | fixed target allowlist, 1–5 records, `top_k` ≤ 10, 64 KB body, 10 s timeout, never cached; provenance and disclaimer passed through unchanged |
+
+Responses to the browser are `{"ok": true, "data": …}` or `{"ok": false, "code", "message"}` with
+public-safe text only. The response contract is snapshotted from `/openapi.json` by
+`scripts/export_api_contract.py` into `apps/web/src/types/` and checked by tests on both sides.
+
 ## Testing
 
 - **Unit and integration tests:** `tests/api/test_app.py` and `tests/api/test_manifest.py`. They

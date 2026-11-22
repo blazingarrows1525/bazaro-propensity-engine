@@ -78,6 +78,14 @@
 - ✅ P0-07 Pipeline and tests run in Docker (`Dockerfile.pipeline`, `tools` profile, D-24); full rebuild passed, 10 steps, 814 s
 - ✅ P0-06 Results updated: Target A LightGBM 8.40×, lift 6.43×, ECE 0.003; Target B LightGBM 1.78×, lift 2.21×, ECE 0.010 (SYNTHETIC). v1.1 reports archived in `reports/archive/v1.1_2026-11-21/`
 - ⏳ Owner/mentor decision on the official premium definition (D-23)
+### Phase E — Next.js frontend (2026-11-22/23, branch `feature/nextjs-frontend`)
+- ✅ API model versions come from a checksummed artifact manifest (2.0, verified); typed `/health`, `/models`, `/score` responses (D-27)
+- ✅ Allowlisted, privacy-tested aggregate export for the web app, pipeline step 11 (D-26)
+- ✅ Next.js 16 app in `apps/web`: landing page with lazy 3D hero, methodology, and eight workspace pages; server-side BFF to FastAPI (D-25)
+- ✅ Docker: `web` (port `BAZARO_WEB_PORT`, default 3000), `web-public` analytics-only preview, `web-tests`, `web-e2e`
+- ✅ Tests in Docker: Python 248 passed; web lint/types clean, Vitest 98 passed, Playwright 55 passed (axe on 10 routes, 8 widths)
+- ✅ Local Docker is the v1 runtime; public deployment prepared as analytics-only, not deployed (D-28)
+- ⏳ Owner decisions: public use under Vercel terms (O-2), hosting a dunnhumby-derived model (O-3), Git author identity (O-5)
 
 ## Blockers
 | ID | Blocker | Impact | Needs |

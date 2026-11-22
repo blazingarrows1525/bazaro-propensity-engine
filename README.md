@@ -1,8 +1,8 @@
 # Bazaro Premium Trade-Up & Membership Propensity Engine
 
 Two propensity models for Bazaro, a grocer that wants more customers to trade up to premium
-products and to join its Bazaro Plus membership. Both run behind a scoring API and a dashboard
-in Docker.
+products and to join its Bazaro Plus membership. Both run behind a scoring API, a Next.js web
+app (landing page and analytics workspace) and the legacy Streamlit dashboard, all in Docker.
 
 | | Target A — premium trade-up | Target B — Bazaro Plus membership |
 |---|---|---|
@@ -61,20 +61,39 @@ Details: [UPLIFT_MODULE.md](docs/uplift/UPLIFT_MODULE.md).
 
 The project always runs in Docker, including on a laptop. You need Docker Desktop and the
 model bundles in `artifacts/models/`. The bundles are gitignored, so rebuild them as described
-below.
+below. Without them the web app still serves every analytics page and says that scoring is
+unavailable.
 
 ```bash
 docker compose up --build -d
 ```
 
-- Dashboard: http://localhost:8501
-- API: http://localhost:8000/docs
+- Web app: http://localhost:3000 — landing page, methodology and the analytics workspace
+- API: http://localhost:8000/docs (local only)
+- Legacy dashboard: http://localhost:8501 (Streamlit, kept until the web app is accepted as its replacement)
+
+| Web route | What it shows |
+|---|---|
+| `/` | landing page with the evaluation evidence and a lazy 3D hero |
+| `/methodology` | definitions, time handling, calibration, explanations and limits |
+| `/app/overview` | both targets in separate, labelled panels; live API status |
+| `/app/target-a` | Target A (REAL) model evidence: comparison, lift, PR curve, calibration, waves, premium sensitivity |
+| `/app/campaign-planner` | historical top-share targeting scenario (not causal) |
+| `/app/target-b` | Target B (SYNTHETIC) simulation design, results and integrity checks |
+| `/app/explainability` | SHAP importance and how to read a contribution |
+| `/app/scoring` | score a feature vector against the API (local Docker build only) |
+| `/app/data-quality` | canonical tables, checks, missingness and data lineage |
+| `/app/system` | API and model state, verified model versions |
 
 If a port is taken, choose others:
 
 ```bash
-BAZARO_PORT=8010 BAZARO_DASHBOARD_PORT=8502 docker compose up --build -d
+BAZARO_PORT=8010 BAZARO_DASHBOARD_PORT=8502 BAZARO_WEB_PORT=3010 docker compose up --build -d
 ```
+
+The analytics-only public preview (same image, no API, no model) runs with
+`docker compose --profile public-preview up -d web-public` on port 3001. Nothing is deployed
+publicly; see [the deployment runbook](docs/frontend/DEPLOYMENT_RUNBOOK.md).
 
 Stop everything:
 
@@ -100,7 +119,7 @@ docker compose --profile tools run --rm pipeline
 docker compose --profile tools run --rm tests
 ```
 
-The pipeline command runs these ten steps in order and stops at the first failure:
+The pipeline command runs these eleven steps in order and stops at the first failure:
 
 | Step | Command | Output |
 |---|---|---|
@@ -114,6 +133,7 @@ The pipeline command runs these ten steps in order and stops at the first failur
 | 8. Premium definitions | `python -I scripts/premium_tier_sensitivity.py` | definitions A, B and C compared (validation fold only) |
 | 9. Target B data | `python -I scripts/build_target_b.py` | synthetic membership and offers, labels, features, checks |
 | 10. Target B models | `python -I scripts/train_target_b.py` | calibrated model bundle |
+| 11. Web data export | `python -I scripts/export_web_data.py` | allowlisted aggregate JSON for the web app |
 
 The optional uplift study needs the X5 files (see [data/raw/README.md](data/raw/README.md)); run `python -I scripts/build_x5_features.py`, then `python -I scripts/train_uplift.py`.
 
@@ -130,12 +150,21 @@ docker compose up -d --build
 docker compose --profile tools run --rm pipeline python -I scripts/smoke_test_api.py --url http://host.docker.internal:8000
 ```
 
-The test suite covers leakage, label boundaries, the purged split, premium classification, the
-synthetic generator and its integrity checks, models, the API and every dashboard page.
+The Python suite covers leakage, label boundaries, the purged split, premium classification, the
+synthetic generator and its integrity checks, models, the API and its model manifest, the web
+export's privacy rules, the API contract and every dashboard page. The web app has its own suites:
+
+```bash
+docker compose --profile tools run --rm web-tests   # ESLint, TypeScript, Vitest
+```
+
+```bash
+docker compose --profile tools run --rm web-e2e     # Playwright, axe accessibility, responsive screenshots
+```
 
 ## Rules this project keeps
 
-- **Provenance is always visible.** Every Target B table, chart, report, API response and dashboard view is marked SYNTHETIC.
+- **Provenance is always visible.** Every Target B table, chart, report, API response, web page and dashboard view is marked SYNTHETIC.
 - **No synthetic data outside Target B.** Target A, the EDA and all features use real data only.
 - **No leakage.** A feature at cutoff day *C* uses only days before *C*. Tests and a real-data audit change every row on or after the cutoff and require identical features.
 - **Honest evaluation.** Chronological splits where every training and validation label has matured before the next fold starts (purged for Target A, 90-day embargo gaps for Target B), calibration fitted on validation only, and segment and wave breakdowns reported. Every use of the Target A test fold is logged in its model card.
@@ -146,12 +175,13 @@ synthetic generator and its integrity checks, models, the API and every dashboar
 
 | Path | Contents |
 |---|---|
-| `src/bazaro/` | package: `db` canonical layer, `labels`, `features`, `synthetic`, `models`, `evaluation`, `api`, `dashboard` |
+| `src/bazaro/` | package: `db` canonical layer, `labels`, `features`, `synthetic`, `models`, `evaluation`, `api`, `dashboard`, `webexport` |
+| `apps/web/` | Next.js web app: landing page, methodology, analytics workspace, server-side API proxy |
 | `scripts/` | pipeline steps, smoke test, diagram generator |
 | `tests/` | unit, property, leakage, API and dashboard tests |
 | `docs/` | model cards, data dictionary, schema, specs, decisions, governance |
 | `reports/` | committed aggregate results, figures and data-quality report |
-| `Dockerfile`, `Dockerfile.dashboard`, `docker-compose.yml` | the two services |
+| `Dockerfile`, `Dockerfile.dashboard`, `Dockerfile.web`, `Dockerfile.pipeline`, `docker-compose.yml` | API, legacy dashboard, web app, and the tools image for the pipeline and tests |
 
 ## Documentation
 
@@ -159,7 +189,7 @@ synthetic generator and its integrity checks, models, the API and every dashboar
 - Architecture: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md), [canonical schema](docs/architecture/CANONICAL_SCHEMA.md), [ER diagram](docs/architecture/ER_DIAGRAM.md)
 - Data: [data dictionary](docs/data_dictionary/DATA_DICTIONARY.md), [feature dictionary](docs/features/FEATURE_DICTIONARY.md), [synthetic Target B assumptions](docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md)
 - Labels: [Target A spec](docs/features/TARGET_A_LABEL_SPEC.md), [Target B spec](docs/features/TARGET_B_LABEL_SPEC.md)
-- Serving: [API](docs/api/API.md), [dashboard](docs/dashboard/DASHBOARD.md)
+- Serving: [API](docs/api/API.md), [web app architecture](docs/frontend/IMPLEMENTATION_ARCHITECTURE.md), [design system](docs/frontend/DESIGN_SYSTEM.md), [deployment runbook](docs/frontend/DEPLOYMENT_RUNBOOK.md), [legacy dashboard](docs/dashboard/DASHBOARD.md)
 - Governance: [DPDP note](docs/governance/DPDP_GOVERNANCE_NOTE.md), [decision log](docs/project/DECISION_LOG.md), [progress](docs/project/PROJECT_PROGRESS.md)
 - Uplift: [X5 RetailHero study](docs/uplift/UPLIFT_MODULE.md)
 - Quality and presentation: [QA report](reports/qa/QA_REPORT.md), [final deck and demo script](docs/presentations/README.md)
@@ -169,4 +199,4 @@ synthetic generator and its integrity checks, models, the API and every dashboar
 - The data come from a US grocer with relative days and US dollars, so the pipeline transfers to Bazaro but the numbers do not.
 - 97.6% of the Target A test fold is one TypeA campaign wave, so the results say little about other campaign types.
 - Target B is simulated. Its metrics describe the simulation, not real customers.
-- The API and dashboard are local prototypes with no authentication.
+- The API, web app and dashboard are local prototypes with no authentication. Public live scoring stays disabled until licence, artifact hosting and abuse controls are decided.

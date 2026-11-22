@@ -1,4 +1,9 @@
-# Bazaro dashboard
+# Bazaro dashboard (legacy Streamlit)
+
+> **Status: legacy reference.** The Next.js web app (`apps/web`, http://localhost:3000) now covers
+> every page of this dashboard (overview, Target A, campaign planner, Target B, scoring) and adds
+> methodology, explainability, data quality and system health. This dashboard stays available
+> until the owner accepts the web app as its replacement; it is not removed.
 
 A Streamlit dashboard that runs in Docker beside the scoring API. Target A (real data) and
 Target B (SYNTHETIC labels) are shown on separate pages and in separate panels, never combined.

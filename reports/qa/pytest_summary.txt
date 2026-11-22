@@ -1,2 +1,3 @@
-......................................................                   [100%]
-126 passed in 14.53s
+docker compose --profile tools run --rm tests   (2026-11-23, branch feature/nextjs-frontend)
+248 passed, 1 warning in 17.78s
+The warning is Starlette's notice that its TestClient will move from httpx to httpx2; it does not affect results.

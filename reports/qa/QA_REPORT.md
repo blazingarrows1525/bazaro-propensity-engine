@@ -56,8 +56,12 @@ Smoke-test output: `reports/qa/smoke_test.txt`.
 python -m pytest
 ```
 
-126 passed and none skipped, so every test that needs the real rebuilt data ran. Output:
-`reports/qa/pytest_summary.txt`.
+On Day 20, 126 passed and none skipped, so every test that needs the real rebuilt data ran.
+
+**Current counts (2026-11-23, after the v2.0 refinement and the Next.js frontend):** 248 Python
+tests passed in Docker (`reports/qa/pytest_summary.txt`); the web app passed ESLint, a strict
+TypeScript check, 98 Vitest tests and 55 Playwright end-to-end tests in Docker
+(`reports/qa/web_test_summary.txt`).
 
 ## 5. Issues found and fixed during the final phase (Days 17 to 20)
 
@@ -73,5 +77,13 @@ python -m pytest
 
 - Target B is synthetic, and its metrics describe the simulation only.
 - 97.6% of the Target A test fold is one TypeA campaign wave.
-- Calibration needs recent data: at the earliest rolling origin the ECE is 0.023.
-- The API and dashboard are local prototypes with no authentication.
+- Calibration needs recent data: at the earliest rolling origin the ECE was 0.023 on Day 20 and is 0.0200 after the v2.0 corrections, just above the 0.02 target.
+- The API, web app and dashboard are local prototypes with no authentication.
+
+## 7. Frontend QA (2026-11-23)
+
+The Next.js web app (`apps/web`) was verified in Docker: lint, type check, 98 unit tests, 55
+end-to-end tests (including axe accessibility scans of 10 routes and overflow checks at eight
+widths), Lighthouse lab runs (`reports/frontend/lighthouse-*.json`), a degraded-API check (API
+with no model files: health "degraded", scoring 503, analytics pages still 200) and an
+unreachable-API check. Details: `docs/frontend/POST_IMPLEMENTATION_AUDIT.md`.
