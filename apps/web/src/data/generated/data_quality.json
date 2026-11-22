@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema_version": 1,
-    "generated_at": "2026-11-22T18:03:02Z",
+    "generated_at": "2026-11-22T18:50:26Z",
     "source_reports": [
       "reports/data_quality/cleaning_report.json",
       "reports/features/feature_report.json",
@@ -96,11 +96,7 @@
       "table": "bridge_coupon_product",
       "rows": 119384,
       "columns": 3,
-      "primary_key": [
-        "coupon_upc",
-        "product_id",
-        "campaign_id"
-      ],
+      "primary_key": "coupon_upc + product_id + campaign_id",
       "duplicate_keys": 0,
       "null_cells": 0
     },

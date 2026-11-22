@@ -331,6 +331,7 @@ def _dictionary():
             continue
         names, definition = re.findall(r"`([^`]+)`", m.group(1)), m.group(2)
         definition = re.sub(r"`([^`]+)`", r"\1", definition)
+        definition = re.sub(r"\bNaN\b", "missing", definition)   # the dictionary's NaN means "missing"
         for n in names:
             for x in (re.sub(r"\{([^}]+)\}", lambda mm: v, n) for v in
                       (re.search(r"\{([^}]+)\}", n).group(1).split(",") if "{" in n else [None])):
@@ -410,8 +411,9 @@ def data_quality_doc(now):
     tables = []
     for name, t in c["tables"].items():
         nulls = t.get("null_counts") or {}
+        pk = t.get("pk")
         tables.append({"table": name, "rows": t.get("rows"), "columns": len(t.get("columns") or []),
-                       "primary_key": t.get("pk"), "duplicate_keys": t.get("duplicate_pk"),
+                       "primary_key": " + ".join(pk) if isinstance(pk, list) else pk, "duplicate_keys": t.get("duplicate_pk"),
                        "null_cells": int(sum(v for v in nulls.values() if isinstance(v, (int, float))))})
     fam = {}
     for x in fr["features"]:

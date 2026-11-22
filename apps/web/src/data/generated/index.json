@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema_version": 1,
-    "generated_at": "2026-11-22T18:03:02Z",
+    "generated_at": "2026-11-22T18:50:26Z",
     "source_reports": [
       "data_quality.json",
       "explainability.json",
