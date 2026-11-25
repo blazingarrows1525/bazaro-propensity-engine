@@ -85,6 +85,8 @@ or machine path is in the public output.
 **P2 (minor)**
 1. `/api/models` and `/api/health` answer 200 with `ok:false` while `/api/score` answers 503.
    This is consistent with the local build's degraded states, but the status codes differ.
+   **Fixed on branch `audit/frontend-reverse-engineering`** (BUG-05: 502/503/504 for errors). Not
+   yet deployed.
 2. The temporary share link on preview `dpl_ES1g…` lets anyone with the link view that preview
    until 2026-11-23 22:14. It carries the same withheld content as production.
 3. Mobile layout was not re-checked on Vercel itself: the browser resize did not take effect. It

@@ -1,4 +1,8 @@
-# Lighthouse lab results (2026-11-23)
+# Lighthouse lab results (2026-11-23) — archived
+
+> **Superseded.** The current results (2026-11-26, nine pages including the public build) are in
+> `docs/frontend/audit/PERFORMANCE_AUDIT.md`, and the raw JSON in this folder is from that run. The
+> table below is kept as the baseline it is compared against.
 
 **Lab data, not field data.** Lighthouse 13.6.0 in Docker (Chromium from the Playwright 1.65.1 image),
 against the production web container (`http://web:3000`) on the same machine, with the API
