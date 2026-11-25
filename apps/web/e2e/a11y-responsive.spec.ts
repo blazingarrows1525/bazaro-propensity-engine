@@ -47,6 +47,21 @@ test.describe("responsive: no page-level horizontal overflow", () => {
   }
 });
 
+// WCAG 1.4.4 Resize Text: text at 200 % stays readable with no sideways scrolling (desktop width).
+test.describe("text resized to 200 %", () => {
+  for (const r of ROUTES) {
+    test(`${r.path} has no horizontal overflow and keeps its heading`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(r.path);
+      await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+      await page.waitForTimeout(200);
+      const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+      expect(scroll, r.path).toBeLessThanOrEqual(client + 1);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    });
+  }
+});
+
 test.describe("mobile navigation", () => {
   test("drawer opens, traps focus, closes on Escape and returns focus", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

@@ -63,6 +63,29 @@ async function call(path: string, init: RequestInit, timeoutMs: number, fetcher:
   }
 }
 
+/**
+ * HTTP status for a BFF error, shared by every route so the same condition always has the same
+ * status. A degraded but answering API is not an error: /api/health returns 200 with
+ * state "degraded" in the body, and the UI never calls that state healthy.
+ */
+export function httpStatusFor(code: BffError["code"]): number {
+  switch (code) {
+    case "unknown_target":
+      return 404;
+    case "payload_too_large":
+      return 413;
+    case "invalid_input":
+      return 422;
+    case "not_configured":
+    case "model_unavailable":
+      return 503;
+    case "waking":
+      return 504;
+    default:
+      return 502; // unreachable, upstream_error (and "offline", which only the browser sets)
+  }
+}
+
 /** Short, generic, path-free text for an upstream status (FastAPI detail strings are not forwarded blindly). */
 export function translateStatus(status: number, detail: unknown): BffError {
   if (status === 404) return err("unknown_target", "Unknown scoring target.");
@@ -151,7 +174,9 @@ export async function getModels(fresh = false, fetcher: Fetcher = fetch): Promis
         }
       : err("upstream_error", "The API model metadata did not match the expected contract.");
   }
-  if (value.ok) modelsCache = { at: Date.now(), value };
+  // Only a success is cached; any failure drops the cache, so a stale "available" answer is never
+  // served after the API was found down (the next request asks the API again).
+  modelsCache = value.ok ? { at: Date.now(), value } : null;
   return value;
 }
 

@@ -100,6 +100,7 @@ export const ErrorCode = z.enum([
   "model_unavailable",
   "payload_too_large",
   "upstream_error",
+  "offline", // set in the browser only: the device has no network, so the API state is unknown
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

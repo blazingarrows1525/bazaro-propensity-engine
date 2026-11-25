@@ -1,4 +1,4 @@
-import { score } from "@/lib/api/server";
+import { httpStatusFor, score } from "@/lib/api/server";
 import { MAX_BODY_BYTES, ScoreRequest, Target, type BffError } from "@/lib/schemas/api";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +8,31 @@ const json = (body: unknown, status = 200) =>
 
 const fail = (status: number, code: BffError["code"], message: string, details?: string[]) =>
   json({ ok: false, code, message, ...(details ? { details } : {}) } satisfies BffError, status);
+
+/** Read at most `max` bytes of the body; null when it is larger (the rest is never read). */
+async function readBounded(req: Request, max: number): Promise<string | null> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder().decode(all);
+}
 
 /**
  * POST /api/score/target_a | /api/score/target_b
@@ -21,10 +46,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ target: string
 
   const declared = Number(req.headers.get("content-length") ?? "0");
   if (declared > MAX_BODY_BYTES) return fail(413, "payload_too_large", "The request body is larger than 64 KB.");
-  const text = await req.text();
-  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) {
-    return fail(413, "payload_too_large", "The request body is larger than 64 KB.");
-  }
+  // Content-Length can be absent (chunked upload) or wrong: stop reading at the cap either way.
+  const text = await readBounded(req, MAX_BODY_BYTES);
+  if (text === null) return fail(413, "payload_too_large", "The request body is larger than 64 KB.");
 
   let raw: unknown;
   try {
@@ -43,13 +67,5 @@ export async function POST(req: Request, ctx: { params: Promise<{ target: string
   }
 
   const result = await score(target.data, body.data);
-  if (result.ok) return json(result);
-  const status =
-    result.code === "not_configured" ? 503
-      : result.code === "invalid_input" ? 422
-        : result.code === "model_unavailable" ? 503
-          : result.code === "unknown_target" ? 404
-            : result.code === "waking" ? 504
-              : 502;
-  return json(result, status);
+  return json(result, result.ok ? 200 : httpStatusFor(result.code));
 }
