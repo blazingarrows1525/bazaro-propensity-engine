@@ -1,0 +1,4 @@
+# graphify working files: local interpreter and scan-root paths, caches and raw extractions
+.*
+!.gitignore
+cache/
