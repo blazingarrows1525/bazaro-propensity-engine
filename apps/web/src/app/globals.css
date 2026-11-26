@@ -212,3 +212,15 @@
   }
 }
 
+/* Planner feedback (Loop 5): a value that just changed glows briefly. No motion under reduced motion. */
+@keyframes value-flash {
+  from { background-color: rgb(192 138 42 / 0.22); }
+  to { background-color: transparent; }
+}
+.value-flash {
+  animation: value-flash calc(var(--motion-base) * 2) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .value-flash { animation: none; }
+}
+

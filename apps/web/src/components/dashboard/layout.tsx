@@ -71,9 +71,12 @@ export function Metric({
   definition,
   tone = "neutral",
   size = "md",
+  flashKey,
 }: {
   label: string;
   value: string;
+  /** when this changes, the value replays a brief highlight (planner feedback; none under reduced motion) */
+  flashKey?: string | number;
   note?: ReactNode;
   definition?: ReactNode;
   tone?: "neutral" | "a" | "b";
@@ -95,7 +98,15 @@ export function Metric({
           </span>
         ) : null}
       </span>
-      <p className={cn("font-display font-semibold tabular", size === "lg" ? "text-4xl" : "text-2xl")}>{value}</p>
+      <p data-metric-value className={cn("font-display font-semibold tabular", size === "lg" ? "text-4xl" : "text-2xl")}>
+        {flashKey === undefined ? (
+          value
+        ) : (
+          <span key={flashKey} className="value-flash -mx-1 rounded-sm px-1">
+            {value}
+          </span>
+        )}
+      </p>
       {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
     </div>
   );

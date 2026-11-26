@@ -28,6 +28,8 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
   // What the user is typing. Kept separate from `share` so the field can be empty or half-typed
   // (e.g. "" then "2" then "25") without being forced to a clamped value on every keystroke.
   const [draft, setDraft] = useState<string | null>(null);
+  // the outputs flash only after the visitor first changes the share, never on page load
+  const [changed, setChanged] = useState(false);
   const id = useId();
   const p = curve[share - 1]!;
   const draftInvalid = draft !== null && draft.trim() !== "" && parseShare(draft) === null;
@@ -35,12 +37,17 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
   const onType = (raw: string) => {
     setDraft(raw);
     const v = parseShare(raw);
-    if (v !== null) setShare(v);
+    if (v !== null) {
+      setShare(v);
+      setChanged(true);
+    }
   };
   const choose = (v: number) => {
     setDraft(null);
     setShare(v);
+    setChanged(true);
   };
+  const flash = changed ? share : undefined;
 
   return (
     <div className="space-y-6">
@@ -94,12 +101,12 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
 
       <div aria-live="polite" className="space-y-4">
         <MetricGrid cols={3}>
-          <Metric tone="a" label="Offers selected" value={fmtCount(p.offers)} note={`of ${fmtCount(totals.offers)} test offers`} />
-          <Metric tone="a" label="Purchases among them" value={fmtCount(p.expected_purchases)} note={`random targeting: ${fmtCount(p.random_purchases)}`} />
-          <Metric tone="a" label="Share of all purchases reached" value={fmtPct(p.share_of_purchases)} note={`random: ${share}%`} definition={DEFS.capture} />
-          <Metric tone="a" label="Hit rate" value={fmtPct(p.hit_rate)} note={`base rate ${fmtPct(totals.base_rate)}`} definition={DEFS.hitRate} />
-          <Metric tone="a" label="Lift vs random" value={fmtRatio(p.lift_vs_random)} note="hit rate ÷ base rate" definition={DEFS.lift} />
-          <Metric label="Random comparator" value={fmtCount(p.random_purchases)} note={`same ${fmtCount(p.offers)} offers at the base rate`} />
+          <Metric tone="a" flashKey={flash} label="Offers selected" value={fmtCount(p.offers)} note={`of ${fmtCount(totals.offers)} test offers`} />
+          <Metric tone="a" flashKey={flash} label="Purchases among them" value={fmtCount(p.expected_purchases)} note={`random targeting: ${fmtCount(p.random_purchases)}`} />
+          <Metric tone="a" flashKey={flash} label="Share of all purchases reached" value={fmtPct(p.share_of_purchases)} note={`random: ${share}%`} definition={DEFS.capture} />
+          <Metric tone="a" flashKey={flash} label="Hit rate" value={fmtPct(p.hit_rate)} note={`base rate ${fmtPct(totals.base_rate)}`} definition={DEFS.hitRate} />
+          <Metric tone="a" flashKey={flash} label="Lift vs random" value={fmtRatio(p.lift_vs_random)} note="hit rate ÷ base rate" definition={DEFS.lift} />
+          <Metric flashKey={flash} label="Random comparator" value={fmtCount(p.random_purchases)} note={`same ${fmtCount(p.offers)} offers at the base rate`} />
         </MetricGrid>
       </div>
 
