@@ -85,8 +85,8 @@ const axis = { stroke: COLORS.grid, tick: { fill: COLORS.muted, fontSize: 12 }, 
 
 function TooltipBox({ title, rows }: { title: string; rows: [string, string][] }) {
   return (
-    <div className="rounded-control border border-border-subtle bg-surface px-3 py-2 text-xs shadow-md">
-      <p className="mb-1 font-semibold text-foreground">{title}</p>
+    <div className="rounded-control border border-border-subtle bg-surface px-3 py-2 text-xs shadow-[var(--elevation-2)]">
+      <p className="mb-1 font-medium text-foreground">{title}</p>
       {rows.map(([k, v]) => (
         <p key={k} className="tabular text-muted-foreground">
           {k}: <span className="text-foreground">{v}</span>

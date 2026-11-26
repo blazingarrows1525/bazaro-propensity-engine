@@ -1,4 +1,4 @@
-import { Table2 } from "lucide-react";
+import { ChevronDown, Table2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { ProvenanceBadge, type ProvenanceKind } from "@/components/provenance/provenance";
 
@@ -38,8 +38,11 @@ export function ChartFrame({
       </div>
       <figcaption className="text-xs text-muted-foreground">Source: {source}</figcaption>
       <details className="group text-sm">
-        <summary className="inline-flex min-h-9 items-center gap-1.5 rounded-control px-1 font-medium text-foreground hover:bg-surface-muted">
-          <Table2 aria-hidden className="size-4" /> View data table
+        <summary className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control px-1.5 font-medium text-foreground transition-colors duration-[var(--motion-fast)] hover:bg-surface-muted active:bg-border-subtle group-open:bg-surface-muted">
+          <Table2 aria-hidden className="size-4" />
+          <span className="group-open:hidden">View data table</span>
+          <span className="hidden group-open:inline">Hide data table</span>
+          <ChevronDown aria-hidden className="size-4 transition-transform duration-[var(--motion-fast)] group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
         <div className="mt-2">{table}</div>
       </details>
