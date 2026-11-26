@@ -59,6 +59,8 @@ test.describe("landing page", () => {
       const card = page.locator("#objectives article").filter({ has: page.getByRole("link", { name }) });
       await expect(card).toHaveCount(1);
       // the whole card is the hit area: click near its bottom edge, away from the title
+      await card.scrollIntoViewIfNeeded();
+      await expect(card.locator("xpath=ancestor::*[@data-reveal][1]")).toHaveAttribute("data-reveal", "shown");
       const box = (await card.boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, box.y + box.height - 12);
       await expect(page).toHaveURL(url);

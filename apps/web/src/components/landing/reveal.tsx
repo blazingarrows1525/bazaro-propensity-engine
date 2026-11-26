@@ -24,7 +24,8 @@ export function Reveal({ children, className }: { children: ReactNode; className
           io.disconnect();
         }
       },
-      { rootMargin: "0px 0px -10% 0px" },
+      // any visible pixel reveals it: a margin would leave a block at the very bottom of the page faded forever
+      { rootMargin: "0px", threshold: 0 },
     );
     io.observe(el);
     return () => {

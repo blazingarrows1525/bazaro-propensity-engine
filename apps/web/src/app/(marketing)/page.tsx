@@ -149,11 +149,11 @@ export default function LandingPage() {
                 }
               >
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-1">
-                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-foreground border-target-a/40">
+                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] border-target-a/40">
                     <ProvenanceBadge kind="real" detail="dunnhumby" />
                     <h3 className="text-2xl font-semibold">
                       {/* the whole card is the link's hit area (G-07, owner-approved) */}
-                      <Link href="/app/target-a" className="rounded-control after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:outline-none">
+                      <Link href="/app/target-a" className="rounded-control after:absolute after:inset-0 after:rounded-card hover:underline">
                         Target A — premium trade-up
                       </Link>
                     </h3>
@@ -165,11 +165,11 @@ export default function LandingPage() {
                     ) : null}
                     <p className="text-xs text-muted-foreground">Outcome: a private-label purchase, used as a proxy for premium; the premium definition is still under review.</p>
                   </article>
-                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-foreground border-target-b/50">
+                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] border-target-b/50">
                     <ProvenanceBadge kind="synthetic" />
                     <h3 className="text-2xl font-semibold">
                       {/* the whole card is the link's hit area (G-07, owner-approved) */}
-                      <Link href="/app/target-b" className="rounded-control after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:outline-none">
+                      <Link href="/app/target-b" className="rounded-control after:absolute after:inset-0 after:rounded-card hover:underline">
                         Target B — membership signup
                       </Link>
                     </h3>

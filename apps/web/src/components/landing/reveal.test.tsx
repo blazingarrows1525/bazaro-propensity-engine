@@ -9,14 +9,16 @@ afterEach(() => {
 });
 
 let observed: ((entries: { isIntersecting: boolean }[]) => void) | null = null;
+let observedOptions: IntersectionObserverInit | undefined;
 
 function stubEnvironment({ reduced, below }: { reduced: boolean; below: boolean }) {
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: reduced && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal(
     "IntersectionObserver",
     class {
-      constructor(cb: (entries: { isIntersecting: boolean }[]) => void) {
+      constructor(cb: (entries: { isIntersecting: boolean }[]) => void, options?: IntersectionObserverInit) {
         observed = cb;
+        observedOptions = options;
       }
       observe() {}
       disconnect() {}
@@ -49,5 +51,12 @@ describe("Reveal (never hides content it should not)", () => {
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "pending");
     act(() => observed?.([{ isIntersecting: true }]));
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "shown");
+  });
+
+  it("reveals as soon as any part is visible, so a block at the very bottom of the page can never stay faded", () => {
+    stubEnvironment({ reduced: false, below: true });
+    render(<Reveal>text</Reveal>);
+    expect(observedOptions?.rootMargin ?? "0px").toBe("0px");
+    expect(observedOptions?.threshold ?? 0).toBe(0);
   });
 });
