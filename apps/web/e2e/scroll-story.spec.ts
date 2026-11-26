@@ -109,4 +109,46 @@ test.describe("landing scroll story", () => {
     const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
   });
+
+  test("taking over a stop button's scroll leaves the stop on the chapter actually being read", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 657 });
+    await openReady(page);
+    await stopButton(page, 4).click();
+    await page.waitForTimeout(250);
+    // the visitor takes over mid-animation and lands on chapter 2 while the gate is still closed
+    await bringToLine(page, "#validate");
+    // Headless Chromium sometimes lets the smooth scroll carry on past the jump, so assert the real
+    // invariant: once scrolling settles, the pressed stop is the chapter on the focus line.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const line = window.innerHeight * 0.45;
+            const chapters = [...document.querySelectorAll<HTMLElement>("[data-chapter]")];
+            const onLine = chapters.find((el) => {
+              const r = el.getBoundingClientRect();
+              return r.top <= line && r.bottom >= line;
+            });
+            // in the gap between two chapters the last stop is kept, so either neighbour is right
+            const valid = onLine
+              ? [onLine]
+              : [chapters.filter((el) => el.getBoundingClientRect().bottom < line).pop(), chapters.find((el) => el.getBoundingClientRect().top > line)];
+            const pressed = document.querySelector('[aria-label^="Stop "][aria-pressed="true"]')?.getAttribute("aria-label") ?? "";
+            return valid.some((el) => el && pressed.startsWith(`Stop ${Number(el.dataset.chapter) + 1} of 5`));
+          }),
+        { timeout: 8000 },
+      )
+      .toBe(true);
+  });
+
+  test("on a laptop window the pinned scene and its caption fit on screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await openReady(page);
+    await bringToLine(page, "#understand");
+    await expect(stopButton(page, 2)).toHaveAttribute("aria-pressed", "true");
+    const caption = page.getByText(/^Stop \d of 5 · \w+$/).locator("..");
+    const box = await caption.boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(650);
+  });
 });
+

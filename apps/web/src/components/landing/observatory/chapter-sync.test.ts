@@ -88,4 +88,34 @@ describe("ScrollGate", () => {
     expect(vi.getTimerCount()).toBe(0);
     expect(g.isLocked()).toBe(false);
   });
+
+  describe("release (the visitor took over, or the scroll never reached its target)", () => {
+    it("reports a release when the scroll ends before the target arrives", () => {
+      const onRelease = vi.fn();
+      const g = new ScrollGate(onRelease);
+      g.lock(4);
+      g.onScrollEnd();
+      expect(onRelease).toHaveBeenCalledTimes(1);
+    });
+
+    it("reports a release at the 4 s timeout", () => {
+      const onRelease = vi.fn();
+      const g = new ScrollGate(onRelease);
+      g.lock(4);
+      vi.advanceTimersByTime(4000);
+      expect(onRelease).toHaveBeenCalledTimes(1);
+    });
+
+    it("stays silent when the target arrives, on an ordinary scrollend, and on dispose", () => {
+      const onRelease = vi.fn();
+      const g = new ScrollGate(onRelease);
+      g.lock(4);
+      g.accept(4);
+      g.onScrollEnd(); // the gate is already open: an ordinary scrollend
+      g.lock(2);
+      g.dispose();
+      expect(onRelease).not.toHaveBeenCalled();
+    });
+  });
 });
+

@@ -82,6 +82,11 @@ describe("StopNote", () => {
     expect(container.firstElementChild).toHaveClass("min-h-[9.5rem]");
   });
 
+  it("is not a live region: passive scrolling must not talk over the chapter being read", () => {
+    const { container } = render(<StopNote active={2} />);
+    expect(container.querySelector("[aria-live]")).toBeNull();
+  });
+
   it("names the stop at Observe", () => {
     render(<StopNote active={0} />);
     expect(screen.getByText("Stop 1 of 5 · Observe")).toBeInTheDocument();
@@ -92,6 +97,35 @@ function CutProbe() {
   const { cut } = useObservatory();
   return <output data-testid="cut">{cut}</output>;
 }
+
+function AnnouncementProbe() {
+  const { announcement, goToStop, dispatch } = useObservatory();
+  return (
+    <>
+      <output data-testid="announcement">{announcement}</output>
+      <button type="button" onClick={() => goToStop(2)}>
+        button
+      </button>
+      <button type="button" onClick={() => dispatch({ type: "go", index: 3 })}>
+        scroll
+      </button>
+    </>
+  );
+}
+
+describe("stop announcements", () => {
+  it("announce a stop chosen with a button, but not one set by scrolling", () => {
+    render(
+      <ObservatoryProvider initialWide>
+        <AnnouncementProbe />
+      </ObservatoryProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "scroll" }));
+    expect(screen.getByTestId("announcement")).toHaveTextContent(/^$/);
+    fireEvent.click(screen.getByRole("button", { name: "button" }));
+    expect(screen.getByTestId("announcement")).toHaveTextContent("Stop 3 of 5 · Understand: Every path can be explained.");
+  });
+});
 
 describe("DecideCut", () => {
   it("renders no slider while the 3D view is not running", () => {

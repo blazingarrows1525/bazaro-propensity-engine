@@ -25,15 +25,19 @@ export function nextActive(intersecting: ReadonlySet<number>, entries: readonly 
  * not move the camera. It opens when the target chapter reaches the focus line, when the scroll
  * ends (`scrollend`, e.g. the visitor took over), or after 4 s as a last resort. No short timer:
  * under load a smooth scroll's frames can be far apart, and a timer would open the gate mid-way.
+ * Opening any way but the target's arrival calls `onRelease`, so the caller can re-check which
+ * chapter is actually on the line (crossings during the lock were ignored).
  */
 export class ScrollGate {
   private target: number | null = null;
   private max: ReturnType<typeof setTimeout> | undefined;
 
+  constructor(private readonly onRelease?: () => void) {}
+
   lock(target: number): void {
     this.dispose();
     this.target = target;
-    this.max = setTimeout(() => this.dispose(), 4000);
+    this.max = setTimeout(() => this.release(), 4000);
   }
 
   /**
@@ -47,16 +51,22 @@ export class ScrollGate {
   }
 
   onScrollEnd(): void {
-    this.dispose();
+    if (this.target !== null) this.release();
   }
 
   isLocked(): boolean {
     return this.target !== null;
   }
 
+  /** Opens silently (unmount, or a new lock). */
   dispose(): void {
     clearTimeout(this.max);
     this.max = undefined;
     this.target = null;
+  }
+
+  private release(): void {
+    this.dispose();
+    this.onRelease?.();
   }
 }

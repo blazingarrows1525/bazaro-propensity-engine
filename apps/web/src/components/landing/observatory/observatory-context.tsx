@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { FOCUS_LINE_MARGIN, ScrollGate, nextActive } from "./chapter-sync";
 import { CUT_DEFAULT } from "./geometry";
+import { STOPS } from "./stops";
 import { initialStageState, readPausePreference, stageReducer, type StageAction, type StageState } from "./stage-state";
 
 /**
@@ -19,7 +20,12 @@ export interface Observatory {
   setLive(b: boolean): void;
   wide: boolean;
   registerChapter(i: number, el: HTMLElement | null): void;
+  /** Choose a stop with a button: set it, open its chapter, and announce it. */
   goToStop(i: number): void;
+  /** Back to stop 1 (no scroll), announced. */
+  reset(): void;
+  /** What screen readers hear: only stops chosen with a button or Reset, never passive scrolling. */
+  announcement: string;
 }
 
 const ObservatoryContext = createContext<Observatory | null>(null);
@@ -45,10 +51,13 @@ export function ObservatoryProvider({
   const [cut, setCut] = useState(CUT_DEFAULT);
   const [live, setLive] = useState(initialLive);
   const [wide, setWide] = useState(initialWide ?? false);
+  const [announcement, setAnnouncement] = useState("");
   const chaptersRef = useRef<(HTMLElement | null)[]>([]);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const gateRef = useRef<ScrollGate | null>(null);
   const activeRef = useRef(stage.active);
+  /** chapters touching the focus line; empty while chapter sync is off */
+  const touchingRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     activeRef.current = stage.active;
@@ -64,7 +73,13 @@ export function ObservatoryProvider({
   }, [initialWide]);
 
   useEffect(() => {
-    const gate = new ScrollGate();
+    // when the visitor takes over a stop-button scroll, re-check the chapter actually on the line
+    const gate = new ScrollGate(() => {
+      const touching = touchingRef.current;
+      if (!touching.size) return;
+      const onLine = Math.min(...touching);
+      if (onLine !== activeRef.current) dispatch({ type: "go", index: onLine });
+    });
     gateRef.current = gate;
     const onScrollEnd = () => gate.onScrollEnd();
     window.addEventListener("scrollend", onScrollEnd);
@@ -78,14 +93,14 @@ export function ObservatoryProvider({
   // chapter sync: only while the scene is live and beside the chapters
   useEffect(() => {
     if (!live || !wide || typeof IntersectionObserver === "undefined") return;
-    let touching = new Set<number>();
+    touchingRef.current = new Set<number>();
     const io = new IntersectionObserver(
       (entries) => {
         const next = nextActive(
-          touching,
+          touchingRef.current,
           entries.map((e) => ({ index: chaptersRef.current.indexOf(e.target as HTMLElement), isIntersecting: e.isIntersecting })).filter((e) => e.index >= 0),
         );
-        touching = next.intersecting;
+        touchingRef.current = next.intersecting;
         if (next.active === null) return;
         if (gateRef.current && !gateRef.current.accept(next.active)) return;
         if (next.active === activeRef.current) return;
@@ -98,6 +113,7 @@ export function ObservatoryProvider({
     return () => {
       io.disconnect();
       observerRef.current = null;
+      touchingRef.current = new Set<number>();
     };
   }, [live, wide]);
 
@@ -108,18 +124,29 @@ export function ObservatoryProvider({
     if (el) observerRef.current?.observe(el);
   }, []);
 
+  const announce = useCallback((i: number) => {
+    const s = STOPS[i];
+    if (s) setAnnouncement(`Stop ${i + 1} of ${STOPS.length} · ${s.label}: ${s.heading}`);
+  }, []);
+
+  const reset = useCallback(() => {
+    dispatch({ type: "reset" });
+    announce(0);
+  }, [announce]);
+
   const goToStop = useCallback((i: number) => {
     dispatch({ type: "go", index: i });
+    announce(i);
     const section = chaptersRef.current[i];
     if (!section) return;
     gateRef.current?.lock(i);
     section.querySelector<HTMLElement>("[data-chapter-heading]")?.focus({ preventScroll: true });
     section.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
-  }, []);
+  }, [announce]);
 
   const value = useMemo<Observatory>(
-    () => ({ stage, dispatch, cut, setCut, live, setLive, wide, registerChapter, goToStop }),
-    [stage, cut, live, wide, registerChapter, goToStop],
+    () => ({ stage, dispatch, cut, setCut, live, setLive, wide, registerChapter, goToStop, reset, announcement }),
+    [stage, cut, live, wide, registerChapter, goToStop, reset, announcement],
   );
   return <ObservatoryContext.Provider value={value}>{children}</ObservatoryContext.Provider>;
 }

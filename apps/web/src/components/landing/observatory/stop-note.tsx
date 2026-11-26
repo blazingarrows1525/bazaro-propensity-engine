@@ -6,14 +6,15 @@ import { describeCut } from "./geometry";
 import { ESTIMATE, STOPS } from "./stops";
 
 /**
- * The caption for the active stop, announced politely when the stop changes. The fixed minimum
- * height keeps the pinned scene column from jumping between stops. The cut-off slider and the
+ * The caption for the active stop. Not a live region: on wide screens passive scrolling changes it,
+ * and screen readers hear only stops chosen with a button (HeroVisual's status line). The fixed
+ * minimum height keeps the pinned scene column from jumping between stops. The cut-off slider and the
  * caveat live in the Decide chapter (decide-cut.tsx).
  */
 export function StopNote({ active }: { active: number }) {
   const stop = STOPS[active] ?? STOPS[0]!;
   return (
-    <div aria-live="polite" className="mt-4 min-h-[9.5rem] space-y-1.5 rounded-card border border-border-subtle bg-surface/80 p-4">
+    <div data-stop-note className="mt-4 min-h-[9.5rem] space-y-1.5 rounded-card border border-border-subtle bg-surface/80 p-4">
       <p className="eyebrow text-muted-foreground">
         Stop {active + 1} of {STOPS.length} · {stop.label}
       </p>

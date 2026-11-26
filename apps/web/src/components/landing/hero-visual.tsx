@@ -74,7 +74,7 @@ export function HeroVisual() {
   const [inView, setInView] = useState(false);
   const [everInView, setEverInView] = useState(false);
   const [ready, setReady] = useState(false);
-  const { stage, dispatch, cut, setLive, goToStop } = useObservatory();
+  const { stage, dispatch, cut, setLive, goToStop, reset, announcement } = useObservatory();
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -160,7 +160,7 @@ export function HeroVisual() {
       <div ref={wrap}>
         <div
           ref={box}
-          className="relative aspect-[5/4] w-full overflow-hidden rounded-card"
+          className="relative aspect-[5/4] w-full overflow-hidden rounded-card lg:max-h-[max(18rem,calc(100svh-88px-12rem))]"
           data-hero-mode={live ? "webgl" : "fallback"}
           data-hero-reason={reason}
           data-hero-state={state}
@@ -203,13 +203,13 @@ export function HeroVisual() {
                 exploredCount={stage.explored.length}
                 paused={stage.paused}
                 onTogglePause={togglePause}
-                onReset={() => dispatch({ type: "reset" })}
+                onReset={reset}
               />
             </>
           ) : null}
           <p className="pointer-events-none absolute bottom-2 right-3 z-10 text-[11px] text-muted-foreground">{ILLUSTRATIVE_NOTE}</p>
           <p role="status" className="sr-only">
-            {heroStatus(state, reason)}
+            {heroStatus(state, reason) || (live ? announcement : "")}
           </p>
         </div>
         {live ? <StopNote active={stage.active} /> : <StopList ref={listRef} />}

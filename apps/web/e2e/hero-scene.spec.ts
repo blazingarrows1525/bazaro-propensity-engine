@@ -35,7 +35,7 @@ test.describe("3D hero: Signal Observatory", () => {
     const understand = stops(page).getByRole("button", { name: "Stop 3 of 5: Understand" });
     await understand.click();
     await expect(understand).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("Every path can be explained.")).toBeVisible();
+    await expect(page.getByText("Every path can be explained.", { exact: true })).toBeVisible();
     await expect(page.getByText("2 of 5 explored")).toBeVisible();
     await page.getByRole("button", { name: "Reset" }).click();
     await expect(stops(page).getByRole("button", { name: "Stop 1 of 5: Observe" })).toHaveAttribute("aria-pressed", "true");
@@ -57,7 +57,7 @@ test.describe("3D hero: Signal Observatory", () => {
     await stops(page).getByRole("button", { name: "Stop 5 of 5: Decide" }).click({ delay: 0 });
     await page.waitForTimeout(2000);
     await expect(stops(page).getByRole("button", { name: "Stop 5 of 5: Decide" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("Rank first, then choose how far down to go.")).toBeVisible();
+    await expect(page.getByText("Rank first, then choose how far down to go.", { exact: true })).toBeVisible();
   });
 
   test("pause is remembered and a stop still moves the camera while paused", async ({ page }) => {
