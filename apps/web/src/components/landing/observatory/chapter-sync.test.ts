@@ -41,37 +41,49 @@ describe("ScrollGate", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it("is open before any lock", () => {
-    expect(new ScrollGate().isLocked()).toBe(false);
+  it("is open before any lock and accepts every chapter", () => {
+    const g = new ScrollGate();
+    expect(g.isLocked()).toBe(false);
+    expect(g.accept(2)).toBe(true);
   });
 
-  it("stays locked while scroll events keep coming, then opens after the quiet period", () => {
+  it("ignores every chapter a stop button's scroll reaches, and opens when the target arrives", () => {
     const g = new ScrollGate();
-    g.lock();
+    g.lock(4);
+    expect(g.accept(1)).toBe(false);
+    expect(g.accept(2)).toBe(false);
+    expect(g.accept(3)).toBe(false);
     expect(g.isLocked()).toBe(true);
-    vi.advanceTimersByTime(100);
-    g.onScroll();
-    vi.advanceTimersByTime(140);
-    expect(g.isLocked()).toBe(true);
-    vi.advanceTimersByTime(10);
+    // the button already set this stop; its arrival only opens the gate, so a Reset made mid-scroll stands
+    expect(g.accept(4)).toBe(false);
+    expect(g.isLocked()).toBe(false);
+    expect(g.accept(2)).toBe(true);
+  });
+
+  it("no timer opens it early, however slow the frames are", () => {
+    const g = new ScrollGate();
+    g.lock(4);
+    vi.advanceTimersByTime(3999);
+    expect(g.accept(2)).toBe(false);
+  });
+
+  it("opens when the scroll ends, e.g. the visitor took over", () => {
+    const g = new ScrollGate();
+    g.lock(4);
+    g.onScrollEnd();
     expect(g.isLocked()).toBe(false);
   });
 
-  it("opens after the maximum even if scrolling never stops", () => {
+  it("opens at 4 s as a last resort", () => {
     const g = new ScrollGate();
-    g.lock();
-    for (let t = 0; t < 1950; t += 50) {
-      vi.advanceTimersByTime(50);
-      g.onScroll();
-    }
-    expect(g.isLocked()).toBe(true);
-    vi.advanceTimersByTime(50);
+    g.lock(4);
+    vi.advanceTimersByTime(4000);
     expect(g.isLocked()).toBe(false);
   });
 
-  it("dispose clears its timers", () => {
+  it("dispose clears its timer", () => {
     const g = new ScrollGate();
-    g.lock();
+    g.lock(1);
     g.dispose();
     expect(vi.getTimerCount()).toBe(0);
     expect(g.isLocked()).toBe(false);

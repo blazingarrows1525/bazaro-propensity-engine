@@ -41,6 +41,21 @@ test.describe("public build: results withheld, live scoring disabled", () => {
     }
   });
 
+  test("the landing chapters render and the evidence strip stays withheld", async ({ page }) => {
+    await page.goto("/");
+    for (const title of [
+      "Blanket promotions treat every basket the same.",
+      "Built so the numbers can be trusted, and their limits seen.",
+      "From basket to calibrated, explained score.",
+      "Two targets, two scores, kept apart.",
+      "Rank first, then decide how far down to go.",
+    ]) {
+      await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+    }
+    await expect(page.locator("#evidence").getByRole("note", { name: "Results withheld" })).toBeVisible();
+    await expect(page.locator("#decide").getByRole("note")).toContainText(/propensity is not uplift/i);
+  });
+
   test("Target B keeps its SYNTHETIC label", async ({ page }) => {
     await page.goto("/app/target-b");
     await expect(page.getByText("SYNTHETIC").first()).toBeVisible();

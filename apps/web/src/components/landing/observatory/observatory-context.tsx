@@ -66,10 +66,10 @@ export function ObservatoryProvider({
   useEffect(() => {
     const gate = new ScrollGate();
     gateRef.current = gate;
-    const onScroll = () => gate.onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const onScrollEnd = () => gate.onScrollEnd();
+    window.addEventListener("scrollend", onScrollEnd);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scrollend", onScrollEnd);
       gate.dispose();
       gateRef.current = null;
     };
@@ -86,7 +86,9 @@ export function ObservatoryProvider({
           entries.map((e) => ({ index: chaptersRef.current.indexOf(e.target as HTMLElement), isIntersecting: e.isIntersecting })).filter((e) => e.index >= 0),
         );
         touching = next.intersecting;
-        if (gateRef.current?.isLocked() || next.active === null || next.active === activeRef.current) return;
+        if (next.active === null) return;
+        if (gateRef.current && !gateRef.current.accept(next.active)) return;
+        if (next.active === activeRef.current) return;
         dispatch({ type: "go", index: next.active });
       },
       { rootMargin: FOCUS_LINE_MARGIN, threshold: 0 },
@@ -110,7 +112,7 @@ export function ObservatoryProvider({
     dispatch({ type: "go", index: i });
     const section = chaptersRef.current[i];
     if (!section) return;
-    gateRef.current?.lock();
+    gateRef.current?.lock(i);
     section.querySelector<HTMLElement>("[data-chapter-heading]")?.focus({ preventScroll: true });
     section.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
   }, []);

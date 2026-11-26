@@ -22,46 +22,41 @@ export function nextActive(intersecting: ReadonlySet<number>, entries: readonly 
 
 /**
  * Closed while the page scrolls because of a stop button, so the chapters it passes on the way do
- * not move the camera. Opens after `quietMs` without a scroll event, or `maxMs` after locking.
+ * not move the camera. It opens when the target chapter reaches the focus line, when the scroll
+ * ends (`scrollend`, e.g. the visitor took over), or after 4 s as a last resort. No short timer:
+ * under load a smooth scroll's frames can be far apart, and a timer would open the gate mid-way.
  */
 export class ScrollGate {
-  private locked = false;
-  private quiet: ReturnType<typeof setTimeout> | undefined;
+  private target: number | null = null;
   private max: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(
-    private readonly quietMs = 150,
-    private readonly maxMs = 2000,
-  ) {}
-
-  lock(): void {
+  lock(target: number): void {
     this.dispose();
-    this.locked = true;
-    this.max = setTimeout(() => this.open(), this.maxMs);
-    this.armQuiet();
+    this.target = target;
+    this.max = setTimeout(() => this.dispose(), 4000);
   }
 
-  onScroll(): void {
-    if (this.locked) this.armQuiet();
+  /**
+   * Whether a chapter reaching the line may set the stop now. The target's arrival opens the gate
+   * but is not accepted: the button already set that stop, and a Reset made mid-scroll must stand.
+   */
+  accept(active: number): boolean {
+    if (this.target === null) return true;
+    if (active === this.target) this.dispose();
+    return false;
+  }
+
+  onScrollEnd(): void {
+    this.dispose();
   }
 
   isLocked(): boolean {
-    return this.locked;
+    return this.target !== null;
   }
 
   dispose(): void {
-    clearTimeout(this.quiet);
     clearTimeout(this.max);
-    this.quiet = this.max = undefined;
-    this.locked = false;
-  }
-
-  private armQuiet(): void {
-    clearTimeout(this.quiet);
-    this.quiet = setTimeout(() => this.open(), this.quietMs);
-  }
-
-  private open(): void {
-    this.dispose();
+    this.max = undefined;
+    this.target = null;
   }
 }
