@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
-import { FOCUS_LINE_MARGIN, ScrollGate, chapterAtLine, nextActive, settledScrollEnd } from "./chapter-sync";
+import { FOCUS_LINE_MARGIN, ScrollGate, chapterAtLine, isScrollTakeover, nextActive, settledScrollEnd } from "./chapter-sync";
 import { CUT_DEFAULT } from "./geometry";
 import { STOPS } from "./stops";
 import { initialStageState, readPausePreference, stageReducer, type StageAction, type StageState } from "./stage-state";
@@ -81,11 +81,10 @@ export function ObservatoryProvider({
       if (onLine !== null && onLine !== activeRef.current) dispatch({ type: "go", index: onLine });
     });
     gateRef.current = gate;
-    const onInput = () => gate.onUserInput();
-    const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
-    const onKey = (e: KeyboardEvent) => {
-      if (SCROLL_KEYS.has(e.key)) gate.onUserInput();
+    const onInput = (e: Event) => {
+      if (isScrollTakeover({ type: e.type, key: (e as KeyboardEvent).key, target: e.target }, document.documentElement)) gate.onUserInput();
     };
+    const onKey = onInput;
     const onScrollEnd = settledScrollEnd(() => gate.onScrollEnd(), () => window.scrollY);
     window.addEventListener("wheel", onInput, { passive: true });
     window.addEventListener("touchstart", onInput, { passive: true });

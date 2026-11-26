@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FOCUS_LINE_MARGIN, ScrollGate, chapterAtLine, nextActive, settledScrollEnd } from "./chapter-sync";
+import { FOCUS_LINE_MARGIN, ScrollGate, chapterAtLine, isScrollTakeover, nextActive, settledScrollEnd } from "./chapter-sync";
 
 describe("nextActive (which chapter crosses the focus line)", () => {
   it("activates the chapter that enters the line", () => {
@@ -188,6 +188,25 @@ describe("chapterAtLine (the stop for wherever the page actually is)", () => {
   });
   it("skips unregistered chapters", () => {
     expect(chapterAtLine([null, { top: 0, bottom: 300 }], 100)).toBe(1);
+  });
+});
+
+describe("isScrollTakeover (only the visitor scrolling the page counts, not using a control)", () => {
+  const root = document.documentElement;
+  const button = document.createElement("button");
+  it("wheel and touch always count", () => {
+    expect(isScrollTakeover({ type: "wheel", target: button }, root)).toBe(true);
+    expect(isScrollTakeover({ type: "touchstart", target: button }, root)).toBe(true);
+  });
+  it("a pointer press counts only on the page itself (its scrollbar), not on a control like Reset", () => {
+    expect(isScrollTakeover({ type: "pointerdown", target: root }, root)).toBe(true);
+    expect(isScrollTakeover({ type: "pointerdown", target: button }, root)).toBe(false);
+  });
+  it("scroll keys count only when no control has focus", () => {
+    expect(isScrollTakeover({ type: "keydown", key: "PageDown", target: document.body }, root)).toBe(true);
+    expect(isScrollTakeover({ type: "keydown", key: " ", target: button }, root)).toBe(false);
+    expect(isScrollTakeover({ type: "keydown", key: "ArrowDown", target: button }, root)).toBe(false);
+    expect(isScrollTakeover({ type: "keydown", key: "a", target: document.body }, root)).toBe(false);
   });
 });
 

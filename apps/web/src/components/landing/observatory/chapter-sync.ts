@@ -80,6 +80,24 @@ export class ScrollGate {
   }
 }
 
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+
+/**
+ * Whether an input event is the visitor scrolling the page themselves (which overrides a stop
+ * button's scroll), as opposed to using a control: a click on Reset, Space on a button or the
+ * arrow keys inside the stop group must not count, or a Reset made mid-scroll would be undone.
+ */
+export function isScrollTakeover(e: { type: string; key?: string; target: EventTarget | null }, root: Element): boolean {
+  if (e.type === "wheel" || e.type === "touchstart") return true;
+  if (e.type === "pointerdown") return e.target === root; // the page's own scrollbar
+  if (e.type === "keydown") {
+    const t = e.target as Element | null;
+    const onPage = !t || t === root || t === root.ownerDocument?.body;
+    return onPage && SCROLL_KEYS.has(e.key ?? "");
+  }
+  return false;
+}
+
 /**
  * The chapter for where the page actually is: the one the focus line falls in, else (in a gap)
  * the last one above the line, else null (still in the hero). `rects` are in chapter order.
