@@ -30,7 +30,7 @@ export function Sheet({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/40" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/40 data-[state=closed]:animate-[overlay-out_var(--motion-base)_var(--ease-standard)] data-[state=open]:animate-[overlay-in_var(--motion-base)_var(--ease-standard)]" />
         <Dialog.Content
           onCloseAutoFocus={(e) => {
             if (returnFocus?.current) {
@@ -40,7 +40,9 @@ export function Sheet({
           }}
           className={cn(
             "fixed inset-y-0 z-50 flex w-[min(20rem,88vw)] flex-col bg-background shadow-xl outline-none",
-            side === "left" ? "left-0 border-r border-border-subtle" : "right-0 border-l border-border-subtle",
+            side === "left"
+              ? "left-0 border-r border-border-subtle data-[state=closed]:animate-[sheet-out-left_var(--motion-base)_var(--ease-standard)] data-[state=open]:animate-[sheet-in-left_var(--motion-base)_var(--ease-standard)]"
+              : "right-0 border-l border-border-subtle data-[state=closed]:animate-[sheet-out-right_var(--motion-base)_var(--ease-standard)] data-[state=open]:animate-[sheet-in-right_var(--motion-base)_var(--ease-standard)]",
           )}
         >
           <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">

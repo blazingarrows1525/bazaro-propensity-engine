@@ -87,6 +87,45 @@ test.describe("mobile navigation", () => {
   });
 });
 
+test.describe("drawer and popover motion (Loop 4)", () => {
+  test("under reduced motion the drawer does not animate", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto(process.env.BASE_URL ? `${process.env.BASE_URL}/app/overview` : "/app/overview");
+    await page.getByRole("button", { name: "Open navigation menu" }).click();
+    const dialog = page.getByRole("dialog", { name: "Bazaro workspace" });
+    await expect(dialog).toBeVisible();
+    const duration = await dialog.evaluate((d) => getComputedStyle(d).animationDuration);
+    expect(["0s", "1e-05s", "0.01ms"]).toContain(duration);
+    await ctx.close();
+  });
+
+  test("the drawer slides in when motion is allowed, and still closes on Escape", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/app/overview");
+    const trigger = page.getByRole("button", { name: "Open navigation menu" });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Bazaro workspace" });
+    expect(await dialog.evaluate((d) => getComputedStyle(d).animationName)).toMatch(/sheet-in/);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("a definition popover opens with motion, closes on Escape and returns focus to its button", async ({ page }) => {
+    await page.goto("/app/overview");
+    const trigger = page.getByRole("button", { name: /^Definition of / }).first();
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("data-state", "open");
+    const pop = page.getByRole("dialog").first();
+    await expect(pop).toBeVisible();
+    expect(await pop.evaluate((d) => getComputedStyle(d).animationName)).toMatch(/pop-in/);
+    await page.keyboard.press("Escape");
+    await expect(pop).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+});
+
 test.describe("3D hero fallbacks", () => {
   test("reduced motion keeps the static fallback and mounts no canvas", async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
