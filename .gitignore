@@ -29,6 +29,8 @@ mlruns/
 !artifacts/**/.gitkeep
 # the model manifest holds versions + SHA256 only, no model data
 !artifacts/models/MANIFEST.json
+# written by scripts/docker/resilience.sh (a copy of the manifest with zeroed hashes)
+artifacts/resilience/
 
 # --- Reports: keep markdown + committed figures only, ignore heavy exports ---
 reports/**/*.html

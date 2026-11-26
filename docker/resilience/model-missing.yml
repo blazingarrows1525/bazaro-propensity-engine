@@ -1,0 +1,8 @@
+# Resilience scenario "model-missing" (docs/frontend/audit/RESILIENCE_TEST_REPORT.md): the API starts
+# with no model directory. Health must read degraded (never healthy), no model can score, and the
+# analytics pages keep working. Run all four scenarios with scripts/docker/resilience.sh, or by hand:
+#   docker compose -f docker-compose.yml -f docker/resilience/model-missing.yml up -d --wait --force-recreate api
+services:
+  api:
+    environment:
+      BAZARO_MODEL_DIR: /app/no-models-here
