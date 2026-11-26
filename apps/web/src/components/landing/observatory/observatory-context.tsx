@@ -56,7 +56,7 @@ export function ObservatoryProvider({
   const observerRef = useRef<IntersectionObserver | null>(null);
   const gateRef = useRef<ScrollGate | null>(null);
   const activeRef = useRef(stage.active);
-  /** chapters touching the focus line; empty while chapter sync is off */
+  /** chapters touching the focus line, for the observer's crossings (the re-check reads the layout instead) */
   const touchingRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
@@ -84,18 +84,18 @@ export function ObservatoryProvider({
     const onInput = (e: Event) => {
       if (isScrollTakeover({ type: e.type, key: (e as KeyboardEvent).key, target: e.target }, document.documentElement)) gate.onUserInput();
     };
-    const onKey = onInput;
+
     const onScrollEnd = settledScrollEnd(() => gate.onScrollEnd(), () => window.scrollY);
     window.addEventListener("wheel", onInput, { passive: true });
     window.addEventListener("touchstart", onInput, { passive: true });
     window.addEventListener("pointerdown", onInput, { passive: true });
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onInput);
     window.addEventListener("scrollend", onScrollEnd);
     return () => {
       window.removeEventListener("wheel", onInput);
       window.removeEventListener("touchstart", onInput);
       window.removeEventListener("pointerdown", onInput);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onInput);
       window.removeEventListener("scrollend", onScrollEnd);
       onScrollEnd.cancel();
       gate.dispose();
@@ -143,6 +143,8 @@ export function ObservatoryProvider({
   }, []);
 
   const reset = useCallback(() => {
+    // a Reset made while a stop scroll (or the visitor's own scroll) is still running must stand
+    gateRef.current?.cancelRecheck();
     dispatch({ type: "reset" });
     announce(0);
   }, [announce]);
@@ -152,7 +154,8 @@ export function ObservatoryProvider({
     announce(i);
     const section = chaptersRef.current[i];
     if (!section) return;
-    gateRef.current?.lock(i);
+    const line = window.innerHeight * 0.45;
+    gateRef.current?.lock(i, chapterAtLine(chaptersRef.current.map((el) => (el ? el.getBoundingClientRect() : null)), line));
     section.querySelector<HTMLElement>("[data-chapter-heading]")?.focus({ preventScroll: true });
     section.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
   }, [announce]);

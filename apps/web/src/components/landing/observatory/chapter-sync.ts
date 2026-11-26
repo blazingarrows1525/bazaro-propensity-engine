@@ -33,14 +33,25 @@ export class ScrollGate {
   private target: number | null = null;
   private max: ReturnType<typeof setTimeout> | undefined;
   private recheckOnEnd = false;
+  /** set by a Reset: this lock ends without re-checking the stop */
+  private silent = false;
 
   constructor(private readonly onRelease?: () => void) {}
 
-  lock(target: number): void {
+  /** `onLineNow`: the chapter on the line when the button is pressed; if it is the target, no lock is needed. */
+  lock(target: number, onLineNow: number | null = null): void {
     this.dispose();
     this.recheckOnEnd = false;
+    this.silent = false;
+    if (onLineNow === target) return;
     this.target = target;
     this.max = setTimeout(() => this.release(), 4000);
+  }
+
+  /** A Reset: keep ignoring the passed chapters, but never re-check the stop when this scroll ends. */
+  cancelRecheck(): void {
+    this.recheckOnEnd = false;
+    this.silent = true;
   }
 
   /** Whether a chapter reaching the line may set the stop now. */
@@ -54,6 +65,7 @@ export class ScrollGate {
   onUserInput(): void {
     if (this.target === null) return;
     this.dispose();
+    this.silent = false;
     this.recheckOnEnd = true;
   }
 
@@ -76,25 +88,26 @@ export class ScrollGate {
 
   private release(): void {
     this.dispose();
-    this.onRelease?.();
+    if (!this.silent) this.onRelease?.();
   }
 }
 
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+/** Elements whose own pointer, touch or key handling is "using a control", not scrolling the page. */
+const CONTROL = 'button, a[href], input, select, textarea, summary, [contenteditable], [role="button"], [role="slider"], [role="radio"], [role="tab"], [role="link"]';
 
 /**
  * Whether an input event is the visitor scrolling the page themselves (which overrides a stop
- * button's scroll), as opposed to using a control: a click on Reset, Space on a button or the
- * arrow keys inside the stop group must not count, or a Reset made mid-scroll would be undone.
+ * button's scroll), as opposed to using a control: a click or tap on Reset, Space on a button or
+ * the arrow keys inside the stop group must not count, or a Reset made mid-scroll would be undone.
  */
 export function isScrollTakeover(e: { type: string; key?: string; target: EventTarget | null }, root: Element): boolean {
-  if (e.type === "wheel" || e.type === "touchstart") return true;
-  if (e.type === "pointerdown") return e.target === root; // the page's own scrollbar
-  if (e.type === "keydown") {
-    const t = e.target as Element | null;
-    const onPage = !t || t === root || t === root.ownerDocument?.body;
-    return onPage && SCROLL_KEYS.has(e.key ?? "");
-  }
+  const t = e.target instanceof Element ? e.target : null;
+  const onControl = !!t?.closest(CONTROL);
+  if (e.type === "wheel") return true;
+  if (e.type === "touchstart") return !onControl;
+  if (e.type === "pointerdown") return t === root; // the page's own scrollbar
+  if (e.type === "keydown") return !onControl && SCROLL_KEYS.has(e.key ?? "");
   return false;
 }
 

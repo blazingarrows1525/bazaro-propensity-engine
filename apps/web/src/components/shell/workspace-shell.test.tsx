@@ -35,5 +35,7 @@ describe("workspace page transition", () => {
     const aside = container.querySelector("#workspace-sidebar")!;
     expect(aside.className).toContain("transition-[width]");
     expect(aside.className).toContain("motion-reduce:transition-none");
+    // contents must not spill over the page while the width animates
+    expect(aside.className).toContain("overflow-hidden");
   });
 });

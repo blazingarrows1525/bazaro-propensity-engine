@@ -194,9 +194,8 @@ describe("chapterAtLine (the stop for wherever the page actually is)", () => {
 describe("isScrollTakeover (only the visitor scrolling the page counts, not using a control)", () => {
   const root = document.documentElement;
   const button = document.createElement("button");
-  it("wheel and touch always count", () => {
+  it("the wheel always counts", () => {
     expect(isScrollTakeover({ type: "wheel", target: button }, root)).toBe(true);
-    expect(isScrollTakeover({ type: "touchstart", target: button }, root)).toBe(true);
   });
   it("a pointer press counts only on the page itself (its scrollbar), not on a control like Reset", () => {
     expect(isScrollTakeover({ type: "pointerdown", target: root }, root)).toBe(true);
@@ -207,6 +206,50 @@ describe("isScrollTakeover (only the visitor scrolling the page counts, not usin
     expect(isScrollTakeover({ type: "keydown", key: " ", target: button }, root)).toBe(false);
     expect(isScrollTakeover({ type: "keydown", key: "ArrowDown", target: button }, root)).toBe(false);
     expect(isScrollTakeover({ type: "keydown", key: "a", target: document.body }, root)).toBe(false);
+  });
+});
+
+describe("final review fixes", () => {
+  const root = document.documentElement;
+  const button = document.createElement("button");
+  const heading = document.createElement("h2");
+  heading.tabIndex = -1;
+  const text = document.createElement("p");
+
+  it("a tap on a control is not a takeover; a touch on the page is", () => {
+    expect(isScrollTakeover({ type: "touchstart", target: button }, root)).toBe(false);
+    expect(isScrollTakeover({ type: "touchstart", target: text }, root)).toBe(true);
+  });
+
+  it("scroll keys count when focus is on a chapter heading (where a stop press puts it), not on a control", () => {
+    expect(isScrollTakeover({ type: "keydown", key: "PageUp", target: heading }, root)).toBe(true);
+    expect(isScrollTakeover({ type: "keydown", key: " ", target: heading }, root)).toBe(true);
+    expect(isScrollTakeover({ type: "keydown", key: " ", target: button }, root)).toBe(false);
+  });
+
+  it("does not lock at all when the target chapter is already on the line", () => {
+    const g = new ScrollGate();
+    g.lock(3, 3);
+    expect(g.isLocked()).toBe(false);
+    g.lock(3, 1);
+    expect(g.isLocked()).toBe(true);
+  });
+
+  it("after Reset, neither the visitor's scroll end nor the 4 s limit re-checks the stop", () => {
+    vi.useFakeTimers();
+    const onRelease = vi.fn();
+    const g = new ScrollGate(onRelease);
+    g.lock(4, null);
+    g.cancelRecheck(); // Reset mid stop-scroll: crossings still ignored, the limit stays silent
+    expect(g.isLocked()).toBe(true);
+    vi.advanceTimersByTime(4000);
+    expect(onRelease).not.toHaveBeenCalled();
+    g.lock(4, null);
+    g.onUserInput();
+    g.cancelRecheck(); // Reset after a wheel takeover, before that scroll settles
+    g.onScrollEnd();
+    expect(onRelease).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
 });
 
