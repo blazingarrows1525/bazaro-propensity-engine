@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { ArchitectureDiagram } from "@/components/diagrams/architecture";
 import { Chapter } from "@/components/landing/chapter";
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { DecideCut } from "@/components/landing/decide-cut";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { ObservatoryProvider } from "@/components/landing/observatory/observatory-context";
@@ -38,8 +39,6 @@ const STEPS = [
   ["Scoring and explanation", "A FastAPI service returns calibrated probabilities with per-score contributions."],
 ] as const;
 
-const LINK = "inline-flex min-h-10 items-center gap-1.5 font-medium text-target-a hover:underline";
-
 export default function LandingPage() {
   // Public builds withhold every dunnhumby-derived number (see lib/deployment.ts).
   const d = WITHHELD
@@ -71,7 +70,7 @@ export default function LandingPage() {
               </p>
               <div className="flex flex-wrap gap-3">
                 <ButtonLink href="/app/overview" size="lg">
-                  Explore the workspace <ArrowRight aria-hidden className="size-4" />
+                  Explore the workspace <ArrowRight aria-hidden className="nudge size-4" />
                 </ButtonLink>
                 <ButtonLink href="/methodology" size="lg" variant="secondary">
                   <BookOpen aria-hidden className="size-4" /> Read the methodology
@@ -186,9 +185,7 @@ export default function LandingPage() {
                     </div>
                   ))}
                 </div>
-                <Link href="/app/data-quality" className={LINK}>
-                  See the data-quality checks <ArrowRight aria-hidden className="size-4" />
-                </Link>
+                <ArrowLink href="/app/data-quality">See the data-quality checks</ArrowLink>
               </Chapter>
 
               <Chapter index={2} id="understand" n="03" eyebrow="How it works" title="From basket to calibrated, explained score.">
@@ -207,9 +204,7 @@ export default function LandingPage() {
                     Each score comes with its largest TreeSHAP contributions: which features raised or lowered the model&apos;s raw score. They explain
                     the model, not the customer — a strong signal is an association the model learned, never proof of cause.
                   </p>
-                  <Link href="/app/explainability" className={LINK}>
-                    See the explanations <ArrowRight aria-hidden className="size-4" />
-                  </Link>
+                  <ArrowLink href="/app/explainability">See the explanations</ArrowLink>
                 </div>
               </Chapter>
 
@@ -231,9 +226,7 @@ export default function LandingPage() {
                   <ProvenanceBadge kind="real" detail="Target A" />
                   <ProvenanceBadge kind="synthetic" detail="Target B" />
                 </div>
-                <Link href="/methodology#models" className={LINK}>
-                  How the scores are calibrated <ArrowRight aria-hidden className="size-4" />
-                </Link>
+                <ArrowLink href="/methodology#models">How the scores are calibrated</ArrowLink>
               </Chapter>
 
               <Chapter index={4} id="decide" n="05" eyebrow="Campaign decisions" title="Rank first, then decide how far down to go.">
@@ -247,9 +240,7 @@ export default function LandingPage() {
                 <Caveat title="propensity is not uplift">
                   Many of those households would have bought private label anyway. Measuring what a coupon adds needs a controlled experiment.
                 </Caveat>
-                <Link href="/app/campaign-planner" className={LINK}>
-                  Open the campaign planner <ArrowRight aria-hidden className="size-4" />
-                </Link>
+                <ArrowLink href="/app/campaign-planner">Open the campaign planner</ArrowLink>
               </Chapter>
             </div>
           </div>
@@ -276,10 +267,10 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/app/overview" className="inline-flex min-h-12 items-center gap-2 rounded-control bg-background px-5 font-medium text-foreground hover:bg-surface-muted">
-                Open the workspace <ArrowRight aria-hidden className="size-4" />
+              <Link href="/app/overview" className="group/link inline-flex min-h-12 items-center gap-2 rounded-control bg-background px-5 font-medium text-foreground transition-[background-color,transform] duration-[var(--motion-fast)] hover:bg-surface-muted active:translate-y-px active:bg-border-subtle motion-reduce:active:translate-y-0">
+                Open the workspace <ArrowRight aria-hidden className="nudge size-4" />
               </Link>
-              <Link href="/methodology" className="inline-flex min-h-12 items-center rounded-control border border-background/60 px-5 font-medium text-background hover:bg-background/10">
+              <Link href="/methodology" className="inline-flex min-h-12 items-center rounded-control border border-background/60 px-5 font-medium text-background transition-[background-color,transform] duration-[var(--motion-fast)] hover:bg-background/10 active:translate-y-px active:bg-background/20 motion-reduce:active:translate-y-0">
                 Methodology
               </Link>
             </div>

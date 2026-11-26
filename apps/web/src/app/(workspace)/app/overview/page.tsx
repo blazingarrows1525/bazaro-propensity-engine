@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { WithheldPage } from "@/components/provenance/withheld";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { Metric, MetricGrid, PageHeader, Panel, Period, Section } from "@/components/dashboard/layout";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { ModelStatusPanel } from "@/components/system/model-status";
@@ -63,9 +62,9 @@ export default function OverviewPage() {
           <p className="text-xs text-muted-foreground">
             Calibrated LightGBM, out-of-time {targetA.meta.evaluation_period}. Outcome: {targetA.definition.outcome_proxy}.
           </p>
-          <Link href="/app/target-a" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-target-a hover:underline">
-            Target A model evidence <ArrowRight aria-hidden className="size-4" />
-          </Link>
+          <ArrowLink href="/app/target-a" tone="a" className="text-sm">
+            Target A model evidence
+          </ArrowLink>
         </Panel>
 
         <Panel tone="b" className="space-y-5">
@@ -85,9 +84,9 @@ export default function OverviewPage() {
           <p className="text-xs text-muted-foreground">
             Calibrated LightGBM, {targetB.meta.evaluation_period}; generator v{targetB.generator.version}, seed {targetB.generator.seed}.
           </p>
-          <Link href="/app/target-b" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-target-b-deep hover:underline">
-            Target B synthetic evidence <ArrowRight aria-hidden className="size-4" />
-          </Link>
+          <ArrowLink href="/app/target-b" tone="b" className="text-sm">
+            Target B synthetic evidence
+          </ArrowLink>
         </Panel>
       </div>
 
