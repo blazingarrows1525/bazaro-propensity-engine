@@ -92,7 +92,8 @@
 - ✅ Loop 1 design approved by the owner (2026-11-26)
 - ✅ Loop 2: hero rebuilt as the Signal Observatory: five stops, Pause/Play, Reset, cut-off slider, context-loss fallback, redrawn static SVG; 3D chunk 248,688 B encoded (budget 262,000), 34 draw calls; Docker: web unit 165 passed, e2e 101 passed / 3 skipped, pytest 248 passed, public scan clean (`docs/frontend/visual-upgrade/LOOP_2_PLAN.md`, `screenshots/loop2/`)
 - ✅ Loop 3: landing as a five-chapter scroll story (Observe → Decide) driving the pinned scene at ≥ 1024 px; stop buttons open chapters; cut-off slider in Decide; header shows the section in view; phone picture above the supporting text and chapter vignettes; architecture label fix and phone list (G-01, G-02, G-08, G-09, G-16, G-20). 3D chunk 248,742 B encoded, 33–34 draw calls; Docker: web unit 196 passed, e2e 116 passed / 3 skipped, pytest 248 passed, public scan clean, 0 of 11 local headline values on the public landing (`docs/frontend/visual-upgrade/LOOP_3_PLAN.md`, `screenshots/loop3/`)
-- ⏳ Owner decisions G-15, G-12, G-07 (and gold outline on explored stops) before Loop 4
+- ✅ Loop 4: interaction polish — pressed, hover and busy states on buttons and links, arrow nudges, nav and definition-button states, drawer and popover motion, landing section reveals, Target cards as links (G-06, G-07 owner-approved, G-19). Docker: web unit 208 passed, e2e 127 passed / 3 skipped, state specs ×5 205/205, pytest 248 passed, public scan clean (`docs/frontend/visual-upgrade/LOOP_4_PLAN.md`, `screenshots/loop4/`)
+- ⏳ Owner decisions G-15, G-12 (and gold outline on explored stops)
 
 ## Blockers
 | ID | Blocker | Impact | Needs |
