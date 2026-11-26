@@ -224,3 +224,15 @@
   .value-flash { animation: none; }
 }
 
+/* Workspace page change (Loop 5): a short fade in place. None under reduced motion. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in {
+  animation: page-in var(--motion-base) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in { animation: none; }
+}
+

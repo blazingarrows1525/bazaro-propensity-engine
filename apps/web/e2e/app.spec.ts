@@ -98,6 +98,30 @@ test.describe("workspace refinement (Loop 5)", () => {
   });
 });
 
+test.describe("workspace transitions (Loop 5)", () => {
+  test("a page change fades the new page in, and the sidebar still collapses and expands", async ({ page }) => {
+    await page.goto("/app/overview");
+    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }).click();
+    await expect(page).toHaveURL(/campaign-planner/);
+    expect(await page.locator("main .page-in").evaluate((el) => getComputedStyle(el).animationName)).toBe("page-in");
+    const toggle = page.getByRole("button", { name: "Collapse sidebar" });
+    await toggle.click();
+    await expect(page.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expect(page.getByRole("button", { name: "Collapse sidebar" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("under reduced motion nothing fades or slides", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(process.env.BASE_URL ? `${process.env.BASE_URL}/app/overview` : "/app/overview");
+    expect(await page.locator("main .page-in").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    const aside = page.locator("#workspace-sidebar");
+    expect(["0s", "1e-05s"]).toContain(await aside.evaluate((el) => getComputedStyle(el).transitionDuration));
+    await ctx.close();
+  });
+});
+
 test.describe("workspace navigation", () => {
   test("sidebar links navigate and mark the current page", async ({ page }) => {
     await page.goto("/app/overview");
