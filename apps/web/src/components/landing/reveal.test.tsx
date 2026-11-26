@@ -44,9 +44,16 @@ describe("Reveal (never hides content it should not)", () => {
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "shown");
   });
 
-  it("waits below the fold, then shows as soon as its top enters the window", () => {
+  it("stays shown until the visitor first scrolls, so an unscrolled full-page screenshot shows every section", () => {
     stubEnvironment({ reduced: false, at: 5000 });
     const { container } = render(<Reveal>text</Reveal>);
+    expect(container.firstElementChild).toHaveAttribute("data-reveal", "shown");
+  });
+
+  it("after the first scroll, waits below the fold, then shows as soon as its top enters the window", () => {
+    stubEnvironment({ reduced: false, at: 5000 });
+    const { container } = render(<Reveal>text</Reveal>);
+    scrollTo(4990);
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "pending");
     scrollTo(2000);
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "pending");
@@ -57,6 +64,7 @@ describe("Reveal (never hides content it should not)", () => {
   it("a block a fast scroll carried past the window between two frames is still revealed", () => {
     stubEnvironment({ reduced: false, at: 5000 });
     const { container } = render(<Reveal>text</Reveal>);
+    scrollTo(4990);
     scrollTo(-3000); // never seen inside the window
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "shown");
   });

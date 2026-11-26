@@ -26,6 +26,51 @@ describe("Button states", () => {
   });
 });
 
+describe("busy buttons keep keyboard focus (Chromium moves focus to <body> from a disabled button)", () => {
+  it("gets focus back when the request settles", () => {
+    const { rerender } = render(<Button>Check again</Button>);
+    const b = screen.getByRole("button");
+    b.focus();
+    rerender(<Button busy>Checking…</Button>);
+    b.blur(); // what the browser's focus fix-up does to a focused element that becomes disabled
+    expect(document.activeElement).toBe(document.body);
+    rerender(<Button>Check again</Button>);
+    expect(document.activeElement).toBe(b);
+  });
+
+  it("does not steal focus back if the visitor moved on meanwhile", () => {
+    const { rerender } = render(
+      <>
+        <Button>Check again</Button>
+        <input aria-label="elsewhere" />
+      </>,
+    );
+    const b = screen.getByRole("button");
+    b.focus();
+    rerender(
+      <>
+        <Button busy>Checking…</Button>
+        <input aria-label="elsewhere" />
+      </>,
+    );
+    screen.getByRole("textbox", { name: "elsewhere" }).focus();
+    rerender(
+      <>
+        <Button>Check again</Button>
+        <input aria-label="elsewhere" />
+      </>,
+    );
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "elsewhere" }));
+  });
+
+  it("does not take focus it never had", () => {
+    const { rerender } = render(<Button>Check again</Button>);
+    rerender(<Button busy>Checking…</Button>);
+    rerender(<Button>Check again</Button>);
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
 describe("ArrowLink", () => {
   it("is a link with its text and a nudging arrow", () => {
     render(<ArrowLink href="/app/explainability">See the explanations</ArrowLink>);

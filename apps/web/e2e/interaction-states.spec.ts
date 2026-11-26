@@ -82,4 +82,19 @@ test.describe("interaction states", () => {
       expect(fakes).toEqual([]);
     });
   }
+
+  test("a busy button gives keyboard focus back when its request settles", async ({ page }) => {
+    await page.goto("/app/system");
+    await page.waitForLoadState("networkidle");
+    await page.route("**/api/health?fresh=1", async (route) => {
+      await new Promise((r) => setTimeout(r, 800));
+      await route.continue();
+    });
+    const again = page.getByRole("button", { name: "Check again" }).first();
+    await again.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Checking…" }).first()).toHaveAttribute("aria-busy", "true");
+    await expect(page.getByRole("button", { name: "Check again" }).first()).toBeFocused({ timeout: 10_000 });
+  });
 });
+

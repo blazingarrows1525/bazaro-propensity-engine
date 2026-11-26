@@ -153,8 +153,10 @@ test.describe("landing scroll story", () => {
 
   test("section reveals: nothing stays hidden after scrolling, and axe is clean after a full scroll", async ({ page }) => {
     await openReady(page);
-    const pendingAtLoad = await page.locator('[data-reveal="pending"]').count();
-    expect(pendingAtLoad).toBeGreaterThan(0); // blocks below the fold wait for the visitor
+    // until the first scroll nothing is faded, so an unscrolled full-page screenshot shows every section
+    expect(await page.locator('[data-reveal="pending"]').count()).toBe(0);
+    await page.evaluate(() => window.scrollTo({ top: 40, behavior: "instant" }));
+    await expect.poll(() => page.locator('[data-reveal="pending"]').count()).toBeGreaterThan(0); // blocks below the fold now wait
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y <= height; y += 400) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
