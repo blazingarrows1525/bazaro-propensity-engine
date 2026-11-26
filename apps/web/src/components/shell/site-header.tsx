@@ -32,7 +32,7 @@ export function SiteHeader() {
               key={l.href}
               href={l.href}
               aria-current={current(l.label)}
-              className="inline-flex min-h-10 items-center rounded-control px-3 text-sm decoration-2 underline-offset-[6px] hover:bg-surface-muted aria-[current=true]:font-medium aria-[current=true]:underline"
+              className="inline-flex min-h-10 items-center rounded-control px-3 text-sm decoration-2 underline-offset-[6px] hover:bg-surface-muted active:bg-border-subtle aria-[current=true]:font-medium aria-[current=true]:underline"
             >
               {l.label}
             </Link>
@@ -44,7 +44,7 @@ export function SiteHeader() {
         <button
           ref={menuButton}
           type="button"
-          className="inline-flex size-11 items-center justify-center rounded-control border border-border-control md:hidden"
+          className="inline-flex size-11 items-center justify-center rounded-control border border-border-control hover:bg-surface-muted active:bg-border-subtle md:hidden"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
           aria-haspopup="dialog"
@@ -60,7 +60,7 @@ export function SiteHeader() {
               href={l.href}
               aria-current={current(l.label)}
               onClick={() => setOpen(false)}
-              className="inline-flex min-h-11 items-center rounded-control px-3 decoration-2 underline-offset-[6px] hover:bg-surface-muted aria-[current=true]:font-medium aria-[current=true]:underline"
+              className="inline-flex min-h-11 items-center rounded-control px-3 decoration-2 underline-offset-[6px] hover:bg-surface-muted active:bg-border-subtle aria-[current=true]:font-medium aria-[current=true]:underline"
             >
               {l.label}
             </Link>

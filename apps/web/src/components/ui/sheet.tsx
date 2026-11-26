@@ -46,7 +46,7 @@ export function Sheet({
           <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
             <Dialog.Title className="font-display text-base font-semibold">{title}</Dialog.Title>
             <Dialog.Close
-              className="inline-flex size-11 items-center justify-center rounded-control hover:bg-surface-muted"
+              className="inline-flex size-11 items-center justify-center rounded-control hover:bg-surface-muted active:bg-border-subtle"
               aria-label="Close menu"
             >
               <X aria-hidden className="size-5" />

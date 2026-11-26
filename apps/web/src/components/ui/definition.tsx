@@ -12,7 +12,7 @@ export function Definition({ term, children }: { term: string; children: ReactNo
   return (
     <Popover.Root>
       <Popover.Trigger
-        className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+        className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-[var(--motion-fast)] hover:bg-surface-muted hover:text-foreground active:bg-border-subtle data-[state=open]:bg-surface-muted data-[state=open]:text-foreground"
         aria-label={`Definition of ${term}`}
       >
         <Info aria-hidden className="size-4" />
