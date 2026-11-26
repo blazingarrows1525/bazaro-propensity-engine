@@ -53,7 +53,7 @@ export default function OverviewPage() {
             <ProvenanceBadge kind="real" detail="dunnhumby" />
           </div>
           <p className="text-sm text-muted-foreground">{targetA.definition.question}</p>
-          <MetricGrid>
+          <MetricGrid cols={2}>
             <Metric tone="a" label="PR-AUC ÷ base rate" value={fmtRatio(a.pr_auc_over_base_rate)} note={`target ≥ ${targetA.brief_targets.pr_auc_over_base_rate}×`} definition={DEFS.prAucRatio} />
             <Metric tone="a" label="Top-decile lift" value={fmtRatio(a.top_decile_lift)} note={`target ≥ ${targetA.brief_targets.top_decile_lift}×`} definition={DEFS.lift} />
             <Metric tone="a" label="ECE" value={fmtDecimal(a.ece)} note={`target ≤ ${targetA.brief_targets.ece}`} definition={DEFS.ece} />
@@ -75,7 +75,7 @@ export default function OverviewPage() {
           <SyntheticBanner compact>
             Simulated membership events on real households. These metrics show the pipeline learns the simulation, not real signup behaviour.
           </SyntheticBanner>
-          <MetricGrid>
+          <MetricGrid cols={2}>
             <Metric tone="b" label="PR-AUC ÷ base rate" value={fmtRatio(b.test.pr_auc_over_base_rate)} note="SYNTHETIC labels" definition={DEFS.prAucRatio} />
             <Metric tone="b" label="Top-decile lift" value={fmtRatio(b.test.top_decile_lift)} note="SYNTHETIC labels" definition={DEFS.lift} />
             <Metric tone="b" label="ECE" value={fmtDecimal(b.test.ece)} note="SYNTHETIC labels" definition={DEFS.ece} />

@@ -78,6 +78,26 @@ test.describe("landing page", () => {
   });
 });
 
+test.describe("workspace refinement (Loop 5)", () => {
+  test("each overview target panel lays its four metrics out 2 × 2, and nothing spills at enlarged text", async ({ page }) => {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 720, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/app/overview");
+      const rows = await page.evaluate(() =>
+        [...document.querySelectorAll("main .rounded-card")]
+          .filter((p) => p.querySelectorAll("[data-metric-label]").length === 4)
+          .map((p) => new Set([...p.querySelectorAll("[data-metric-label]")].map((l) => Math.round(l.getBoundingClientRect().top))).size),
+      );
+      expect(rows.length).toBe(2);
+      if (viewport.width === 1440) expect(rows).toEqual([2, 2]);
+      const spills = await page.evaluate(() =>
+        [...document.querySelectorAll("main [data-metric-label]")].map((l) => l.parentElement!).filter((tile) => tile.scrollWidth > tile.clientWidth + 1).length,
+      );
+      expect(spills).toBe(0);
+    }
+  });
+});
+
 test.describe("workspace navigation", () => {
   test("sidebar links navigate and mark the current page", async ({ page }) => {
     await page.goto("/app/overview");

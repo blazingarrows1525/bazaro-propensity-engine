@@ -86,10 +86,15 @@ export function Metric({
         tone === "a" ? "border-target-a" : tone === "b" ? "border-target-b" : "border-border-control",
       )}
     >
-      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-        <span>{label}</span>
-        {definition ? <Definition term={label}>{definition}</Definition> : null}
-      </div>
+      {/* one inline run: a wrapped label keeps its ⓘ right after the last word */}
+      <span data-metric-label className="text-sm text-muted-foreground">
+        {label}
+        {definition ? (
+          <span className="ml-0.5 inline-block align-middle">
+            <Definition term={label}>{definition}</Definition>
+          </span>
+        ) : null}
+      </span>
       <p className={cn("font-display font-semibold tabular", size === "lg" ? "text-4xl" : "text-2xl")}>{value}</p>
       {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
     </div>
