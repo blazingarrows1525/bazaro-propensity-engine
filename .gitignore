@@ -65,3 +65,6 @@ reports/frontend/lighthouse-*.json
 # PDF build previews (scripts/build_docs_pdf.py) and its temporary HTML
 docs/frontend/pdf-qa/
 docs/frontend/*.print.html
+
+# scripts/docker/verify.sh run logs
+reports/verification/
