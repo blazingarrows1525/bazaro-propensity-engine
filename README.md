@@ -20,6 +20,20 @@ The diagram source is [architecture.excalidraw](docs/architecture/architecture.e
 Open it at [excalidraw.com](https://excalidraw.com) to edit it.
 
 <!-- knowledge-map:start -->
+## Explore the project
+
+| Start here | What you will find |
+|---|---|
+| **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
+| **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
+| **[Every document, mapped](#every-document-mapped)** | All 103 hand-written documents in the repository, grouped by what they are for |
+| **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public, analytics-only website |
+
+[![Knowledge map of the frontend audit: click to open](docs/knowledge-map/knowledge-map.svg)](docs/knowledge-map/README.md)
+
+<sub>The 36 largest of 94 clusters in the knowledge map (1,706 nodes, 3,967 links). Click the picture to open the map,
+its diagrams and its wiki.</sub>
+
 ## How the pieces connect
 
 ```mermaid
@@ -71,7 +85,7 @@ flowchart LR
 
 Blue is real data, purple is SYNTHETIC (Target B only), green runs in Docker, grey is reports and
 the public site. Every box is described in [the architecture document](docs/architecture/ARCHITECTURE.md);
-the [knowledge map](#the-frontend-audit-as-a-knowledge-map) below links the frontend audit to the code it checked.
+the [knowledge map](docs/knowledge-map/README.md) links the frontend audit to the code it checked.
 <!-- knowledge-map:end -->
 
 ## Results
@@ -255,16 +269,16 @@ docker compose --profile tools run --rm web-e2e     # Playwright, axe accessibil
 <!-- knowledge-map:start -->
 ## Every document, mapped
 
-All 100 Markdown documents in the repository, grouped by what they are for. Open a group to see its documents.
+All 103 hand-written Markdown documents in the repository, grouped by what they are for. Open a group to see its documents. The knowledge map's generated wiki pages are listed in [its own index](docs/knowledge-map/wiki/index.md).
 
 ```mermaid
 flowchart LR
-  G0["Start here<br/>5 documents"]
+  G0["Start here<br/>7 documents"]
   G1["Architecture, data and API<br/>7 documents"]
   G2["Data sourcing and analysis<br/>8 documents"]
   G3["Labels, features and models<br/>9 documents"]
   G4["Results and quality reports<br/>12 documents"]
-  G5["Frontend: design, build and deployment<br/>17 documents"]
+  G5["Frontend: design, build and deployment<br/>18 documents"]
   G6["Frontend audit (2026-11-26)<br/>18 documents"]
   G7["Project management and governance<br/>13 documents"]
   G8["Background and archive<br/>11 documents"]
@@ -275,11 +289,13 @@ flowchart LR
   G8 -.-> G3
 ```
 
-<details><summary><b>Start here</b> (5)</summary>
+<details><summary><b>Start here</b> (7)</summary>
 
 | Document | What it is |
 |---|---|
 | [README.md](README.md) | Bazaro Premium Trade-Up & Membership Propensity Engine |
+| [README.md](docs/README.md) | Documentation: where to start |
+| [README.md](docs/knowledge-map/README.md) | Knowledge map of the frontend audit |
 | [DEMO_SCRIPT.md](docs/presentations/DEMO_SCRIPT.md) | Demo script (about 10 minutes) |
 | [README.md](docs/presentations/README.md) | Final presentation |
 | [OWNER_BRIEFING.md](docs/project/OWNER_BRIEFING.md) | OWNER BRIEFING — understand your project (plain English) |
@@ -351,10 +367,11 @@ flowchart LR
 
 </details>
 
-<details><summary><b>Frontend: design, build and deployment</b> (17)</summary>
+<details><summary><b>Frontend: design, build and deployment</b> (18)</summary>
 
 | Document | What it is |
 |---|---|
+| [README.md](docs/frontend/README.md) | Frontend documents: where to start |
 | [DEPLOYMENT_COMPARISON.md](docs/frontend/DEPLOYMENT_COMPARISON.md) | Deployment comparison |
 | [DEPLOYMENT_DECISIONS.md](docs/frontend/DEPLOYMENT_DECISIONS.md) | Deployment decisions: public website on Vercel |
 | [DEPLOYMENT_RUNBOOK.md](docs/frontend/DEPLOYMENT_RUNBOOK.md) | Deployment runbook |
@@ -440,14 +457,12 @@ flowchart LR
 
 ## The frontend audit as a knowledge map
 
-The 2026-11-26 frontend audit is also a knowledge graph: every audit document, this README and the code they discuss, joined by line-cited links. Bug IDs point at the files that were fixed and the tests that guard them; owner decisions and follow-ups point at every document that mentions them.
+The map is introduced [at the top of this page](#explore-the-project). Its parts:
 
-[![Knowledge map of the frontend audit](docs/frontend/graphify-out/knowledge-map.svg)](docs/frontend/graphify-out/README.md)
-
-- [Knowledge map page](docs/frontend/graphify-out/README.md): the diagrams, what each cluster holds, and how to explore the graph
-- [Wiki](docs/frontend/graphify-out/wiki/index.md): one page per cluster, linked to its sources
-- [Graph report](docs/frontend/graphify-out/GRAPH_REPORT.md): hubs, surprising links and open questions
-- [Interactive graph](docs/frontend/graphify-out/graph.html): download and open it in a browser (GitHub shows HTML as source)
+- [Knowledge map page](docs/knowledge-map/README.md): the diagrams, what each cluster holds, and how to explore the graph
+- [Wiki](docs/knowledge-map/wiki/index.md): one page per cluster, linked to its sources
+- [Graph report](docs/knowledge-map/GRAPH_REPORT.md): hubs, surprising links and open questions
+- [Interactive graph](docs/knowledge-map/graph.html): download it and open it in a browser (GitHub shows HTML as source)
 <!-- knowledge-map:end -->
 
 ## Limitations
