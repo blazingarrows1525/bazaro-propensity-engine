@@ -131,18 +131,37 @@ Runner and summariser: `scripts/frontend/lighthouse.sh`, `scripts/frontend/light
   - Fix: the first page is no longer faded; only later client-side route changes are (unit test and e2e, both failing first).
   - The table above is the rerun after the fix.
 
-### Route JavaScript at 390 px (each route's own cost; e2e `budgets.spec.ts`)
+### Route JavaScript at 390 px (e2e `budgets.spec.ts`)
 
-| Route | Local KiB (vs 2026-11-26) | Public KiB (vs 2026-11-26) |
+**Correction after the Loop 6 review.** The first version of this table said the phone landing fell 32% (376 → 255 KiB). **That was a measurement artifact, not a saving.** The spec copied the 2026-11-26 method, a single 4,000 px scroll, which undercounts in two ways:
+- **It stops at 4,900 px.** The phone landing is now about 9,600–9,900 px tall, so the measurement missed 4 of the 19 script files a phone visitor downloads (143 KiB).
+- **It jumps.** Code that loads only when something scrolls into view (deferred charts, Next.js prefetch of links) is skipped when the page jumps past it. The local overview is 3,212 px tall, well inside the window, yet reading it to the bottom downloads 314 KiB, not 188.
+
+**Like-for-like with 2026-11-26** (the same method on both days):
+
+| Page (mobile) | Lighthouse first-load script transfer, 2026-11-26 → 2026-11-27 (median of 3) |
+|---|---|
+| landing (local and public) | 258.0 → 268.2 KiB (+3.9%) |
+| overview (local and public) | 197.4 → 198.4 KiB (+0.5%) |
+| campaign-planner | 329.7 → 330.9 KiB (+0.4%) |
+| scoring | 205.7 → 206.7 KiB (+0.5%) |
+| target-a | 321.2 → 322.0 KiB (+0.3%) |
+| target-b | 321.2 → 322.0 KiB (+0.3%) |
+
+Two routes have no Lighthouse run. With the old 4,000 px method on both days, `/methodology` went from 230 to 240 KiB (+4.4%). `/app/data-quality` went from 184 to 185 KiB local (+0.5%) and from 192 to 194 KiB public (+1.3%). Every like-for-like change is within the 10% limit.
+
+**New budget baseline: read to the bottom (2026-11-27, after Loop 6).** This is what a phone visitor downloads reading the page to the end, including Next.js's prefetch of links that scroll into view. Each route gets a fresh 390 × 900 context and scrolls half a screen at a time. The measurement ends when the network has been quiet for 500 ms and the page has stopped growing. These figures can't be compared with the 2026-11-26 table.
+
+| Route | Local KiB (files) | Public KiB (files) |
 |---|---|---|
-| `/` | 255 (−32.1%) | 255 (−32.1%) |
-| `/methodology` | 240 (+4.4%) | 240 (+4.4%) |
-| `/app/overview` | 188 (+0.6%) | 198 (+1.4%) |
-| `/app/target-a` | 311 (+0.3%) | 320 (+0.8%) |
-| `/app/scoring` | 196 (+0.3%) | 196 (+0.3%) |
-| `/app/data-quality` | 185 (+0.5%) | 194 (+1.3%) |
+| `/` | 398 (19) | 398 (19) |
+| `/methodology` | 255 (15) | 255 (15) |
+| `/app/overview` | 314 (14) | 198 (13) |
+| `/app/target-a` | 317 (14) | 320 (14) |
+| `/app/scoring` | 196 (13) | 196 (13) |
+| `/app/data-quality` | 185 (11) | 194 (12) |
 
-- **Budget:** each route ≤ 110% of its 2026-11-26 size, enforced by the spec. No phone route downloads the 3D chunk.
+- **Budget:** each of these six routes may grow by at most 10% over this baseline. The spec enforces that, and also fails if it did not reach the bottom of a page. `campaign-planner`, `target-b`, `explainability` and `system` have no budget yet. No phone route downloads the 3D chunk.
 - **3D chunk** (desktop landing only): **248,742 B encoded** against a 262,000 B budget (e2e `hero-scene.spec.ts`).
 - **Draw calls:** 33–34 per frame at every stop (budget 40), at most 53,426 triangles (Loop 3 capture).
 
