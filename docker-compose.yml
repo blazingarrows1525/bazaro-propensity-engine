@@ -55,6 +55,16 @@ services:
       BAZARO_API_URL: http://api:8000      # container-to-container, independent of the host port
     ports:
       - "${BAZARO_DASHBOARD_PORT:-8501}:8501"
+    volumes:
+      # The committed 50-row Target A sample has real household keys, so it is read at run time and
+      # never baked into the image (brief LOOP 8). A missing file stops the start instead of
+      # becoming an empty folder.
+      - type: bind
+        source: ./reports/features/target_a_features_sample.csv
+        target: /app/reports/features/target_a_features_sample.csv
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       api:
         condition: service_healthy

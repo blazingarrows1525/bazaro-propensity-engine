@@ -21,9 +21,12 @@ notebooks/
 reports/
 !reports/evaluation/
 !reports/synthetic/
-!reports/features/target_a_features_sample.csv
 reports/**/*.md
 *.parquet
 *.joblib
 *.pkl
 *.db
+# No CSV enters any image built from this context: the two committed samples are household-level
+# (real household keys). The dashboard reads the Target A sample through a read-only bind mount.
+# Keep this rule last: in .dockerignore the last matching rule wins.
+**/*.csv

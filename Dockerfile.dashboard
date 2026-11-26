@@ -1,7 +1,8 @@
 # Bazaro Propensity Engine — Streamlit dashboard
 #
 # Started together with the API:  docker compose up --build   ->  http://localhost:8501
-# The image holds code, the light theme, and committed aggregate reports only (no licensed rows).
+# The image holds code, the light theme, and committed aggregate reports only (no licensed rows);
+# the household-level Target A sample is bind-mounted read-only at run time (docker-compose.yml).
 # Household scoring is delegated to the API service (BAZARO_API_URL).
 FROM python:3.10-slim-bookworm
 
@@ -19,8 +20,9 @@ RUN pip install --no-cache-dir -r requirements-dashboard.txt
 COPY .streamlit/ .streamlit/
 COPY src/ src/
 COPY reports/evaluation/ reports/evaluation/
-COPY reports/synthetic/ reports/synthetic/
-COPY reports/features/target_a_features_sample.csv reports/features/target_a_features_sample.csv
+COPY reports/synthetic/target_b_build_report.json reports/synthetic/
+# The 50-row Target A sample (reports/features/target_a_features_sample.csv) has real household keys,
+# so it is not baked in: docker-compose.yml binds it read-only at run time, as the API's model bundles are.
 
 RUN useradd --create-home --uid 10001 bazaro && chown -R bazaro /app
 USER bazaro
