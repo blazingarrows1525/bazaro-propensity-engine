@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FOCUS_LINE_MARGIN, ScrollGate, nextActive } from "./chapter-sync";
+import { FOCUS_LINE_MARGIN, ScrollGate, nextActive, settledScrollEnd } from "./chapter-sync";
 
 describe("nextActive (which chapter crosses the focus line)", () => {
   it("activates the chapter that enters the line", () => {
@@ -116,6 +116,41 @@ describe("ScrollGate", () => {
       g.dispose();
       expect(onRelease).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("settledScrollEnd (Chromium can fire scrollend while a smooth scroll is still moving)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("ignores a scrollend after which the page keeps moving", () => {
+    let y = 150;
+    const onEnd = vi.fn();
+    const handler = settledScrollEnd(onEnd, () => y);
+    handler();
+    y = 600; // the smooth scroll carries on
+    vi.advanceTimersByTime(150);
+    expect(onEnd).not.toHaveBeenCalled();
+  });
+
+  it("passes on a scrollend after which the page has really stopped", () => {
+    const onEnd = vi.fn();
+    const handler = settledScrollEnd(onEnd, () => 1800);
+    handler();
+    vi.advanceTimersByTime(149);
+    expect(onEnd).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("a newer scrollend replaces a pending check", () => {
+    const onEnd = vi.fn();
+    const handler = settledScrollEnd(onEnd, () => 10);
+    handler();
+    vi.advanceTimersByTime(100);
+    handler();
+    vi.advanceTimersByTime(150);
+    expect(onEnd).toHaveBeenCalledTimes(1);
   });
 });
 

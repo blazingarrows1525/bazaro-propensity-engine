@@ -134,7 +134,8 @@ test.describe("landing scroll story", () => {
               ? [onLine]
               : [chapters.filter((el) => el.getBoundingClientRect().bottom < line).pop(), chapters.find((el) => el.getBoundingClientRect().top > line)];
             const pressed = document.querySelector('[aria-label^="Stop "][aria-pressed="true"]')?.getAttribute("aria-label") ?? "";
-            return valid.some((el) => el && pressed.startsWith(`Stop ${Number(el.dataset.chapter) + 1} of 5`));
+            const ok = valid.some((el) => el && pressed.startsWith(`Stop ${Number(el.dataset.chapter) + 1} of 5`));
+            return ok ? true : `pressed "${pressed}", on the line ${valid.map((el) => el?.dataset.chapter ?? "-").join("/")}, scrollY ${Math.round(window.scrollY)}`;
           }),
         { timeout: 8000 },
       )
@@ -163,7 +164,10 @@ test.describe("landing scroll story", () => {
       await page.waitForTimeout(60);
     }
     await expect(page.locator('[data-reveal="pending"]')).toHaveCount(0);
-    await page.waitForTimeout(400);
+    // axe measures contrast with opacity: wait until every fade has finished
+    await expect
+      .poll(() => page.evaluate(() => [...document.querySelectorAll("[data-reveal]")].every((el) => getComputedStyle(el).opacity === "1")))
+      .toBe(true);
     const results = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
-import { FOCUS_LINE_MARGIN, ScrollGate, nextActive } from "./chapter-sync";
+import { FOCUS_LINE_MARGIN, ScrollGate, nextActive, settledScrollEnd } from "./chapter-sync";
 import { CUT_DEFAULT } from "./geometry";
 import { STOPS } from "./stops";
 import { initialStageState, readPausePreference, stageReducer, type StageAction, type StageState } from "./stage-state";
@@ -81,10 +81,12 @@ export function ObservatoryProvider({
       if (onLine !== activeRef.current) dispatch({ type: "go", index: onLine });
     });
     gateRef.current = gate;
-    const onScrollEnd = () => gate.onScrollEnd();
+    // only a scrollend after which the page has really stopped can open the gate
+    const onScrollEnd = settledScrollEnd(() => gate.onScrollEnd(), () => window.scrollY);
     window.addEventListener("scrollend", onScrollEnd);
     return () => {
       window.removeEventListener("scrollend", onScrollEnd);
+      onScrollEnd.cancel();
       gate.dispose();
       gateRef.current = null;
     };

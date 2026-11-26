@@ -70,3 +70,22 @@ export class ScrollGate {
     this.onRelease?.();
   }
 }
+
+/**
+ * Chromium sometimes fires `scrollend` right after a smooth scroll starts, while the page is still
+ * moving (seen under load in headless runs). Act on a scrollend only if the page has really stopped
+ * `waitMs` later; the genuine scrollend at the true end still arrives. Returns the event handler
+ * (with a `cancel` for cleanup).
+ */
+export function settledScrollEnd(onEnd: () => void, getY: () => number, waitMs = 150): (() => void) & { cancel(): void } {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const handler = () => {
+    clearTimeout(timer);
+    const y = getY();
+    timer = setTimeout(() => {
+      if (getY() === y) onEnd();
+    }, waitMs);
+  };
+  return Object.assign(handler, { cancel: () => clearTimeout(timer) });
+}
+
