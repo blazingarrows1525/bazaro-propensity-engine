@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { HeroVisual, decideReason } from "./hero-visual";
+import { HeroVisual, decideReason, heroStatus } from "./hero-visual";
 
 afterEach(cleanup);
 
@@ -35,7 +35,22 @@ describe("decideReason", () => {
   });
 });
 
+describe("heroStatus (screen-reader message)", () => {
+  it("announces loading and the two fallbacks after a failure, and nothing otherwise", () => {
+    expect(heroStatus("loading", "ok")).toBe("Loading the 3D view.");
+    expect(heroStatus("fallback", "context-lost")).toBe("The 3D view stopped, so a static picture is shown instead.");
+    expect(heroStatus("fallback", "error")).toBe("The 3D view could not run, so a static picture is shown instead.");
+    expect(heroStatus("ready", "ok")).toBe("");
+    expect(heroStatus("fallback", "reduced-motion")).toBe("");
+  });
+});
+
 describe("HeroVisual without WebGL", () => {
+  it("has a status region for screen readers", () => {
+    render(<HeroVisual />);
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+
   it("shows the static observatory, its stop list, and no fake controls", () => {
     const { container } = render(<HeroVisual />);
     const frame = container.querySelector("[data-hero-mode]")!;

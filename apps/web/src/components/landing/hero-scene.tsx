@@ -22,6 +22,8 @@ export interface HeroSceneProps {
   paused: boolean;
   /** cut-off slider position in [0, 1] */
   cut: number;
+  /** false while the hero is far off-screen: the canvas stays mounted but stops rendering */
+  visible: boolean;
   onReady(): void;
   onContextLost(): void;
   /** called every rendered frame with the stops' canvas positions; must not set React state */
@@ -54,7 +56,15 @@ function Observatory({ active, paused, cut, onAnchors }: Pick<HeroSceneProps, "a
   );
 }
 
-export default function HeroScene({ active, paused, cut, onReady, onContextLost, onAnchors }: HeroSceneProps) {
+export default function HeroScene({ active, paused, cut, visible, onReady, onContextLost, onAnchors }: HeroSceneProps) {
+  // R3F forces a context loss when the canvas unmounts; that is not a failure to report.
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const dpr: [number, number] = typeof window !== "undefined" && window.innerWidth < 1024 ? [1, 1.5] : [1, 2];
   const start = STOPS[0]!.camera;
   return (
@@ -62,7 +72,7 @@ export default function HeroScene({ active, paused, cut, onReady, onContextLost,
       dpr={dpr}
       camera={{ position: [...start.position], fov: 30, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      frameloop={paused ? "demand" : "always"}
+      frameloop={!visible ? "never" : paused ? "demand" : "always"}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = 1;
@@ -70,7 +80,7 @@ export default function HeroScene({ active, paused, cut, onReady, onContextLost,
         gl.domElement.setAttribute("aria-hidden", "true");
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
-          onContextLost();
+          if (mountedRef.current && gl.domElement.isConnected) onContextLost();
         });
         onReady();
       }}

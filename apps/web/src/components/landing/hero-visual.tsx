@@ -18,7 +18,7 @@ const HeroScene = dynamic(() => import("./hero-scene"), { ssr: false });
 
 type Mode = "fallback" | "webgl";
 export type Reason = "pending" | "reduced-motion" | "no-webgl" | "small-screen" | "save-data" | "error" | "context-lost" | "ok";
-type HeroState = "loading" | "ready" | "paused" | "fallback";
+export type HeroState = "loading" | "ready" | "paused" | "fallback";
 
 /** Probe for WebGL, then release the probe context: browsers allow only a few live contexts. */
 export function webglAvailable(): boolean {
@@ -39,6 +39,14 @@ export function decideReason(env: { reducedMotion: boolean; smallScreen: boolean
   if (env.smallScreen) return "small-screen";
   if (env.saveData) return "save-data";
   return env.webgl() ? "ok" : "no-webgl";
+}
+
+/** What a screen reader hears about the 3D view: only loading and the fallbacks after a failure. */
+export function heroStatus(state: HeroState, reason: Reason): string {
+  if (state === "loading") return "Loading the 3D view.";
+  if (reason === "context-lost") return "The 3D view stopped, so a static picture is shown instead.";
+  if (reason === "error") return "The 3D view could not run, so a static picture is shown instead.";
+  return "";
 }
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
@@ -64,6 +72,7 @@ export function HeroVisual() {
   const focusListRef = useRef(false);
   const [reason, setReason] = useState<Reason>("pending");
   const [inView, setInView] = useState(false);
+  const [everInView, setEverInView] = useState(false);
   const [ready, setReady] = useState(false);
   const [stage, dispatch] = useReducer(stageReducer, undefined, () => initialStageState(readPausePreference()));
   const [cut, setCut] = useState(CUT_DEFAULT);
@@ -87,13 +96,21 @@ export function HeroVisual() {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    // mount the canvas near the viewport, unmount it (and free GPU memory) when far away
-    const io = new IntersectionObserver(([e]) => setInView(Boolean(e?.isIntersecting)), { rootMargin: "200px" });
+    // mount the canvas the first time the hero comes near the viewport; afterwards it stays mounted
+    // and simply stops rendering while far away (keeps the last frame, no context churn)
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const near = Boolean(e?.isIntersecting);
+        setInView(near);
+        if (near) setEverInView(true);
+      },
+      { rootMargin: "200px" },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  const mode: Mode = reason === "ok" && inView ? "webgl" : "fallback";
+  const mode: Mode = reason === "ok" && everInView ? "webgl" : "fallback";
   const live = ready && mode === "webgl";
   const state: HeroState = live ? (stage.paused ? "paused" : "ready") : mode === "webgl" ? "loading" : "fallback";
 
@@ -170,6 +187,7 @@ export function HeroVisual() {
                   active={stage.active}
                   paused={stage.paused}
                   cut={cut}
+                  visible={inView}
                   onAnchors={onAnchors}
                   onReady={() => setReady(true)}
                   onContextLost={() => fallBack("context-lost")}
@@ -189,6 +207,9 @@ export function HeroVisual() {
             </>
           ) : null}
           <p className="pointer-events-none absolute bottom-2 right-3 z-10 text-[11px] text-muted-foreground">{ILLUSTRATIVE_NOTE}</p>
+          <p role="status" className="sr-only">
+            {heroStatus(state, reason)}
+          </p>
         </div>
         {live ? <StopNote active={stage.active} cut={cut} onCut={setCut} /> : <StopList ref={listRef} />}
       </div>

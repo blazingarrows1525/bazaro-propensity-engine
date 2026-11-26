@@ -67,12 +67,25 @@ test.describe("3D hero: Signal Observatory", () => {
     await expect(hero(page)).toHaveAttribute("data-hero-state", "paused", { timeout: 30_000 });
     await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
     await page.waitForTimeout(2600); // let the (instant, paused) first view settle
+    // the stop markers become visible in paused mode too, not only after a later frame
+    await expect(stops(page).getByRole("button", { name: "Stop 1 of 5: Observe" }).locator("..")).toHaveCSS("opacity", "1");
+    // compare the scene only: hide every HTML overlay so a changed button cannot pass for a moved camera
+    const sceneOnly = { style: "[data-hero-mode] > *:not(:has(canvas)) { visibility: hidden !important; }" };
     const canvas = hero(page).locator("canvas");
-    const before = await canvas.screenshot();
+    const before = await canvas.screenshot(sceneOnly);
     await stops(page).getByRole("button", { name: "Stop 4 of 5: Estimate" }).click();
     await page.waitForTimeout(2000);
-    const after = await canvas.screenshot();
+    const after = await canvas.screenshot(sceneOnly);
     expect(Buffer.compare(before, after)).not.toBe(0);
+  });
+
+  test("scrolling the hero away and back keeps the 3D view", async ({ page }) => {
+    await openReady(page);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(hero(page)).toHaveAttribute("data-hero-reason", "ok");
+    await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
   });
 
   test("the cut-off slider speaks in words and the caveat is shown", async ({ page }) => {

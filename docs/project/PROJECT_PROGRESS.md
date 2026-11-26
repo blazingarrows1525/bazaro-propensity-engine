@@ -90,7 +90,7 @@
 - ✅ Loop 0 audit: baseline screenshots, interaction matrix, gap register G-01 to G-20, reference research, three concepts (`docs/frontend/visual-upgrade/`)
 - ✅ Loop 1: A and C built as throwaway prototypes side by side and compared; **A, Signal Observatory, chosen** with three lessons from C (`DESIGN_DECISIONS.md`, `ART_DIRECTION.md`, `3D_SCENE_STORYBOARD.md`, `SCROLL_STORYBOARD.md`)
 - ✅ Loop 1 design approved by the owner (2026-11-26)
-- ✅ Loop 2: hero rebuilt as the Signal Observatory: five stops, Pause/Play, Reset, cut-off slider, context-loss fallback, redrawn static SVG; 3D chunk 248,688 B encoded (budget 262,000), 34 draw calls; Docker: web unit 162 passed, e2e 100 passed / 3 skipped, pytest 248 passed, public scan clean (`docs/frontend/visual-upgrade/LOOP_2_PLAN.md`, `screenshots/loop2/`)
+- ✅ Loop 2: hero rebuilt as the Signal Observatory: five stops, Pause/Play, Reset, cut-off slider, context-loss fallback, redrawn static SVG; 3D chunk 248,688 B encoded (budget 262,000), 34 draw calls; Docker: web unit 165 passed, e2e 101 passed / 3 skipped, pytest 248 passed, public scan clean (`docs/frontend/visual-upgrade/LOOP_2_PLAN.md`, `screenshots/loop2/`)
 - ⏳ Owner decisions G-15, G-12, G-07 before Loops 3–4
 
 ## Blockers
