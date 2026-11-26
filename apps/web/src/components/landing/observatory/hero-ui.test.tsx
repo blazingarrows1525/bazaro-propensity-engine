@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HeroControls } from "./hero-controls";
 import { StopButtons } from "./stop-buttons";
 import { StopList, StopNote } from "./stop-note";
+import { DecideCut } from "../decide-cut";
+import { ObservatoryProvider, useObservatory } from "./observatory-context";
 
 afterEach(cleanup);
 
@@ -66,27 +68,61 @@ describe("HeroControls", () => {
 
 describe("StopNote", () => {
   it("shows provenance at Estimate and no slider", () => {
-    render(<StopNote active={3} cut={0} onCut={() => {}} />);
+    render(<StopNote active={3} />);
     expect(screen.getByText("REAL")).toBeInTheDocument();
     expect(screen.getByText("SYNTHETIC")).toBeInTheDocument();
     expect(screen.queryByRole("slider")).toBeNull();
   });
 
-  it("shows the cut-off slider in words, and the caveat, at Decide", () => {
-    const onCut = vi.fn();
-    render(<StopNote active={4} cut={0} onCut={onCut} />);
-    const slider = screen.getByRole("slider", { name: "Move the cut-off" });
-    expect(slider).toHaveAttribute("aria-valuetext", "Top of each ranking only");
-    fireEvent.change(slider, { target: { value: "80" } });
-    expect(onCut).toHaveBeenCalledWith(0.8);
-    expect(screen.getByText(/Propensity is not uplift/)).toBeInTheDocument();
-  });
-
-  it("has neither slider nor caveat at Observe", () => {
-    render(<StopNote active={0} cut={0} onCut={() => {}} />);
-    expect(screen.getByText("Stop 1 of 5 · Observe")).toBeInTheDocument();
+  it("is only a caption at Decide: the slider and caveat live in the Decide chapter", () => {
+    const { container } = render(<StopNote active={4} />);
+    expect(screen.getByText("Rank first, then choose how far down to go.")).toBeInTheDocument();
     expect(screen.queryByRole("slider")).toBeNull();
     expect(screen.queryByText(/Propensity is not uplift/)).toBeNull();
+    expect(container.firstElementChild).toHaveClass("min-h-[9.5rem]");
+  });
+
+  it("names the stop at Observe", () => {
+    render(<StopNote active={0} />);
+    expect(screen.getByText("Stop 1 of 5 · Observe")).toBeInTheDocument();
+  });
+});
+
+function CutProbe() {
+  const { cut } = useObservatory();
+  return <output data-testid="cut">{cut}</output>;
+}
+
+describe("DecideCut", () => {
+  it("renders no slider while the 3D view is not running", () => {
+    render(
+      <ObservatoryProvider initialLive={false} initialWide>
+        <DecideCut />
+      </ObservatoryProvider>,
+    );
+    expect(screen.queryByRole("slider")).toBeNull();
+  });
+
+  it("renders no slider on narrow screens, where the scene is out of view", () => {
+    render(
+      <ObservatoryProvider initialLive initialWide={false}>
+        <DecideCut />
+      </ObservatoryProvider>,
+    );
+    expect(screen.queryByRole("slider")).toBeNull();
+  });
+
+  it("moves the shared cut-off when the scene is live beside the chapters", () => {
+    render(
+      <ObservatoryProvider initialLive initialWide>
+        <DecideCut />
+        <CutProbe />
+      </ObservatoryProvider>,
+    );
+    const slider = screen.getByRole("slider", { name: "Move the cut-off" });
+    fireEvent.change(slider, { target: { value: "80" } });
+    expect(slider).toHaveAttribute("aria-valuetext", "Deep into each ranking");
+    expect(screen.getByTestId("cut")).toHaveTextContent("0.8");
   });
 });
 

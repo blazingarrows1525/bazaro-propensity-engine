@@ -3,13 +3,17 @@
 import { useId, type Ref } from "react";
 import { ProvenanceBadge } from "@/components/provenance/provenance";
 import { describeCut } from "./geometry";
-import { CAVEAT, DECIDE, ESTIMATE, STOPS } from "./stops";
+import { ESTIMATE, STOPS } from "./stops";
 
-/** The words for the active stop, announced politely when the stop changes. */
-export function StopNote({ active, cut, onCut }: { active: number; cut: number; onCut(u: number): void }) {
+/**
+ * The caption for the active stop, announced politely when the stop changes. The fixed minimum
+ * height keeps the pinned scene column from jumping between stops. The cut-off slider and the
+ * caveat live in the Decide chapter (decide-cut.tsx).
+ */
+export function StopNote({ active }: { active: number }) {
   const stop = STOPS[active] ?? STOPS[0]!;
   return (
-    <div aria-live="polite" className="mt-4 space-y-1.5 rounded-card border border-border-subtle bg-surface/80 p-4">
+    <div aria-live="polite" className="mt-4 min-h-[9.5rem] space-y-1.5 rounded-card border border-border-subtle bg-surface/80 p-4">
       <p className="eyebrow text-muted-foreground">
         Stop {active + 1} of {STOPS.length} · {stop.label}
       </p>
@@ -21,17 +25,11 @@ export function StopNote({ active, cut, onCut }: { active: number; cut: number; 
           <ProvenanceBadge kind="synthetic" detail="Target B" />
         </div>
       ) : null}
-      {active === DECIDE ? (
-        <>
-          <CutControl cut={cut} onCut={onCut} />
-          <p className="border-t border-border-subtle pt-2 text-xs text-foreground">{CAVEAT}</p>
-        </>
-      ) : null}
     </div>
   );
 }
 
-function CutControl({ cut, onCut }: { cut: number; onCut(u: number): void }) {
+export function CutControl({ cut, onCut }: { cut: number; onCut(u: number): void }) {
   const id = useId();
   return (
     <div className="grid gap-1 pt-2">

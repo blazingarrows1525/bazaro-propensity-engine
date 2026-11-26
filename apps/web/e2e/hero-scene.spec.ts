@@ -91,11 +91,19 @@ test.describe("3D hero: Signal Observatory", () => {
   test("the cut-off slider speaks in words and the caveat is shown", async ({ page }) => {
     await openReady(page);
     await stops(page).getByRole("button", { name: "Stop 5 of 5: Decide" }).click();
-    const slider = page.getByRole("slider", { name: "Move the cut-off" });
+    const decide = page.locator("#decide");
+    const slider = decide.getByRole("slider", { name: "Move the cut-off" });
     await slider.focus();
     await page.keyboard.press("End");
     await expect(slider).toHaveAttribute("aria-valuetext", "Deep into each ranking");
-    await expect(page.getByText(/Propensity is not uplift/)).toBeVisible();
+    await expect(decide.getByRole("note")).toContainText(/propensity is not uplift/i);
+  });
+
+  test("a stop button opens its chapter and moves focus to the chapter heading", async ({ page }) => {
+    await openReady(page);
+    await stops(page).getByRole("button", { name: "Stop 3 of 5: Understand" }).click();
+    await expect(page.locator("#understand-title")).toBeFocused();
+    await expect(page.locator("#understand")).toBeInViewport();
   });
 
   test("context loss falls back without dropping focus", async ({ page }) => {

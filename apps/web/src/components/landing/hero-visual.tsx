@@ -74,7 +74,7 @@ export function HeroVisual() {
   const [inView, setInView] = useState(false);
   const [everInView, setEverInView] = useState(false);
   const [ready, setReady] = useState(false);
-  const { stage, dispatch, cut, setCut, setLive, goToStop } = useObservatory();
+  const { stage, dispatch, cut, setLive, goToStop } = useObservatory();
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -212,7 +212,7 @@ export function HeroVisual() {
             {heroStatus(state, reason)}
           </p>
         </div>
-        {live ? <StopNote active={stage.active} cut={cut} onCut={setCut} /> : <StopList ref={listRef} />}
+        {live ? <StopNote active={stage.active} /> : <StopList ref={listRef} />}
       </div>
     </MotionConfig>
   );

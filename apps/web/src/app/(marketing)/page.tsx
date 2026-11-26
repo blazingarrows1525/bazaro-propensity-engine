@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { ArchitectureDiagram } from "@/components/diagrams/architecture";
 import { Chapter } from "@/components/landing/chapter";
+import { DecideCut } from "@/components/landing/decide-cut";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { ObservatoryProvider } from "@/components/landing/observatory/observatory-context";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
@@ -240,6 +241,7 @@ export default function LandingPage() {
                     : <>The planner asks how many of the purchases that actually happened fell among the top-scored offers. </>}
                   The campaign planner lets you move that cut-off.
                 </p>
+                <DecideCut />
                 <Caveat title="propensity is not uplift">
                   Many of those households would have bought private label anyway. Measuring what a coupon adds needs a controlled experiment.
                 </Caveat>
