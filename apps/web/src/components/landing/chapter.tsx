@@ -2,6 +2,7 @@
 
 import { useCallback, type ReactNode } from "react";
 import { HeroFallback } from "./hero-fallback";
+import { Reveal } from "./reveal";
 import { useObservatory } from "./observatory/observatory-context";
 import { STOPS } from "./observatory/stops";
 
@@ -57,7 +58,7 @@ export function Chapter({
           {lead ? <div className="max-w-2xl text-lg text-muted-foreground">{lead}</div> : null}
         </div>
       </div>
-      {children}
+      {children ? <Reveal className="space-y-8">{children}</Reveal> : null}
     </section>
   );
 }

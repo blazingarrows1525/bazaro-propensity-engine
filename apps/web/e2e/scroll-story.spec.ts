@@ -150,5 +150,33 @@ test.describe("landing scroll story", () => {
     const box = await caption.boundingBox();
     expect(box!.y + box!.height).toBeLessThanOrEqual(650);
   });
+
+  test("section reveals: nothing stays hidden after scrolling, and axe is clean after a full scroll", async ({ page }) => {
+    await openReady(page);
+    const pendingAtLoad = await page.locator('[data-reveal="pending"]').count();
+    expect(pendingAtLoad).toBeGreaterThan(0); // blocks below the fold wait for the visitor
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y <= height; y += 400) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      await page.waitForTimeout(60);
+    }
+    await expect(page.locator('[data-reveal="pending"]')).toHaveCount(0);
+    await page.waitForTimeout(400);
+    const results = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
+  });
+});
+
+test("section reveals never fade anything under reduced motion", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(process.env.BASE_URL ? `${process.env.BASE_URL}/` : "/");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("[data-reveal]").first()).toBeAttached();
+  expect(await page.locator('[data-reveal="pending"]').count()).toBe(0);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  expect(await page.locator('[data-reveal="pending"]').count()).toBe(0);
+  await ctx.close();
 });
 

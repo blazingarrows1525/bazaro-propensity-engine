@@ -6,6 +6,7 @@ import { ArchitectureDiagram } from "@/components/diagrams/architecture";
 import { Chapter } from "@/components/landing/chapter";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { DecideCut } from "@/components/landing/decide-cut";
+import { Reveal } from "@/components/landing/reveal";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { ObservatoryProvider } from "@/components/landing/observatory/observatory-context";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
@@ -254,10 +255,13 @@ export default function LandingPage() {
             The web app never re-implements the model: scores and explanations come from the FastAPI service, and model files stay inside it.
           </SectionHead>
           <h2 id="arch-heading" className="sr-only">Architecture</h2>
-          <ArchitectureDiagram />
+          <Reveal>
+            <ArchitectureDiagram />
+          </Reveal>
         </section>
 
         {/* CTA */}
+        <Reveal>
         <section className="on-dark rounded-card bg-foreground px-6 py-12 text-background sm:px-12">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl space-y-3">
@@ -276,6 +280,7 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+        </Reveal>
       </div>
     </>
   );
