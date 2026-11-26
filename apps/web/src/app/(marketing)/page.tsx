@@ -149,9 +149,14 @@ export default function LandingPage() {
                 }
               >
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-1">
-                  <article className="space-y-4 rounded-card border border-target-a/40 bg-surface p-6">
+                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-foreground border-target-a/40">
                     <ProvenanceBadge kind="real" detail="dunnhumby" />
-                    <h3 className="text-2xl font-semibold">Target A — premium trade-up</h3>
+                    <h3 className="text-2xl font-semibold">
+                      {/* the whole card is the link's hit area (G-07, owner-approved) */}
+                      <Link href="/app/target-a" className="rounded-control after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:outline-none">
+                        Target A — premium trade-up
+                      </Link>
+                    </h3>
                     <p className="text-muted-foreground">{question}</p>
                     {d ? (
                       <p className="text-sm">
@@ -160,9 +165,14 @@ export default function LandingPage() {
                     ) : null}
                     <p className="text-xs text-muted-foreground">Outcome: a private-label purchase, used as a proxy for premium; the premium definition is still under review.</p>
                   </article>
-                  <article className="space-y-4 rounded-card border border-target-b/50 bg-surface p-6">
+                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-foreground border-target-b/50">
                     <ProvenanceBadge kind="synthetic" />
-                    <h3 className="text-2xl font-semibold">Target B — membership signup</h3>
+                    <h3 className="text-2xl font-semibold">
+                      {/* the whole card is the link's hit area (G-07, owner-approved) */}
+                      <Link href="/app/target-b" className="rounded-control after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:outline-none">
+                        Target B — membership signup
+                      </Link>
+                    </h3>
                     <p className="text-muted-foreground">Will an eligible non-member join a membership programme within 90 days?</p>
                     <SyntheticBanner compact>
                       The programme is simulated on real households. Its scores show the pipeline learns the simulation, not real signup

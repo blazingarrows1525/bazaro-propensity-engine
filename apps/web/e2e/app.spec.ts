@@ -50,6 +50,23 @@ test.describe("landing page", () => {
     await expect(page.locator("body")).not.toContainText(/12 million|600 stores/);
   });
 
+  test("the Target A and Target B cards open their workspace pages (G-07)", async ({ page }) => {
+    for (const [name, url] of [
+      ["Target A — premium trade-up", /\/app\/target-a$/],
+      ["Target B — membership signup", /\/app\/target-b$/],
+    ] as const) {
+      await page.goto("/");
+      const card = page.locator("#objectives article").filter({ has: page.getByRole("link", { name }) });
+      await expect(card).toHaveCount(1);
+      // the whole card is the hit area: click near its bottom edge, away from the title
+      const box = (await card.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height - 12);
+      await expect(page).toHaveURL(url);
+    }
+    await page.goto("/");
+    await expect(page.locator("#objectives").getByText("SYNTHETIC").first()).toBeVisible();
+  });
+
   test("the hero visual never hides the text and has a fallback", async ({ page }) => {
     await page.goto("/");
     const hero = page.locator("[data-hero-mode]");
