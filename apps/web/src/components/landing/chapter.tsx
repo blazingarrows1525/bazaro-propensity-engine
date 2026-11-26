@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, type ReactNode } from "react";
+import { HeroFallback } from "./hero-fallback";
 import { useObservatory } from "./observatory/observatory-context";
 import { STOPS } from "./observatory/stops";
 
@@ -31,6 +32,12 @@ export function Chapter({
   const stop = STOPS[index];
   return (
     <section ref={ref} id={id} data-chapter={index} aria-labelledby={`${id}-title`} className="scroll-mt-24 space-y-8 lg:min-h-[70svh]">
+      {/* phones and reduced motion have no live scene: a small crop of the static picture introduces the chapter */}
+      {stop ? (
+        <div aria-hidden data-vignette className="block h-28 w-full max-w-xs md:hidden md:motion-reduce:block">
+          <HeroFallback focus={stop.id} />
+        </div>
+      ) : null}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[5rem_1fr]">
         <span aria-hidden className="font-display text-5xl font-semibold text-border-control">
           {n}

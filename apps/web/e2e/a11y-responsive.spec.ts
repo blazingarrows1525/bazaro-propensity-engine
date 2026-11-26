@@ -96,7 +96,20 @@ test.describe("3D hero fallbacks", () => {
     await expect(hero).toHaveAttribute("data-hero-reason", "reduced-motion");
     await expect(hero).toHaveAttribute("data-hero-mode", "fallback");
     await expect(page.locator("canvas")).toHaveCount(0);
+    // no smooth scrolling and a small picture at the start of each chapter instead of the live scene
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
+    await expect(page.locator("[data-vignette]")).toHaveCount(5);
+    for (const v of await page.locator("[data-vignette]").all()) await expect(v).toBeVisible();
     await ctx.close();
+  });
+
+  test("phones see the picture before the supporting text, with no sideways scroll (G-16)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const picture = await page.locator("[data-hero-mode]").boundingBox();
+    const copy = await page.locator("[data-hero-copy]").boundingBox();
+    expect(picture!.y).toBeLessThan(copy!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
   test("small screens use the static fallback", async ({ page }) => {

@@ -64,7 +64,7 @@ export default function LandingPage() {
                 Turn retail signals into sharper campaign decisions.
               </h1>
             </div>
-            <div data-hero-copy className="space-y-6 pb-10 pt-6 lg:col-[1/7] lg:row-[2/3] lg:self-start [&>*]:animate-[rise_.3s_ease-out_both]">
+            <div data-hero-copy className="space-y-6 max-md:order-1 pb-10 pt-6 lg:col-[1/7] lg:row-[2/3] lg:self-start [&>*]:animate-[rise_.3s_ease-out_both]">
               <p className="max-w-xl text-lg text-muted-foreground">
                 An explainable propensity engine, built as a training prototype: who is likely to trade up to private-label products, tested on
                 real grocery data — and a clearly simulated membership journey.
@@ -88,11 +88,13 @@ export default function LandingPage() {
               </div>
             </div>
 
+            {/* below 768 px the order classes put the picture between the headline and its supporting text (G-16);
+                nothing in it is focusable there, so focus order is unchanged */}
             {/* evidence strip: a full-bleed band that scrolls over the pinned scene */}
             <section
               id="evidence"
               aria-labelledby="evidence-title"
-              className="relative isolate z-20 scroll-mt-20 py-10 before:absolute before:inset-y-0 before:-inset-x-[100vmax] before:-z-10 before:border-y before:border-border-subtle before:bg-surface lg:col-[1/-1] lg:row-[3/4]"
+              className="relative isolate z-20 scroll-mt-20 max-md:order-2 py-10 before:absolute before:inset-y-0 before:-inset-x-[100vmax] before:-z-10 before:border-y before:border-border-subtle before:bg-surface lg:col-[1/-1] lg:row-[3/4]"
             >
               {d ? (
                 <>
@@ -132,7 +134,7 @@ export default function LandingPage() {
               )}
             </section>
 
-            <div className="space-y-24 py-20 lg:col-[1/7] lg:row-[4/5]">
+            <div className="space-y-24 py-20 max-md:order-3 lg:col-[1/7] lg:row-[4/5]">
               <Chapter
                 index={0}
                 id="objectives"

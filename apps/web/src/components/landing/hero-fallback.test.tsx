@@ -32,3 +32,19 @@ describe("static observatory fallback", () => {
     expect(texts).toEqual(["1", "2", "3", "4", "5"]);
   });
 });
+
+describe("chapter vignettes", () => {
+  it("crops the same drawing to one part and drops the numbered markers", () => {
+    const { container } = render(<HeroFallback focus="decide" />);
+    const svg = container.querySelector("svg")!;
+    expect(svg.getAttribute("viewBox")).toBe("80 70 240 100");
+    expect(svg.querySelectorAll("[data-marker]")).toHaveLength(0);
+  });
+
+  it("keeps the full view and five markers without a focus", () => {
+    const { container } = render(<HeroFallback />);
+    const svg = container.querySelector("svg")!;
+    expect(svg.getAttribute("viewBox")).toBe("0 0 400 320");
+    expect(svg.querySelectorAll("[data-marker]")).toHaveLength(5);
+  });
+});

@@ -6,6 +6,8 @@
  * Shown while the 3D view loads, on small screens, with reduced motion, Save-Data, no WebGL, or
  * after a context loss or error.
  */
+import type { StopId } from "./observatory/stops";
+
 const INK = "#14213d";
 const A = "#2a6f97";
 const B = "#7a4f8c";
@@ -52,9 +54,18 @@ const MARKERS: [number, number][] = [
   [306, CUT_Y],
 ];
 
-export function HeroFallback() {
+/** Crops of the same drawing for the chapter vignettes on phones and under reduced motion. */
+export const VIGNETTE_BOX: Record<StopId, string> = {
+  observe: "130 195 140 70",
+  validate: "120 138 160 70",
+  understand: "90 95 220 105",
+  estimate: "30 80 340 150",
+  decide: "80 70 240 100",
+};
+
+export function HeroFallback({ focus }: { focus?: StopId } = {}) {
   return (
-    <svg viewBox="0 0 400 320" className="size-full" aria-hidden="true" focusable="false">
+    <svg viewBox={focus ? VIGNETTE_BOX[focus] : "0 0 400 320"} className="size-full" aria-hidden="true" focusable="false">
       {/* plinth and pedestals */}
       <ellipse cx={CX} cy={272} rx={128} ry={24} fill={STONE} />
       <ellipse cx={CX} cy={262} rx={118} ry={20} fill={CERAMIC} stroke={INK} strokeWidth="0.8" />
@@ -99,8 +110,8 @@ export function HeroFallback() {
       <line data-part="cut-off" x1={100} y1={CUT_Y} x2={300} y2={CUT_Y} stroke={GOLD} strokeWidth="3" strokeLinecap="round" />
 
       {/* numbered stops (the words are in the stop list beside the picture) */}
-      {MARKERS.map(([x, y], i) => (
-        <g key={i}>
+      {(focus ? [] : MARKERS).map(([x, y], i) => (
+        <g key={i} data-marker>
           <circle cx={x} cy={y} r="11" fill="#ffffff" stroke={INK} strokeWidth="1.5" />
           <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="600" fill={INK} style={{ fontFamily: "var(--font-display)" }}>
             {i + 1}
