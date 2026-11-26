@@ -112,6 +112,35 @@ describe("BUG-02 shared health polling, BUG-04 offline", () => {
     expect(screen.queryByText(/degraded \(at least one model not loaded\)/)).toBeNull();
   });
 
+  it("Check again is busy while the request is in flight, cannot be sent twice, and recovers after an error", async () => {
+    let fail: (e: Error) => void = () => {};
+    const pending = new Promise<Response>((_, reject) => (fail = reject));
+    const fetchSpy = vi.fn()
+      .mockImplementationOnce(async () => json(HEALTH)) // the initial poll
+      .mockImplementationOnce(() => pending); // the user's "Check again"
+    vi.stubGlobal("fetch", fetchSpy);
+    const { ModelStatusPanel } = await import("@/components/system/model-status");
+    await act(async () => {
+      render(<ModelStatusPanel detailed />);
+    });
+    const button = screen.getByRole("button", { name: "Check again" });
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    const busy = screen.getByRole("button", { name: "Checking…" });
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    expect(busy).toBeDisabled();
+    fireEvent.click(busy);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      fail(new Error("network down"));
+      await pending.catch(() => {});
+    });
+    const again = screen.getByRole("button", { name: "Check again" });
+    expect(again).toBeEnabled();
+    expect(again).not.toHaveAttribute("aria-busy");
+  });
+
   it("an offline browser is reported as offline, not as an unreachable API, and nothing is fetched", async () => {
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     const fetchSpy = vi.fn(async () => {

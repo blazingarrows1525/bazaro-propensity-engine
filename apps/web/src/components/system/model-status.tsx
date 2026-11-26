@@ -73,8 +73,8 @@ export function ModelStatusPanel({ detailed = false }: { detailed?: boolean }) {
           ) : null}
         </UnreachableState>
       )}
-      <Button variant="secondary" size="sm" onClick={() => void refresh()} disabled={loading}>
-        <CircleDashed aria-hidden className="size-4" /> {loading ? "Checking…" : "Check again"}
+      <Button variant="secondary" size="sm" onClick={() => void refresh()} busy={loading}>
+        {loading ? null : <CircleDashed aria-hidden className="size-4" />} {loading ? "Checking…" : "Check again"}
       </Button>
     </div>
   );

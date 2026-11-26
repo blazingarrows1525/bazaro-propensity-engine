@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, Eraser, Loader2, RotateCcw } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Eraser, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ErrorState, NotConfiguredState, Skeleton, UnreachableState } from "@/components/feedback/states";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
@@ -271,8 +271,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" size="lg" disabled={busy}>
-              {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
+            <Button type="submit" size="lg" busy={busy}>
               {busy ? "Scoring…" : `Score with ${info.title}`}
             </Button>
             <Button type="button" variant="secondary" size="lg" onClick={reset}>
