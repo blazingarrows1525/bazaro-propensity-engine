@@ -131,6 +131,24 @@ test.describe("3D hero: Signal Observatory", () => {
     expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
   });
 
+  for (const [width, height] of [
+    [1024, 768],
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+  ] as const) {
+    test(`the evidence band starts below the scene at first paint (${width}×${height})`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await openReady(page);
+      const scene = await hero(page).boundingBox();
+      const evidence = await page.locator("#evidence").boundingBox();
+      expect(scene && evidence).toBeTruthy();
+      expect(evidence!.y).toBeGreaterThanOrEqual(scene!.y + scene!.height);
+      const order = await page.locator("[data-chapter]").evaluateAll((els) => els.map((e) => e.getAttribute("data-chapter")));
+      expect(order).toEqual(["0", "1", "2", "3", "4"]);
+    });
+  }
+
   test("the 3D chunk stays within budget", async ({ page }, info) => {
     const sceneUrls: string[] = [];
     page.on("response", async (r) => {
