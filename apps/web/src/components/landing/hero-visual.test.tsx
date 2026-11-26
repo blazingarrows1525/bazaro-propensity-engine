@@ -1,0 +1,48 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { HeroVisual, decideReason } from "./hero-visual";
+
+afterEach(cleanup);
+
+beforeAll(() => {
+  // jsdom has neither matchMedia nor IntersectionObserver
+  window.matchMedia ??= ((q: string) =>
+    ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList) as typeof window.matchMedia;
+  window.IntersectionObserver ??= class {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+    takeRecords() {
+      return [];
+    }
+  } as unknown as typeof IntersectionObserver;
+});
+
+describe("decideReason", () => {
+  const base = { reducedMotion: false, smallScreen: false, saveData: false };
+
+  it("allows the scene only when every gate passes", () => {
+    expect(decideReason({ ...base, webgl: () => true })).toBe("ok");
+    expect(decideReason({ ...base, webgl: () => false })).toBe("no-webgl");
+    expect(decideReason({ ...base, smallScreen: true, webgl: () => true })).toBe("small-screen");
+    expect(decideReason({ ...base, saveData: true, webgl: () => true })).toBe("save-data");
+  });
+
+  it("reduced motion wins and never probes WebGL", () => {
+    const webgl = vi.fn(() => true);
+    expect(decideReason({ ...base, reducedMotion: true, smallScreen: true, webgl })).toBe("reduced-motion");
+    expect(webgl).not.toHaveBeenCalled();
+  });
+});
+
+describe("HeroVisual without WebGL", () => {
+  it("shows the static observatory, its stop list, and no fake controls", () => {
+    const { container } = render(<HeroVisual />);
+    const frame = container.querySelector("[data-hero-mode]")!;
+    expect(frame).toHaveAttribute("data-hero-mode", "fallback");
+    expect(frame).toHaveAttribute("data-hero-state", "fallback");
+    expect(screen.getByRole("list", { name: "Signal Observatory stops" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
+    expect(screen.getByText("Illustrative geometry · no data values")).toBeInTheDocument();
+  });
+});
