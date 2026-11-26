@@ -21,6 +21,14 @@ describe("StopButtons", () => {
     expect(buttons.filter((b) => b.getAttribute("aria-pressed") === "true")).toHaveLength(1);
   });
 
+  it("each button's visible text is part of its accessible name (WCAG 2.5.3)", () => {
+    const { group } = setup(2);
+    for (const b of within(group).getAllByRole("button")) {
+      expect(b.getAttribute("aria-label")).toContain(b.textContent ?? "\u0000");
+      expect(b.textContent).toMatch(/^[1-5]$/);
+    }
+  });
+
   it("arrow keys move between stops and Enter chooses one", () => {
     const { onSelect, group } = setup();
     const first = within(group).getByRole("button", { name: "Stop 1 of 5: Observe" });

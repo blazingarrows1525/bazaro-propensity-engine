@@ -67,6 +67,7 @@ export default function HeroScene({ active, paused, cut, onReady, onContextLost,
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = 1;
         gl.setClearColor(0x000000, 0);
+        gl.domElement.setAttribute("aria-hidden", "true");
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           onContextLost();

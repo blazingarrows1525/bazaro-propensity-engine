@@ -60,7 +60,7 @@ export function HeroVisual() {
   const wrap = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
-  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+  const markersRef = useRef<(HTMLElement | null)[]>([]);
   const focusListRef = useRef(false);
   const [reason, setReason] = useState<Reason>("pending");
   const [inView, setInView] = useState(false);
@@ -111,8 +111,8 @@ export function HeroVisual() {
     setReason(r);
   }, []);
 
-  const register = useCallback((i: number, el: HTMLButtonElement | null) => {
-    buttonsRef.current[i] = el;
+  const register = useCallback((i: number, el: HTMLElement | null) => {
+    markersRef.current[i] = el;
   }, []);
 
   // Called every rendered frame by the scene: position the stop buttons directly, no React state.
@@ -120,7 +120,7 @@ export function HeroVisual() {
     const w = box.current?.clientWidth ?? 0;
     const h = box.current?.clientHeight ?? 0;
     points.forEach((p, i) => {
-      const b = buttonsRef.current[i];
+      const b = markersRef.current[i];
       if (!b || !w) return;
       // off-screen anchors are pinned to the edge so the stop stays visible and reachable
       const x = Math.min(w - EDGE, Math.max(EDGE, p.x));

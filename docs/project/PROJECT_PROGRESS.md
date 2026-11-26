@@ -86,6 +86,12 @@
 - ✅ Tests in Docker: Python 248 passed; web lint/types clean, Vitest 98 passed, Playwright 55 passed (axe on 10 routes, 8 widths)
 - ✅ Local Docker is the v1 runtime; public deployment prepared as analytics-only, not deployed (D-28)
 - ⏳ Owner decisions: public use under Vercel terms (O-2), hosting a dunnhumby-derived model (O-3), Git author identity (O-5)
+### Phase F — Interactive 3D landing ("Signal Studio", 2026-11-26, branch `feature/immersive-bazaro-frontend`)
+- ✅ Loop 0 audit: baseline screenshots, interaction matrix, gap register G-01 to G-20, reference research, three concepts (`docs/frontend/visual-upgrade/`)
+- ✅ Loop 1: A and C built as throwaway prototypes side by side and compared; **A, Signal Observatory, chosen** with three lessons from C (`DESIGN_DECISIONS.md`, `ART_DIRECTION.md`, `3D_SCENE_STORYBOARD.md`, `SCROLL_STORYBOARD.md`)
+- ✅ Loop 1 design approved by the owner (2026-11-26)
+- ✅ Loop 2: hero rebuilt as the Signal Observatory: five stops, Pause/Play, Reset, cut-off slider, context-loss fallback, redrawn static SVG; 3D chunk 248,688 B encoded (budget 262,000), 34 draw calls; Docker: web unit 162 passed, e2e 100 passed / 3 skipped, pytest 248 passed, public scan clean (`docs/frontend/visual-upgrade/LOOP_2_PLAN.md`, `screenshots/loop2/`)
+- ⏳ Owner decisions G-15, G-12, G-07 before Loops 3–4
 
 ## Blockers
 | ID | Blocker | Impact | Needs |
