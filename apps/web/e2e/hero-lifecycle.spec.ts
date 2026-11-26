@@ -34,15 +34,22 @@ const TRACK_CONTEXTS = () => {
 const gl = (page: Page) => page.evaluate(() => (window as unknown as { __gl: { created: number; lost: number; calls: number } }).__gl);
 const hero = (page: Page) => page.locator("[data-hero-mode]");
 
+/** JS heap in MB after three forced collections. Without gc() or Chromium's performance.memory the figure means nothing, so the check fails instead of passing on zeros. */
 async function heapMB(page: Page) {
-  return page.evaluate(async () => {
+  const r = await page.evaluate(async () => {
     const w = window as unknown as { gc?: () => void; performance: Performance & { memory?: { usedJSHeapSize: number } } };
+    const gc = w.gc;
+    if (typeof gc !== "function" || !w.performance.memory) return { gc: typeof gc, memory: Boolean(w.performance.memory), mb: 0 };
     for (let i = 0; i < 3; i++) {
-      w.gc?.();
-      await new Promise((r) => setTimeout(r, 100));
+      gc();
+      await new Promise((res) => setTimeout(res, 100));
     }
-    return (w.performance.memory?.usedJSHeapSize ?? 0) / 1e6;
+    return { gc: "function", memory: true, mb: w.performance.memory.usedJSHeapSize / 1e6 };
   });
+  expect(r.gc, "gc() is exposed (launch with --js-flags=--expose-gc)").toBe("function");
+  expect(r.memory, "performance.memory is available (Chromium)").toBe(true);
+  expect(r.mb, "a real heap figure").toBeGreaterThan(0);
+  return r.mb;
 }
 
 async function toWorkspace(page: Page) {

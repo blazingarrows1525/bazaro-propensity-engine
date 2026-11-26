@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ROUTES, WIDTHS } from "./routes";
 
 /**
@@ -13,6 +13,48 @@ test.use({
 });
 
 const hero = (page: Page) => page.locator("[data-hero-mode]");
+const STOP_NAMES = ["Observe", "Validate", "Understand", "Estimate", "Decide"].map((s, i) => `Stop ${i + 1} of 5: ${s}`);
+
+/** The middle of the 3D scene, checked to be the canvas itself rather than a stop button over it. */
+async function sceneCentre(page: Page) {
+  const box = (await page.locator("[data-hero-mode] canvas").boundingBox())!;
+  const at = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, at), "the gesture starts on the canvas").toBe("CANVAS");
+  return at;
+}
+
+/**
+ * One finger pressed at `from`, moved by (dx, dy) in ten steps, then lifted. This goes through Chrome's
+ * own touch input (CDP Input.dispatchTouchEvent), so touch-action, passive listeners and
+ * preventDefault all apply. (Input.synthesizeScrollGesture does not scroll in this headless browser.)
+ */
+async function swipe(page: Page, from: { x: number; y: number }, dx: number, dy: number) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+  for (let i = 1; i <= 10; i++) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from.x + (dx * i) / 10, y: from.y + (dy * i) / 10 }] });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+}
+
+const centreX = async (l: Locator) => {
+  const b = (await l.boundingBox())!;
+  return b.x + b.width / 2;
+};
+
+/** The stop buttons are placed from the camera every frame; while paused they stand still once the intro has settled. */
+async function settledX(page: Page, l: Locator) {
+  let x = await centreX(l);
+  for (let i = 0; i < 25; i++) {
+    await page.waitForTimeout(400);
+    const next = await centreX(l);
+    if (Math.abs(next - x) < 0.5) return next;
+    x = next;
+  }
+  throw new Error("the paused scene never settled");
+}
 
 test.describe("touch on the 3D hero", () => {
   test.use({ hasTouch: true });
@@ -24,10 +66,27 @@ test.describe("touch on the 3D hero", () => {
     await expect(page.locator("#understand")).toBeInViewport();
   });
 
-  // Chrome's synthetic touch-scroll gesture does nothing in this headless Docker browser (a swipe on
-  // plain text did not scroll either), so the guarantee is checked where the browser decides it: the
-  // effective touch-action under the scene must keep vertical panning for the page. Real-device touch
-  // scrolling is NOT TESTED.
+  test("a vertical swipe that starts on the scene scrolls the page", async ({ page }) => {
+    await page.goto("/");
+    await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
+    const from = await sceneCentre(page);
+    await swipe(page, from, 0, -Math.min(300, from.y - 20));
+    await expect.poll(() => page.evaluate(() => scrollY), { message: "the page scrolled" }).toBeGreaterThan(100);
+  });
+
+  test("a sideways drag on the scene turns the camera and leaves the page where it is", async ({ page }) => {
+    await page.goto("/");
+    await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
+    await page.getByRole("button", { name: "Pause", exact: true }).tap();
+    const stop = page.getByRole("button", { name: STOP_NAMES[0] });
+    const before = await settledX(page, stop);
+    await swipe(page, await sceneCentre(page), -200, 0);
+    await expect.poll(async () => Math.abs((await centreX(stop)) - before), { message: "the stops moved with the camera" }).toBeGreaterThan(20);
+    expect(await page.evaluate(() => scrollY), "the page did not scroll").toBe(0);
+  });
+
+  // A cheap guard beside the swipe: the effective touch-action under the scene keeps vertical panning
+  // for the page and sideways drags for the camera. It cannot see a script that blocks scrolling.
   test("the scene leaves vertical panning to the page (touch-action allows pan-y all the way up)", async ({ page }) => {
     await page.goto("/");
     await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
@@ -45,9 +104,14 @@ test.describe("touch on the 3D hero", () => {
   });
 });
 
-/** Tab through the whole page and back; return each stop's label and whether it showed focus. */
-async function walk(page: Page, key: "Tab" | "Shift+Tab", max: number) {
-  const seen: { id: string; visible: boolean; label: string }[] = [];
+type Stop = { id: string; label: string; outline: string; shadow: string };
+
+/**
+ * Tab (or Shift+Tab) through the whole page, recording each stop's look while focused. The walk ends
+ * when focus leaves the page or wraps round to the first stop; coming back to any other stop is a trap.
+ */
+async function walk(page: Page, key: "Tab" | "Shift+Tab", max = 200) {
+  const seen: Stop[] = [];
   for (let i = 0; i < max; i++) {
     await page.keyboard.press(key);
     const info = await page.evaluate(() => {
@@ -55,15 +119,37 @@ async function walk(page: Page, key: "Tab" | "Shift+Tab", max: number) {
       if (!el || el === document.body) return null;
       el.dataset.walkId ??= String(Math.random());
       const cs = getComputedStyle(el);
-      const visible = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
-      return { id: el.dataset.walkId, visible, label: `${el.tagName.toLowerCase()} ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}` };
+      return {
+        id: el.dataset.walkId,
+        label: `${el.tagName.toLowerCase()} ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}`,
+        outline: cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0 ? "none" : `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}`,
+        shadow: cs.boxShadow,
+      };
     });
-    if (!info) break; // walked off the end of the page
-    if (seen.length && seen[seen.length - 1]!.id === info.id) throw new Error(`focus trapped on ${info.label}`);
-    if (seen.some((s) => s.id === info.id)) break; // wrapped round
+    if (!info) return seen; // walked off the end of the page
+    const at = seen.findIndex((s) => s.id === info.id);
+    if (at === 0) return seen; // wrapped round to the first stop
+    if (at > 0) throw new Error(`focus trap: ${seen.slice(at).map((s) => s.label).join(" → ")} → back to ${info.label}`);
     seen.push(info);
   }
-  return seen;
+  throw new Error(`focus neither left the page nor wrapped round within ${max} presses`);
+}
+
+/** Stops that look the same focused and at rest (a resting shadow is not a focus indicator). */
+async function withoutFocusIndicator(page: Page, stops: Stop[]) {
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  return page.evaluate(
+    (list) =>
+      list.flatMap((s) => {
+        const el = document.querySelector<HTMLElement>(`[data-walk-id="${s.id}"]`);
+        if (!el) return [`${s.label} (gone, cannot compare)`];
+        const cs = getComputedStyle(el);
+        const outline = cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0 ? "none" : `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}`;
+        const shows = (s.outline !== "none" && s.outline !== outline) || s.shadow !== cs.boxShadow;
+        return shows ? [] : [s.label];
+      }),
+    stops,
+  );
 }
 
 test.describe("keyboard walkthroughs", () => {
@@ -71,14 +157,17 @@ test.describe("keyboard walkthroughs", () => {
     test(`${path}: every focus stop is reachable forwards and backwards, shows focus, and nothing traps it`, async ({ page }) => {
       await page.goto(path);
       if (path === "/") await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
-      const forward = await walk(page, "Tab", 200);
+      const forward = await walk(page, "Tab");
       expect(forward.length).toBeGreaterThan(10);
-      expect(forward.filter((s) => !s.visible).map((s) => s.label)).toEqual([]);
+      expect.soft(await withoutFocusIndicator(page, forward), "stops whose look does not change on focus").toEqual([]);
       if (path === "/") {
-        for (const name of ["Stop 1 of 5: Observe", "Pause", "Reset"]) expect(forward.some((s) => s.label.includes(name)), name).toBe(true);
+        for (const name of [...STOP_NAMES, "Pause", "Reset"]) expect.soft(forward.some((s) => s.label.includes(name)), `${name} is reachable`).toBe(true);
       }
-      const backward = await walk(page, "Shift+Tab", 200);
-      expect(backward.length).toBeGreaterThan(10);
+      const backward = await walk(page, "Shift+Tab");
+      const label = new Map([...forward, ...backward].map((s) => [s.id, s.label]));
+      expect
+        .soft(backward.map((s) => label.get(s.id)), "Shift+Tab visits the same stops in reverse")
+        .toEqual(forward.map((s) => label.get(s.id)).reverse());
     });
   }
 
