@@ -22,43 +22,52 @@ export function nextActive(intersecting: ReadonlySet<number>, entries: readonly 
 
 /**
  * Closed while the page scrolls because of a stop button, so the chapters it passes on the way do
- * not move the camera. It opens when the target chapter reaches the focus line, when the scroll
- * ends (`scrollend`, e.g. the visitor took over), or after 4 s as a last resort. No short timer:
- * under load a smooth scroll's frames can be far apart, and a timer would open the gate mid-way.
- * Opening any way but the target's arrival calls `onRelease`, so the caller can re-check which
- * chapter is actually on the line (crossings during the lock were ignored).
+ * not move the camera. It opens only on a real signal:
+ * - the target chapter reaches the focus line (silently: the button already set that stop);
+ * - the visitor takes over (wheel, touch, scroll keys, a pointer press): it opens at once, and when
+ *   that scroll ends `onRelease` re-checks where the page really is;
+ * - 4 s pass (last resort), with the same re-check.
+ * A bare `scrollend` never opens it: Chromium can fire one mid-scroll on a janky main thread.
  */
 export class ScrollGate {
   private target: number | null = null;
   private max: ReturnType<typeof setTimeout> | undefined;
+  private recheckOnEnd = false;
 
   constructor(private readonly onRelease?: () => void) {}
 
   lock(target: number): void {
     this.dispose();
+    this.recheckOnEnd = false;
     this.target = target;
     this.max = setTimeout(() => this.release(), 4000);
   }
 
-  /**
-   * Whether a chapter reaching the line may set the stop now. The target's arrival opens the gate
-   * but is not accepted: the button already set that stop, and a Reset made mid-scroll must stand.
-   */
+  /** Whether a chapter reaching the line may set the stop now. */
   accept(active: number): boolean {
     if (this.target === null) return true;
     if (active === this.target) this.dispose();
     return false;
   }
 
+  /** The visitor scrolled, touched, pressed a scroll key or a pointer: their scroll wins. */
+  onUserInput(): void {
+    if (this.target === null) return;
+    this.dispose();
+    this.recheckOnEnd = true;
+  }
+
   onScrollEnd(): void {
-    if (this.target !== null) this.release();
+    if (!this.recheckOnEnd) return;
+    this.recheckOnEnd = false;
+    this.onRelease?.();
   }
 
   isLocked(): boolean {
     return this.target !== null;
   }
 
-  /** Opens silently (unmount, or a new lock). */
+  /** Opens silently (unmount, the target arrived, or a new lock). */
   dispose(): void {
     clearTimeout(this.max);
     this.max = undefined;
@@ -69,6 +78,20 @@ export class ScrollGate {
     this.dispose();
     this.onRelease?.();
   }
+}
+
+/**
+ * The chapter for where the page actually is: the one the focus line falls in, else (in a gap)
+ * the last one above the line, else null (still in the hero). `rects` are in chapter order.
+ */
+export function chapterAtLine(rects: readonly ({ top: number; bottom: number } | null)[], line: number): number | null {
+  let lastAbove: number | null = null;
+  for (const [i, r] of rects.entries()) {
+    if (!r) continue;
+    if (r.top <= line && r.bottom >= line) return i;
+    if (r.bottom < line) lastAbove = i;
+  }
+  return lastAbove;
 }
 
 /**

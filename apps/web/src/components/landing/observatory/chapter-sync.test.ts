@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FOCUS_LINE_MARGIN, ScrollGate, nextActive, settledScrollEnd } from "./chapter-sync";
+import { FOCUS_LINE_MARGIN, ScrollGate, chapterAtLine, nextActive, settledScrollEnd } from "./chapter-sync";
 
 describe("nextActive (which chapter crosses the focus line)", () => {
   it("activates the chapter that enters the line", () => {
@@ -67,11 +67,26 @@ describe("ScrollGate", () => {
     expect(g.accept(2)).toBe(false);
   });
 
-  it("opens when the scroll ends, e.g. the visitor took over", () => {
-    const g = new ScrollGate();
+  it("ignores a scroll end the visitor did not cause (Chromium can fire it mid-scroll under load)", () => {
+    const onRelease = vi.fn();
+    const g = new ScrollGate(onRelease);
     g.lock(4);
     g.onScrollEnd();
+    expect(g.isLocked()).toBe(true);
+    expect(onRelease).not.toHaveBeenCalled();
+  });
+
+  it("opens at once when the visitor takes over, and re-checks the line when that scroll ends", () => {
+    const onRelease = vi.fn();
+    const g = new ScrollGate(onRelease);
+    g.lock(4);
+    g.onUserInput();
     expect(g.isLocked()).toBe(false);
+    expect(onRelease).not.toHaveBeenCalled();
+    g.onScrollEnd();
+    expect(onRelease).toHaveBeenCalledTimes(1);
+    g.onScrollEnd(); // an ordinary later scroll end
+    expect(onRelease).toHaveBeenCalledTimes(1);
   });
 
   it("opens at 4 s as a last resort", () => {
@@ -90,10 +105,11 @@ describe("ScrollGate", () => {
   });
 
   describe("release (the visitor took over, or the scroll never reached its target)", () => {
-    it("reports a release when the scroll ends before the target arrives", () => {
+    it("reports a release when the visitor's own scroll ends before the target arrives", () => {
       const onRelease = vi.fn();
       const g = new ScrollGate(onRelease);
       g.lock(4);
+      g.onUserInput();
       g.onScrollEnd();
       expect(onRelease).toHaveBeenCalledTimes(1);
     });
@@ -151,6 +167,27 @@ describe("settledScrollEnd (Chromium can fire scrollend while a smooth scroll is
     handler();
     vi.advanceTimersByTime(150);
     expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("chapterAtLine (the stop for wherever the page actually is)", () => {
+  const rects = [
+    { top: -900, bottom: -100 },
+    { top: 0, bottom: 300 },
+    { top: 400, bottom: 900 },
+  ];
+  it("is the chapter the line falls in", () => {
+    expect(chapterAtLine(rects, 200)).toBe(1);
+    expect(chapterAtLine(rects, 500)).toBe(2);
+  });
+  it("in a gap, is the last chapter above the line", () => {
+    expect(chapterAtLine(rects, 350)).toBe(1);
+  });
+  it("above the first chapter, is null (the hero)", () => {
+    expect(chapterAtLine([{ top: 500, bottom: 900 }], 200)).toBeNull();
+  });
+  it("skips unregistered chapters", () => {
+    expect(chapterAtLine([null, { top: 0, bottom: 300 }], 100)).toBe(1);
   });
 });
 

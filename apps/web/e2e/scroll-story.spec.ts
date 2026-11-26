@@ -115,8 +115,9 @@ test.describe("landing scroll story", () => {
     await openReady(page);
     await stopButton(page, 4).click();
     await page.waitForTimeout(250);
-    // the visitor takes over mid-animation and lands on chapter 2 while the gate is still closed
-    await bringToLine(page, "#validate");
+    // the visitor takes over mid-animation with the mouse wheel, as a real visitor would
+    await page.mouse.move(300, 400);
+    await page.mouse.wheel(0, -1200);
     // Headless Chromium sometimes lets the smooth scroll carry on past the jump, so assert the real
     // invariant: once scrolling settles, the pressed stop is the chapter on the focus line.
     await expect

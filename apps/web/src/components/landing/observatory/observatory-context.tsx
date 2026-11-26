@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
-import { FOCUS_LINE_MARGIN, ScrollGate, nextActive, settledScrollEnd } from "./chapter-sync";
+import { FOCUS_LINE_MARGIN, ScrollGate, chapterAtLine, nextActive, settledScrollEnd } from "./chapter-sync";
 import { CUT_DEFAULT } from "./geometry";
 import { STOPS } from "./stops";
 import { initialStageState, readPausePreference, stageReducer, type StageAction, type StageState } from "./stage-state";
@@ -73,18 +73,30 @@ export function ObservatoryProvider({
   }, [initialWide]);
 
   useEffect(() => {
-    // when the visitor takes over a stop-button scroll, re-check the chapter actually on the line
+    // when the gate opens without its target arriving, set the stop from where the page really is
     const gate = new ScrollGate(() => {
-      const touching = touchingRef.current;
-      if (!touching.size) return;
-      const onLine = Math.min(...touching);
-      if (onLine !== activeRef.current) dispatch({ type: "go", index: onLine });
+      if (!observerRef.current) return; // chapter sync is off (not live, or narrow)
+      const line = window.innerHeight * 0.45;
+      const onLine = chapterAtLine(chaptersRef.current.map((el) => (el ? el.getBoundingClientRect() : null)), line);
+      if (onLine !== null && onLine !== activeRef.current) dispatch({ type: "go", index: onLine });
     });
     gateRef.current = gate;
-    // only a scrollend after which the page has really stopped can open the gate
+    const onInput = () => gate.onUserInput();
+    const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+    const onKey = (e: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(e.key)) gate.onUserInput();
+    };
     const onScrollEnd = settledScrollEnd(() => gate.onScrollEnd(), () => window.scrollY);
+    window.addEventListener("wheel", onInput, { passive: true });
+    window.addEventListener("touchstart", onInput, { passive: true });
+    window.addEventListener("pointerdown", onInput, { passive: true });
+    window.addEventListener("keydown", onKey);
     window.addEventListener("scrollend", onScrollEnd);
     return () => {
+      window.removeEventListener("wheel", onInput);
+      window.removeEventListener("touchstart", onInput);
+      window.removeEventListener("pointerdown", onInput);
+      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scrollend", onScrollEnd);
       onScrollEnd.cancel();
       gate.dispose();
