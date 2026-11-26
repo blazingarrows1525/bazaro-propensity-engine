@@ -13,4 +13,4 @@ export const ROUTES = [
   { path: "/app/system", name: "system", h1: /System health/ },
 ] as const;
 
-export const WIDTHS = [1440, 1280, 1024, 768, 430, 390, 375, 320] as const;
+export const WIDTHS = [1920, 1440, 1280, 1024, 768, 430, 390, 375, 360, 320] as const;

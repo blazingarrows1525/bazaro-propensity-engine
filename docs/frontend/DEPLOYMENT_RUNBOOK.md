@@ -38,6 +38,10 @@ docker compose --profile tools run --rm web-tests    # lint, type check, Vitest
 docker compose --profile tools run --rm web-e2e      # Playwright + axe + responsive screenshots
 ```
 
+`e2e/public.spec.ts` needs only `web-public` (no models), so CI runs it on every pull request
+(`.github/workflows/ci.yml`). Fault injection (API down, missing model, checksum mismatch) is
+described in `audit/RESILIENCE_TEST_REPORT.md`.
+
 ## 2. Public build
 
 Locally, the same build Vercel makes:

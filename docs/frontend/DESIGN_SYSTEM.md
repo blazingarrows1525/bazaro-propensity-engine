@@ -45,7 +45,7 @@ self-hosted at build time. `tabular-nums` on all metrics and tables. Body 16 px 
 | `Caveat`, `ExternalStudyNote` | provenance/provenance.tsx | icon + the word "Caveat" / "EXTERNAL STUDY" |
 | `PageHeader`, `Section`, `Panel`, `Metric`, `MetricGrid`, `Period`, `Prose` | dashboard/layout.tsx | page rhythm; metrics with optional definition popover |
 | `Definition` | ui/definition.tsx | Radix Popover: click/tap/Enter, Escape closes, focus returns |
-| `Button`, `ButtonLink` | ui/button.tsx | 44 px default height; primary, secondary, ghost |
+| `Button`, `ButtonLink` | ui/button.tsx | 44 px default (`md`), 36 px `sm`, 48 px `lg`; primary, secondary, ghost |
 | `Sheet` | ui/sheet.tsx | Radix Dialog: focus trap, Escape, focus return |
 | `DataTable` | tables/data-table.tsx | caption, row headers, labelled scroll region |
 | `ChartFrame` | charts/chart-frame.tsx | title, definition, provenance, source, summary, "View data table" |
@@ -53,6 +53,8 @@ self-hosted at build time. `tabular-nums` on all metrics and tables. Body 16 px 
 | `ErrorState`, `NotConfiguredState`, `UnreachableState`, `Skeleton` | feedback/states.tsx | honest states |
 | `ApiStatus`, `ModelStatusPanel` | shell/api-status.tsx, system/model-status.tsx | "responded" vs "all models loaded" |
 | `BrandMark` | shell/brand.tsx | original square + quarter-arc + dot |
+| `WithheldNotice`, `WithheldPage` | provenance/withheld.tsx | public build only: "Results withheld" note (`role="note"`) and the page shell that lists what the local build shows, with no values |
+| `LineageDiagram`, `ArchitectureDiagram` | diagrams/*.tsx | static SVG with a text equivalent; X5 drawn as a separate source |
 
 ## Chart grammar
 

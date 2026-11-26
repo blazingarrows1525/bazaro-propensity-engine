@@ -70,6 +70,38 @@ test.describe("workspace navigation", () => {
     await expect(nav.locator('[aria-current="page"]')).toContainText("SYNTHETIC");
   });
 
+  test("deep links with query strings, back and forward work", async ({ page }) => {
+    await page.goto("/app/overview?utm=%3Cscript%3Ex%3C%2Fscript%3E");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
+    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Campaign planner");
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
+    await page.goForward();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Campaign planner");
+    await page.goto("/app/");
+    await expect(page).toHaveURL(/\/app\/overview$/);
+  });
+
+  test("every keyboard focus stop shows a visible indicator", async ({ page }) => {
+    for (const path of ["/", "/app/overview", "/app/campaign-planner", "/app/scoring"]) {
+      await page.goto(path);
+      const missing: string[] = [];
+      for (let i = 0; i < 30; i++) {
+        await page.keyboard.press("Tab");
+        const info = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el || el === document.body) return null;
+          const cs = getComputedStyle(el);
+          const visible = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
+          return { visible, label: `${el.tagName.toLowerCase()} ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}` };
+        });
+        if (info && !info.visible) missing.push(info.label);
+      }
+      expect(missing, path).toEqual([]);
+    }
+  });
+
   test("skip link moves focus to the main content", async ({ page }) => {
     await page.goto("/app/overview");
     await page.keyboard.press("Tab");
@@ -131,5 +163,24 @@ test.describe("campaign planner", () => {
     await expect(field).toHaveValue("31");
     await page.getByRole("button", { name: "Reset to 10%" }).click();
     await expect(reached).toContainText("64.3%");
+  });
+
+  // BUG-01: the field can be cleared and retyped; invalid values are flagged, not clamped
+  test("the number field can be cleared and retyped with the keyboard", async ({ page }) => {
+    await page.goto("/app/campaign-planner");
+    const field = page.getByLabel("Share of test offers to target (top-scored first)");
+    await field.click();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Backspace");
+    await expect(field).toHaveValue("");
+    await page.keyboard.type("25");
+    await expect(field).toHaveValue("25");
+    await expect(page.getByRole("slider", { name: /Share of offers to target/ })).toHaveAttribute("aria-valuenow", "25");
+    await field.fill("250");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByText("Enter a whole number from 1 to 100. Still showing 25%.")).toBeVisible();
+    await field.blur();
+    await expect(field).toHaveValue("25");
   });
 });

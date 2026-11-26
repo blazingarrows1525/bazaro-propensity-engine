@@ -67,6 +67,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           collapsed ? "w-16" : "w-62",
         )}
         aria-label="Sidebar"
+        id="workspace-sidebar"
       >
         <div className={cn("flex h-16 items-center border-b border-border-subtle", collapsed ? "justify-center" : "px-4")}>
           {collapsed ? (
@@ -86,6 +87,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             onClick={toggle}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!collapsed}
+            aria-controls="workspace-sidebar"
             className="inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-sm text-muted-foreground hover:bg-surface-muted hover:text-foreground"
           >
             {collapsed ? <PanelLeftOpen aria-hidden className="size-4" /> : <PanelLeftClose aria-hidden className="size-4" />}
@@ -96,9 +98,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-border-subtle bg-background/95 backdrop-blur-sm">
-          {/* Phones: fixed two rows (menu + breadcrumb, then labels). Wider: one row that never wraps,
-              so a changing API status can never push the page down (no layout shift). */}
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-2 sm:flex sm:min-h-16 sm:gap-x-4 sm:px-6">
+          {/* Phones: fixed two rows (menu + breadcrumb, then labels). Wider: one row. The breadcrumb has
+              a zero flex basis and the status keeps a minimum width, so at normal text sizes the row never
+              wraps and a changing API status cannot shift the page. With enlarged text (WCAG 1.4.4) the
+              labels wrap onto a second line instead of pushing the page sideways. */}
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-2 sm:flex sm:min-h-16 sm:flex-wrap sm:gap-x-4 sm:px-6">
             <button
               ref={menuButton}
               type="button"
@@ -136,7 +140,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 ) : null}
               </ol>
             </nav>
-            <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:shrink-0 sm:flex-nowrap">
+            <div className="col-span-2 flex max-w-full flex-wrap items-center gap-2 sm:col-span-1">
               <span className="whitespace-nowrap rounded-control border border-border-control px-2 py-0.5 text-xs font-medium text-muted-foreground">
                 Research prototype
               </span>

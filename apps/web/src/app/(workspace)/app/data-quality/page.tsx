@@ -81,7 +81,7 @@ export default function DataQualityPage() {
           {d.checks.map((c) => (
             <li key={c.check} className="flex gap-2">
               {c.passed ? <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-success" /> : <CircleX aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />}
-              <span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">
                 <span className="sr-only">{c.passed ? "Passed: " : "Failed: "}</span>
                 {c.check}
                 {c.detail ? <span className="text-muted-foreground"> — {c.detail}</span> : null}

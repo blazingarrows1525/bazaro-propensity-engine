@@ -1,12 +1,12 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight, Eraser, Loader2, RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ErrorState, NotConfiguredState, Skeleton, UnreachableState } from "@/components/feedback/states";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { Button } from "@/components/ui/button";
 import { fmtDecimal, fmtProbability, fmtSigned } from "@/lib/format";
-import type { BffResult, ModelView, ScoreResponse, Target } from "@/lib/schemas/api";
+import type { BffError, BffResult, ModelView, ScoreResponse, Target } from "@/lib/schemas/api";
 import type { FeatureRow } from "@/lib/schemas/export";
 import { cn } from "@/lib/utils";
 import { buildRecord, FAMILY_LABEL, groupFeatures, initialInputs, outsideRange, type Inputs } from "./form-logic";
@@ -30,12 +30,18 @@ const TARGET_TEXT: Record<Target, { title: string; kind: "real" | "synthetic"; n
   },
 };
 
+const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+const OFFLINE_TEXT = "This browser is offline. Nothing was sent, and no score is shown.";
+const noAnswer = (): BffError =>
+  offline() ? { ok: false, code: "offline", message: OFFLINE_TEXT } : { ok: false, code: "unreachable", message: "The web service did not answer." };
+
 async function fetchModels(): Promise<BffResult<ModelView[]>> {
+  if (offline()) return { ok: false, code: "offline", message: OFFLINE_TEXT };
   try {
     const r = await fetch("/api/models", { cache: "no-store" });
     return (await r.json()) as BffResult<ModelView[]>;
   } catch {
-    return { ok: false, code: "unreachable", message: "The web service did not answer." };
+    return noAnswer();
   }
 }
 
@@ -50,6 +56,15 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ target: Target; res: BffResult<ScoreResponse>; at: string; stale: boolean } | null>(null);
+  // The scoring request in flight, if any. Switching model, resetting or leaving the page aborts it,
+  // so a late answer can never appear under a different model's form.
+  const pending = useRef<AbortController | null>(null);
+  const cancelPending = () => {
+    pending.current?.abort();
+    pending.current = null;
+    setBusy(false);
+  };
+  useEffect(() => () => pending.current?.abort(), []);
 
   const loadModels = useCallback(async () => {
     setModels(null);
@@ -73,11 +88,13 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
     setResult((r) => (r ? { ...r, stale: true } : r));
   };
   const reset = () => {
+    cancelPending();
     setInputs((s) => ({ ...s, [target]: initialInputs(demo[target]) }));
     setErrors([]);
     setResult(null);
   };
   const switchTarget = (t: Target) => {
+    cancelPending();
     setTarget(t);
     setErrors([]);
     setResult(null);
@@ -89,20 +106,32 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
     const { record, errors: errs } = buildRecord(model.features, model.categorical_features, values);
     setErrors(errs);
     if (errs.length) return;
+    cancelPending();
+    const ctrl = new AbortController();
+    pending.current = ctrl;
     setBusy(true);
+    const at = () => new Date().toLocaleTimeString("en-GB");
     try {
+      if (offline()) {
+        setResult({ target, res: { ok: false, code: "offline", message: OFFLINE_TEXT }, at: at(), stale: false });
+        return;
+      }
       const r = await fetch(`/api/score/${target}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ records: [record], top_k: 8 }),
         cache: "no-store",
+        signal: ctrl.signal,
       });
       const res = (await r.json()) as BffResult<ScoreResponse>;
-      setResult({ target, res, at: new Date().toLocaleTimeString("en-GB"), stale: false });
+      if (!ctrl.signal.aborted) setResult({ target, res, at: at(), stale: false });
     } catch {
-      setResult({ target, res: { ok: false, code: "unreachable", message: "The web service did not answer." }, at: new Date().toLocaleTimeString("en-GB"), stale: false });
+      if (!ctrl.signal.aborted) setResult({ target, res: noAnswer(), at: at(), stale: false });
     } finally {
-      setBusy(false);
+      if (pending.current === ctrl) {
+        pending.current = null;
+        setBusy(false);
+      }
     }
   };
 

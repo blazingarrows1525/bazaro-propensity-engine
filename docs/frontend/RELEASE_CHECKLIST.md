@@ -28,15 +28,15 @@ Status as verified on 2026-11-23. `[x]` = checked with evidence in POST_IMPLEMEN
 
 ## Engineering
 - [x] `next build` (in Docker) passes
-- [x] TypeScript strict, ESLint, Vitest (105), Playwright (57) pass in Docker
+- [x] TypeScript strict, ESLint, Vitest (124), Playwright (90) pass in Docker (audit 2026-11-26)
 - [x] axe: no serious or critical violations on 10 routes
 - [x] Responsive checks at 8 widths; screenshots in `docs/frontend/screenshots/` (1440 and 390 px)
 - [x] Docker web image builds; Compose starts web beside api and dashboard
 - [x] Analytics pages work with the API unavailable
 - [x] Python pipeline tests pass in Docker (248)
 - [x] Streamlit still runs
-- [ ] Manual screen-reader test (P1)
-- [ ] CI pipeline (P1)
+- [ ] Manual screen-reader test (P1); script in `audit/ACCESSIBILITY_AUDIT.md` §5
+- [~] CI pipeline: `.github/workflows/ci.yml` added and simulated locally; first GitHub run pending a push
 
 ## Security and deployment
 - [x] No secrets or API origin in browser bundles

@@ -1,0 +1,86 @@
+# Continuous integration for pull requests and pushes to master.
+#
+# Runs only checks that need no private data, model bundle, API or secret:
+#   web      lint, strict types, unit tests, the full-data build (validates the committed aggregate
+#            export) and the public build with its fail-closed output scan, plus npm audit
+#   python   the Python suite; tests that need licensed raw data or model bundles skip themselves
+#   public   the public Docker image and its Playwright + axe suite (results withheld, no API)
+#
+# The live-scoring end-to-end suite needs the model bundles, which are not in the repository; it
+# runs locally: `docker compose --profile tools run --rm web-e2e` (docs/frontend/DEPLOYMENT_RUNBOOK.md).
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Full-data build (validates the committed export against its schemas)
+        run: npx next build
+        env:
+          BAZARO_DATA_PUBLICATION: full
+          NEXT_PUBLIC_BAZARO_DEPLOYMENT: local
+      - name: Public build + fail-closed output scan
+        run: rm -rf .next && npm run build:public
+      - name: Dependency audit (production dependencies, high and critical)
+        run: npm audit --omit=dev --audit-level=high
+
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements-pipeline.txt
+      - run: pip install -r requirements-pipeline.txt
+      - run: python -m pytest -q -p no:cacheprovider
+        env:
+          PYTHONPATH: src
+          MPLBACKEND: Agg
+
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the public image
+        run: docker compose --profile public-preview up -d --build --wait web-public
+      - name: Playwright + axe against the public build
+        run: |
+          docker compose --profile tools build web-e2e
+          docker compose --profile tools --profile public-preview run --rm --no-deps \
+            -e PUBLIC_URL=http://web-public:3000 web-e2e npx playwright test e2e/public.spec.ts
+      - name: Stop
+        if: always()
+        run: docker compose --profile public-preview down

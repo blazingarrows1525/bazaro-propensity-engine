@@ -79,6 +79,9 @@
     font-size: 1rem;
     line-height: 1.6;
     text-rendering: optimizeLegibility;
+    /* a long token (a file path, a feature name) breaks only when it cannot fit its line, so it never
+       widens the page, including with enlarged text (WCAG 1.4.4, 1.4.10) */
+    overflow-wrap: break-word;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);

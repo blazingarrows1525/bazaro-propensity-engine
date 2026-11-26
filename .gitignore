@@ -59,3 +59,7 @@ reports/qa/logs/
 
 # Lighthouse raw JSON (large); the summary is committed as reports/frontend/LIGHTHOUSE_SUMMARY.md
 reports/frontend/lighthouse-*.json
+
+# PDF build previews (scripts/build_docs_pdf.py) and its temporary HTML
+docs/frontend/pdf-qa/
+docs/frontend/*.print.html

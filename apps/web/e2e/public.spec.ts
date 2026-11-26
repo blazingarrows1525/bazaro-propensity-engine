@@ -1,0 +1,89 @@
+/**
+ * The public build (Vercel, Docker `web-public`): dataset-derived results withheld, live scoring
+ * disabled, no API. Needs no private data, model bundle or API, so CI runs this file on every
+ * pull request (.github/workflows/ci.yml).
+ */
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { PUBLIC_URL, ROUTES } from "./routes";
+
+test.describe("public build: results withheld, live scoring disabled", () => {
+  test.use({ baseURL: PUBLIC_URL });
+
+  test("every route renders, says results are withheld and makes no API request", async ({ page }) => {
+    const apiCalls: string[] = [];
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
+    page.on("request", (r) => {
+      if (new URL(r.url()).pathname.startsWith("/api/")) apiCalls.push(r.url());
+    });
+    for (const r of ROUTES) {
+      const res = await page.goto(r.path);
+      expect(res?.status(), r.path).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(r.h1);
+    }
+    for (const path of ["/", "/methodology", "/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability", "/app/data-quality"]) {
+      await page.goto(path);
+      await expect(page.getByRole("note", { name: "Results withheld" }).first(), path).toBeVisible();
+    }
+    expect(apiCalls).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("no dataset-derived headline value appears anywhere", async ({ page }) => {
+    for (const r of ROUTES) {
+      await page.goto(r.path);
+      const text = await page.locator("body").innerText();
+      for (const v of ["64.3%", "8.40×", "6.43×", "146,326", "408,404"]) expect(text, `${r.path} shows ${v}`).not.toContain(v);
+    }
+  });
+
+  test("Target B keeps its SYNTHETIC label", async ({ page }) => {
+    await page.goto("/app/target-b");
+    await expect(page.getByText("SYNTHETIC").first()).toBeVisible();
+  });
+
+  test("scoring is disabled and never shows a prediction", async ({ page, request }) => {
+    await page.goto("/app/scoring");
+    await expect(page.getByText("Live scoring is available in the local Docker build")).toBeVisible();
+    await expect(page.getByText(/no prediction is shown here/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Score with/ })).toHaveCount(0);
+    const r = await request.post("/api/score/target_a", { data: { records: [{ cust_spend_90: 1 }] } });
+    expect(r.status()).toBe(503);
+    expect(await r.json()).toMatchObject({ ok: false, code: "not_configured" });
+  });
+
+  test("the header and system page say public demo, live scoring disabled", async ({ page }) => {
+    await page.goto("/app/system");
+    await expect(page.getByText("Public demo · live scoring disabled")).toBeVisible();
+    await expect(page.getByText("Public analytics-only deployment — live model scoring is disabled.")).toBeVisible();
+  });
+});
+
+test.describe("public build: accessibility and API contract", () => {
+  test.use({ baseURL: PUBLIC_URL });
+
+  for (const r of ROUTES) {
+    test(`${r.path} has no serious or critical axe violations`, async ({ page }) => {
+      await page.goto(r.path);
+      await page.waitForLoadState("networkidle");
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
+    });
+  }
+
+  // BUG-05: the read endpoints use the same status codes as /api/score
+  test("read endpoints answer 503 not_configured, never 200, and are not cached", async ({ request }) => {
+    for (const path of ["/api/health", "/api/models"]) {
+      const r = await request.get(path);
+      expect(r.status(), path).toBe(503);
+      expect(await r.json()).toMatchObject({ ok: false, code: "not_configured" });
+      expect(r.headers()["cache-control"]).toBe("no-store");
+    }
+    expect((await request.get("/api/healthz")).status()).toBe(200);
+  });
+});

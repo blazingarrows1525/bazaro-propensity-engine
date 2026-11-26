@@ -96,12 +96,17 @@ export function Metric({
   );
 }
 
+/**
+ * KPI grid. The default (4-up) packs as many columns as fit, each at least 9rem wide. Because the
+ * minimum is in rem, enlarged text (WCAG 1.4.4) gives fewer, wider columns instead of numbers
+ * spilling out of their cells.
+ */
 export function MetricGrid({ children, cols = 4 }: { children: ReactNode; cols?: 2 | 3 | 4 }) {
   return (
     <div
       className={cn(
         "grid gap-x-6 gap-y-5",
-        cols === 2 ? "sm:grid-cols-2" : cols === 3 ? "sm:grid-cols-3" : "grid-cols-2 lg:grid-cols-4",
+        cols === 2 ? "sm:grid-cols-2" : cols === 3 ? "sm:grid-cols-3" : "grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]",
       )}
     >
       {children}

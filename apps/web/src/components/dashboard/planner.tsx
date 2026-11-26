@@ -16,14 +16,30 @@ const DEFAULT_SHARE = 10;
  * Reads the precomputed curve (scripts/export_web_data.py → budget_plan in Python); nothing is
  * re-calculated here, the slider only selects a row.
  */
+/** A whole number from 1 to 100, or null. */
+export function parseShare(raw: string): number | null {
+  if (!/^\s*\d{1,3}\s*$/.test(raw)) return null;
+  const v = Number(raw);
+  return v >= 1 && v <= 100 ? v : null;
+}
+
 export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { offers: number; purchases: number; base_rate: number } }) {
   const [share, setShare] = useState(DEFAULT_SHARE);
+  // What the user is typing. Kept separate from `share` so the field can be empty or half-typed
+  // (e.g. "" then "2" then "25") without being forced to a clamped value on every keystroke.
+  const [draft, setDraft] = useState<string | null>(null);
   const id = useId();
   const p = curve[share - 1]!;
+  const draftInvalid = draft !== null && draft.trim() !== "" && parseShare(draft) === null;
 
-  const setFromInput = (raw: string) => {
-    const v = Math.round(Number(raw));
-    if (Number.isFinite(v)) setShare(Math.min(100, Math.max(1, v)));
+  const onType = (raw: string) => {
+    setDraft(raw);
+    const v = parseShare(raw);
+    if (v !== null) setShare(v);
+  };
+  const choose = (v: number) => {
+    setDraft(null);
+    setShare(v);
   };
 
   return (
@@ -39,7 +55,7 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
             max={100}
             step={1}
             value={[share]}
-            onValueChange={(v) => setShare(v[0] ?? DEFAULT_SHARE)}
+            onValueChange={(v) => choose(v[0] ?? DEFAULT_SHARE)}
           >
             <Slider.Track className="relative h-1.5 grow rounded-full bg-surface-muted">
               <Slider.Range className="absolute h-full rounded-full bg-target-a" />
@@ -59,16 +75,22 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
             min={1}
             max={100}
             step={1}
-            value={share}
-            onChange={(e) => setFromInput(e.target.value)}
-            className="h-11 w-20 rounded-control border border-border-control bg-surface px-3 text-right tabular"
+            value={draft ?? String(share)}
+            onChange={(e) => onType(e.target.value)}
+            onBlur={() => setDraft(null)}
+            aria-invalid={draftInvalid || undefined}
+            aria-describedby={`${id}-hint`}
+            className="h-11 w-20 rounded-control border border-border-control bg-surface px-3 text-right tabular aria-[invalid=true]:border-danger"
           />
           <span className="text-sm text-muted-foreground">%</span>
         </div>
-        <Button variant="secondary" onClick={() => setShare(DEFAULT_SHARE)}>
+        <Button variant="secondary" onClick={() => choose(DEFAULT_SHARE)}>
           <RotateCcw aria-hidden className="size-4" /> Reset to 10%
         </Button>
       </div>
+      <p id={`${id}-hint`} className={draftInvalid ? "-mt-3 text-sm text-danger" : "-mt-3 text-xs text-muted-foreground"} aria-live="polite">
+        {draftInvalid ? `Enter a whole number from 1 to 100. Still showing ${share}%.` : "Whole number from 1 to 100."}
+      </p>
 
       <div aria-live="polite" className="space-y-4">
         <MetricGrid cols={3}>

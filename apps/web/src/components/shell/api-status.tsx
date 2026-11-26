@@ -1,39 +1,105 @@
 "use client";
 
 import { RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { PUBLIC_DEPLOYMENT } from "@/lib/deployment";
 import type { BffResult, HealthView } from "@/lib/schemas/api";
 import { cn } from "@/lib/utils";
 
 export type HealthState = { loading: boolean; result: BffResult<HealthView> | null };
 
+export const OFFLINE = { ok: false, code: "offline", message: "This browser is offline, so the API status is not known." } as const;
+const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+
 async function fetchHealth(fresh: boolean): Promise<BffResult<HealthView>> {
+  if (isOffline()) return OFFLINE;
   try {
     const r = await fetch(`/api/health${fresh ? "?fresh=1" : ""}`, { cache: "no-store" });
     return (await r.json()) as BffResult<HealthView>;
   } catch {
-    return { ok: false, code: "unreachable", message: "The web service did not answer." };
+    return isOffline() ? OFFLINE : { ok: false, code: "unreachable", message: "The web service did not answer." };
   }
 }
 
+/*
+ * One health store per page, shared by every widget (header status, overview and system panels):
+ * one request on load and one timer at the shortest interval any mounted widget asks for. A
+ * sequence number makes sure a slow, older response never replaces a newer one.
+ */
+const INITIAL: HealthState = { loading: true, result: null };
+const store = {
+  state: INITIAL,
+  at: 0,
+  seq: 0,
+  inflight: false,
+  listeners: new Set<() => void>(),
+  intervals: new Map<symbol, number>(),
+  timer: 0,
+  timerMs: 0,
+};
+
+function emit(next: HealthState) {
+  store.state = next;
+  store.listeners.forEach((l) => l());
+}
+
+async function load(fresh: boolean) {
+  const id = ++store.seq;
+  store.inflight = true;
+  if (fresh) emit({ ...store.state, loading: true });
+  const result = await fetchHealth(fresh);
+  if (id !== store.seq) return; // superseded by a newer request
+  store.inflight = false;
+  store.at = Date.now();
+  emit({ loading: false, result });
+}
+
+/** Ask the API again now, bypassing the web server's 15 s cache ("Check again" buttons). */
+export function refreshHealth() {
+  return load(true);
+}
+
+function reschedule() {
+  const ms = store.intervals.size ? Math.min(...store.intervals.values()) : 0;
+  if (ms === store.timerMs) return;
+  window.clearInterval(store.timer);
+  store.timerMs = ms;
+  store.timer = ms ? window.setInterval(() => void load(false), ms) : 0;
+}
+
+const onOnline = () => void load(true);
+
+function subscribe(listener: () => void) {
+  store.listeners.add(listener);
+  if (store.listeners.size === 1) window.addEventListener("online", onOnline);
+  return () => {
+    store.listeners.delete(listener);
+    if (store.listeners.size === 0) window.removeEventListener("online", onOnline);
+  };
+}
+
 export function useHealth(intervalMs = 60000) {
-  const [state, setState] = useState<HealthState>({ loading: true, result: null });
+  const state = useSyncExternalStore(subscribe, () => store.state, () => INITIAL);
   useEffect(() => {
-    let active = true;
-    const tick = () => fetchHealth(false).then((result) => active && setState({ loading: false, result }));
-    void tick();
-    const id = window.setInterval(() => void tick(), intervalMs);
+    const key = Symbol("health");
+    store.intervals.set(key, intervalMs);
+    reschedule();
+    const stale = !store.state.result || Date.now() - store.at > Math.min(...store.intervals.values());
+    if (stale && !store.inflight) void load(false);
     return () => {
-      active = false;
-      window.clearInterval(id);
+      store.intervals.delete(key);
+      reschedule();
     };
   }, [intervalMs]);
-  const refresh = useCallback(async () => {
-    setState((s) => ({ ...s, loading: true }));
-    setState({ loading: false, result: await fetchHealth(true) });
-  }, []);
-  return { ...state, refresh };
+  return { ...state, refresh: refreshHealth };
+}
+
+/** Test hook: forget the shared state and timers. */
+export function _resetHealthStore() {
+  if (typeof window !== "undefined") window.clearInterval(store.timer);
+  Object.assign(store, { state: INITIAL, at: 0, seq: 0, inflight: false, timer: 0, timerMs: 0 });
+  store.listeners.clear();
+  store.intervals.clear();
 }
 
 type Described = { label: string; short: string; tone: "ok" | "warn" | "neutral" | "bad" };
@@ -50,6 +116,8 @@ export function describeHealth(result: BffResult<HealthView> | null): Described 
   switch (result.code) {
     case "not_configured":
       return { label: "Analytics-only build · no API", short: "Analytics only", tone: "neutral" };
+    case "offline":
+      return { label: "Browser offline · API status unknown", short: "Offline", tone: "warn" };
     case "waking":
       return { label: "API not answering · may be starting", short: "API starting?", tone: "warn" };
     default:

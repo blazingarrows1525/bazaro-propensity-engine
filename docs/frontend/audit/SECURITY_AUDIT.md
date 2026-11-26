@@ -1,0 +1,78 @@
+# Security audit: frontend and BFF (Phase 7)
+
+A risk-based review against OWASP Top 10:2025, with OWASP ASVS 5.0.0 used as a checklist. This is
+**not** a certification or a penetration test. Reviewed 2026-11-26 on the audit branch. Every
+"verified" item was checked with a command, a test or an HTTP request in this session.
+
+## Summary
+
+| Area | Result |
+|---|---|
+| P0 (exploitable vulnerability or data leak) | **none found** |
+| Fixed in this audit | BUG-05 (status-code consistency), BUG-06 (request body read was not bounded when `Content-Length` was absent) |
+| Accepted with rationale | CSP `'unsafe-inline'` (ADR-08); no rate limiting on the local-only scoring BFF |
+| Owner actions | Vercel AI-training opt-out; decide on the two tracked 50-row samples (see `DATA_EXPOSURE_AUDIT.md`) |
+
+## OWASP Top 10:2025 mapping
+
+| Category | Relevance here | Controls in place | Status |
+|---|---|---|---|
+| A01 Broken Access Control (incl. SSRF) | The BFF forwards to an upstream API | Upstream origin comes from a server-only env var, never from the request. Target is an exact allowlist (`z.enum`). Paths are fixed (`/health`, `/models`, `/score/{target}`). Path tricks return 404 (unit tests) | verified |
+| A02 Security Misconfiguration | Headers, indexing, source maps | CSP, nosniff, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy. HSTS and COOP on HTTPS builds. `poweredByHeader: false`. `X-Robots-Tag: noindex` on `/app` and `/api`. No browser source maps in production (Next default) | verified on local and production |
+| A03 Software Supply Chain Failures | npm dependencies | lockfile + `npm ci`; exact versions in `package.json`; `npm audit` 0 vulnerabilities (670 packages); new CI runs `npm audit --omit=dev --audit-level=high` | verified (see `DEPENDENCY_AUDIT.md`) |
+| A04 Cryptographic Failures | no secrets or crypto in the frontend | no cookies, no auth, no tokens; HTTPS on Vercel with HSTS | n/a / verified |
+| A05 Injection | user input in the scoring form | Zod validation of every request (feature names `^[a-z][a-z0-9_]*$`, ≤ 64 chars; values finite numbers, strings ≤ 64, booleans or null). React escapes output. **No `dangerouslySetInnerHTML`, `eval` or `new Function`** in `src` | verified |
+| A06 Insecure Design | public deployment | fail-closed public build: data withheld and scoring disabled by default, with a build-failing output scan | verified |
+| A07 Authentication Failures | no authentication exists | public live scoring is deliberately **not** offered (runbook §3) | n/a |
+| A08 Software or Data Integrity Failures | model bundles | API loads a bundle only if its SHA-256 matches `MANIFEST.json`; otherwise the version is withheld | verified (resilience test) |
+| A09 Security Logging and Alerting Failures | local prototype | upstream errors are not logged to the browser; Docker logs hold server detail | accepted for a prototype |
+| A10 Mishandling of Exceptional Conditions | error paths | every upstream failure maps to a fixed public message; paths are stripped by `sanitise()`; **BUG-05** made the HTTP status consistent across routes; `error.tsx` shows no stack trace | fixed and verified |
+
+## BFF and API checks (brief §10.3)
+
+| Requirement | Evidence |
+|---|---|
+| `BAZARO_API_ORIGIN` server-only, http(s) only, path dropped | `apiOrigin()` unit test; e2e greps every JS response for `api:8000` and `BAZARO_API_ORIGIN` |
+| Exact target allowlist | `route.test.ts`: `target_c`, `..%2Fhealth`, `target_a/../../x` → 404 |
+| Size bounded before parsing | 64 KB `Content-Length` check, then **bounded streaming read** (BUG-06): a 1 MB chunked upload is refused after reading at most 64 KB + one chunk (`bff-status.test.ts`) |
+| Record count and `top_k` | BFF ≤ 5 records, `top_k` ≤ 10; FastAPI allows ≤ 1000 and ≤ 20, so the BFF is the stricter gate |
+| Schema validation in and out | `ScoreRequest` in; `UpstreamHealth`, `UpstreamModels`, `UpstreamScore` out; a wrong target is rejected |
+| Error text sanitised | `sanitise()` strips Windows and POSIX paths and truncates to 200 chars (unit tests) |
+| Timeouts | health/models 3 s, score 10 s (`AbortSignal.timeout`) |
+| No caching | `Cache-Control: no-store` on every BFF response (unit + e2e) |
+| Health/model cache TTL | 15 s / 60 s server cache; `?fresh=1` bypasses it ("Check again") |
+| Public build cannot enable scoring by an env var | Public mode is chosen at **build** time (`NEXT_PUBLIC_BAZARO_DEPLOYMENT` must be exactly `local`), and the public build has no `BAZARO_API_ORIGIN`. Setting the origin at runtime would still show "scoring disabled" in the UI, and Vercel has no route to the private API |
+| No cross-origin calls from the browser | CSP `connect-src 'self'`; probe R6 found no external requests on any route in either build |
+| Health semantics | `/api/health` → 200 only when the API answered (body `state: healthy | degraded`); the UI says "degraded (at least one model not loaded)", never "healthy", in that case. 502/503/504 otherwise (BUG-05) |
+
+## Content Security Policy
+
+```
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
+img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:;
+object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+```
+
+`'unsafe-eval'` is added only when `NODE_ENV` is not `production`; the e2e test asserts that it is
+absent. `'unsafe-inline'` for scripts remains (ADR-08):
+
+- Next.js inlines its bootstrap, and nonces would force every page to render on each request.
+- The experimental Subresource Integrity mode (Next.js 16.2+) could keep pages static with
+  hashes. It is experimental, so it is not adopted now.
+
+**Residual risk is low.** There is no user-generated HTML, no `dangerouslySetInnerHTML` and no
+third-party script, and every origin other than `'self'` is blocked. Re-evaluate when SRI is stable
+(follow-up F-07).
+
+## Other checks
+
+| Check | Result |
+|---|---|
+| `NEXT_PUBLIC_*` values | only `NEXT_PUBLIC_BAZARO_DEPLOYMENT` and `NEXT_PUBLIC_SITE_URL`; neither is secret |
+| Secrets in the repository | `git ls-files` contains no `.env`, key or token file; `.env.example` holds no values |
+| Open redirects | the only redirect is the fixed `/app` → `/app/overview`; no redirect reads user input |
+| External links | none in the app; no `target=_blank` without `rel` |
+| CSRF | the only state-changing route (`POST /api/score`) changes no state and needs no credentials (no cookies exist). Cross-site form posts are blocked by the JSON content type and `form-action 'self'` |
+| Rate limiting | none on the BFF. Accepted because scoring exists only in the local Docker build; required before any public scoring (runbook §3) |
+| Production probes (2026-11-26) | `/.env`, `/.git/config`, `/package.json`, `/next.config.ts`, export JSON, samples, manifest, SHAP figure → all 404 |
+| Clickjacking | `X-Frame-Options: DENY` and `frame-ancestors 'none'` |

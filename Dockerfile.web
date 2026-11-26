@@ -31,7 +31,9 @@ ARG BAZARO_HTTPS=false
 # dataset-derived results withheld, live scoring disabled. docker-compose.yml sets full/local for `web`.
 ARG BAZARO_DATA_PUBLICATION=withheld
 ARG NEXT_PUBLIC_BAZARO_DEPLOYMENT=public
-ENV BAZARO_HTTPS=${BAZARO_HTTPS}     BAZARO_DATA_PUBLICATION=${BAZARO_DATA_PUBLICATION}     NEXT_PUBLIC_BAZARO_DEPLOYMENT=${NEXT_PUBLIC_BAZARO_DEPLOYMENT}
+ENV BAZARO_HTTPS=${BAZARO_HTTPS} \
+    BAZARO_DATA_PUBLICATION=${BAZARO_DATA_PUBLICATION} \
+    NEXT_PUBLIC_BAZARO_DEPLOYMENT=${NEXT_PUBLIC_BAZARO_DEPLOYMENT}
 # build:public runs the fail-closed output scan (skipped for full-data builds)
 RUN npm run build:public
 

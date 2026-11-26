@@ -70,6 +70,14 @@ describe("models", () => {
     expect(JSON.stringify(r)).not.toContain("model_card");
     expect(JSON.stringify(r)).not.toContain("docs/");
   });
+
+  // BUG-12 (audit 2026-11-26): a failed check must not leave stale "available" metadata cached
+  it("after a failed fresh check, the next request does not return the old cached success", async () => {
+    expect((await getModels(false, vi.fn().mockResolvedValue(ok({ target_a: META })))).ok).toBe(true);
+    const down = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
+    expect(await getModels(true, down)).toMatchObject({ ok: false, code: "unreachable" });
+    expect(await getModels(false, down)).toMatchObject({ ok: false, code: "unreachable" });
+  });
 });
 
 describe("score", () => {

@@ -12,10 +12,14 @@ const HeroScene = dynamic(() => import("./hero-scene"), { ssr: false });
 type Mode = "fallback" | "webgl";
 type Reason = "pending" | "reduced-motion" | "no-webgl" | "small-screen" | "save-data" | "error" | "ok";
 
-function webglAvailable(): boolean {
+/** Probe for WebGL, then release the probe context: browsers allow only a few live contexts. */
+export function webglAvailable(): boolean {
   try {
     const c = document.createElement("canvas");
-    return Boolean(c.getContext("webgl2") ?? c.getContext("webgl"));
+    const gl = (c.getContext("webgl2") ?? c.getContext("webgl")) as WebGLRenderingContext | null;
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
   } catch {
     return false;
   }
