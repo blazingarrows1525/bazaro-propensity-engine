@@ -2,12 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Component, useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroFallback } from "./hero-fallback";
 import type { AnchorSink } from "./hero-scene";
-import { CUT_DEFAULT } from "./observatory/geometry";
 import { HeroControls } from "./observatory/hero-controls";
-import { initialStageState, readPausePreference, stageReducer, writePausePreference } from "./observatory/stage-state";
+import { useObservatory } from "./observatory/observatory-context";
+import { writePausePreference } from "./observatory/stage-state";
 import { StopButtons } from "./observatory/stop-buttons";
 import { StopList, StopNote } from "./observatory/stop-note";
 import { ILLUSTRATIVE_NOTE } from "./observatory/stops";
@@ -74,8 +74,7 @@ export function HeroVisual() {
   const [inView, setInView] = useState(false);
   const [everInView, setEverInView] = useState(false);
   const [ready, setReady] = useState(false);
-  const [stage, dispatch] = useReducer(stageReducer, undefined, () => initialStageState(readPausePreference()));
-  const [cut, setCut] = useState(CUT_DEFAULT);
+  const { stage, dispatch, cut, setCut, setLive, goToStop } = useObservatory();
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -113,6 +112,8 @@ export function HeroVisual() {
   const mode: Mode = reason === "ok" && everInView ? "webgl" : "fallback";
   const live = ready && mode === "webgl";
   const state: HeroState = live ? (stage.paused ? "paused" : "ready") : mode === "webgl" ? "loading" : "fallback";
+
+  useEffect(() => setLive(live), [live, setLive]);
 
   // After a context loss or error, keep keyboard focus on the hero instead of dropping it to <body>.
   useEffect(() => {
@@ -197,7 +198,7 @@ export function HeroVisual() {
           ) : null}
           {live ? (
             <>
-              <StopButtons active={stage.active} explored={stage.explored} onSelect={(i) => dispatch({ type: "go", index: i })} register={register} />
+              <StopButtons active={stage.active} explored={stage.explored} onSelect={goToStop} register={register} />
               <HeroControls
                 exploredCount={stage.explored.length}
                 paused={stage.paused}

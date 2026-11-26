@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { HeroVisual, decideReason, heroStatus } from "./hero-visual";
+import { ObservatoryProvider, useObservatory } from "./observatory/observatory-context";
 
 afterEach(cleanup);
 
@@ -47,17 +48,28 @@ describe("heroStatus (screen-reader message)", () => {
 
 describe("HeroVisual without WebGL", () => {
   it("has a status region for screen readers", () => {
-    render(<HeroVisual />);
+    render(<ObservatoryProvider><HeroVisual /></ObservatoryProvider>);
     expect(screen.getByRole("status")).toBeInTheDocument();
   });
 
   it("shows the static observatory, its stop list, and no fake controls", () => {
-    const { container } = render(<HeroVisual />);
+    const { container } = render(<ObservatoryProvider><HeroVisual /></ObservatoryProvider>);
     const frame = container.querySelector("[data-hero-mode]")!;
     expect(frame).toHaveAttribute("data-hero-mode", "fallback");
     expect(frame).toHaveAttribute("data-hero-state", "fallback");
     expect(screen.getByRole("list", { name: "Signal Observatory stops" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
     expect(screen.getByText("Illustrative geometry · no data values")).toBeInTheDocument();
+  });
+});
+
+describe("useObservatory", () => {
+  it("throws outside the provider", () => {
+    function Probe() {
+      useObservatory();
+      return null;
+    }
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<Probe />)).toThrow("useObservatory must be used inside ObservatoryProvider");
   });
 });

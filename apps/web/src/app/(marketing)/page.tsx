@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { ArchitectureDiagram } from "@/components/diagrams/architecture";
 import { HeroVisual } from "@/components/landing/hero-visual";
+import { ObservatoryProvider } from "@/components/landing/observatory/observatory-context";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { ButtonLink } from "@/components/ui/button";
 import { WithheldNotice } from "@/components/provenance/withheld";
@@ -70,7 +71,9 @@ export default function LandingPage() {
           </div>
         </div>
         <div className="lg:col-span-6">
-          <HeroVisual />
+          <ObservatoryProvider>
+            <HeroVisual />
+          </ObservatoryProvider>
         </div>
       </section>
 
