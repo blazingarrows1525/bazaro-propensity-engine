@@ -123,6 +123,13 @@
   :not(pre) > code {
     overflow-wrap: anywhere;
   }
+  /* smooth in-page anchors only when motion is welcome (G-20); route changes stay instant via
+     data-scroll-behavior="smooth" on <html> (Next 16) */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
