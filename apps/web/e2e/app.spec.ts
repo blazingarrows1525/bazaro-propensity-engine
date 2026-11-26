@@ -99,6 +99,13 @@ test.describe("workspace refinement (Loop 5)", () => {
 });
 
 test.describe("workspace transitions (Loop 5)", () => {
+  test("the first page is never faded in (that held back the largest paint), so its content is fully visible at once", async ({ page }) => {
+    await page.goto("/app/overview");
+    const wrapper = page.locator("main [data-page]");
+    await expect(wrapper).not.toHaveClass(/page-in/);
+    expect(await wrapper.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  });
+
   test("a page change fades the new page in, and the sidebar still collapses and expands", async ({ page }) => {
     await page.goto("/app/overview");
     await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }).click();
@@ -115,6 +122,8 @@ test.describe("workspace transitions (Loop 5)", () => {
     const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(process.env.BASE_URL ? `${process.env.BASE_URL}/app/overview` : "/app/overview");
+    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }).click();
+    await expect(page).toHaveURL(/campaign-planner/);
     expect(await page.locator("main .page-in").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     const aside = page.locator("#workspace-sidebar");
     expect(["0s", "1e-05s"]).toContain(await aside.evaluate((el) => getComputedStyle(el).transitionDuration));

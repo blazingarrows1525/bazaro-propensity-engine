@@ -37,6 +37,12 @@ function subscribe(cb: () => void) {
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  // The first page is never faded in: an element that starts at opacity 0 is not counted as the
+  // largest paint until the next main-thread paint (after hydration), which held LCP back by about
+  // 2.5 s on throttled mobile. Only later client-side route changes fade.
+  const [firstPath] = useState(pathname);
+  const [navigated, setNavigated] = useState(false);
+  if (!navigated && pathname !== firstPath) setNavigated(true);
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -156,8 +162,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         </Sheet>
 
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 outline-none sm:px-6 lg:px-8">
-          {/* keyed by route: the fade replays on each page change while <main> itself stays, so focus can land on it */}
-          <div key={pathname} className="page-in">
+          {/* keyed by route: the fade replays on each later page change while <main> itself stays, so focus can land on it */}
+          <div key={pathname} data-page className={navigated ? "page-in" : undefined}>
             {children}
           </div>
         </main>

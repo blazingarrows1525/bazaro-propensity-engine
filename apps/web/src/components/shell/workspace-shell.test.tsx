@@ -13,20 +13,27 @@ beforeEach(() => {
 });
 
 describe("workspace page transition", () => {
-  it("replays the page fade on a route change without remounting <main>, so focus can still land on it", async () => {
+  it("never fades the first page (it would hold back the largest paint), only later route changes, without remounting <main>", async () => {
+    path = "/app/overview";
     const { WorkspaceShell } = await import("./workspace-shell");
     const { container, rerender } = render(<WorkspaceShell>page one</WorkspaceShell>);
     const main = container.querySelector("main")!;
-    const first = main.querySelector(".page-in");
+    const first = main.querySelector("[data-page]");
     expect(first).not.toBeNull();
+    expect(first).not.toHaveClass("page-in");
     path = "/app/target-a";
     await act(async () => {
       rerender(<WorkspaceShell>page two</WorkspaceShell>);
     });
     expect(container.querySelector("main")).toBe(main);
-    const second = main.querySelector(".page-in");
-    expect(second).not.toBeNull();
+    const second = main.querySelector("[data-page]");
     expect(second).not.toBe(first);
+    expect(second).toHaveClass("page-in");
+    path = "/app/overview"; // back to the first page: a route change like any other
+    await act(async () => {
+      rerender(<WorkspaceShell>page one again</WorkspaceShell>);
+    });
+    expect(main.querySelector("[data-page]")).toHaveClass("page-in");
   });
 
   it("animates the sidebar width only when motion is allowed", async () => {
