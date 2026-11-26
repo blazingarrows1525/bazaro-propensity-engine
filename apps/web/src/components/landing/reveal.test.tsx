@@ -6,27 +6,26 @@ import { Reveal } from "./reveal";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
-let observed: ((entries: { isIntersecting: boolean }[]) => void) | null = null;
-let observedOptions: IntersectionObserverInit | undefined;
+let top = 0;
 
-function stubEnvironment({ reduced, below }: { reduced: boolean; below: boolean }) {
+function stubEnvironment({ reduced, at }: { reduced: boolean; at: number }) {
+  top = at;
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: reduced && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      constructor(cb: (entries: { isIntersecting: boolean }[]) => void, options?: IntersectionObserverInit) {
-        observed = cb;
-        observedOptions = options;
-      }
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    },
-  );
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: below ? 5000 : 100, bottom: below ? 5400 : 400 } as DOMRect);
+  vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+    cb(0);
+    return 0;
+  });
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => ({ top, bottom: top + 400 }) as DOMRect);
 }
+
+const scrollTo = (at: number) =>
+  act(() => {
+    top = at;
+    window.dispatchEvent(new Event("scroll"));
+  });
 
 describe("Reveal (never hides content it should not)", () => {
   it("is shown in the server render, so content is visible without JavaScript", () => {
@@ -34,29 +33,31 @@ describe("Reveal (never hides content it should not)", () => {
   });
 
   it("stays shown under reduced motion", () => {
-    stubEnvironment({ reduced: true, below: true });
+    stubEnvironment({ reduced: true, at: 5000 });
     const { container } = render(<Reveal>text</Reveal>);
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "shown");
   });
 
   it("stays shown when already on screen at mount", () => {
-    stubEnvironment({ reduced: false, below: false });
+    stubEnvironment({ reduced: false, at: 100 });
     const { container } = render(<Reveal>text</Reveal>);
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "shown");
   });
 
-  it("waits below the fold, then shows when it scrolls into view", () => {
-    stubEnvironment({ reduced: false, below: true });
+  it("waits below the fold, then shows as soon as its top enters the window", () => {
+    stubEnvironment({ reduced: false, at: 5000 });
     const { container } = render(<Reveal>text</Reveal>);
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "pending");
-    act(() => observed?.([{ isIntersecting: true }]));
+    scrollTo(2000);
+    expect(container.firstElementChild).toHaveAttribute("data-reveal", "pending");
+    scrollTo(innerHeight - 1);
     expect(container.firstElementChild).toHaveAttribute("data-reveal", "shown");
   });
 
-  it("reveals as soon as any part is visible, so a block at the very bottom of the page can never stay faded", () => {
-    stubEnvironment({ reduced: false, below: true });
-    render(<Reveal>text</Reveal>);
-    expect(observedOptions?.rootMargin ?? "0px").toBe("0px");
-    expect(observedOptions?.threshold ?? 0).toBe(0);
+  it("a block a fast scroll carried past the window between two frames is still revealed", () => {
+    stubEnvironment({ reduced: false, at: 5000 });
+    const { container } = render(<Reveal>text</Reveal>);
+    scrollTo(-3000); // never seen inside the window
+    expect(container.firstElementChild).toHaveAttribute("data-reveal", "shown");
   });
 });
