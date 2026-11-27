@@ -73,6 +73,14 @@ if [ $CHECK_ONLY -eq 1 ]; then
   exit 1
 fi
 
+# Before building anything: what the run needs, named exactly (scripts/docker/preflight.sh).
+. scripts/docker/preflight.sh
+pre=0
+preflight_bundles || pre=1
+preflight_mounts || pre=1
+preflight_ports || pre=1
+[ $pre -ne 0 ] && { echo "verify: FAIL (preflight; nothing was built, started or stopped)"; exit 2; }
+
 LOG="reports/verification/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$LOG"
 hostpath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); } # Docker Desktop wants C:/… on Windows

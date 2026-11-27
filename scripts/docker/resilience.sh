@@ -25,14 +25,16 @@ fresh() {
   "${DC[@]}" exec -T web node -e "Promise.all(['health','models'].map((p) => fetch('http://127.0.0.1:3000/api/' + p + '?fresh=1'))).catch(() => {})" >/dev/null 2>&1
 }
 
-# 1. Without the bundles no scenario means anything.
-[ -f "$MANIFEST" ] || { say "missing $MANIFEST"; exit 2; }
-missing=()
-for f in $(grep -oE '"file": *"[^"]+"' "$MANIFEST" | sed -E 's/.*"([^"]+)"$/\1/'); do
-  [ -f "artifacts/models/$f" ] || missing+=("artifacts/models/$f")
-done
-if [ ${#missing[@]} -gt 0 ]; then
-  say "model bundles missing: ${missing[*]} (train them first: docs/frontend/DEPLOYMENT_RUNBOOK.md)"
+# 1. Before touching anything: the bundles (without them no scenario means anything), and the ports
+#    (a shell without the stack's port variables would move the API to another host port, where a
+#    restore from the same shell could not bring it back).
+. scripts/docker/preflight.sh
+preflight_bundles || exit 2
+preflight_ports || exit 2
+# Docker Desktop turns a missing bind source into a folder: a by-hand run of the checksum override
+# before this runner wrote the file leaves one here, and the scenario would then test nothing.
+if [ -d "$BAD" ]; then
+  say "$BAD is a folder, left by a by-hand run of docker/resilience/checksum-mismatch.yml before this runner wrote the file; remove it (rm -r $BAD) and run again"
   exit 2
 fi
 
