@@ -97,7 +97,10 @@ for i in 1 2 3; do
   echo "verify: build hit a network error (attempt $i), retrying in 30 s"
   sleep 30
 done
-record build $rc "$(last "$LOG/build.log" 'scan-public-build: [^—]*— [0-9]+ [a-z -]+checked, [a-z ]+')"
+scan="$(last "$LOG/build.log" 'scan-public-build: OK[^"]*found')"
+# A failing scan fails `npm run build:public`, so a cached public build layer is one whose scan passed.
+[ -z "$scan" ] && [ $rc -eq 0 ] && scan="public build from cache (its fail-closed scan passed when that layer was built)"
+record build $rc "$scan"
 [ $rc -ne 0 ] && { printf '%s\n' "${rows[@]}"; echo "verify: FAIL (build, see $LOG/build.log)"; exit 1; }
 
 check_images >"$LOG/images.log" 2>&1
