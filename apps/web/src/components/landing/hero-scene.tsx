@@ -6,7 +6,7 @@
  * by HeroVisual only when the gates pass. The canvas is decorative (aria-hidden): every word and
  * control is HTML in HeroVisual.
  */
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { AnchorProjector, CameraRig, Director, type AnchorSink } from "./observatory/camera-rig";
@@ -36,6 +36,21 @@ function Invalidate({ deps }: { deps: unknown[] }) {
   return null;
 }
 
+/**
+ * Compiles every material once, in the background, on the second frame (after the room light's
+ * environment exists, so each program matches the one later drawn). three's compile walks invisible
+ * objects too, so a part that first appears at a later stop (the history marks at Understand) no longer
+ * stalls that camera move with a shader compile (A-01).
+ */
+function Precompile() {
+  const frames = useRef(0);
+  useFrame(({ gl, scene, camera }) => {
+    if (++frames.current !== 2) return;
+    gl.compileAsync(scene, camera).catch(() => undefined);
+  });
+  return null;
+}
+
 function Observatory({ active, paused, cut, onAnchors }: Pick<HeroSceneProps, "active" | "paused" | "cut" | "onAnchors">) {
   const mats = useObservatoryMaterials();
   const liveRef = useRef<Live>({ t: 0, e: STOPS.map((_, i) => (i === active ? 1 : 0)), cutY: cutHeight(CUT_DEFAULT) });
@@ -52,6 +67,7 @@ function Observatory({ active, paused, cut, onAnchors }: Pick<HeroSceneProps, "a
       <CameraRig liveRef={liveRef} active={active} paused={paused} />
       <AnchorProjector liveRef={liveRef} onAnchors={onAnchors} />
       <Invalidate deps={[active, cut, paused]} />
+      <Precompile />
     </>
   );
 }

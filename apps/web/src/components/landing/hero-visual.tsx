@@ -207,12 +207,16 @@ export function HeroVisual() {
               />
             </>
           ) : null}
-          <p className="pointer-events-none absolute bottom-2 right-3 z-10 text-[11px] text-muted-foreground">{ILLUSTRATIVE_NOTE}</p>
+          {/* a backing of its own: in close-up views and drags the object passes behind this corner (V-08) */}
+          <p className="pointer-events-none absolute bottom-2 right-3 z-10 rounded-control bg-surface/95 px-1.5 py-0.5 text-[11px] text-muted-foreground">
+            {ILLUSTRATIVE_NOTE}
+          </p>
           <p role="status" className="sr-only">
             {heroStatus(state, reason) || (live ? announcement : "")}
           </p>
         </div>
-        {live ? <StopNote active={stage.active} /> : <StopList ref={listRef} />}
+        {/* on phones the landing page shows its own copy of the list after the calls to action (V-07) */}
+        {live ? <StopNote active={stage.active} /> : <StopList ref={listRef} className="max-md:hidden" />}
       </div>
     </MotionConfig>
   );

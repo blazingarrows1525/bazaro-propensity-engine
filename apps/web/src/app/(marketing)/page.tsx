@@ -9,6 +9,7 @@ import { DecideCut } from "@/components/landing/decide-cut";
 import { Reveal } from "@/components/landing/reveal";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { ObservatoryProvider } from "@/components/landing/observatory/observatory-context";
+import { StopList } from "@/components/landing/observatory/stop-note";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { ButtonLink } from "@/components/ui/button";
 import { WithheldNotice } from "@/components/provenance/withheld";
@@ -58,13 +59,13 @@ export default function LandingPage() {
           <div className="mx-auto grid max-w-[1280px] grid-cols-1 px-4 sm:px-6 lg:grid-cols-12 lg:gap-x-10">
             {/* keeps the hero rows at least as tall as the scene and its note, so the evidence band never covers it before a scroll */}
             <div aria-hidden className="hidden lg:col-[1/7] lg:row-[1/3] lg:block lg:min-h-[calc((min(100vw,1280px)-5.5rem)/2*0.8+16rem)]" />
-            <div className="space-y-6 pt-12 md:pt-20 lg:col-[1/7] lg:row-[1/2] lg:self-end [&>*]:animate-[rise_.3s_ease-out_both]">
+            <div className="space-y-6 pt-8 md:pt-20 lg:col-[1/7] lg:row-[1/2] lg:self-end [&>*]:animate-[rise_.3s_ease-out_both]">
               <p className="eyebrow text-muted-foreground">Research prototype · retail propensity</p>
               <h1 className="text-[2.6rem] font-semibold leading-[1.05] tracking-tight sm:text-6xl">
                 Turn retail signals into sharper campaign decisions.
               </h1>
             </div>
-            <div data-hero-copy className="space-y-6 max-md:order-1 pb-10 pt-6 lg:col-[1/7] lg:row-[2/3] lg:self-start [&>*]:animate-[rise_.3s_ease-out_both]">
+            <div data-hero-copy className="space-y-6 max-md:order-1 pb-10 pt-6 max-md:pt-0 lg:col-[1/7] lg:row-[2/3] lg:self-start [&>*]:animate-[rise_.3s_ease-out_both]">
               <p className="max-w-xl text-lg text-muted-foreground">
                 An explainable propensity engine, built as a training prototype: who is likely to trade up to private-label products, tested on
                 real grocery data — and a clearly simulated membership journey.
@@ -82,19 +83,25 @@ export default function LandingPage() {
                 <ProvenanceBadge kind="synthetic" detail="Target B · membership simulation" />
               </div>
             </div>
-            <div className="pb-14 lg:col-[7/13] lg:row-[1/5] lg:pt-20">
-              <div className="lg:sticky lg:top-[calc(4rem+24px)]">
+            {/* under reduced motion nothing is pinned: the picture stays with the hero (SCROLL_STORYBOARD, V-15) */}
+            <div className="pb-14 max-md:pb-6 lg:col-[7/13] lg:row-[1/5] lg:pt-20 lg:motion-reduce:row-[1/3]">
+              <div className="lg:sticky lg:top-[calc(4rem+24px)] lg:motion-reduce:static">
                 <HeroVisual />
               </div>
             </div>
+            {/* phones: the list of stops follows the calls to action, so they stay on the first screen (V-07) */}
+            <div className="md:hidden max-md:order-2">
+              <StopList className="mt-0" />
+            </div>
 
-            {/* below 768 px the order classes put the picture between the headline and its supporting text (G-16);
-                nothing in it is focusable there, so focus order is unchanged */}
+            {/* below 768 px the order classes put the picture between the headline and its supporting text (G-16),
+                then the stop list after the calls to action (V-07); nothing in the picture is focusable there, so
+                focus order is unchanged */}
             {/* evidence strip: a full-bleed band that scrolls over the pinned scene */}
             <section
               id="evidence"
               aria-labelledby="evidence-title"
-              className="relative isolate z-20 scroll-mt-20 max-md:order-2 py-10 before:absolute before:inset-y-0 before:-inset-x-[100vmax] before:-z-10 before:border-y before:border-border-subtle before:bg-surface lg:col-[1/-1] lg:row-[3/4]"
+              className="relative isolate z-20 scroll-mt-20 max-md:order-3 py-10 before:absolute before:inset-y-0 before:-inset-x-[100vmax] before:-z-10 before:border-y before:border-border-subtle before:bg-surface lg:col-[1/-1] lg:row-[3/4]"
             >
               {d ? (
                 <>
@@ -134,7 +141,10 @@ export default function LandingPage() {
               )}
             </section>
 
-            <div className="space-y-24 py-20 max-md:order-3 lg:col-[1/7] lg:row-[4/5]">
+            {/* On wide screens the room after the last chapter is about the pinned scene's height, so the scene and its
+                Pause/Reset stay pinned below the header while chapter 5 is still being read (V-03). Under reduced
+                motion the chapters take the full width, as on phones, and need no such room (V-15). */}
+            <div className="space-y-24 py-20 max-md:order-4 lg:col-[1/7] lg:row-[4/5] lg:pb-[calc((min(100vw,1280px)-5.5rem)/2*0.8+2rem)] lg:motion-reduce:col-[1/-1] lg:motion-reduce:pb-20">
               <Chapter
                 index={0}
                 id="objectives"

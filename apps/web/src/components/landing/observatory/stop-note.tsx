@@ -2,6 +2,7 @@
 
 import { useId, type Ref } from "react";
 import { ProvenanceBadge } from "@/components/provenance/provenance";
+import { cn } from "@/lib/utils";
 import { describeCut } from "./geometry";
 import { ESTIMATE, STOPS } from "./stops";
 
@@ -57,9 +58,9 @@ export function CutControl({ cut, onCut }: { cut: number; onCut(u: number): void
 }
 
 /** The five stops as a numbered list: the words for the static picture. */
-export function StopList({ ref }: { ref?: Ref<HTMLOListElement> }) {
+export function StopList({ ref, className }: { ref?: Ref<HTMLOListElement>; className?: string }) {
   return (
-    <ol ref={ref} tabIndex={-1} aria-label="Signal Observatory stops" className="mt-4 grid gap-1.5 text-sm sm:grid-cols-2">
+    <ol ref={ref} tabIndex={-1} aria-label="Signal Observatory stops" className={cn("mt-4 grid gap-1.5 text-sm sm:grid-cols-2", className)}>
       {STOPS.map((s, i) => (
         <li key={s.id} className="flex gap-2">
           <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full border border-foreground font-display text-[11px] font-semibold">
