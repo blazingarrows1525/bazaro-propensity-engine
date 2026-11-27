@@ -93,7 +93,7 @@ third-party script, and every origin other than `'self'` is blocked. Re-evaluate
 | Git history | a `.git` directory |
 | What a browser receives (both web images) | `api:8000`, `BAZARO_API_*`, `.joblib`, `.parquet`, `household_key` or a host path in static chunks, public files, prerendered HTML and RSC payloads; any source map |
 
-**Result:** 0 findings in all seven images (`bazaro-api`, `bazaro-dashboard`, `bazaro-pipeline`, `bazaro-web`, `bazaro-web-public`, `bazaro-web-test`, `bazaro-web-e2e`), all built from commit `f773f06`. This comes from the official `verify.sh` run of 2026-11-27, 03:02 UTC.
+**Result:** 0 findings in all seven images (`bazaro-api`, `bazaro-dashboard`, `bazaro-pipeline`, `bazaro-web`, `bazaro-web-public`, `bazaro-web-test`, `bazaro-web-e2e`), all built from commit `eac1f68`. The self-test matched both canaries exactly. This comes from the official `verify.sh` run of 2026-11-27, 04:06 UTC, after the Loop 7 review fixes.
 
 **Before Loop 7**, `bazaro-dashboard:1.0` carried both household-keyed samples; that is fixed (see `DATA_EXPOSURE_AUDIT.md`, R-01).
 
