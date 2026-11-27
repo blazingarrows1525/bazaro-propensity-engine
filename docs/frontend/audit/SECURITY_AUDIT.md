@@ -76,3 +76,24 @@ third-party script, and every origin other than `'self'` is blocked. Re-evaluate
 | Rate limiting | none on the BFF. Accepted because scoring exists only in the local Docker build; required before any public scoring (runbook §3) |
 | Production probes (2026-11-26) | `/.env`, `/.git/config`, `/package.json`, `/next.config.ts`, export JSON, samples, manifest, SHAP figure → all 404 |
 | Clickjacking | `X-Frame-Options: DENY` and `frame-ancestors 'none'` |
+
+## Docker images (Loop 7, 2026-11-27)
+
+`scripts/docker/audit_images.sh` reads each image's final filesystem (as root, with no network), its config and its build history. It runs in `scripts/docker/verify.sh` and in CI.
+
+| Rule | What it looks for |
+|---|---|
+| Model files | `*.joblib`, `*.pkl`, `*.pickle`, `*.onnx`; anything but `.gitkeep` in `artifacts/models/` |
+| Raw data | `*.parquet`; the dunnhumby tables as data files |
+| Household rows | any delimited file whose first line names `household_key` or `customer_id`, under any name |
+| Secrets | `.env*` (except `.env.example`), keys, `kaggle.json`, `id_rsa*`, `.git-credentials`, an `.npmrc` with `_authToken`; secret-looking environment variables, labels and history lines |
+| Git history | a `.git` directory |
+| What a browser receives (both web images) | `api:8000`, `BAZARO_API_*`, `.joblib`, `.parquet`, `household_key` or a host path in static chunks, public files, prerendered HTML and RSC payloads; any source map |
+
+**Result:** 0 findings in all seven images (`bazaro-api`, `bazaro-dashboard`, `bazaro-pipeline`, `bazaro-web`, `bazaro-web-public`, `bazaro-web-test`, `bazaro-web-e2e`), all built from commit `f773f06`. This comes from the official `verify.sh` run of 2026-11-27, 03:02 UTC.
+
+**Before Loop 7**, `bazaro-dashboard:1.0` carried both household-keyed samples; that is fixed (see `DATA_EXPOSURE_AUDIT.md`, R-01).
+
+**Checking the audit itself:** a canary image with one planted violation per rule produced 15 of 15 findings.
+
+**Provenance:** every image records the commit it was built from (`org.opencontainers.image.revision`). `verify.sh` refuses images built from another commit.
