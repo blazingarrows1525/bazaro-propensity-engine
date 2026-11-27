@@ -46,6 +46,8 @@ jobs:
         run: docker compose --profile tools build web web-public
       - name: Dependency audit (production dependencies, high and critical)
         run: docker compose --profile tools run --rm web-tests npm audit --omit=dev --audit-level=high
+      - name: Image audit self-test (canary images with one planted violation per rule)
+        run: bash scripts/docker/audit_selftest.sh bazaro-web:1.0
       - name: Image audit (no data, models or secrets; nothing private sent to a browser)
         run: bash scripts/docker/audit_images.sh bazaro-web:1.0 bazaro-web-public:1.0 bazaro-web-test:1.0
 

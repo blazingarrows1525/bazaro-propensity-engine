@@ -141,6 +141,9 @@ record e2e $rc "$(grep -aoE '^ +[0-9]+ (passed|failed|flaky|skipped)' "$LOG/e2e.
 bash scripts/docker/resilience.sh >"$LOG/resilience.log" 2>&1
 record resilience $? "$(grep -aoE '^  [a-z-]+: (PASS|FAIL)' "$LOG/resilience.log" | tr -s ' ' | tr '\n' ' ')"
 
+bash scripts/docker/audit_selftest.sh >"$LOG/audit-selftest.log" 2>&1
+record audit-test $? "$(grep -c 'nothing else' "$LOG/audit-selftest.log") of 2 canary images give exactly their planted findings"
+
 bash scripts/docker/audit_images.sh >"$LOG/audit.log" 2>&1
 record audit $? "$(last "$LOG/audit.log" 'audit: .*')"
 

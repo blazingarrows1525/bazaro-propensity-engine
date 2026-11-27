@@ -15,8 +15,13 @@ IMAGES=("$@")
 [ ${#IMAGES[@]} -eq 0 ] && IMAGES=(bazaro-api:1.0 bazaro-dashboard:1.0 bazaro-pipeline:1.0 bazaro-web:1.0 bazaro-web-public:1.0 bazaro-web-test:1.0 bazaro-web-e2e:1.0)
 
 # Runs inside each image and prints "rule<TAB>where" per finding. OS and package directories are
-# skipped; everything else on the image's root filesystem is read.
+# skipped (/usr, /etc, /var, /lib*, /bin, /sbin, /boot, /ms-playwright, /root/.npm, /root/.cache,
+# and every node_modules, site-packages, dist-packages and __pycache__ folder); everything else on
+# the image's root filesystem is read. A tool the scan needs that the image lacks is a finding.
 read -r -d '' INSIDE <<'SH'
+for t in find grep sed head xargs; do
+  command -v "$t" >/dev/null 2>&1 || printf 'audit-error\tthe image has no %s, so it cannot be scanned\n' "$t"
+done
 walk() {
   find / -xdev \( -path /proc -o -path /sys -o -path /dev -o -path /usr -o -path /lib -o -path /lib32 \
     -o -path /lib64 -o -path /libx32 -o -path /bin -o -path /sbin -o -path /etc -o -path /var -o -path /boot \
@@ -32,12 +37,24 @@ walk -type f \( \( -name .env -o -name '.env.*' \) ! -name .env.example -o -name
   -o -name kaggle.json -o -name 'id_rsa*' -o -name .git-credentials \) -print | tag secret-file
 walk -type f -name .npmrc -exec grep -l _authToken {} + | tag secret-npmrc
 walk -type d -name .git -print | tag git-history
-# household-level rows under any name: a delimited first line with a household key column
-walk -type f -size -64M -print0 | xargs -0 -r awk 'FNR == 1 {
-  l = tolower($0)
-  if (l ~ /(^|[,;\t|])"?(household_key|customer_id)"?([,;\t|\r]|$)/) print "household-rows\t" FILENAME
-  nextfile
-}'
+# Compressed files, spreadsheets and databases: their rows cannot be read by a first-line check.
+walk -type f \( -iname '*.zip' -o -iname '*.gz' -o -iname '*.tgz' -o -iname '*.tar' -o -iname '*.tar.*' -o -iname '*.bz2' \
+  -o -iname '*.xz' -o -iname '*.7z' -o -iname '*.xlsx' -o -iname '*.xls' -o -iname '*.db' -o -iname '*.sqlite' \
+  -o -iname '*.sqlite3' -o -iname '*.feather' -o -iname '*.h5' -o -iname '*.hdf5' -o -iname '*.npz' \) -print | tag archive-or-database
+# Row-level customer data under any name and any size: the first line of the first 4 KiB, without a
+# byte-order mark, is a delimited header naming a row key (dunnhumby household_key, X5 client_id,
+# UCI CustomerID / customer_id), or a JSON record holding one.
+TAB="$(printf '\t')"
+BOM="$(printf '\357\273\277')"
+KEY='(household_key|customer[ _]?id|client_id)'
+HEADER="(^|[,;${TAB}|])\"?${KEY}\"?([,;${TAB}|]|\$)"
+JSONROW="\"${KEY}\"[[:space:]]*:[[:space:]]*\"?[0-9A-Za-z]"
+command -v head >/dev/null 2>&1 && walk -type f -print | while IFS= read -r f; do # no head: reported above
+  l="$(head -c 4096 "$f" 2>/dev/null | head -n 1 | tr -d '\r')"
+  l="${l#"$BOM"}"
+  case "$l" in *[Hh][Oo][Uu][Ss][Ee][Hh][Oo][Ll][Dd]_[Kk][Ee][Yy]* | *[Cc][Uu][Ss][Tt][Oo][Mm][Ee][Rr]* | *[Cc][Ll][Ii][Ee][Nn][Tt]_[Ii][Dd]*) ;; *) continue ;; esac
+  printf '%s\n' "$l" | grep -qiE -e "$HEADER" -e "$JSONROW" && printf 'household-rows\t%s\n' "$f"
+done
 
 # Next.js runtime images: what a browser receives (static chunks, public files, prerendered HTML and RSC)
 if [ -f /app/server.js ] && [ -d /app/.next/static ]; then
