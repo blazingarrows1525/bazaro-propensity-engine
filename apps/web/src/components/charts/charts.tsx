@@ -22,9 +22,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { fmtCount, fmtDecimal, fmtPct, fmtRatio, fmtSigned } from "@/lib/format";
 import { COLORS } from "@/lib/tokens";
+import { fitLabel, measureText } from "./fit-label";
 
 export type Fmt = "pct" | "pct0" | "ratio" | "count" | "decimal" | "decimal2" | "signed";
 
@@ -70,11 +71,37 @@ function Deferred({ height, children }: { height: number; children: ReactNode })
     io.observe(el);
     return () => io.disconnect();
   }, [show]);
+  // Recharts draws some layers into <g> portal containers. React puts its focus listeners on every
+  // portal container, and Chromium then treats those <g> elements as Tab stops (V-05) that a tap
+  // focuses (V-04). They are not controls: keep them out of the Tab order as they appear.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !show) return;
+    const untab = () => {
+      for (const g of el.querySelectorAll('g[class^="recharts-zIndex-layer"]:not([tabindex])')) g.setAttribute("tabindex", "-1");
+    };
+    untab();
+    const mo = new MutationObserver(untab);
+    mo.observe(el, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [show]);
   return (
     <div ref={ref} style={{ height }} className="w-full">
       {show ? children : null}
     </div>
   );
+}
+
+const hoverQuery = () => (typeof window.matchMedia === "function" ? window.matchMedia("(hover: none)") : null);
+const noHover = () => hoverQuery()?.matches ?? false;
+const onPointerChange = (cb: () => void) => {
+  const m = hoverQuery();
+  m?.addEventListener("change", cb);
+  return () => m?.removeEventListener("change", cb);
+};
+/** Touch screens have no hover: there a tap opens a chart's tooltip (V-04). */
+function useTooltipTrigger(): "hover" | "click" {
+  return useSyncExternalStore(onPointerChange, noHover, () => false) ? "click" : "hover";
 }
 
 export type Tone = "a" | "b" | "neutral" | "external";
@@ -114,40 +141,50 @@ export function ColumnChart({
   reference?: { y: number; label: string };
   height?: number;
 }) {
+  const trigger = useTooltipTrigger();
+  // V-01: the reference line is named in a key under the plot, not on it, where it ran into the value
+  // labels of the shortest bars; and where a bar is too narrow for its value label (cards under about
+  // 28rem), the labels give way to the tooltip and the data table instead of running together.
   return (
-    <Deferred height={height}>
-      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height }}>
-        <BarChart data={data} margin={{ top: 16, right: 12, bottom: 28, left: 8 }} accessibilityLayer={false}>
-          <CartesianGrid stroke={COLORS.grid} vertical={false} />
-          <XAxis dataKey="x" {...axis} label={{ value: xLabel, position: "insideBottom", offset: -18, fill: COLORS.muted, fontSize: 12 }} />
-          <YAxis
-            {...axis}
-            width={56}
-            tickFormatter={(v: number) => format(yFormat, v)}
-            label={{ value: yLabel, angle: -90, position: "insideLeft", offset: 4, fill: COLORS.muted, fontSize: 12, style: { textAnchor: "middle" } }}
-          />
-          <Tooltip
-            cursor={{ fill: COLORS.targetATint, opacity: 0.4 }}
-            content={({ active, payload, label }) =>
-              active && payload?.length ? (
-                <TooltipBox title={`${xLabel} ${label}`} rows={[[yLabel, format(yFormat, payload[0]?.value as number)]]} />
-              ) : null
-            }
-          />
-          {reference ? (
-            <ReferenceLine
-              y={reference.y}
-              stroke={COLORS.gold}
-              strokeDasharray="5 4"
-              label={{ value: reference.label, position: "insideTopRight", fill: COLORS.muted, fontSize: 12 }}
-            />
-          ) : null}
-          <Bar dataKey="y" fill={toneColor(tone)} isAnimationActive={false} radius={[2, 2, 0, 0]}>
-            <LabelList dataKey="y" position="top" formatter={(v: unknown) => format(yFormat, v as number)} fontSize={12} fill={COLORS.ink} />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </Deferred>
+    <div className="@container">
+      <div className="@max-[28rem]:[&_.recharts-label-list]:hidden">
+        <Deferred height={height}>
+          <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height }}>
+            <BarChart data={data} margin={{ top: 16, right: 12, bottom: 28, left: 8 }} accessibilityLayer={false}>
+              <CartesianGrid stroke={COLORS.grid} vertical={false} />
+              <XAxis dataKey="x" {...axis} label={{ value: xLabel, position: "insideBottom", offset: -18, fill: COLORS.muted, fontSize: 12 }} />
+              <YAxis
+                {...axis}
+                width={56}
+                tickFormatter={(v: number) => format(yFormat, v)}
+                label={{ value: yLabel, angle: -90, position: "insideLeft", offset: 4, fill: COLORS.muted, fontSize: 12, style: { textAnchor: "middle" } }}
+              />
+              <Tooltip
+                trigger={trigger}
+                cursor={{ fill: COLORS.targetATint, opacity: 0.4 }}
+                content={({ active, payload, label }) =>
+                  active && payload?.length ? (
+                    <TooltipBox title={`${xLabel} ${label}`} rows={[[yLabel, format(yFormat, payload[0]?.value as number)]]} />
+                  ) : null
+                }
+              />
+              {reference ? <ReferenceLine y={reference.y} stroke={COLORS.gold} strokeDasharray="5 4" /> : null}
+              <Bar dataKey="y" fill={toneColor(tone)} isAnimationActive={false} radius={[2, 2, 0, 0]}>
+                <LabelList dataKey="y" position="top" formatter={(v: unknown) => format(yFormat, v as number)} fontSize={12} fill={COLORS.ink} />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </Deferred>
+      </div>
+      {reference ? (
+        <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+          <svg aria-hidden width="20" height="4" className="shrink-0">
+            <line x1="0" y1="2" x2="20" y2="2" stroke={COLORS.gold} strokeWidth="1.5" strokeDasharray="5 4" />
+          </svg>
+          {reference.label}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -166,6 +203,7 @@ export function BarListChart({
   highlight?: string[];
 }) {
   const height = Math.max(160, data.length * 30 + 40);
+  const trigger = useTooltipTrigger();
   return (
     <Deferred height={height}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height }}>
@@ -178,9 +216,11 @@ export function BarListChart({
             {...axis}
             width={168}
             interval={0}
-            tickFormatter={(v: string) => (v.length > 24 ? `${v.slice(0, 23)}…` : v)}
+            // V-02: fitted to the axis by measuring the text, so a long name loses its end, never its start
+            tickFormatter={(v: string) => fitLabel(v, 156, (s) => measureText(s, 12))}
           />
           <Tooltip
+            trigger={trigger}
             cursor={{ fill: COLORS.targetATint, opacity: 0.4 }}
             content={({ active, payload }) =>
               active && payload?.length ? (
@@ -246,6 +286,7 @@ export function LineChart({
     for (const s of series) row[s.name] = s.points.find((p) => p.x === x)?.y ?? null;
     return row;
   });
+  const trigger = useTooltipTrigger();
   return (
     <div className="space-y-2">
       <Deferred height={height}>
@@ -269,6 +310,7 @@ export function LineChart({
               label={{ value: yLabel, angle: -90, position: "insideLeft", offset: 4, fill: COLORS.muted, fontSize: 12, style: { textAnchor: "middle" } }}
             />
             <Tooltip
+              trigger={trigger}
               content={({ active, payload, label }) =>
                 active && payload?.length ? (
                   <TooltipBox

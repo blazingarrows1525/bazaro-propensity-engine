@@ -128,3 +128,127 @@ test.describe("hero and 3D", () => {
     await context.close();
   });
 });
+
+/** Open a workspace page at a size and scroll through it, so every deferred chart has rendered. */
+async function openCharts(browser: import("@playwright/test").Browser, path: string, width: number, height: number, touch = false) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+  const page = await context.newPage();
+  await page.goto(path);
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+      window.scrollTo({ top: y, behavior: "instant" });
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  return { context, page };
+}
+const chartFigure = (page: Page, title: RegExp) => page.locator("figure").filter({ has: page.getByRole("heading", { name: title }) });
+
+test.describe("charts", () => {
+  for (const [width, height, touch] of [[1440, 900, false], [390, 844, true]] as const) {
+    test(`V-01: the labels of "Lift by score decile" never overlap at ${width}`, async ({ browser }) => {
+      const { context, page } = await openCharts(browser, "/app/target-a", width, height, touch);
+      const svg = chartFigure(page, /^Lift by score decile$/).locator("svg.recharts-surface");
+      await svg.scrollIntoViewIfNeeded();
+      const overlaps = await svg.evaluate((s) => {
+        const boxes = [...s.querySelectorAll("text")]
+          .filter((t) => (t.textContent ?? "").trim() !== "" && t.checkVisibility())
+          .map((t) => ({ text: (t.textContent ?? "").trim(), r: t.getBoundingClientRect() }));
+        const out: string[] = [];
+        for (const [i, a] of boxes.entries()) {
+          for (const b of boxes.slice(i + 1)) {
+            const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+            const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+            if (w > 1 && h > 1) out.push(`"${a.text}" × "${b.text}"`);
+          }
+        }
+        return out;
+      });
+      expect(overlaps).toEqual([]);
+      await context.close();
+    });
+
+    for (const [path, title] of [["/app/target-a", /^Top 10 features by mean/], ["/app/explainability", /^Share of mean \|SHAP\|/]] as const) {
+      test(`V-02: ${path} keeps every feature name of its SHAP chart inside the chart at ${width}`, async ({ browser }) => {
+        const { context, page } = await openCharts(browser, path, width, height, touch);
+        const svg = chartFigure(page, title).first().locator("svg.recharts-surface");
+        await svg.scrollIntoViewIfNeeded();
+        const cut = await svg.evaluate((s) => {
+          const left = s.getBoundingClientRect().left;
+          const ticks = [...s.querySelectorAll(".recharts-yAxis-tick-labels text, .recharts-yAxis text")];
+          return { count: ticks.length, cut: ticks.filter((t) => t.getBoundingClientRect().left < left - 0.5).map((t) => t.textContent) };
+        });
+        expect(cut.count).toBeGreaterThan(0);
+        expect(cut.cut).toEqual([]);
+        await context.close();
+      });
+    }
+  }
+
+  test("V-05: Tab never stops on a chart's inner layers (Target A, 1440)", async ({ browser }) => {
+    const { context, page } = await openCharts(browser, "/app/target-a", 1440, 900);
+    const inChart: string[] = [];
+    let first: string | null = null;
+    for (let i = 0; i < 120; i++) {
+      await page.keyboard.press("Tab");
+      const s = await page.evaluate(() => {
+        const e = document.activeElement;
+        if (!e || e === document.body) return null;
+        const path: string[] = [];
+        for (let n: Element | null = e; n; n = n.parentElement) path.unshift(`${n.tagName}${n.parentElement ? [...n.parentElement.children].indexOf(n) : ""}`);
+        return { key: path.join("/"), inChart: e.closest(".recharts-wrapper") !== null, name: `${e.tagName.toLowerCase()}.${e.getAttribute("class") ?? ""}` };
+      });
+      if (!s || s.key === first) break;
+      first ??= s.key;
+      if (s.inChart) inChart.push(s.name);
+    }
+    expect(inChart).toEqual([]);
+    await context.close();
+  });
+
+  test("V-04: a tap on a chart opens its tooltip and draws no focus frame (390, touch)", async ({ browser }) => {
+    const { context, page } = await openCharts(browser, "/app/target-a", 390, 844, true);
+    const fig = chartFigure(page, /^Lift by score decile$/);
+    const wrapper = fig.locator(".recharts-wrapper");
+    await wrapper.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    const b = await wrapper.boundingBox();
+    if (!b) throw new Error("the chart has no box");
+    await page.touchscreen.tap(b.x + b.width * 0.3, b.y + b.height * 0.5);
+    await page.waitForTimeout(500);
+    await expect(fig.locator(".recharts-tooltip-wrapper")).toBeVisible();
+    await expect(fig.locator(".recharts-tooltip-wrapper")).toContainText(/Score decile/);
+    const framed = await page.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || !e.closest(".recharts-wrapper")) return null;
+      const cs = getComputedStyle(e);
+      return cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0 ? e.getAttribute("class") : null;
+    });
+    expect(framed).toBeNull();
+    await context.close();
+  });
+
+  test("V-17: every chart card on Target A keeps its provenance badge beside its title (1440)", async ({ browser }) => {
+    const { context, page } = await openCharts(browser, "/app/target-a", 1440, 900);
+    const { checked, off } = await page.evaluate(() => {
+      const off: string[] = [];
+      let checked = 0;
+      for (const f of document.querySelectorAll("main figure")) {
+        const h = f.querySelector("h3");
+        const badge = f.querySelector("[data-provenance]") ?? f.querySelector(":scope > div > span");
+        if (!h || !badge) continue;
+        checked++;
+        const hb = h.getBoundingClientRect();
+        const bb = badge.getBoundingClientRect();
+        const fb = f.getBoundingClientRect();
+        // beside the title: level with it, at the card's right edge (inside its padding)
+        if (Math.abs(bb.top - hb.top) > 6 || fb.right - bb.right > 32) off.push(`${h.textContent}: badge ${Math.round(bb.top - hb.top)} px below the title`);
+      }
+      return { checked, off };
+    });
+    expect(checked).toBeGreaterThan(5);
+    expect(off).toEqual([]);
+    await context.close();
+  });
+});

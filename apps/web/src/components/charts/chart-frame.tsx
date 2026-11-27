@@ -26,8 +26,9 @@ export function ChartFrame({
 }) {
   return (
     <figure className="min-w-0 space-y-3 rounded-card border border-border-subtle bg-surface p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="space-y-1">
+      {/* a fixed column for the badge: it stays beside the title whatever the description's length (V-17) */}
+      <div className="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-2">
+        <div className="min-w-0 space-y-1">
           <h3 className="text-base font-semibold">{title}</h3>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>

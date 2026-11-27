@@ -111,6 +111,11 @@
   .on-dark :focus-visible {
     outline-color: var(--background);
   }
+  /* Recharts' layer groups are never meant to take focus (charts.tsx keeps them out of the Tab order);
+     a tap can still focus one, and it must not draw a frame round the plot (V-04). */
+  .recharts-wrapper :is(svg, g):focus {
+    outline: none;
+  }
   a {
     text-underline-offset: 3px;
   }
