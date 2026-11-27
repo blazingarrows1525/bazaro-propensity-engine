@@ -7,9 +7,9 @@
 #   resilience (four API fault scenarios)   audit (no data, models or secrets in any image)
 #   lighthouse (lab, only with --lighthouse)
 #
-#   scripts/docker/verify.sh                # full run; logs in reports/verification/<UTC time>/
-#   scripts/docker/verify.sh --lighthouse   # also the Lighthouse lab runs (3 per page)
-#   scripts/docker/verify.sh --check-only   # only: was every image built from this commit?
+#   bash scripts/docker/verify.sh                # full run; logs in reports/verification/<UTC time>/
+#   bash scripts/docker/verify.sh --lighthouse   # also the Lighthouse lab runs (3 per page)
+#   bash scripts/docker/verify.sh --check-only   # only: was every image built from this commit?
 #
 # Every image carries the commit it was built from (label org.opencontainers.image.revision, set
 # from BAZARO_REVISION by docker-compose.yml). Uncommitted or untracked changes in a build context

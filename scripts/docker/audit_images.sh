@@ -6,8 +6,8 @@
 # build history. It prints one line per finding, "image: rule: where", and exits 1 if there is any.
 # An image that does not exist is a finding too: the audit never skips silently.
 #
-#   scripts/docker/audit_images.sh                  # all seven images
-#   scripts/docker/audit_images.sh bazaro-web:1.0   # just the ones named
+#   bash scripts/docker/audit_images.sh                  # all seven images
+#   bash scripts/docker/audit_images.sh bazaro-web:1.0   # just the ones named
 set -u
 export MSYS_NO_PATHCONV=1 # Git Bash on Windows: pass container paths through untouched
 

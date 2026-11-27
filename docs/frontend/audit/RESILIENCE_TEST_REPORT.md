@@ -59,7 +59,7 @@ Acceptance (brief §12):
 ## How to re-run
 
 ```bash
-scripts/docker/resilience.sh   # all four scenarios in order, then restores the normal API
+bash scripts/docker/resilience.sh   # all four scenarios in order, then restores the normal API
 ```
 
 The runner needs the stack up (`docker compose up -d --wait api web`) and the model bundles named in `artifacts/models/MANIFEST.json`; it stops with a clear message if they are missing.

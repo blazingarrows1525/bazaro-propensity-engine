@@ -259,7 +259,7 @@ suite below plus the API fault scenarios and an audit that no image holds househ
 bundles or secrets:
 
 ```bash
-scripts/docker/verify.sh
+bash scripts/docker/verify.sh   # on Windows, from Git Bash
 ```
 
 The web app's suites on their own:

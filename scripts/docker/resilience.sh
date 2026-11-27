@@ -9,7 +9,7 @@
 # stack up (api, web) and the model bundles named in artifacts/models/MANIFEST.json (gitignored).
 # Exits 0 only if every scenario ran at least one test and none failed.
 #
-#   scripts/docker/resilience.sh
+#   bash scripts/docker/resilience.sh
 set -u
 cd "$(dirname "$0")/../.."
 export MSYS_NO_PATHCONV=1 # Git Bash on Windows: pass container paths through untouched

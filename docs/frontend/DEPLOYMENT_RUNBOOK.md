@@ -35,9 +35,9 @@ household rows.
 **Official verification, one command:**
 
 ```bash
-scripts/docker/verify.sh                # build, check provenance, start the stack, run every suite
-scripts/docker/verify.sh --lighthouse   # plus the Lighthouse lab runs (3 per page)
-scripts/docker/verify.sh --check-only   # only: was every image built from this commit?
+bash scripts/docker/verify.sh                # build, check provenance, start the stack, run every suite
+bash scripts/docker/verify.sh --lighthouse   # plus the Lighthouse lab runs (3 per page)
+bash scripts/docker/verify.sh --check-only   # only: was every image built from this commit?
 ```
 
 It runs these steps in order, each with its real exit code:
@@ -46,7 +46,7 @@ It runs these steps in order, each with its real exit code:
 3. Start `api`, `dashboard`, `web` and `web-public`.
 4. Run `web-tests` (lint, strict types, Vitest), `tests` (pytest), `web-e2e` (retries off), `scripts/docker/resilience.sh` (the four API fault scenarios) and `scripts/docker/audit_images.sh` (no household rows, raw data, model bundles or secrets in any image).
 
-Logs go to `reports/verification/<UTC time>/` (gitignored). Uncommitted changes in a build context label the images `<commit>-dirty`; an official run comes from a clean tree.
+On Windows, run these from Git Bash. Logs go to `reports/verification/<UTC time>/` (gitignored). Uncommitted changes in a build context label the images `<commit>-dirty`; an official run comes from a clean tree.
 
 The suites on their own:
 

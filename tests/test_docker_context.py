@@ -49,6 +49,20 @@ def test_no_dockerfile_copies_a_household_level_file():
     assert offending == []
 
 
+def test_documented_script_commands_run_through_bash():
+    """A bare `scripts/…/x.sh` command fails with "Permission denied" on a checkout without the
+    executable bit and does not run in PowerShell at all, so the documented commands say `bash …`."""
+    bare = []
+    for doc in ("README.md", "docs/frontend/DEPLOYMENT_RUNBOOK.md", "docs/frontend/audit/RESILIENCE_TEST_REPORT.md"):
+        fenced = False
+        for n, line in enumerate((ROOT / doc).read_text(encoding="utf-8").splitlines(), 1):
+            if line.strip().startswith("```"):
+                fenced = not fenced
+            elif fenced and re.match(r"\s*(\./)?scripts/\S+\.sh\b", line):
+                bare.append(f"{doc}:{n}: {line.strip()}")
+    assert bare == []
+
+
 def test_dashboard_gets_the_target_a_sample_read_only():
     block = _service_block("dashboard")
     want = [
