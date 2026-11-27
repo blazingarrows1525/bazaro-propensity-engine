@@ -84,7 +84,7 @@ record() { # step exit detail
   rows+=("$(printf '%-11s %-4s %s' "$1" "$mark" "$3")")
   echo "verify: $1 $mark (exit $2) $3"
 }
-last() { grep -aoE "$2" "$1" 2>/dev/null | tail -1; } # log pattern
+last() { sed 's/\x1b\[[0-9;]*m//g' "$1" 2>/dev/null | grep -aoE "$2" | tail -1; } # log pattern (colour codes stripped)
 
 echo "verify: revision $BAZARO_REVISION, logs in $LOG"
 
