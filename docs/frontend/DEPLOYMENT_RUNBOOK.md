@@ -60,6 +60,20 @@ docker compose --profile tools run --rm web-e2e      # Playwright + axe + respon
 (`.github/workflows/ci.yml`). Fault injection (API down, missing model, checksum mismatch) runs with
 `scripts/docker/resilience.sh`; the scenarios are described in `audit/RESILIENCE_TEST_REPORT.md`.
 
+**Visual QA screenshots (Loop 8).** A named set of screenshots of the running stack, in the web-e2e
+image, with file names that pair with the Loop 0 baseline. It needs images built from this checkout
+(run `verify.sh` first). A set is never overwritten.
+
+```bash
+bash scripts/frontend/visual_capture.sh pre                   # every page × 3 widths × 2 builds, states, 3D hero, probe.json
+bash scripts/frontend/visual_capture.sh hero-only --grep hero # only the captures whose title matches
+bash scripts/frontend/visual_compare.sh baseline loop8/pre    # side-by-side pairs by file name
+```
+
+Sets go to `docs/frontend/visual-upgrade/screenshots/loop8/<set>/` with contact sheets in `sheets/`;
+comparisons go to `loop8/compare/<A>-vs-<B>/`. The 3D scene is drawn with software WebGL there, so
+motion and frame pacing are judged on a real GPU instead.
+
 ## 2. Public build
 
 Locally, the same build Vercel makes:
