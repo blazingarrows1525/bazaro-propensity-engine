@@ -8,3 +8,6 @@ blob-report
 .env
 .env.*
 *.tsbuildinfo
+# generated locally and gitignored, so a clean commit does not determine them
+AGENTS.md
+next-env.d.ts

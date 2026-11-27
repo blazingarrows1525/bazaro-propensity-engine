@@ -33,19 +33,26 @@ DC=(docker compose --profile tools --profile public-preview)
 BUILD=(api dashboard pipeline web web-public web-tests web-e2e) # `tests` shares the pipeline image
 IMAGES=(bazaro-api:1.0 bazaro-dashboard:1.0 bazaro-pipeline:1.0 bazaro-web:1.0 bazaro-web-public:1.0 bazaro-web-test:1.0 bazaro-web-e2e:1.0)
 LABEL=org.opencontainers.image.revision
-# What the images are built from: the web app, and from the repository root everything the
-# Dockerfiles copy, plus the build definitions themselves.
-CONTEXT=(apps/web src .streamlit reports/evaluation reports/synthetic requirements-api.txt requirements-dashboard.txt
-  requirements-pipeline.txt Dockerfile Dockerfile.dashboard Dockerfile.pipeline Dockerfile.web .dockerignore docker-compose.yml)
+# What a run depends on: what the images are built from (the web app; from the repository root
+# everything the Dockerfiles copy; the build definitions), plus the tests the tools image runs from
+# the mounted checkout and the scripts that drive the run.
+TREE=(apps/web src .streamlit reports/evaluation reports/synthetic requirements-api.txt requirements-dashboard.txt
+  requirements-pipeline.txt Dockerfile Dockerfile.dashboard Dockerfile.pipeline Dockerfile.web .dockerignore docker-compose.yml
+  tests scripts docker)
 
 head_rev="$(git rev-parse HEAD)" || { echo "verify: not a git checkout" >&2; exit 2; }
 if [ -n "${BAZARO_REVISION:-}" ] && [ "$BAZARO_REVISION" != "$head_rev" ]; then
   echo "verify: WARNING checking against BAZARO_REVISION=$BAZARO_REVISION, not HEAD ($head_rev)"
 else
   BAZARO_REVISION="$head_rev"
-  if [ -n "$(git status --porcelain --untracked-files=all -- "${CONTEXT[@]}")" ]; then
-    BAZARO_REVISION="$head_rev-dirty"
-    echo "verify: WARNING uncommitted changes in a build context; images are labelled $BAZARO_REVISION"
+  if [ -n "$(git status --porcelain --untracked-files=all -- "${TREE[@]}")" ]; then
+    # one id per dirty state, so images built from another set of uncommitted changes are refused
+    dirty_id="$({
+      git diff HEAD --binary -- "${TREE[@]}"
+      git ls-files -o --exclude-standard -z -- "${TREE[@]}" | xargs -0 -r -I{} sh -c 'printf "%s\n" "$1"; cat "$1"' _ {}
+    } | git hash-object --stdin | cut -c1-12)"
+    BAZARO_REVISION="$head_rev-dirty-$dirty_id"
+    echo "verify: WARNING uncommitted changes; images are labelled $BAZARO_REVISION (an official run comes from a clean tree)"
   fi
 fi
 export BAZARO_REVISION
