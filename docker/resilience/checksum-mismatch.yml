@@ -3,7 +3,9 @@
 # as verified. scripts/docker/resilience.sh writes the manifest first, as a copy of the tracked
 # artifacts/models/MANIFEST.json with every sha256 zeroed (gitignored, never committed). By hand:
 #   docker compose -f docker-compose.yml -f docker/resilience/checksum-mismatch.yml up -d --wait --force-recreate api
-# Paths are relative to the first compose file, i.e. the repository root.
+# Run scripts/docker/resilience.sh first, so the file exists: on Docker Desktop a missing bind source
+# becomes an empty folder (create_host_path: false only stops Linux engines), and the runner refuses
+# to go on while that folder is there. Paths are relative to the first compose file (the repo root).
 services:
   api:
     volumes:

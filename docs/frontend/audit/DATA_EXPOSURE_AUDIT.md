@@ -59,7 +59,8 @@ Safe removal plan for the owner. Nothing below has been run.
 1. Replace what reads them first (`git grep -n "features_sample\|membership_sample"`, run
    2026-11-26):
    - the legacy Streamlit dashboard loads the real-row sample (`src/bazaro/dashboard/data.py`);
-     since Loop 7 it reads it through a read-only bind mount instead of an image copy;
+     since Loop 7 it reads it through a read-only bind mount (`docker-compose.yml`, checked by
+     `scripts/docker/preflight.sh`) instead of an image copy;
    - `scripts/smoke_test_api.py` and `tests/api/test_app.py` score from it;
    - `tests/web/test_export_web_data.py` uses it to prove the export never contains it;
    - `scripts/build_features.py` and `scripts/build_target_b.py` write them.

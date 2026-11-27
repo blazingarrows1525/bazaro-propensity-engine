@@ -76,7 +76,7 @@ The overrides are committed in `docker/resilience/` (Loop 7; before that the re-
 | `model-missing` | `docker/resilience/model-missing.yml` sets `BAZARO_MODEL_DIR=/app/no-models-here` |
 | `checksum-mismatch` | `docker/resilience/checksum-mismatch.yml` binds a copy of the manifest with every `sha256` zeroed over the real one. The runner writes that copy to `artifacts/resilience/` (gitignored), so no model metadata is duplicated in git. |
 
-One scenario by hand, for example:
+One scenario by hand, for example (for `checksum-mismatch`, run the runner once first so the mismatch file exists: on Docker Desktop a missing bind source becomes an empty folder):
 
 ```bash
 docker compose -f docker-compose.yml -f docker/resilience/model-missing.yml up -d --wait --force-recreate api

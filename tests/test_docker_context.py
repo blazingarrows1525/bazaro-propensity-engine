@@ -70,7 +70,7 @@ def test_dashboard_gets_the_target_a_sample_read_only():
         f"source: ./{SAMPLE}",
         f"target: /app/{SAMPLE}",
         "read_only: true",
-        "create_host_path: false",  # a missing file fails the start instead of becoming an empty folder
+        "create_host_path: false",  # a Linux engine refuses a missing file; on Docker Desktop the preflight does
     ]
     assert [w for w in want if w not in block] == []
     assert [ln for ln in block if ln.startswith("source:") and ln != f"source: ./{SAMPLE}"] == [], "only the sample is bound"
