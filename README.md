@@ -253,7 +253,16 @@ docker compose --profile tools run --rm pipeline python -I scripts/smoke_test_ap
 
 The Python suite covers leakage, label boundaries, the purged split, premium classification, the
 synthetic generator and its integrity checks, models, the API and its model manifest, the web
-export's privacy rules, the API contract and every dashboard page. The web app has its own suites:
+export's privacy rules, the API contract and every dashboard page. The whole official verification
+is one command: it builds every image from the current commit, refuses stale ones, and runs every
+suite below plus the API fault scenarios and an audit that no image holds household rows, model
+bundles or secrets:
+
+```bash
+scripts/docker/verify.sh
+```
+
+The web app's suites on their own:
 
 ```bash
 docker compose --profile tools run --rm web-tests   # ESLint, TypeScript, Vitest

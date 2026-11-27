@@ -28,9 +28,27 @@ The web container reaches the API at `http://api:8000` on the Compose network wh
 
 Model bundles: `artifacts/models/*.joblib` (gitignored) are mounted read-only into `api` only, and
 checked against `artifacts/models/MANIFEST.json`. Without them the web app still serves every
-analytics page; scoring and system pages show the degraded state.
+analytics page; scoring and system pages show the degraded state. The dashboard reads the committed
+50-row Target A sample (real household keys) through a read-only bind mount, so no image contains
+household rows.
 
-Tests:
+**Official verification, one command:**
+
+```bash
+scripts/docker/verify.sh                # build, check provenance, start the stack, run every suite
+scripts/docker/verify.sh --lighthouse   # plus the Lighthouse lab runs (3 per page)
+scripts/docker/verify.sh --check-only   # only: was every image built from this commit?
+```
+
+It runs these steps in order, each with its real exit code:
+1. Build every image, labelled with the commit it is built from (`org.opencontainers.image.revision`, set from `BAZARO_REVISION`).
+2. Refuse any image built from another commit.
+3. Start `api`, `dashboard`, `web` and `web-public`.
+4. Run `web-tests` (lint, strict types, Vitest), `tests` (pytest), `web-e2e` (retries off), `scripts/docker/resilience.sh` (the four API fault scenarios) and `scripts/docker/audit_images.sh` (no household rows, raw data, model bundles or secrets in any image).
+
+Logs go to `reports/verification/<UTC time>/` (gitignored). Uncommitted changes in a build context label the images `<commit>-dirty`; an official run comes from a clean tree.
+
+The suites on their own:
 
 ```bash
 docker compose --profile tools run --rm tests        # Python (pipeline, API, export, contract)
@@ -39,8 +57,8 @@ docker compose --profile tools run --rm web-e2e      # Playwright + axe + respon
 ```
 
 `e2e/public.spec.ts` needs only `web-public` (no models), so CI runs it on every pull request
-(`.github/workflows/ci.yml`). Fault injection (API down, missing model, checksum mismatch) is
-described in `audit/RESILIENCE_TEST_REPORT.md`.
+(`.github/workflows/ci.yml`). Fault injection (API down, missing model, checksum mismatch) runs with
+`scripts/docker/resilience.sh`; the scenarios are described in `audit/RESILIENCE_TEST_REPORT.md`.
 
 ## 2. Public build
 
