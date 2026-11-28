@@ -27,6 +27,7 @@ export function SiteFooter() {
           <p className="font-semibold">Explore</p>
           <ul className="space-y-1">
             <li><Link className="hover:underline active:opacity-70" href="/app/overview">Analytics workspace</Link></li>
+            <li><Link className="hover:underline active:opacity-70" href="/knowledge-map">Graphify knowledge map</Link></li>
             <li><Link className="hover:underline active:opacity-70" href="/methodology">Methodology</Link></li>
             <li><Link className="hover:underline active:opacity-70" href="/app/data-quality">Data quality and lineage</Link></li>
           </ul>
