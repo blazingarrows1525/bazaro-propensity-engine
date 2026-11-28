@@ -363,3 +363,17 @@ test.describe("narrow widths", () => {
     await context.close();
   });
 });
+
+test.describe("details", () => {
+  for (const path of ["/", "/app/target-b"]) {
+    test(`V-14: SYNTHETIC badges have a dashed border, the others a solid one (${path})`, async ({ page }) => {
+      await page.goto(path);
+      const badges = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("[data-provenance]")].map((b) => `${b.dataset.provenance}: ${getComputedStyle(b).borderTopStyle}`),
+      );
+      expect(badges.some((b) => b.startsWith("synthetic:"))).toBe(true);
+      expect(badges.filter((b) => b.startsWith("synthetic:") && !b.endsWith("dashed"))).toEqual([]);
+      expect(badges.filter((b) => !b.startsWith("synthetic:") && !b.endsWith("solid"))).toEqual([]);
+    });
+  }
+});

@@ -6,7 +6,8 @@ export type ProvenanceKind = "real" | "synthetic" | "external";
 
 const STYLES: Record<ProvenanceKind, { label: string; className: string; Icon: typeof Database }> = {
   real: { label: "REAL", className: "border-target-a/40 bg-target-a-tint text-target-a", Icon: Database },
-  synthetic: { label: "SYNTHETIC", className: "border-target-b/40 bg-target-b-tint text-target-b-deep", Icon: FlaskConical },
+  // line style carries provenance (ART_DIRECTION): simulated data gets a dashed border, as in the approved prototype (V-14)
+  synthetic: { label: "SYNTHETIC", className: "border-dashed border-target-b bg-target-b-tint text-target-b-deep", Icon: FlaskConical },
   external: { label: "EXTERNAL STUDY", className: "border-external/40 bg-external-tint text-external", Icon: Building2 },
 };
 
