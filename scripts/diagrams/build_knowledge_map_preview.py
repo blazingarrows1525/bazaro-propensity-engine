@@ -1,10 +1,8 @@
-"""Render Graphify static & animated previews and export the web explorer dataset.
+"""Render Graphify static & animated visual previews from docs/knowledge-map/graph.json.
 
-Reads docs/knowledge-map/graph.json (and node colours from graph.html +
-surprising links from GRAPH_REPORT.md) and writes:
+Reads docs/knowledge-map/graph.json (and node colours from graph.html) and writes:
   1. docs/knowledge-map/knowledge-map-network.png (high-res static overview)
-  2. docs/knowledge-map/knowledge-map-live.gif (animated live-motion preview for README.md)
-  3. apps/web/src/data/knowledge-map.json (pre-laid-out data for /knowledge-map)
+  2. docs/knowledge-map/knowledge-map-live.gif (animated live-motion preview)
 
 Run:  python -I scripts/diagrams/build_knowledge_map_preview.py
 """
@@ -31,18 +29,13 @@ ROOT = Path(__file__).resolve().parents[2]
 MAP_DIR = ROOT / "docs/knowledge-map"
 GRAPH_JSON = MAP_DIR / "graph.json"
 GRAPH_HTML = MAP_DIR / "graph.html"
-GRAPH_REPORT = MAP_DIR / "GRAPH_REPORT.md"
 OUT_PNG = MAP_DIR / "knowledge-map-network.png"
 OUT_GIF = MAP_DIR / "knowledge-map-live.gif"
-OUT_WEB_JSON = ROOT / "apps/web/src/data/knowledge-map.json"
-WEB_GEN_DIR = ROOT / "apps/web/src/data/generated"
 
 PALETTE = [
     "#4E79A7", "#F28E2B", "#E15759", "#76B7B2", "#59A14F",
     "#EDC948", "#B07AA1", "#FF9DA7", "#9C755F", "#BAB0AC",
 ]
-PRIVATE_MARKERS = ["api:8000", "BAZARO_API_ORIGIN", "BAZARO_API_ACCESS_TOKEN", ".joblib", ".parquet", "household_key"]
-HEADLINE_MARKERS = ["8.40×", "6.43×", "64.3%", "1.78×", "2.21×", "146,326", "408,404"]
 
 
 def _convex_hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
@@ -234,190 +227,6 @@ def _place_labels_collision_free(
     return results
 
 
-def _collect_forbidden_public_tokens() -> list[str]:
-    tokens: set[str] = set(HEADLINE_MARKERS)
-
-    def collect(obj):
-        if isinstance(obj, list):
-            for item in obj:
-                collect(item)
-        elif isinstance(obj, dict):
-            for k, v in obj.items():
-                if k in ("check", "observation", "data_source"):
-                    tokens.add(str(v))
-                collect(v)
-        elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
-            s = str(obj)
-            digits = "".join(c for c in s if c.isdigit()).lstrip("0")
-            ok = (len(digits) >= 6) if isinstance(obj, int) else (len(digits) >= 5)
-            if ok and not digits.endswith("000"):
-                tokens.add(s)
-                if isinstance(obj, int):
-                    tokens.add(f"{obj:,}")
-
-    for f in sorted(WEB_GEN_DIR.glob("*.json")):
-        collect(json.loads(f.read_text(encoding="utf-8")))
-    return [t for t in sorted(tokens) if len(t) >= 5] + PRIVATE_MARKERS
-
-
-def _sanitize_public_text(s: str) -> str:
-    # Keep public web graph clean of tokens guarded by apps/web/scripts/scan-public-build.mjs.
-    replacements = (
-        ("complete_follow_up", "complete_followup"),
-        ("BAZARO_API_ACCESS_TOKEN", "API access token"),
-        ("BAZARO_API_ORIGIN", "server API origin"),
-        ("api:8000", "scoring API"),
-        ("household_key", "household ID"),
-        (".joblib", " model bundle"),
-        (".parquet", " Parquet"),
-    )
-    for old, new in replacements:
-        s = s.replace(old, new)
-    return s
-
-
-def _parse_surprising(id_by_label: dict[str, int]) -> list[dict]:
-    text = GRAPH_REPORT.read_text(encoding="utf-8")
-    m = re.search(r"## Surprising Connections.*?\n(.*?)\n## ", text, re.S)
-    if not m:
-        return []
-    items = []
-    lines = [ln.rstrip() for ln in m.group(1).splitlines() if ln.strip()]
-    i = 0
-    while i < len(lines):
-        hm = re.match(r"^- `(.+?)` --([a-zA-Z_]+)--> `(.+?)`\s+\[([A-Z]+)\]", lines[i])
-        if hm:
-            src_lbl, rel, dst_lbl, conf = hm.groups()
-            files_line = lines[i + 1].strip() if i + 1 < len(lines) else ""
-            parts = [p.strip() for p in files_line.split("→")]
-            items.append({
-                "fromLabel": src_lbl,
-                "toLabel": dst_lbl,
-                "relation": rel,
-                "confidence": conf,
-                "fromFile": parts[0] if len(parts) > 0 else "",
-                "toFile": parts[1] if len(parts) > 1 else "",
-                "fromIdx": id_by_label.get(src_lbl, -1),
-                "toIdx": id_by_label.get(dst_lbl, -1),
-            })
-            i += 2
-        else:
-            i += 1
-    return items
-
-
-def _export_web_json(
-    nodes: list[dict],
-    links: list[dict],
-    hyperedges: list[dict],
-    pos: dict[str, tuple[float, float]],
-    deg: Counter[str],
-    comm_counts: Counter[int],
-    comm_names: dict[int, str],
-    comm_colors: dict[int, str],
-) -> None:
-    xs = [pos[n["id"]][0] for n in nodes]
-    ys = [pos[n["id"]][1] for n in nodes]
-    min_x, max_x = min(xs), max(xs)
-    min_y, max_y = min(ys), max(ys)
-    rx = max(max_x - min_x, 1e-6)
-    ry = max(max_y - min_y, 1e-6)
-
-    sorted_nodes = sorted(nodes, key=lambda n: (-deg[n["id"]], n["id"]))
-    node_idx = {n["id"]: idx for idx, n in enumerate(sorted_nodes)}
-    label_idx: dict[str, int] = {}
-    for idx, n in enumerate(sorted_nodes):
-        label_idx.setdefault(n["label"], idx)
-
-    web_nodes = []
-    for n in sorted_nodes:
-        nx0, ny0 = pos[n["id"]]
-        web_nodes.append({
-            "id": _sanitize_public_text(n["id"]),
-            "l": _sanitize_public_text(n["label"]),
-            "c": int(n.get("community", 0)),
-            "ft": n.get("file_type", "code"),
-            "sf": _sanitize_public_text(n.get("source_file", "")),
-            "sl": n.get("source_location", ""),
-            "d": int(deg[n["id"]]),
-            "x": round(((nx0 - min_x) / rx) * 920.0 + 40.0, 2),
-            # Flip y so SVG/Canvas top-down matches matplotlib layout
-            "y": round(((max_y - ny0) / ry) * 920.0 + 40.0, 2),
-        })
-
-    rel_types: list[str] = []
-    rel_map: dict[str, int] = {}
-    web_edges = []
-    seen_pairs: set[tuple[int, int, int]] = set()
-    for e in links:
-        u, v = e["source"], e["target"]
-        if u == v or u not in node_idx or v not in node_idx:
-            continue
-        ui, vi = node_idx[u], node_idx[v]
-        rel = e.get("relation", "links")
-        if rel not in rel_map:
-            rel_map[rel] = len(rel_types)
-            rel_types.append(rel)
-        ri = rel_map[rel]
-        inf = 1 if e.get("confidence") == "INFERRED" else 0
-        key = (min(ui, vi), max(ui, vi), inf)
-        if key in seen_pairs:
-            continue
-        seen_pairs.add(key)
-        web_edges.append([ui, vi, inf, ri])
-
-    web_comms = [
-        {
-            "id": int(cid),
-            "name": _sanitize_public_text(comm_names[cid]),
-            "color": comm_colors[cid],
-            "count": int(cnt),
-        }
-        for cid, cnt in sorted(comm_counts.items(), key=lambda kv: (-kv[1], kv[0]))
-    ]
-
-    web_hyperedges = [
-        {
-            "id": _sanitize_public_text(h["id"]),
-            "label": _sanitize_public_text(h["label"]),
-            "nodes": [node_idx[nid] for nid in h.get("nodes", []) if nid in node_idx],
-            "sourceFile": _sanitize_public_text(h.get("source_file", "")),
-        }
-        for h in hyperedges
-    ]
-
-    payload = {
-        "meta": {
-            "commit": "77836e08",
-            "nodeCount": len(web_nodes),
-            "edgeCount": len(links),
-            "uniqueEdgeCount": len(web_edges),
-            "communityCount": len(web_comms),
-            "hyperedgeCount": len(web_hyperedges),
-            "extractedPct": 94,
-            "inferredPct": 6,
-            "cutoffDocs": 0,
-        },
-        "relTypes": rel_types,
-        "communities": web_comms,
-        "nodes": web_nodes,
-        "edges": web_edges,
-        "hyperedges": web_hyperedges,
-        "surprising": [
-            {k: (_sanitize_public_text(v) if isinstance(v, str) else v) for k, v in item.items()}
-            for item in _parse_surprising(label_idx)
-        ],
-    }
-
-    OUT_WEB_JSON.parent.mkdir(parents=True, exist_ok=True)
-    raw_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    forbidden = _collect_forbidden_public_tokens()
-    hits = [tok for tok in forbidden if tok in raw_json]
-    assert not hits, f"Public build token collision in knowledge-map.json: {hits}"
-    OUT_WEB_JSON.write_text(raw_json, encoding="utf-8")
-    print(f"wrote {OUT_WEB_JSON.relative_to(ROOT)} ({OUT_WEB_JSON.stat().st_size // 1024} KB, 0 public-scan hits)")
-
-
 def _render_static_and_live(
     nodes: list[dict],
     links: list[dict],
@@ -552,7 +361,7 @@ def _render_static_and_live(
         transform=ax.transAxes, fontsize=15.5, fontweight="bold", color="#f8fafc", va="top", zorder=10,
     )
     ax.text(
-        0.025, 0.862, "Live interactive explorer deployed on Vercel (/knowledge-map)  ·  1,706 nodes · 3,967 edges",
+        0.025, 0.862, "Interactive Mermaid in GitHub README  ·  1,706 nodes · 3,967 edges",
         transform=ax.transAxes, fontsize=9.5, color="#94a3b8", va="top", zorder=10,
     )
 
@@ -653,17 +462,21 @@ def _render_static_and_live(
         draw.ellipse((sx - ring_r, sy - ring_r, sx + ring_r, sy + ring_r), outline=(*srgb, ring_alpha), width=2)
         draw.ellipse((sx - 7, sy - 7, sx + 7, sy + 7), outline=(255, 255, 255, 190), width=2)
 
-        # Live blinking green status pill in top-right of canvas
+        # Live pulsing green status pill in top-right of canvas
         pulse_a = int(150 + 100 * math.sin(phase * 2 * math.pi))
-        badge_x, badge_y = int(gif_w * 0.74) - 220, 22
-        draw.rounded_rectangle((badge_x, badge_y, badge_x + 202, badge_y + 28), radius=6, fill=(19, 32, 46, 232), outline=(47, 111, 78, 225), width=1)
+        badge_x, badge_y = int(gif_w * 0.74) - 226, 22
+        draw.rounded_rectangle((badge_x, badge_y, badge_x + 208, badge_y + 28), radius=6, fill=(19, 32, 46, 232), outline=(47, 111, 78, 225), width=1)
         draw.ellipse((badge_x + 11, badge_y + 10, badge_x + 19, badge_y + 18), fill=(74, 222, 128, pulse_a))
-        draw.text((badge_x + 26, badge_y + 7), "LIVE INTERACTIVE", font=badge_font, fill=(226, 248, 234, 248))
-        # Crisp vector top-right launch arrow
-        ax0, ay0 = badge_x + 177, badge_y + 18
-        ax1, ay1 = badge_x + 186, badge_y + 9
-        draw.line((ax0, ay0, ax1, ay1), fill=(134, 239, 172, 245), width=2)
-        draw.line((ax1 - 5, ay1, ax1, ay1, ax1, ay1 + 5), fill=(134, 239, 172, 245), width=2)
+        draw.text((badge_x + 26, badge_y + 7), "LIVE GRAPHIFY MAP", font=badge_font, fill=(226, 248, 234, 248))
+        # Mini 3-node graph glyph
+        gx0, gy0 = badge_x + 181, badge_y + 18
+        gx1, gy1 = badge_x + 190, badge_y + 9
+        gx2, gy2 = badge_x + 194, badge_y + 19
+        draw.line((gx0, gy0, gx1, gy1), fill=(134, 239, 172, 220), width=1)
+        draw.line((gx1, gy1, gx2, gy2), fill=(134, 239, 172, 220), width=1)
+        draw.line((gx0, gy0, gx2, gy2), fill=(134, 239, 172, 160), width=1)
+        for gx, gy in ((gx0, gy0), (gx1, gy1), (gx2, gy2)):
+            draw.ellipse((gx - 2, gy - 2, gx + 2, gy + 2), fill=(134, 239, 172, 250))
 
         composed = Image.alpha_composite(base_img, overlay).convert("P", palette=Image.Palette.ADAPTIVE, colors=192)
         frames.append(composed)
@@ -707,7 +520,6 @@ def build() -> None:
         node_color[nid] = col
 
     pos = _compute_layout(nodes, links)
-    _export_web_json(nodes, links, hyperedges, pos, deg, comm_counts, comm_names, comm_colors)
     _render_static_and_live(nodes, links, hyperedges, pos, deg, comm_counts, comm_names, comm_colors, node_color)
 
 
