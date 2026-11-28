@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { HeroFallback } from "./hero-fallback";
 import type { AnchorSink } from "./hero-scene";
+import { scrollToClear } from "./observatory/band-clearance";
 import { HeroControls } from "./observatory/hero-controls";
 import { useObservatory } from "./observatory/observatory-context";
 import { writePausePreference } from "./observatory/stage-state";
@@ -155,9 +156,20 @@ export function HeroVisual() {
     dispatch({ type: "pause", paused: !stage.paused });
   };
 
+  // The evidence strip scrolls over the pinned scene; a control that takes focus under it (Shift+Tab
+  // back from chapter 1) is scrolled clear of it, so the focus is never hidden (A-05, WCAG 2.4.11).
+  const revealFocus = (e: FocusEvent<HTMLDivElement>) => {
+    const band = document.getElementById("evidence");
+    if (!band) return;
+    const dy = scrollToClear(e.target.getBoundingClientRect(), band.getBoundingClientRect());
+    if (dy === 0) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollBy({ top: dy, behavior: reduced ? "instant" : "smooth" });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={wrap}>
+      <div ref={wrap} onFocus={revealFocus}>
         <div
           ref={box}
           className="relative aspect-[5/4] w-full overflow-hidden rounded-card lg:max-h-[max(18rem,calc(100svh-88px-12rem))]"

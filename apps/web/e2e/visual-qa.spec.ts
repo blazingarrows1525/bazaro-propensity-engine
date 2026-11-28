@@ -115,6 +115,28 @@ test.describe("hero and 3D", () => {
     await context.close();
   });
 
+  test("A-05: Shift+Tab back into the scene never leaves focus hidden under the evidence band (1440)", async ({ page }) => {
+    await openReady(page);
+    // the band passes over the pinned scene: chapter 01 near the top of the screen, the band over the scene's top edge
+    await page.evaluate(() => {
+      const c = document.querySelector("[data-chapter]");
+      if (c) window.scrollTo({ top: window.scrollY + c.getBoundingClientRect().top - 330, behavior: "instant" });
+    });
+    await page.evaluate(() => document.querySelector("[data-chapter]")?.querySelector<HTMLElement>("a[href], button")?.focus({ preventScroll: true }));
+    // what covers the focused control's centre, or "" when the control itself is on top
+    const coveredBy = () =>
+      page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return hit === el || (hit && el.contains(hit)) ? "" : `${el.getAttribute("aria-label") ?? el.textContent?.trim()} under ${hit?.closest("[id]")?.id ?? hit?.tagName}`;
+      });
+    for (let i = 0; i < 7; i++) {
+      await page.keyboard.press("Shift+Tab"); // Reset, Pause, then the five stops
+      await expect.poll(coveredBy).toBe("");
+    }
+  });
+
   test("V-07: a 390×844 phone shows the calls to action on the first screen, and the stop list after them", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await context.newPage();
