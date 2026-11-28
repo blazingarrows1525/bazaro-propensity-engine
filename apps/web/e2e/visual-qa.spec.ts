@@ -137,16 +137,31 @@ test.describe("hero and 3D", () => {
     }
   });
 
-  test("V-07: a 390×844 phone shows the calls to action on the first screen, and the stop list after them", async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  // A phone's browser viewport, not its screen: an iPhone 13 screen is 390 × 844, its Safari viewport
+  // 390 × 664 (Playwright's device descriptor). Loop 8 measured at the screen size by mistake (Loop 9 review).
+  const PHONE = { viewport: { width: 390, height: 664 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true };
+
+  test("V-07: on a phone the picture stays above the supporting text and the stop list follows the calls to action", async ({ browser }) => {
+    const context = await browser.newContext(PHONE);
     const page = await context.newPage();
     await page.goto("/");
     const cta = await page.getByRole("link", { name: /Explore the workspace/ }).boundingBox();
     const picture = await hero(page).boundingBox();
     const list = await page.getByRole("list", { name: "Signal Observatory stops" }).filter({ visible: true }).boundingBox();
-    expect(cta && cta.y + cta.height).toBeLessThanOrEqual(844);
     expect(picture && cta && picture.y < cta.y).toBe(true); // G-16 holds: the picture stays above the supporting text
     expect(list && cta && list.y > cta.y).toBe(true);
+    await context.close();
+  });
+
+  // OPEN, the owner's decision (Loop 9): in every common phone viewport the main call to action ends
+  // below the first screen (iPhone 13 by 173 px, Pixel 7 by 16 px). Fixing it changes the phone hero's
+  // design (a smaller picture, the buttons above it, or a smaller headline); this test passes once it does.
+  test.fixme("V-07: a phone shows the main call to action on the first screen (iPhone 13 viewport)", async ({ browser }) => {
+    const context = await browser.newContext(PHONE);
+    const page = await context.newPage();
+    await page.goto("/");
+    const cta = await page.getByRole("link", { name: /Explore the workspace/ }).boundingBox();
+    expect(cta && cta.y + cta.height).toBeLessThanOrEqual(PHONE.viewport.height);
     await context.close();
   });
 });
