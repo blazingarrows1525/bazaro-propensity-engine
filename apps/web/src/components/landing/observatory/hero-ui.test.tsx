@@ -57,10 +57,13 @@ describe("HeroControls", () => {
     const onReset = vi.fn();
     const { rerender } = render(<HeroControls exploredCount={2} paused={false} onTogglePause={onTogglePause} onReset={onReset} />);
     expect(screen.getByText("2 of 5 explored")).toBeInTheDocument();
+    // the label names the action, so the button carries no pressed state: a paused hero must not read
+    // "Play, toggle button, pressed" (WAI-ARIA APG: a toggle's label does not change with its state)
+    expect(screen.getByRole("button", { name: "Pause" })).not.toHaveAttribute("aria-pressed");
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     expect(onTogglePause).toHaveBeenCalledTimes(1);
     rerender(<HeroControls exploredCount={2} paused onTogglePause={onTogglePause} onReset={onReset} />);
-    expect(screen.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Play" })).not.toHaveAttribute("aria-pressed");
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(onReset).toHaveBeenCalledTimes(1);
   });

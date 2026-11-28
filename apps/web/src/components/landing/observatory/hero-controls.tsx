@@ -20,7 +20,9 @@ export function HeroControls({
       <span className="rounded-control bg-surface/80 px-2 py-1.5 text-xs text-muted-foreground">
         {exploredCount} of {STOPS.length} explored
       </span>
-      <button type="button" className={CONTROL} aria-pressed={paused} onClick={onTogglePause}>
+      {/* the label names the action (Pause or Play), so no aria-pressed: a paused hero must not read
+          "Play, toggle button, pressed" (WAI-ARIA APG toggle buttons; Loop 9 review) */}
+      <button type="button" className={CONTROL} onClick={onTogglePause}>
         {paused ? "Play" : "Pause"}
       </button>
       <button type="button" className={CONTROL} onClick={onReset}>

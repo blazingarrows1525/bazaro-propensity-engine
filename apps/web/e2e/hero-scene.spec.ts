@@ -65,7 +65,9 @@ test.describe("3D hero: Signal Observatory", () => {
     await page.getByRole("button", { name: "Pause" }).click();
     await page.reload();
     await expect(hero(page)).toHaveAttribute("data-hero-state", "paused", { timeout: 30_000 });
-    await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
+    // the button now names the action it would take; it carries no pressed state (Loop 9 review)
+    await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play" })).not.toHaveAttribute("aria-pressed");
     await page.waitForTimeout(2600); // let the (instant, paused) first view settle
     // the stop markers become visible in paused mode too, not only after a later frame
     await expect(stops(page).getByRole("button", { name: "Stop 1 of 5: Observe" }).locator("..")).toHaveCSS("opacity", "1");
