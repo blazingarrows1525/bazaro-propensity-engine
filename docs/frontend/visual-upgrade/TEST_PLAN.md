@@ -52,6 +52,8 @@ The Loop 9 gap tests (`links`, a served-source test in `public` and a server-HTM
 V-07 `test.fixme` were added after that run. The final run on `754b1b1` counts them: e2e 191 passed and
 4 skipped, with the other suites unchanged (`POST_IMPLEMENTATION_AUDIT.md`).
 
+The V-07 fixes then replaced the `test.fixme` with five named phones and one sweep over Playwright's phone device list (`visual-qa.spec.ts`, "hero and 3D"). The release run on `6d43c07` counts e2e 197 passed and 3 skipped (the resilience-scenario tests).
+
 ## The visual capture harness (not a pass/fail suite)
 
 `bash scripts/frontend/visual_capture.sh <set>` takes a named screenshot set and a layout probe:

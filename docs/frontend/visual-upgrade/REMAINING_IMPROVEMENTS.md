@@ -12,7 +12,7 @@ recorded them.
 
 ## 1. Decisions for the owner
 
-1. **V-07, decided:** Fixed after the owner's decision (2026-11-29): on phones the picture's height is capped by the viewport and its caption moves under it, so "Explore the workspace" is on the first screen of an iPhone 13, iPhone 15, iPhone 14 Pro Max and Pixel 7 browser viewport. On 320 px-wide phones the owner also chose a smaller headline (30 px, three lines instead of five), which brings the Galaxy S9+ (320 × 658) in. The iPhone SE (320 × 568) still needs a scroll: its main button ends about 50 px below the first screen. Left open: the iPhone SE, which would need a further change to the phone hero (for example shorter supporting text on short screens), and 360 px-wide Androids such as the Galaxy S8 (360 × 740), where the button ends about 45 px below the first screen; neither is decided.
+1. **V-07, decided and fixed:** Decided and fixed after the owner's decisions (2026-11-29): on phones the picture's height is capped by the viewport and its caption moves under it, the hero's gaps are 1 rem, and below 390 px the headline, eyebrow and (below 360 px) supporting text step down. "Explore the workspace" is now on the first screen of every phone in Playwright's device list that is at least 560 px tall, from the iPhone SE (320 × 568) to the Pixel 10 Pro XL; one e2e test sweeps the list and names any phone that misses. The tightest have 11 px to spare (iPhone 16e and 17e, 390 × 651). Not covered: phones under 560 px tall (the 2013 Lumia 520) and fold-phone cover screens.
 2. **Stop 3 ("Understand") framing:** pull the camera back slightly.
 3. **What a dashed line means:** the lineage uses dashed for "separate study" (X5). ART_DIRECTION and the
    SYNTHETIC badges use it for simulated data.

@@ -36,7 +36,8 @@ fix pass added one code fix (F9-01); its other items were a test correction and 
 | `40042de` | 8 | A-05 focus could sit hidden under the evidence band | A control inside the viewport but covered is not scrolled into view | `visual-qa.spec.ts` "A-05"; `band-clearance.test.ts` |
 | `4cfb214` | 8 | N-01 a tap-opened chart tooltip never closed | Recharts' click trigger only moves the tooltip | `visual-qa.spec.ts` "N-01" (two tests) |
 | `327d236` | 9 | F9-01 a paused hero read "Play, toggle button, pressed" to screen readers | The Pause/Play control swapped its label and also set `aria-pressed` | `hero-ui.test.tsx`; `hero-scene.spec.ts` |
+| `af965e9`, `1ac308d`, `6d43c07` | 9 | V-07 on 11 listed phone viewport sizes the main call to action ended below the first screen (among them Pixel 9 and 10, Galaxy S8 and S24, iPhone 12 and 13 mini, iPhone 16e, iPhone SE) | The phone hero was sized for a 390 px screen: a fixed-height picture and a headline that ran to five lines below 390 px | `visual-qa.spec.ts` "V-07: every phone in Playwright's device list" and five named phones |
 
-**Totals:** 28 fixes across Loops 2–9. 24 have an automated guard. The 4 without one are
+**Totals:** 29 fixes across Loops 2–9. 25 have an automated guard. The 4 without one are
 `verify.sh`/preflight behaviour (`f773f06`, `9a3bd83`, `3df9e0e`, `ae1b939`), and each official run's
 output shows them working.

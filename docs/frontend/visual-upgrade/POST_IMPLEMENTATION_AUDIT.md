@@ -71,7 +71,7 @@ The rest of the product, loop by loop:
   audit.
 - **Independent visual QA (Loop 8):** 21 fixes, each with a test.
 
-Loop by loop: `IMPLEMENTATION_PLAN.md`. Every fix: `BUG_FIX_REGISTER.md` (28 fixes).
+Loop by loop: `IMPLEMENTATION_PLAN.md`. Every fix: `BUG_FIX_REGISTER.md` (29 fixes).
 
 **Data, labels, metrics, the model and the test protocol are unchanged.**
 - No export, metric or report JSON changed.
@@ -260,11 +260,60 @@ The owner chose the smaller picture on phones. Below 768 px:
 
 The 3D scene and the layout from 768 px up are unchanged. `e2e/visual-qa.spec.ts` checks four phone browser viewports, each with the button on the first screen and the caption under the picture: iPhone 13 (390 × 664), iPhone 15 (393 × 659), iPhone 14 Pro Max (430 × 740) and Pixel 7 (412 × 839). They replace the V-07 `test.fixme`.
 
-The owner then chose a smaller headline on 320 px-wide phones: below 360 px it is 1.875 rem (30 px) instead of 2.6 rem, three lines instead of five. A fifth test checks the Galaxy S9+ (320 × 658). The iPhone SE (320 × 568) is a new `test.fixme`: its button ends at 621 px.
+The owner then chose a smaller phone hero, so the button reaches the first screen of narrower phones too:
+- below 768 px the hero's gaps are 1 rem instead of 1.5 rem;
+- below 390 px the headline is 2.25 rem and the eyebrow's letter-spacing 0.06em, so the eyebrow keeps to one line;
+- below 360 px the headline is 1.875 rem (three lines instead of five), the eyebrow 0.6875 rem, the supporting
+  text 1 rem and the top padding 1 rem.
+
+A fifth named test checks the Galaxy S9+ (320 × 658). A sweep test checks every phone in Playwright's device
+list, portrait and at least 560 px tall (`af965e9`, `1ac308d`, `6d43c07`):
+- before the change, it named 11 viewport sizes where the button ended below the first screen: 320 × 568 (iPhone SE),
+  360 × 640 (Galaxy S5, Moto G4 and others), 384 × 640, 360 × 732 (Pixel 9 and 10), 360 × 740 (Galaxy S8),
+  360 × 764 (Galaxy Z Flip 7, Z Fold 7 cover), 360 × 780 (Galaxy S24), 360 × 804 (Galaxy Z Flip 6),
+  375 × 629 (iPhone 12 and 13 mini), 375 × 635 (iPhone 11 Pro) and 390 × 651 (iPhone 16e and 17e);
+- after it, none. The tightest are the iPhone 16e and 17e (390 × 651), with 11 px to spare.
+
+## Release run
+
+`bash scripts/docker/verify.sh --lighthouse` on `6d43c07`, from a clean build tree, 2026-11-29 (logs:
+`reports/verification/20261128T225940Z/`, kept outside the repository). This is the code that goes to
+production; the commits after it change documentation only.
+
+| Step | Result |
+|---|---|
+| build | PASS; the public image came from the build cache, whose layer ran the fail-closed scan when it was built from the same sources |
+| images | 7 of 7 built from `6d43c07` |
+| stack | api, dashboard, web, web-public healthy |
+| web-tests | 242 passed (lint, strict types, Vitest) |
+| pytest | 257 passed |
+| e2e | 197 passed, 3 skipped (the resilience-scenario tests run by `resilience.sh`), retries off |
+| resilience | 4 of 4 scenarios pass |
+| audit self-test / audit | 2 of 2 canaries exact / 7 images, 0 findings |
+| lighthouse | 27 runs, 27 usable, 0 failed |
+
+**Lighthouse, medians of 3** (lab; mobile with default emulation; host benchmark index 1,930, against 1,933 in
+the `754b1b1` run, so the two runs are comparable):
+
+| Page | Build | Form | Perf | FCP | LCP | CLS | TBT median (range) | Transfer |
+|---|---|---|--:|--:|--:|--:|--:|--:|
+| landing | local | desktop | 100 | 0.25 s | 0.25 s | 0.000 | 52 ms (47–56) | 396 KB |
+| landing | local | mobile | 91 | 0.91 s | 0.91 s | 0.000 | 382 ms (368–421) | 396 KB |
+| overview | local | mobile | 90 | 0.76 s | 0.76 s | 0.000 | 403 ms (399–602) | 297 KB |
+| campaign-planner | local | mobile | 84 | 0.91 s | 0.91 s | 0.000 | 616 ms (545–663) | 435 KB |
+| scoring | local | mobile | 89 | 0.76 s | 0.76 s | 0.000 | 433 ms (364–538) | 321 KB |
+| target-a | local | mobile | 84 | 0.91 s | 0.91 s | 0.000 | 616 ms (585–619) | 437 KB |
+| target-b | local | mobile | 85 | 0.91 s | 0.91 s | 0.000 | 584 ms (543–614) | 431 KB |
+| landing | public | mobile | 91 | 0.91 s | 0.91 s | 0.000 | 390 ms (347–448) | 395 KB |
+| overview | public | mobile | 92 | 0.76 s | 0.76 s | 0.000 | 347 ms (319–352) | 293 KB |
+
+Accessibility 100, Best Practices 78 and SEO 63 on every page. Against the `754b1b1` run on the same host
+speed: FCP, LCP and CLS are identical, transfer is within 1 KB, and the TBT medians sit inside both runs'
+ranges. The V-07 change is CSS classes only.
 
 ## Known limitations
 
-- **V-07 on the iPhone SE and 360 px-wide Androids:** the iPhone SE (320 × 568) still needs a scroll to reach the main button, about 50 px, even with the smaller headline; so does a 360 × 740 viewport (Galaxy S8), about 45 px, which was not in the tested set.
+- **V-07 below 560 px of height:** phones shorter than that (the 2013 Lumia 520) and fold-phone cover screens still need a scroll to reach the main button. Every phone measured is a Playwright device descriptor in Chromium, not a real device.
 - **TBT** stays above the 200 ms lab mark on chart-heavy pages (F-03).
 - **NOT TESTED:**
   - a human screen-reader pass (PENDING, as §17.3 allows);
