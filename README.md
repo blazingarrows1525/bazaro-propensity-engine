@@ -10,11 +10,92 @@ honest about everything it cannot prove.
 
 **8.4×** better than chance at finding buyers · **64%** of purchases in the top 10% of scores · probabilities that mean what they say (calibration error **0.003**)
 
-[Live demo](https://bazaro-propensity-engine-web.vercel.app) · [Run it locally in one command](#see-it-in-one-command) · [Answers to hard questions](#answers-to-the-hard-questions) · [Methodology](docs/model_card/MODEL_CARD_TARGET_A.md)
+[Live demo](https://bazaro-propensity-engine-web.vercel.app) · [Graphify Knowledge Map](#graphify-knowledge-map) · [Run it locally in one command](#see-it-in-one-command) · [Answers to hard questions](#answers-to-the-hard-questions) · [Methodology](docs/model_card/MODEL_CARD_TARGET_A.md)
 
 </div>
 
 ---
+
+<!-- graphify-front:start -->
+## Graphify Knowledge Map
+
+The entire codebase, frontend audit (Phases 0–13), and documentation mapped into one connected knowledge graph with [Graphify](https://pypi.org/project/graphifyy/) (`commit 77836e08`).
+
+<div align="center">
+
+[![Graphify Knowledge Graph — 1,706 nodes, 3,967 edges, 94 communities](docs/knowledge-map/knowledge-map-network.png)](docs/knowledge-map/README.md)
+
+**1,706 nodes** · **3,967 links** · **94 communities** · **21 hyperedges** · **94% EXTRACTED / 6% INFERRED** · **0 cut-off audit documents**
+
+[Graphify README](docs/knowledge-map/README.md) · [Interactive Graph (`graph.html`)](docs/knowledge-map/graph.html) · [Tree Viewer (`GRAPH_TREE.html`)](docs/knowledge-map/GRAPH_TREE.html) · [Graph Report](docs/knowledge-map/GRAPH_REPORT.md) · [Cluster Wiki (94)](docs/knowledge-map/wiki/index.md)
+
+</div>
+
+> GitHub displays `.html` files as source code — download [`docs/knowledge-map/graph.html`](docs/knowledge-map/graph.html) or [`docs/knowledge-map/GRAPH_TREE.html`](docs/knowledge-map/GRAPH_TREE.html) and open locally for live search, node inspection, and community filtering.
+
+<table>
+<tr>
+<td width="44%" align="center" valign="top">
+<a href="docs/knowledge-map/README.md">
+<img src="docs/knowledge-map/knowledge-map.svg" alt="Graphify cluster ring: 36 largest of 94 clusters" width="380" />
+</a>
+<br/>
+<sub><b>Cluster ring</b>: 36 largest of 94 communities (indigo = audit docs, teal = code, amber = mixed).</sub>
+</td>
+<td width="56%" valign="top">
+
+**What Graphify connects**
+
+| Layer | Coverage | Top hubs (connections) |
+|---|---|---|
+| **Audit & README** | 35 frontend audit docs + README | `Project README` (75), `Bug-fix register` (66), `Frontend file inventory` (62) |
+| **Next.js Frontend** | App Router, BFF routes, 3D hero, tests | `scoring-playground.tsx` (45), `target-b/page.tsx` (36), `server.ts` (35), `index.ts` (35) |
+| **Python ML Pipeline** | Canonical DB, features, Target B, uplift | `webexport.py` (31), `test_membership_generator.py` (28), `test_point_in_time.py` (27), `canonical.py` (17) |
+
+**Explore & query**
+- **Full Graphify guide:** [docs/knowledge-map/README.md](docs/knowledge-map/README.md) (audit flowchart + bug-to-code-to-test map + 94-cluster directory)
+- **Raw graph data:** [`graph.json`](docs/knowledge-map/graph.json) · regenerate preview with `python -I scripts/diagrams/build_knowledge_map_preview.py`
+- **Query with Graphify CLI:**
+
+```bash
+graphify query "fail-closed public build" --graph docs/knowledge-map/graph.json
+```
+
+</td>
+</tr>
+</table>
+
+```mermaid
+flowchart LR
+  subgraph SRC["Indexed Corpus (commit 77836e08)"]
+    AUD["35 Frontend Audit Docs<br/>Phases 0–13 · ADRs · Guides"]
+    RDM["Project README<br/>Bridge Hub (75 edges)"]
+    COD["198 Code & Config Files<br/>Python · Next.js · Tests · CI"]
+  end
+  GRP["Graphify Knowledge Graph<br/>1,706 nodes · 3,967 links · 94 clusters"]
+  subgraph OUT["docs/knowledge-map/"]
+    NET["Network Preview<br/>knowledge-map-network.png"]
+    RNG["36-Cluster Ring<br/>knowledge-map.svg"]
+    HTM["Interactive Explorers<br/>graph.html · GRAPH_TREE.html"]
+    WIK["94 Wiki Pages & Report<br/>wiki/index.md · GRAPH_REPORT.md"]
+  end
+  AUD -->|"semantic extraction"| GRP
+  RDM -->|"deep extraction + 846 cross-links"| GRP
+  COD -->|"AST call & import graph"| GRP
+  GRP --> NET
+  GRP --> RNG
+  GRP --> HTM
+  GRP --> WIK
+  classDef src fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef hub fill:#fef3c7,stroke:#b45309,color:#0f172a
+  classDef out fill:#ede9fe,stroke:#6d28d9,color:#0f172a
+  class AUD,RDM,COD src
+  class GRP hub
+  class NET,RNG,HTM,WIK out
+```
+
+---
+<!-- graphify-front:end -->
 
 ## The problem
 
@@ -80,15 +161,11 @@ private Docker network, and model files never leave the API container. (Diagram 
 
 | Start here | What you will find |
 |---|---|
+| **[Graphify Knowledge Map](#graphify-knowledge-map)** | Visual network preview, cluster ring, and direct links to the interactive graph and wiki |
 | **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
 | **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
 | **[Every document, mapped](#every-document-mapped)** | All 104 hand-written documents in the repository, grouped by what they are for |
 | **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public, analytics-only website |
-
-[![Knowledge map of the frontend audit: click to open](docs/knowledge-map/knowledge-map.svg)](docs/knowledge-map/README.md)
-
-<sub>The 36 largest of 94 clusters in the knowledge map (1,706 nodes, 3,967 links). Click the picture to open the map,
-its diagrams and its wiki.</sub>
 
 ## How the pieces connect
 
@@ -563,9 +640,11 @@ flowchart LR
 
 ## The frontend audit as a knowledge map
 
-The map is introduced [at the top of this page](#explore-the-project). Its parts:
+The map is introduced [at the top of this page](#graphify-knowledge-map) (see also [Explore the project](#explore-the-project)). Its parts:
 
 - [Knowledge map page](docs/knowledge-map/README.md): the diagrams, what each cluster holds, and how to explore the graph
+- [Network graph preview](docs/knowledge-map/knowledge-map-network.png): static `graph.html`-style overview of all 1,706 nodes, 3,967 links, and top hubs
+- [Cluster ring overview](docs/knowledge-map/knowledge-map.svg): the 36 largest of 94 communities
 - [Wiki](docs/knowledge-map/wiki/index.md): one page per cluster, linked to its sources
 - [Graph report](docs/knowledge-map/GRAPH_REPORT.md): hubs, surprising links and open questions
 - [Interactive graph](docs/knowledge-map/graph.html): download it and open it in a browser (GitHub shows HTML as source)
