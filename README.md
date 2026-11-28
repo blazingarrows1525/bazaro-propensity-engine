@@ -75,6 +75,75 @@ The browser talks only to the Next.js web app. Scoring requests go to the FastAP
 private Docker network, and model files never leave the API container. (Diagram source:
 [architecture.excalidraw](docs/architecture/architecture.excalidraw).)
 
+<!-- knowledge-map:start -->
+## Explore the project
+
+| Start here | What you will find |
+|---|---|
+| **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
+| **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
+| **[Every document, mapped](#every-document-mapped)** | All 104 hand-written documents in the repository, grouped by what they are for |
+| **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public, analytics-only website |
+
+[![Knowledge map of the frontend audit: click to open](docs/knowledge-map/knowledge-map.svg)](docs/knowledge-map/README.md)
+
+<sub>The 36 largest of 94 clusters in the knowledge map (1,706 nodes, 3,967 links). Click the picture to open the map,
+its diagrams and its wiki.</sub>
+
+## How the pieces connect
+
+```mermaid
+flowchart LR
+  subgraph DATA["Data"]
+    RAW[("dunnhumby Complete Journey<br/>REAL · raw CSVs, gitignored")]
+    X5[("X5 RetailHero<br/>separate real randomised test")]
+  end
+  subgraph PIPE["Pipeline (Docker tools profile, 11 steps)"]
+    DB["Canonical database<br/>12 tables · 23 checks"]
+    LA["Target A labels<br/>408,404 offers"]
+    FA["62 point-in-time features<br/>leakage audit"]
+    MA["Target A models<br/>logistic · LightGBM, calibrated"]
+    GEN["Membership generator<br/>SYNTHETIC, fixed seed"]
+    LB["Target B labels<br/>37 features"]
+    MB["Target B models<br/>SYNTHETIC labels"]
+    UP["Uplift study<br/>stretch goal"]
+    REP["Committed aggregate reports<br/>and figures"]
+    EXP["Web data export<br/>allowlisted aggregates only"]
+  end
+  subgraph SERVE["Serving (Docker)"]
+    API["Scoring API :8000<br/>checks the model manifest"]
+    WEB["Next.js web app :3000<br/>server-side API proxy"]
+    DASH["Streamlit dashboard :8501<br/>legacy"]
+  end
+  PUB["Public website on Vercel<br/>results withheld · scoring off"]
+  RAW --> DB --> LA --> FA --> MA
+  DB --> GEN --> LB --> MB
+  X5 --> UP
+  MA --> REP
+  MB --> REP
+  UP --> REP
+  REP --> EXP --> WEB
+  MA -- model bundle --> API
+  MB -- model bundle --> API
+  API --> WEB
+  API --> DASH
+  REP --> DASH
+  WEB -. same code, fail-closed build .-> PUB
+  classDef real fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef synth fill:#ede9fe,stroke:#6d28d9,color:#0f172a
+  classDef serve fill:#dcfce7,stroke:#15803d,color:#0f172a
+  classDef pub fill:#f1f5f9,stroke:#475569,color:#0f172a
+  class RAW,X5,DB,LA,FA,MA,UP real
+  class GEN,LB,MB synth
+  class API,WEB,DASH serve
+  class REP,EXP,PUB pub
+```
+
+Blue is real data, purple is SYNTHETIC (Target B only), green runs in Docker, grey is reports and
+the public site. Every box is described in [the architecture document](docs/architecture/ARCHITECTURE.md);
+the [knowledge map](docs/knowledge-map/README.md) links the frontend audit to the code it checked.
+<!-- knowledge-map:end -->
+
 ## See it in one command
 
 You need Docker Desktop.
@@ -301,3 +370,203 @@ docker compose --profile tools run --rm web-e2e     # Playwright, axe accessibil
 - **Governance:** [DPDP note](docs/governance/DPDP_GOVERNANCE_NOTE.md), [decision log](docs/project/DECISION_LOG.md), [progress](docs/project/PROJECT_PROGRESS.md)
 - **Uplift:** [X5 RetailHero study](docs/uplift/UPLIFT_MODULE.md)
 - **Pitching:** [QA report](reports/qa/QA_REPORT.md), [final deck and demo script](docs/presentations/README.md)
+
+<!-- knowledge-map:start -->
+## Every document, mapped
+
+All 104 hand-written Markdown documents in the repository, grouped by what they are for. Open a group to see its documents. The knowledge map's generated wiki pages are listed in [its own index](docs/knowledge-map/wiki/index.md).
+
+```mermaid
+flowchart LR
+  G0["Start here<br/>7 documents"]
+  G1["Architecture, data and API<br/>7 documents"]
+  G2["Data sourcing and analysis<br/>8 documents"]
+  G3["Labels, features and models<br/>9 documents"]
+  G4["Results and quality reports<br/>12 documents"]
+  G5["Frontend: design, build and deployment<br/>19 documents"]
+  G6["Frontend audit (2026-11-26)<br/>18 documents"]
+  G7["Project management and governance<br/>13 documents"]
+  G8["Background and archive<br/>11 documents"]
+  G0 --> G1 --> G2 --> G3 --> G4
+  G1 --> G5 --> G6
+  G4 --> G6
+  G7 -.-> G0
+  G8 -.-> G3
+```
+
+<details><summary><b>Start here</b> (7)</summary>
+
+| Document | What it is |
+|---|---|
+| [README.md](README.md) | Bazaro Propensity Engine |
+| [README.md](docs/README.md) | Documentation: where to start |
+| [README.md](docs/knowledge-map/README.md) | Knowledge map of the frontend audit |
+| [DEMO_SCRIPT.md](docs/presentations/DEMO_SCRIPT.md) | Demo script (about 10 minutes) |
+| [README.md](docs/presentations/README.md) | Final presentation |
+| [OWNER_BRIEFING.md](docs/project/OWNER_BRIEFING.md) | OWNER BRIEFING — understand your project (plain English) |
+| [PROJECT_REQUIREMENTS.md](docs/project/PROJECT_REQUIREMENTS.md) | PROJECT REQUIREMENTS — Bazaro Premium Trade-Up & Membership Propensity Engine |
+
+</details>
+
+<details><summary><b>Architecture, data and API</b> (7)</summary>
+
+| Document | What it is |
+|---|---|
+| [README.md](data/raw/README.md) | data/raw — immutable raw sources |
+| [API.md](docs/api/API.md) | Bazaro scoring API |
+| [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) | System architecture |
+| [CANONICAL_SCHEMA.md](docs/architecture/CANONICAL_SCHEMA.md) | CANONICAL SCHEMA — Bazaro model (grounded in real dunnhumby fields) |
+| [ER_DIAGRAM.md](docs/architecture/ER_DIAGRAM.md) | ER DIAGRAM — Bazaro canonical model (dunnhumby-grounded) |
+| [DASHBOARD.md](docs/dashboard/DASHBOARD.md) | Bazaro dashboard (legacy Streamlit) |
+| [DATA_DICTIONARY.md](docs/data_dictionary/DATA_DICTIONARY.md) | DATA DICTIONARY — Bazaro canonical model (dunnhumby-grounded) |
+
+</details>
+
+<details><summary><b>Data sourcing and analysis</b> (8)</summary>
+
+| Document | What it is |
+|---|---|
+| [EDA_FINDINGS.md](docs/analysis/EDA_FINDINGS.md) | EDA FINDINGS — dunnhumby Complete Journey (real data) |
+| [DATASET_COMPARISON_MATRIX.md](docs/data_sourcing/DATASET_COMPARISON_MATRIX.md) | DATASET COMPARISON MATRIX — Day 1 |
+| [DATASET_FEASIBILITY_VERDICT.md](docs/data_sourcing/DATASET_FEASIBILITY_VERDICT.md) | DATASET FEASIBILITY VERDICT — decisive recommendation before build |
+| [DATASET_SHORTLIST.md](docs/data_sourcing/DATASET_SHORTLIST.md) | DATASET SHORTLIST, SCORING & RECOMMENDATION — Day 1 |
+| [DATA_STUDY_DUNNHUMBY.md](docs/data_sourcing/DATA_STUDY_DUNNHUMBY.md) | DATA STUDY — dunnhumby "The Complete Journey" (REAL data, primary dataset) |
+| [INTERNET_WIDE_SEARCH_LOG.md](docs/data_sourcing/INTERNET_WIDE_SEARCH_LOG.md) | INTERNET-WIDE DATASET SEARCH LOG — Day 1 |
+| [MENTOR_DATASET_REQUEST.md](docs/data_sourcing/MENTOR_DATASET_REQUEST.md) | MENTOR DATASET REQUEST (DRAFT) — Target B membership labels |
+| [uci_online_retail_ii_profile.md](reports/profiling/uci_online_retail_ii_profile.md) | UCI Online Retail II — raw profile (Day 1 bring-up) |
+
+</details>
+
+<details><summary><b>Labels, features and models</b> (9)</summary>
+
+| Document | What it is |
+|---|---|
+| [FEATURE_DICTIONARY.md](docs/features/FEATURE_DICTIONARY.md) | TARGET A — POINT-IN-TIME FEATURE DICTIONARY |
+| [TARGET_A_LABEL_SPEC.md](docs/features/TARGET_A_LABEL_SPEC.md) | TARGET A — LABEL CONSTRUCTION SPEC (premium trade-up ≤30 days after coupon) |
+| [TARGET_B_LABEL_SPEC.md](docs/features/TARGET_B_LABEL_SPEC.md) | Target B label specification — Bazaro Plus signup within 90 days (SYNTHETIC) |
+| [MODEL_CARD_TARGET_A.md](docs/model_card/MODEL_CARD_TARGET_A.md) | MODEL CARD — Target A: Premium Trade-Up Propensity |
+| [MODEL_CARD_TARGET_B.md](docs/model_card/MODEL_CARD_TARGET_B.md) | MODEL CARD — Target B: Bazaro Plus membership propensity (SYNTHETIC labels) |
+| [BASELINE_MODELS.md](docs/models/BASELINE_MODELS.md) | TARGET A — BASELINE MODELS (Day 12) |
+| [GBM_MODEL.md](docs/models/GBM_MODEL.md) | TARGET A — GRADIENT-BOOSTED MODEL (Day 13) |
+| [TARGET_B_SYNTHETIC_ASSUMPTIONS.md](docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md) | Target B — synthetic membership: assumptions, provenance and data dictionary |
+| [UPLIFT_MODULE.md](docs/uplift/UPLIFT_MODULE.md) | Uplift module (stretch goal): who does a campaign actually move? |
+
+</details>
+
+<details><summary><b>Results and quality reports</b> (12)</summary>
+
+| Document | What it is |
+|---|---|
+| [cleaning_report.md](reports/data_quality/cleaning_report.md) | Data Cleaning & Validation Report |
+| [baseline_report.md](reports/evaluation/baseline_report.md) | Target A — Baseline Models (Day 12) |
+| [gbm_report.md](reports/evaluation/gbm_report.md) | Target A — LightGBM vs Baselines (Day 13) |
+| [model_evaluation.md](reports/evaluation/model_evaluation.md) | Target A — Model Evaluation & Explanations (Day 14) |
+| [premium_tier_sensitivity.md](reports/evaluation/premium_tier_sensitivity.md) | Target A — premium definition comparison (real data) |
+| [rolling_origin_target_a.md](reports/evaluation/rolling_origin_target_a.md) | Target A — rolling-origin check (real data) |
+| [target_b_report.md](reports/evaluation/target_b_report.md) | Target B — model evaluation (SYNTHETIC labels) |
+| [feature_report.md](reports/features/feature_report.md) | Target A — Point-in-Time Feature Report |
+| [LIGHTHOUSE_SUMMARY.md](reports/frontend/LIGHTHOUSE_SUMMARY.md) | Lighthouse lab results (2026-11-23) — archived |
+| [QA_REPORT.md](reports/qa/QA_REPORT.md) | Final integration and QA (Day 20) |
+| [target_b_build_report.md](reports/synthetic/target_b_build_report.md) | Target B build report (SYNTHETIC membership) |
+| [uplift_report.md](reports/uplift/uplift_report.md) | Uplift stretch goal — X5 RetailHero (real randomised SMS campaign) |
+
+</details>
+
+<details><summary><b>Frontend: design, build and deployment</b> (19)</summary>
+
+| Document | What it is |
+|---|---|
+| [README.md](docs/frontend/README.md) | Frontend documents: where to start |
+| [DEPLOYMENT_COMPARISON.md](docs/frontend/DEPLOYMENT_COMPARISON.md) | Deployment comparison |
+| [DEPLOYMENT_DECISIONS.md](docs/frontend/DEPLOYMENT_DECISIONS.md) | Deployment decisions: public website on Vercel |
+| [DEPLOYMENT_RUNBOOK.md](docs/frontend/DEPLOYMENT_RUNBOOK.md) | Deployment runbook |
+| [DESIGN_SYSTEM.md](docs/frontend/DESIGN_SYSTEM.md) | Design system |
+| [FRONTEND_ADR.md](docs/frontend/FRONTEND_ADR.md) | Frontend architecture decision records |
+| [FRONTEND_ARCHITECTURE.md](docs/frontend/FRONTEND_ARCHITECTURE.md) | Frontend architecture (proposal for review) |
+| [FRONTEND_IMPLEMENTATION_PROGRESS.md](docs/frontend/FRONTEND_IMPLEMENTATION_PROGRESS.md) | Frontend implementation progress |
+| [FRONTEND_REPOSITORY_AUDIT.md](docs/frontend/FRONTEND_REPOSITORY_AUDIT.md) | Frontend repository audit (Loop 0, read-only) |
+| [IMPLEMENTATION_ARCHITECTURE.md](docs/frontend/IMPLEMENTATION_ARCHITECTURE.md) | Implementation architecture |
+| [IMPLEMENTATION_START_AUDIT.md](docs/frontend/IMPLEMENTATION_START_AUDIT.md) | Implementation start audit (Loop 0) |
+| [POST_DEPLOYMENT_AUDIT.md](docs/frontend/POST_DEPLOYMENT_AUDIT.md) | Post-deployment audit: public website on Vercel |
+| [POST_IMPLEMENTATION_AUDIT.md](docs/frontend/POST_IMPLEMENTATION_AUDIT.md) | Post-implementation audit (Loop 10) |
+| [PUBLICATION_PERMISSION_REVIEW.md](docs/frontend/PUBLICATION_PERMISSION_REVIEW.md) | Publication permission review: dataset-derived results |
+| [RELEASE_CHECKLIST.md](docs/frontend/RELEASE_CHECKLIST.md) | Release checklist — web app v1 (local Docker) |
+| [REMAINING_IMPROVEMENTS.md](docs/frontend/REMAINING_IMPROVEMENTS.md) | Remaining improvements |
+| [RESEARCH_AND_TECH_DECISIONS.md](docs/frontend/RESEARCH_AND_TECH_DECISIONS.md) | Research and technology decisions (Loop 1) |
+| [VISUAL_DIRECTION.md](docs/frontend/VISUAL_DIRECTION.md) | Visual direction (proposal for review) |
+| [VISUAL_QA_AUDIT.md](docs/frontend/audit/VISUAL_QA_AUDIT.md) | Visual QA audit (Loop 8, the brief's LOOP 9) |
+
+</details>
+
+<details><summary><b>Frontend audit (2026-11-26)</b> (18)</summary>
+
+| Document | What it is |
+|---|---|
+| [BAZARO_DEMO_SCRIPT.md](docs/frontend/BAZARO_DEMO_SCRIPT.md) | Bazaro 7-minute demo script (also as PDF) |
+| [BAZARO_FRONTEND_GUIDE.md](docs/frontend/BAZARO_FRONTEND_GUIDE.md) | Bazaro frontend and system walkthrough guide (also as PDF) |
+| [BUG_FIX_REGISTER.md](docs/frontend/BUG_FIX_REGISTER.md) | Bug-fix register: frontend audit 2026-11-26 |
+| [FINAL_VERIFICATION_MATRIX.md](docs/frontend/FINAL_VERIFICATION_MATRIX.md) | Final verification matrix |
+| [FRONTEND_AUDIT_SUMMARY.md](docs/frontend/FRONTEND_AUDIT_SUMMARY.md) | Frontend audit summary (2026-11-26) |
+| [OPEN_ISSUES_AND_NEXT_STEPS.md](docs/frontend/OPEN_ISSUES_AND_NEXT_STEPS.md) | Open issues and next steps |
+| [POST_FIX_INDEPENDENT_AUDIT.md](docs/frontend/POST_FIX_INDEPENDENT_AUDIT.md) | Post-fix independent audit (Phase 13) |
+| [ACCESSIBILITY_AUDIT.md](docs/frontend/audit/ACCESSIBILITY_AUDIT.md) | Accessibility audit (Phase 4) |
+| [DATA_EXPOSURE_AUDIT.md](docs/frontend/audit/DATA_EXPOSURE_AUDIT.md) | Data exposure audit (Phases 6 and 7) |
+| [DEPENDENCY_AUDIT.md](docs/frontend/audit/DEPENDENCY_AUDIT.md) | Dependency audit (Phase 7.2) |
+| [DESIGN_RECOMMENDATIONS.md](docs/frontend/audit/DESIGN_RECOMMENDATIONS.md) | Design recommendations (Phase 3) |
+| [FRONTEND_FILE_INVENTORY.md](docs/frontend/audit/FRONTEND_FILE_INVENTORY.md) | Frontend inventory and architecture map (Phase 1) |
+| [FRONTEND_RESEARCH_LEDGER.md](docs/frontend/audit/FRONTEND_RESEARCH_LEDGER.md) | Frontend research ledger |
+| [INITIAL_RISK_REGISTER.md](docs/frontend/audit/INITIAL_RISK_REGISTER.md) | Initial risk and issue register (Phases 0–2) |
+| [PERFORMANCE_AUDIT.md](docs/frontend/audit/PERFORMANCE_AUDIT.md) | Performance and 3D audit (Phase 5) |
+| [REPOSITORY_BASELINE.md](docs/frontend/audit/REPOSITORY_BASELINE.md) | Repository baseline (Phase 0) |
+| [RESILIENCE_TEST_REPORT.md](docs/frontend/audit/RESILIENCE_TEST_REPORT.md) | Resilience and failure-injection report (Phase 8) |
+| [SECURITY_AUDIT.md](docs/frontend/audit/SECURITY_AUDIT.md) | Security audit: frontend and BFF (Phase 7) |
+
+</details>
+
+<details><summary><b>Project management and governance</b> (13)</summary>
+
+| Document | What it is |
+|---|---|
+| [DPDP_GOVERNANCE_NOTE.md](docs/governance/DPDP_GOVERNANCE_NOTE.md) | Data protection note — Digital Personal Data Protection Act, 2023 (DPDP) |
+| [BLOCKER_REGISTER.md](docs/project/BLOCKER_REGISTER.md) | BLOCKER REGISTER |
+| [DAILY_PROGRESS_LOG.md](docs/project/DAILY_PROGRESS_LOG.md) | DAILY PROGRESS LOG |
+| [DATA_COLLECTION_AND_EXPLORATION.md](docs/project/DATA_COLLECTION_AND_EXPLORATION.md) | Data Collection & Exploration — Complete Study Guide |
+| [DECISION_LOG.md](docs/project/DECISION_LOG.md) | DECISION LOG |
+| [ENVIRONMENT_AND_CAPABILITIES.md](docs/project/ENVIRONMENT_AND_CAPABILITIES.md) | ENVIRONMENT & CAPABILITIES REPORT — Day 1 |
+| [IMPLEMENTATION_BACKLOG.md](docs/project/IMPLEMENTATION_BACKLOG.md) | Implementation backlog (2026-11-21) |
+| [MENTOR_FEEDBACK_TRACEABILITY.md](docs/project/MENTOR_FEEDBACK_TRACEABILITY.md) | Mentor feedback traceability (2026-11-21, read-only audit) |
+| [PROJECT_PROGRESS.md](docs/project/PROJECT_PROGRESS.md) | PROJECT PROGRESS TRACKER — Bazaro Propensity Engine |
+| [REPOSITORY_AUDIT.md](docs/project/REPOSITORY_AUDIT.md) | Repository audit — read-only (2026-11-21) |
+| [RISK_REGISTER.md](docs/project/RISK_REGISTER.md) | RISK REGISTER |
+| [SPRINT_PLAN.md](docs/project/SPRINT_PLAN.md) | SPRINT PLAN — Bazaro Propensity Engine (21-day accelerated execution) |
+| [TECHNICAL_RISK_REGISTER.md](docs/project/TECHNICAL_RISK_REGISTER.md) | Technical risk register (2026-11-21) |
+
+</details>
+
+<details><summary><b>Background and archive</b> (11)</summary>
+
+| Document | What it is |
+|---|---|
+| [Bazaro_Claude_Code_Master_Prompt_Internet_Wide_Dataset_Research.md](references/Bazaro_Claude_Code_Master_Prompt_Internet_Wide_Dataset_Research.md) | BAZARO — PREMIUM TRADE-UP & MEMBERSHIP PROPENSITY ENGINE |
+| [README.md](reports/archive/v1.1_2026-11-21/README.md) | Archived results — v1.1 (2026-11-21) |
+| [cleaning_report.md](reports/archive/v1.1_2026-11-21/data_quality/cleaning_report.md) | Data Cleaning & Validation Report |
+| [baseline_report.md](reports/archive/v1.1_2026-11-21/evaluation/baseline_report.md) | Target A — Baseline Models (Day 12) |
+| [gbm_report.md](reports/archive/v1.1_2026-11-21/evaluation/gbm_report.md) | Target A — LightGBM vs Baselines (Day 13) |
+| [model_evaluation.md](reports/archive/v1.1_2026-11-21/evaluation/model_evaluation.md) | Target A — Model Evaluation & Explanations (Day 14) |
+| [premium_tier_sensitivity.md](reports/archive/v1.1_2026-11-21/evaluation/premium_tier_sensitivity.md) | Target A — premium definition sensitivity (real data) |
+| [rolling_origin_target_a.md](reports/archive/v1.1_2026-11-21/evaluation/rolling_origin_target_a.md) | Target A — rolling-origin check (real data) |
+| [target_b_report.md](reports/archive/v1.1_2026-11-21/evaluation/target_b_report.md) | Target B — model evaluation (SYNTHETIC labels) |
+| [feature_report.md](reports/archive/v1.1_2026-11-21/features/feature_report.md) | Target A — Point-in-Time Feature Report |
+| [target_b_build_report.md](reports/archive/v1.1_2026-11-21/synthetic/target_b_build_report.md) | Target B build report (SYNTHETIC membership) |
+
+</details>
+
+## The frontend audit as a knowledge map
+
+The map is introduced [at the top of this page](#explore-the-project). Its parts:
+
+- [Knowledge map page](docs/knowledge-map/README.md): the diagrams, what each cluster holds, and how to explore the graph
+- [Wiki](docs/knowledge-map/wiki/index.md): one page per cluster, linked to its sources
+- [Graph report](docs/knowledge-map/GRAPH_REPORT.md): hubs, surprising links and open questions
+- [Interactive graph](docs/knowledge-map/graph.html): download it and open it in a browser (GitHub shows HTML as source)
+<!-- knowledge-map:end -->
