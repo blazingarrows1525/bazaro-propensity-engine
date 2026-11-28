@@ -172,7 +172,9 @@ export function HeroVisual() {
       <div ref={wrap} onFocus={revealFocus}>
         <div
           ref={box}
-          className="relative aspect-[5/4] w-full overflow-hidden rounded-card lg:max-h-[max(18rem,calc(100svh-88px-12rem))]"
+          // phones (V-07, owner's choice): the picture gives way so the calls to action fit the first screen;
+          // 36.5rem is the header, headline, supporting text and buttons below and above it
+          className="relative aspect-[5/4] w-full overflow-hidden rounded-card max-md:max-h-[max(5.5rem,calc(100svh-36.5rem))] lg:max-h-[max(18rem,calc(100svh-88px-12rem))]"
           data-hero-mode={live ? "webgl" : "fallback"}
           data-hero-reason={reason}
           data-hero-state={state}
@@ -188,7 +190,7 @@ export function HeroVisual() {
           />
           <AnimatePresence initial={false}>
             {!live ? (
-              <motion.div key="fallback" className="absolute inset-0 p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+              <motion.div key="fallback" className="absolute inset-0 p-6 max-md:p-1"initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
                 <HeroFallback />
               </motion.div>
             ) : null}
@@ -220,13 +222,15 @@ export function HeroVisual() {
             </>
           ) : null}
           {/* a backing of its own: in close-up views and drags the object passes behind this corner (V-08) */}
-          <p className="pointer-events-none absolute bottom-2 right-3 z-10 rounded-control bg-surface/95 px-1.5 py-0.5 text-[11px] text-muted-foreground">
+          <p className="pointer-events-none absolute bottom-2 right-3 z-10 rounded-control bg-surface/95 px-1.5 py-0.5 text-[11px] text-muted-foreground max-md:hidden">
             {ILLUSTRATIVE_NOTE}
           </p>
           <p role="status" className="sr-only">
             {heroStatus(state, reason) || (live ? announcement : "")}
           </p>
         </div>
+        {/* phones: the picture is short (V-07), so its note sits under it instead of over the drawing */}
+        <p className="mt-1 text-right text-[11px] text-muted-foreground md:hidden">{ILLUSTRATIVE_NOTE}</p>
         {/* on phones the landing page shows its own copy of the list after the calls to action (V-07) */}
         {live ? <StopNote active={stage.active} /> : <StopList ref={listRef} className="max-md:hidden" />}
       </div>

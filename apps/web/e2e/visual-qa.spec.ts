@@ -153,17 +153,22 @@ test.describe("hero and 3D", () => {
     await context.close();
   });
 
-  // OPEN, the owner's decision (Loop 9): in every common phone viewport the main call to action ends
-  // below the first screen (iPhone 13 by 173 px, Pixel 7 by 16 px). Fixing it changes the phone hero's
-  // design (a smaller picture, the buttons above it, or a smaller headline); this test passes once it does.
-  test.fixme("V-07: a phone shows the main call to action on the first screen (iPhone 13 viewport)", async ({ browser }) => {
-    const context = await browser.newContext(PHONE);
-    const page = await context.newPage();
-    await page.goto("/");
-    const cta = await page.getByRole("link", { name: /Explore the workspace/ }).boundingBox();
-    expect(cta && cta.y + cta.height).toBeLessThanOrEqual(PHONE.viewport.height);
-    await context.close();
-  });
+  // The owner chose a smaller picture on phones (2026-11-29): its height is capped by the viewport, so the
+  // main call to action fits the first screen of common phones' browser viewports (Playwright's device
+  // descriptors), and the caption moves under the picture so it never covers the drawing.
+  for (const [name, width, height] of [["iPhone 13", 390, 664], ["iPhone 15", 393, 659], ["iPhone 14 Pro Max", 430, 740], ["Pixel 7", 412, 839]] as const) {
+    test(`V-07: a phone shows the main call to action on the first screen (${name}, ${width}×${height})`, async ({ browser }) => {
+      const context = await browser.newContext({ ...PHONE, viewport: { width, height } });
+      const page = await context.newPage();
+      await page.goto("/");
+      const cta = await page.getByRole("link", { name: /Explore the workspace/ }).boundingBox();
+      expect(cta && cta.y + cta.height).toBeLessThanOrEqual(height);
+      const picture = await hero(page).boundingBox();
+      const caption = await page.getByText("Illustrative geometry · no data values").filter({ visible: true }).boundingBox();
+      expect(picture && caption && caption.y >= picture.y + picture.height).toBe(true); // under the picture, not on it
+      await context.close();
+    });
+  }
 });
 
 /** Open a workspace page at a size and scroll through it, so every deferred chart has rendered. */

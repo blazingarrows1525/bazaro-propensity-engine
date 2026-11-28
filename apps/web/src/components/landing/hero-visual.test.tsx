@@ -59,7 +59,8 @@ describe("HeroVisual without WebGL", () => {
     expect(frame).toHaveAttribute("data-hero-state", "fallback");
     expect(screen.getByRole("list", { name: "Signal Observatory stops" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
-    expect(screen.getByText("Illustrative geometry · no data values")).toBeInTheDocument();
+    // one copy on the picture (md and up), one under it on phones (V-07); CSS shows exactly one
+    expect(screen.getAllByText("Illustrative geometry · no data values")).toHaveLength(2);
   });
 });
 

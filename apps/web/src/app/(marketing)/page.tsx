@@ -84,7 +84,7 @@ export default function LandingPage() {
               </div>
             </div>
             {/* under reduced motion nothing is pinned: the picture stays with the hero (SCROLL_STORYBOARD, V-15) */}
-            <div className="pb-14 max-md:pb-6 lg:col-[7/13] lg:row-[1/5] lg:pt-20 lg:motion-reduce:row-[1/3]">
+            <div className="pb-14 max-md:pb-4 lg:col-[7/13] lg:row-[1/5] lg:pt-20 lg:motion-reduce:row-[1/3]">
               <div className="lg:sticky lg:top-[calc(4rem+24px)] lg:motion-reduce:static">
                 <HeroVisual />
               </div>

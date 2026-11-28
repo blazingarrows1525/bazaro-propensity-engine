@@ -15,7 +15,7 @@ in the full sets.
 |---|---|---|
 | `landing-local-1440.png` | local, 1440 | The floating-cube hero is replaced by the Signal Observatory: numbered stops on the scene, Pause and Reset, "1 of 5 explored", the caption on its own backing, and a stop note under the scene |
 | `landing-public-1440.png` | public, 1440 | The same hero; the evidence block below it stays withheld in the public build |
-| `landing-local-390.png` | local, 390 | On phones the picture now sits between the headline and its supporting text (G-16), and the stop list follows the buttons. The main button still ends below the first screen of a phone's browser viewport (V-07, owner's list) |
+| `landing-local-390.png` | local, 390 | On phones the picture now sits between the headline and its supporting text (G-16), and the stop list follows the buttons. This capture predates the owner's V-07 decision: since 2026-11-29 the phone picture is smaller, so the main button is on the first screen of common phones |
 | `overview-local-1440.png` | local, 1440 | The target panels lay their four metrics out 2 × 2 with definitions beside their labels (Loop 5); the SYNTHETIC badge is dashed (Loop 8, V-14) |
 | `overview-local-390.png` | local, 390 | On a phone the metrics stack one per row, each label on one line with its definition button |
 | `overview-local-390-drawer-open.png` | local, 390 | The phone drawer now starts with the Bazaro wordmark, a link home (Loop 8, V-06) |

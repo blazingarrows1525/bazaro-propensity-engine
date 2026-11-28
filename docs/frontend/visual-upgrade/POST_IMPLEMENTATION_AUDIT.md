@@ -157,7 +157,7 @@ Spec names are under `apps/web/e2e/`. Every row's test runs in the final officia
 
   | Finding | Outcome |
   |---|---|
-  | I-1: V-07 was measured at phone screen sizes | Confirmed: in every common phone's browser viewport the main button ends 16–332 px below the first screen. The test now runs at a phone viewport and holds the first-screen check as a `test.fixme`. V-07 is restated as open (`b765772`, `c9fa1ec`) |
+  | I-1: V-07 was measured at phone screen sizes | Confirmed: in every common phone's browser viewport the main button ended 16–332 px below the first screen. Corrected in the record (`b765772`, `c9fa1ec`); then the owner chose a smaller picture on phones, and V-07 is fixed for common phones with four viewport tests (see below) |
   | I-2: two softened README statements | Fixed (`c9fa1ec`) |
   | M-11: two older README inaccuracies | Raised to Important and fixed with I-2 |
   | I-3: tracked files cite untracked documents | Fixed: the cited design and Loop 0 documents are now committed; loop-plan citations point at `IMPLEMENTATION_PLAN.md` |
@@ -251,10 +251,18 @@ Accessibility 100, Best Practices 78 and SEO 63 on every page, as before.
   - No regression is claimed, and none is hidden. The TBT follow-up F-03 stands.
 - **Lab numbers only:** no field Core Web Vital is claimed.
 
+## After the final run: the owner's V-07 decision (2026-11-29)
+
+The owner chose the smaller picture on phones. Below 768 px:
+- the picture's height is capped at `max(5.5rem, 100svh − 36.5rem)`;
+- its caption moves under it;
+- the gap below it is 1 rem.
+
+The 3D scene and the layout from 768 px up are unchanged. `e2e/visual-qa.spec.ts` checks four phone browser viewports, each with the button on the first screen and the caption under the picture: iPhone 13 (390 × 664), iPhone 15 (393 × 659), iPhone 14 Pro Max (430 × 740) and Pixel 7 (412 × 839). They replace the V-07 `test.fixme`.
+
 ## Known limitations
 
-- **V-07 is open:** on phones the main call to action is below the first screen. It is the owner's
-  decision, because every fix changes the phone hero's design.
+- **V-07 on 320 px-wide phones:** the iPhone SE and Galaxy S9+ still need a scroll to reach the main button; their headline wraps onto more lines than any picture size can make up for.
 - **TBT** stays above the 200 ms lab mark on chart-heavy pages (F-03).
 - **NOT TESTED:**
   - a human screen-reader pass (PENDING, as §17.3 allows);

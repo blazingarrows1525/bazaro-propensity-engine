@@ -12,12 +12,7 @@ recorded them.
 
 ## 1. Decisions for the owner
 
-1. **V-07 on phones.** In each phone's browser viewport (corrected in Loop 9; the earlier checks used
-   screen sizes) "Explore the workspace" ends below the first screen on every common phone: iPhone 13
-   by 173 px, iPhone 15 by 181 px, iPhone 14 Pro Max by 86 px, Pixel 7 by 16 px, iPhone SE by 332 px.
-   The options are a much smaller picture on phones, the buttons above the picture (reversing G-16), or
-   a smaller headline. `e2e/visual-qa.spec.ts` holds the check as a `test.fixme` that passes once this
-   is decided and built.
+1. **V-07, decided:** Fixed after the owner's decision (2026-11-29): on phones the picture's height is capped by the viewport and its caption moves under it, so "Explore the workspace" is on the first screen of an iPhone 13, iPhone 15, iPhone 14 Pro Max and Pixel 7 browser viewport. 320 px-wide phones (iPhone SE, Galaxy S9+) still need a scroll: their headline wraps onto more lines than any picture size can make up for. Left open: the 320 px phones (a smaller headline would be the next step).
 2. **Stop 3 ("Understand") framing:** pull the camera back slightly.
 3. **What a dashed line means:** the lineage uses dashed for "separate study" (X5). ART_DIRECTION and the
    SYNTHETIC badges use it for simulated data.
