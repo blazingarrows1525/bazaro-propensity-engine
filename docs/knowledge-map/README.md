@@ -307,6 +307,7 @@ Clusters come from community detection on the links, so a cluster can span sever
 | File | What it is |
 |---|---|
 | [graph.html](graph.html) | Interactive graph: search, click a node to see its links and source. GitHub shows HTML as source, so download it and open it in a browser. |
+| [knowledge-map-network.png](knowledge-map-network.png) | High-resolution dark network preview matching `graph.html` (embedded at the front of the [README](../../README.md)). |
 | [knowledge-map.svg](knowledge-map.svg) | The cluster overview above. |
 | [wiki/](wiki/index.md) | One page per cluster with its nodes, links and sources. |
 | [GRAPH_REPORT.md](GRAPH_REPORT.md) | Hubs, surprising cross-cluster links and suggested questions. |
