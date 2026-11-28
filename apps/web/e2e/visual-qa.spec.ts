@@ -392,4 +392,15 @@ test.describe("details", () => {
     await closed.locator("summary").click();
     await expect.poll(() => turn(closed)).toBe(openTurn);
   });
+
+  test("V-18: the 404 page keeps the site header and footer", async ({ page }) => {
+    const res = await page.goto("/no-such-page");
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page does not exist");
+    const header = page.getByRole("banner");
+    await expect(header).toBeVisible();
+    await expect(header.locator('a[href="/"]')).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+    await expect(page.getByRole("main")).toHaveCount(1);
+  });
 });
