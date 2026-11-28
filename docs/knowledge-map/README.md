@@ -1,5 +1,7 @@
 # Knowledge map of the frontend audit
 
+> **[Launch the live interactive explorer ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map)** — hosted on Vercel so you can pan, zoom, drag nodes, search all 1,706 nodes, and switch between the Network, Cluster Ring, and Tree views directly in the browser.
+
 The project's introduction is the [README](../../README.md). This page is the map of the 2026-11-26 frontend audit: every audit document, the README and the code they discuss, joined into one graph. Each link added on top of the original extraction cites the exact document line that states it. It was built with [graphify](https://pypi.org/project/graphifyy/).
 
 **On this page:** [How the audit fits together](#how-the-audit-fits-together) · [Every bug, its code and its test](#every-bug-the-code-it-changed-and-the-test-that-guards-it) · [Decisions, risks and follow-ups](#decisions-risks-and-follow-ups-and-where-each-is-discussed) · [What each cluster holds](#what-each-cluster-holds) · [Explore it yourself](#explore-it-yourself) · [How it was built](#how-it-was-built)
@@ -306,8 +308,10 @@ Clusters come from community detection on the links, so a cluster can span sever
 
 | File | What it is |
 |---|---|
-| [graph.html](graph.html) | Interactive graph: search, click a node to see its links and source. GitHub shows HTML as source, so download it and open it in a browser. |
-| [knowledge-map-network.png](knowledge-map-network.png) | High-resolution dark network preview matching `graph.html` (embedded at the front of the [README](../../README.md)). |
+| [Live web explorer ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map) | Live deployed interactive viewer on Vercel (no download required). |
+| [graph.html](graph.html) | Offline interactive graph: search, click a node to see its links and source. GitHub shows HTML as source, so download it and open it in a browser. |
+| [knowledge-map-live.gif](knowledge-map-live.gif) | Animated live-motion preview embedded at the front of the [README](../../README.md). |
+| [knowledge-map-network.png](knowledge-map-network.png) | High-resolution static network overview matching `graph.html`. |
 | [knowledge-map.svg](knowledge-map.svg) | The cluster overview above. |
 | [wiki/](wiki/index.md) | One page per cluster with its nodes, links and sources. |
 | [GRAPH_REPORT.md](GRAPH_REPORT.md) | Hubs, surprising cross-cluster links and suggested questions. |

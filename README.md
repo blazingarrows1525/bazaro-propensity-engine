@@ -5,30 +5,30 @@ products and to join its Bazaro Plus membership. Both run behind a scoring API, 
 app (landing page and analytics workspace) and the legacy Streamlit dashboard, all in Docker.
 
 <!-- graphify-front:start -->
-## Graphify Knowledge Map
+## Graphify Knowledge Map (Live Interactive Explorer)
 
-The entire codebase, frontend audit (Phases 0–13), and documentation mapped into one connected knowledge graph with [Graphify](https://pypi.org/project/graphifyy/) (`commit 77836e08`).
+The entire codebase, frontend audit (Phases 0–13), and documentation mapped into one live interactive knowledge graph with [Graphify](https://pypi.org/project/graphifyy/) (`commit 77836e08`) — deployed directly on the connected Vercel web app.
 
 <div align="center">
 
-[![Graphify Knowledge Graph — 1,706 nodes, 3,967 edges, 94 communities](docs/knowledge-map/knowledge-map-network.png)](docs/knowledge-map/README.md)
+[![Launch Live Interactive Graphify Explorer — 1,706 nodes, 3,967 edges, 94 communities](docs/knowledge-map/knowledge-map-live.gif)](https://bazaro-propensity-engine-web.vercel.app/knowledge-map)
 
 **1,706 nodes** · **3,967 links** · **94 communities** · **21 hyperedges** · **94% EXTRACTED / 6% INFERRED** · **0 cut-off audit documents**
 
-[Graphify README](docs/knowledge-map/README.md) · [Interactive Graph (`graph.html`)](docs/knowledge-map/graph.html) · [Tree Viewer (`GRAPH_TREE.html`)](docs/knowledge-map/GRAPH_TREE.html) · [Graph Report](docs/knowledge-map/GRAPH_REPORT.md) · [Cluster Wiki (94)](docs/knowledge-map/wiki/index.md)
+**[Launch Live Interactive Graph ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map)** · **[Live Cluster Ring ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=ring)** · **[Live Tree Explorer ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=tree)** · **[Live God Nodes & Audit Hubs ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=report)** · [Graphify README](docs/knowledge-map/README.md) · [Wiki (94)](docs/knowledge-map/wiki/index.md)
 
 </div>
 
-> GitHub displays `.html` files as source code — download [`docs/knowledge-map/graph.html`](docs/knowledge-map/graph.html) or [`docs/knowledge-map/GRAPH_TREE.html`](docs/knowledge-map/GRAPH_TREE.html) and open locally for live search, node inspection, and community filtering.
+> GitHub strips `<script>` and `<iframe>` inside repository Markdown, so the animated preview above links straight into the **live deployed Graphify app** at [`bazaro-propensity-engine-web.vercel.app/knowledge-map`](https://bazaro-propensity-engine-web.vercel.app/knowledge-map) — pan, zoom, drag nodes, search all 1,706 symbols, filter 94 communities, and inspect neighbors in real time (no file downloads needed).
 
 <table>
 <tr>
 <td width="44%" align="center" valign="top">
-<a href="docs/knowledge-map/README.md">
+<a href="https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=ring">
 <img src="docs/knowledge-map/knowledge-map.svg" alt="Graphify cluster ring: 36 largest of 94 clusters" width="380" />
 </a>
 <br/>
-<sub><b>Cluster ring</b>: 36 largest of 94 communities (indigo = audit docs, teal = code, amber = mixed).</sub>
+<sub><b>Cluster ring</b>: 36 largest of 94 communities (indigo = audit docs, teal = code, amber = mixed). Click to open the <a href="https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=ring">live interactive ring</a>.</sub>
 </td>
 <td width="56%" valign="top">
 
@@ -41,8 +41,9 @@ The entire codebase, frontend audit (Phases 0–13), and documentation mapped in
 | **Python ML Pipeline** | Canonical DB, features, Target B, uplift | `webexport.py` (31), `test_membership_generator.py` (28), `test_point_in_time.py` (27), `canonical.py` (17) |
 
 **Explore & query**
-- **Full Graphify guide:** [docs/knowledge-map/README.md](docs/knowledge-map/README.md) (audit flowchart + bug-to-code-to-test map + 94-cluster directory)
-- **Raw graph data:** [`graph.json`](docs/knowledge-map/graph.json) · regenerate preview with `python -I scripts/diagrams/build_knowledge_map_preview.py`
+- **Live web app:** [bazaro-propensity-engine-web.vercel.app/knowledge-map](https://bazaro-propensity-engine-web.vercel.app/knowledge-map) (auto-deployed from `master`)
+- **Repo docs:** [Graphify README](docs/knowledge-map/README.md) · [Graph Report](docs/knowledge-map/GRAPH_REPORT.md) · [Local HTML viewer (`graph.html`)](docs/knowledge-map/graph.html)
+- **Regenerate web data & animated preview:** `python -I scripts/diagrams/build_knowledge_map_preview.py`
 - **Query with Graphify CLI:**
 
 ```bash
@@ -105,7 +106,8 @@ Open it at [excalidraw.com](https://excalidraw.com) to edit it.
 
 | Start here | What you will find |
 |---|---|
-| **[Graphify Knowledge Map](#graphify-knowledge-map)** | Visual network preview, cluster ring, and direct links to the interactive graph and wiki |
+| **[Live Graphify Knowledge Map ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map)** | Deployed interactive network explorer, cluster ring, tree viewer, and God-node inspector |
+| **[Graphify README & section overview](#graphify-knowledge-map-live-interactive-explorer)** | Animated network preview, cluster ring, and Mermaid map at the top of this page |
 | **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
 | **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
 | **[Every document, mapped](#every-document-mapped)** | All 103 hand-written documents in the repository, grouped by what they are for |
@@ -534,14 +536,15 @@ flowchart LR
 
 ## The frontend audit as a knowledge map
 
-The map is introduced [at the top of this page](#graphify-knowledge-map) (see also [Explore the project](#explore-the-project)). Its parts:
+The map is introduced [at the top of this page](#graphify-knowledge-map-live-interactive-explorer) (see also [Explore the project](#explore-the-project)). Its parts:
 
+- **[Live interactive explorer ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map)**: pan, zoom, drag nodes, search all 1,706 symbols, and inspect neighbors live in the browser
 - [Knowledge map page](docs/knowledge-map/README.md): the diagrams, what each cluster holds, and how to explore the graph
-- [Network graph preview](docs/knowledge-map/knowledge-map-network.png): static `graph.html`-style overview of all 1,706 nodes, 3,967 links, and top hubs
+- [Animated preview](docs/knowledge-map/knowledge-map-live.gif) & [static network preview](docs/knowledge-map/knowledge-map-network.png): `graph.html`-style overview of all 1,706 nodes, 3,967 links, and top hubs
 - [Cluster ring overview](docs/knowledge-map/knowledge-map.svg): the 36 largest of 94 communities
 - [Wiki](docs/knowledge-map/wiki/index.md): one page per cluster, linked to its sources
 - [Graph report](docs/knowledge-map/GRAPH_REPORT.md): hubs, surprising links and open questions
-- [Interactive graph](docs/knowledge-map/graph.html): download it and open it in a browser (GitHub shows HTML as source)
+- [Offline interactive HTML](docs/knowledge-map/graph.html): standalone local file (GitHub shows HTML as source)
 <!-- knowledge-map:end -->
 
 ## Limitations
