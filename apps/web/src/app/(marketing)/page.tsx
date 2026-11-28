@@ -59,15 +59,17 @@ export default function LandingPage() {
           <div className="mx-auto grid max-w-[1280px] grid-cols-1 px-4 sm:px-6 lg:grid-cols-12 lg:gap-x-10">
             {/* keeps the hero rows at least as tall as the scene and its note, so the evidence band never covers it before a scroll */}
             <div aria-hidden className="hidden lg:col-[1/7] lg:row-[1/3] lg:block lg:min-h-[calc((min(100vw,1280px)-5.5rem)/2*0.8+16rem)]" />
-            <div className="space-y-6 pt-8 md:pt-20 lg:col-[1/7] lg:row-[1/2] lg:self-end [&>*]:animate-[rise_.3s_ease-out_both]">
-              <p className="eyebrow text-muted-foreground">Research prototype · retail propensity</p>
-              {/* 320 px-wide phones (V-07, owner's choice): three lines instead of five, so the calls to action reach the first screen */}
-              <h1 className="text-[2.6rem] font-semibold leading-[1.05] tracking-tight max-[359px]:text-[1.875rem] sm:text-6xl">
+            {/* Phones (V-07, owner's choice): below 390 px the headline, eyebrow, gaps and supporting text step down so the
+                calls to action reach the first screen of every phone in Playwright's device list (e2e/visual-qa.spec.ts) */}
+            <div className="space-y-6 pt-8 max-md:space-y-4 max-[359px]:pt-4 md:pt-20 lg:col-[1/7] lg:row-[1/2] lg:self-end [&>*]:animate-[rise_.3s_ease-out_both]">
+              {/* `!`: the .eyebrow rule in globals.css comes later in the utilities layer and would otherwise win; one line, not two */}
+              <p className="eyebrow text-muted-foreground max-[389px]:tracking-[0.06em]! max-[359px]:text-[0.6875rem]!">Research prototype · retail propensity</p>
+              <h1 className="text-[2.6rem] font-semibold leading-[1.05] tracking-tight max-[389px]:text-[2.25rem] max-[359px]:text-[1.875rem] sm:text-6xl">
                 Turn retail signals into sharper campaign decisions.
               </h1>
             </div>
-            <div data-hero-copy className="space-y-6 max-md:order-1 pb-10 pt-6 max-md:pt-0 lg:col-[1/7] lg:row-[2/3] lg:self-start [&>*]:animate-[rise_.3s_ease-out_both]">
-              <p className="max-w-xl text-lg text-muted-foreground">
+            <div data-hero-copy className="space-y-6 max-md:order-1 max-md:space-y-4 pb-10 pt-6 max-md:pt-0 lg:col-[1/7] lg:row-[2/3] lg:self-start [&>*]:animate-[rise_.3s_ease-out_both]">
+              <p className="max-w-xl text-lg text-muted-foreground max-[359px]:text-base">
                 An explainable propensity engine, built as a training prototype: who is likely to trade up to private-label products, tested on
                 real grocery data — and a clearly simulated membership journey.
               </p>

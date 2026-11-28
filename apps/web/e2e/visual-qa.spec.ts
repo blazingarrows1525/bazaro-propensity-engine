@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import { sceneText } from "./visual/probe";
 
 /**
@@ -171,14 +171,29 @@ test.describe("hero and 3D", () => {
     });
   }
 
-  // Still open: the iPhone SE's viewport is only 568 px tall. With the smaller headline the main call to action
-  // ends about 50 px below it; closing that needs a further change to the phone hero (owner's list).
-  test.fixme("V-07: a phone shows the main call to action on the first screen (iPhone SE, 320×568)", async ({ browser }) => {
-    const context = await browser.newContext({ ...PHONE, viewport: { width: 320, height: 568 } });
+  // Every phone in Playwright's device list, portrait, at least 560 px tall (that leaves out the 2013 Lumia 520
+  // and fold-phone cover screens): the main call to action ends on the first screen. One test, so a failure
+  // names every phone that misses, with how far.
+  test("V-07: every phone in Playwright's device list shows the main call to action on the first screen", async ({ browser }) => {
+    test.setTimeout(180_000);
+    const sizes = new Map<string, string>();
+    for (const [name, d] of Object.entries(devices)) {
+      const { width, height } = d.viewport;
+      if (d.isMobile && !/landscape/i.test(name) && width < 768 && height >= 560) sizes.set(`${width}×${height}`, sizes.get(`${width}×${height}`) ?? name);
+    }
+    const context = await browser.newContext({ ...PHONE });
     const page = await context.newPage();
-    await page.goto("/");
-    const cta = await page.getByRole("link", { name: /Explore the workspace/ }).boundingBox();
-    expect(cta && cta.y + cta.height).toBeLessThanOrEqual(568);
+    const missed: string[] = [];
+    for (const [size, name] of sizes) {
+      const [width, height] = size.split("×").map(Number) as [number, number];
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const cta = await page.getByRole("link", { name: /Explore the workspace/ }).boundingBox();
+      const bottom = Math.ceil((cta?.y ?? 0) + (cta?.height ?? Infinity));
+      if (bottom > height) missed.push(`${name} ${size}: ends at ${bottom}`);
+    }
+    expect(sizes.size).toBeGreaterThan(30);
+    expect(missed).toEqual([]);
     await context.close();
   });
 });
