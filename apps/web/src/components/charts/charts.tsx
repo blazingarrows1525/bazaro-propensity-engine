@@ -21,8 +21,9 @@ import {
   Tooltip,
   XAxis,
   YAxis,
+  type MouseHandlerDataParam,
 } from "recharts";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { fmtCount, fmtDecimal, fmtPct, fmtRatio, fmtSigned } from "@/lib/format";
 import { COLORS } from "@/lib/tokens";
 import { fitLabel, measureText } from "./fit-label";
@@ -99,9 +100,40 @@ const onPointerChange = (cb: () => void) => {
   m?.addEventListener("change", cb);
   return () => m?.removeEventListener("change", cb);
 };
-/** Touch screens have no hover: there a tap opens a chart's tooltip (V-04). */
-function useTooltipTrigger(): "hover" | "click" {
-  return useSyncExternalStore(onPointerChange, noHover, () => false) ? "click" : "hover";
+/**
+ * With a mouse a chart's tooltip follows hover. Touch screens have no hover: there a tap opens it
+ * (V-04), and it closes again on a second tap of the same point, a tap outside the chart, a scroll of
+ * the page or Escape (N-01) — Recharts' own click trigger only ever moves it, so it is controlled here.
+ * `box` is the element around the chart (a tap inside it is not "outside"); pass `trigger`, `active`
+ * and `onClick` through to the Tooltip and the chart.
+ */
+function useChartTooltip(box: RefObject<HTMLDivElement | null>) {
+  const touch = useSyncExternalStore(onPointerChange, noHover, () => false);
+  const [shown, setShown] = useState<number | string | null>(null);
+  useEffect(() => {
+    if (!touch || shown === null) return;
+    const close = () => setShown(null);
+    const outside = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) close();
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("pointerdown", outside, true);
+    window.addEventListener("scroll", close, { passive: true });
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      window.removeEventListener("scroll", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [touch, shown, box]);
+  const onClick = (s: MouseHandlerDataParam | null) => {
+    if (!touch) return;
+    const i = s?.activeTooltipIndex ?? null;
+    setShown((cur) => (i === null || cur === i ? null : i));
+  };
+  return { trigger: touch ? ("click" as const) : ("hover" as const), active: touch ? shown !== null : undefined, onClick };
 }
 
 export type Tone = "a" | "b" | "neutral" | "external";
@@ -141,16 +173,17 @@ export function ColumnChart({
   reference?: { y: number; label: string };
   height?: number;
 }) {
-  const trigger = useTooltipTrigger();
+  const box = useRef<HTMLDivElement>(null);
+  const tip = useChartTooltip(box);
   // V-01: the reference line is named in a key under the plot, not on it, where it ran into the value
   // labels of the shortest bars; and where a bar is too narrow for its value label (cards under about
   // 28rem), the labels give way to the tooltip and the data table instead of running together.
   return (
     <div className="@container">
-      <div className="@max-[28rem]:[&_.recharts-label-list]:hidden">
+      <div ref={box} className="@max-[28rem]:[&_.recharts-label-list]:hidden">
         <Deferred height={height}>
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height }}>
-            <BarChart data={data} margin={{ top: 16, right: 12, bottom: 28, left: 8 }} accessibilityLayer={false}>
+            <BarChart data={data} margin={{ top: 16, right: 12, bottom: 28, left: 8 }} accessibilityLayer={false} onClick={tip.onClick}>
               <CartesianGrid stroke={COLORS.grid} vertical={false} />
               <XAxis dataKey="x" {...axis} label={{ value: xLabel, position: "insideBottom", offset: -18, fill: COLORS.muted, fontSize: 12 }} />
               <YAxis
@@ -160,7 +193,8 @@ export function ColumnChart({
                 label={{ value: yLabel, angle: -90, position: "insideLeft", offset: 4, fill: COLORS.muted, fontSize: 12, style: { textAnchor: "middle" } }}
               />
               <Tooltip
-                trigger={trigger}
+                trigger={tip.trigger}
+                active={tip.active}
                 cursor={{ fill: COLORS.targetATint, opacity: 0.4 }}
                 content={({ active, payload, label }) =>
                   active && payload?.length ? (
@@ -203,43 +237,47 @@ export function BarListChart({
   highlight?: string[];
 }) {
   const height = Math.max(160, data.length * 30 + 40);
-  const trigger = useTooltipTrigger();
+  const box = useRef<HTMLDivElement>(null);
+  const tip = useChartTooltip(box);
   return (
-    <Deferred height={height}>
-      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height }}>
-        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 56, bottom: 4, left: 4 }} accessibilityLayer={false}>
-          <CartesianGrid stroke={COLORS.grid} horizontal={false} />
-          <XAxis type="number" {...axis} tickFormatter={(v: number) => format(valueFormat, v)} />
-          <YAxis
-            type="category"
-            dataKey="label"
-            {...axis}
-            width={168}
-            interval={0}
-            // V-02: fitted to the axis by measuring the text, so a long name loses its end, never its start
-            tickFormatter={(v: string) => fitLabel(v, 156, (s) => measureText(s, 12))}
-          />
-          <Tooltip
-            trigger={trigger}
-            cursor={{ fill: COLORS.targetATint, opacity: 0.4 }}
-            content={({ active, payload }) =>
-              active && payload?.length ? (
-                <TooltipBox
-                  title={String((payload[0]?.payload as { label: string }).label)}
-                  rows={[[valueLabel, format(valueFormat, payload[0]?.value as number)]]}
-                />
-              ) : null
-            }
-          />
-          <Bar dataKey="value" isAnimationActive={false} radius={[0, 2, 2, 0]}>
-            {data.map((d) => (
-              <Cell key={d.label} fill={highlight && !highlight.includes(d.label) ? COLORS.baseline : toneColor(tone)} />
-            ))}
-            <LabelList dataKey="value" position="right" formatter={(v: unknown) => format(valueFormat, v as number)} fontSize={12} fill={COLORS.ink} />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </Deferred>
+    <div ref={box}>
+      <Deferred height={height}>
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height }}>
+          <BarChart data={data} layout="vertical" margin={{ top: 4, right: 56, bottom: 4, left: 4 }} accessibilityLayer={false} onClick={tip.onClick}>
+            <CartesianGrid stroke={COLORS.grid} horizontal={false} />
+            <XAxis type="number" {...axis} tickFormatter={(v: number) => format(valueFormat, v)} />
+            <YAxis
+              type="category"
+              dataKey="label"
+              {...axis}
+              width={168}
+              interval={0}
+              // V-02: fitted to the axis by measuring the text, so a long name loses its end, never its start
+              tickFormatter={(v: string) => fitLabel(v, 156, (s) => measureText(s, 12))}
+            />
+            <Tooltip
+              trigger={tip.trigger}
+              active={tip.active}
+              cursor={{ fill: COLORS.targetATint, opacity: 0.4 }}
+              content={({ active, payload }) =>
+                active && payload?.length ? (
+                  <TooltipBox
+                    title={String((payload[0]?.payload as { label: string }).label)}
+                    rows={[[valueLabel, format(valueFormat, payload[0]?.value as number)]]}
+                  />
+                ) : null
+              }
+            />
+            <Bar dataKey="value" isAnimationActive={false} radius={[0, 2, 2, 0]}>
+              {data.map((d) => (
+                <Cell key={d.label} fill={highlight && !highlight.includes(d.label) ? COLORS.baseline : toneColor(tone)} />
+              ))}
+              <LabelList dataKey="value" position="right" formatter={(v: unknown) => format(valueFormat, v as number)} fontSize={12} fill={COLORS.ink} />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </Deferred>
+    </div>
   );
 }
 
@@ -286,83 +324,87 @@ export function LineChart({
     for (const s of series) row[s.name] = s.points.find((p) => p.x === x)?.y ?? null;
     return row;
   });
-  const trigger = useTooltipTrigger();
+  const box = useRef<HTMLDivElement>(null);
+  const tip = useChartTooltip(box);
   return (
     <div className="space-y-2">
-      <Deferred height={height}>
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height }}>
-          <ComposedChart data={rows} margin={{ top: 12, right: 16, bottom: 28, left: 8 }} accessibilityLayer={false}>
-            <CartesianGrid stroke={COLORS.grid} />
-            <XAxis
-              dataKey="x"
-              type="number"
-              {...axis}
-              domain={xDomain ?? ["dataMin", "dataMax"]}
-              ticks={xTicks}
-              tickFormatter={(v: number) => format(xFormat, v)}
-              label={{ value: xLabel, position: "insideBottom", offset: -18, fill: COLORS.muted, fontSize: 12 }}
-            />
-            <YAxis
-              {...axis}
-              width={60}
-              domain={yDomain ?? ["auto", "auto"]}
-              tickFormatter={(v: number) => format(yFormat, v)}
-              label={{ value: yLabel, angle: -90, position: "insideLeft", offset: 4, fill: COLORS.muted, fontSize: 12, style: { textAnchor: "middle" } }}
-            />
-            <Tooltip
-              trigger={trigger}
-              content={({ active, payload, label }) =>
-                active && payload?.length ? (
-                  <TooltipBox
-                    title={`${xLabel}: ${format(xFormat, label as number)}`}
-                    rows={payload
-                      .filter((p) => p.value !== null && p.value !== undefined)
-                      .map((p) => [String(p.name), format(yFormat, p.value as number)])}
-                  />
-                ) : null
-              }
-            />
-            {referenceY ? (
-              <ReferenceLine
-                y={referenceY.y}
-                stroke={COLORS.gold}
-                strokeDasharray="5 4"
-                label={{ value: referenceY.label, position: "insideTopRight", fill: COLORS.muted, fontSize: 12 }}
+      <div ref={box}>
+        <Deferred height={height}>
+          <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height }}>
+            <ComposedChart data={rows} margin={{ top: 12, right: 16, bottom: 28, left: 8 }} accessibilityLayer={false} onClick={tip.onClick}>
+              <CartesianGrid stroke={COLORS.grid} />
+              <XAxis
+                dataKey="x"
+                type="number"
+                {...axis}
+                domain={xDomain ?? ["dataMin", "dataMax"]}
+                ticks={xTicks}
+                tickFormatter={(v: number) => format(xFormat, v)}
+                label={{ value: xLabel, position: "insideBottom", offset: -18, fill: COLORS.muted, fontSize: 12 }}
               />
-            ) : null}
-            {series.map((s) => (
-              <Line
-                key={s.name}
-                dataKey={s.name}
-                name={s.name}
-                type="linear"
-                stroke={seriesColor(s.tone)}
-                strokeWidth={2}
-                strokeDasharray={s.dashed ? "6 4" : undefined}
-                dot={
-                  s.marker === "none"
-                    ? false
-                    : s.marker === "square"
-                      ? (p: { cx?: number; cy?: number; index?: number }) =>
-                          p.cx === undefined || p.cy === undefined ? (
-                            <g key={`${s.name}-${p.index}`} />
-                          ) : (
-                            <rect key={`${s.name}-${p.index}`} x={p.cx - 3.5} y={p.cy - 3.5} width={7} height={7} fill={seriesColor(s.tone)} />
-                          )
-                      : { r: 3.5, fill: seriesColor(s.tone), strokeWidth: 0 }
+              <YAxis
+                {...axis}
+                width={60}
+                domain={yDomain ?? ["auto", "auto"]}
+                tickFormatter={(v: number) => format(yFormat, v)}
+                label={{ value: yLabel, angle: -90, position: "insideLeft", offset: 4, fill: COLORS.muted, fontSize: 12, style: { textAnchor: "middle" } }}
+              />
+              <Tooltip
+                trigger={tip.trigger}
+                active={tip.active}
+                content={({ active, payload, label }) =>
+                  active && payload?.length ? (
+                    <TooltipBox
+                      title={`${xLabel}: ${format(xFormat, label as number)}`}
+                      rows={payload
+                        .filter((p) => p.value !== null && p.value !== undefined)
+                        .map((p) => [String(p.name), format(yFormat, p.value as number)])}
+                    />
+                  ) : null
                 }
-                activeDot={{ r: 4 }}
-                connectNulls
-                isAnimationActive={false}
               />
-            ))}
-            {marker ? (
-              <ReferenceDot x={marker.x} y={marker.y} r={6} fill={COLORS.gold} stroke={COLORS.ink} strokeWidth={1.5}
-                label={{ value: marker.label, position: "top", fill: COLORS.ink, fontSize: 12 }} />
-            ) : null}
-          </ComposedChart>
-        </ResponsiveContainer>
-      </Deferred>
+              {referenceY ? (
+                <ReferenceLine
+                  y={referenceY.y}
+                  stroke={COLORS.gold}
+                  strokeDasharray="5 4"
+                  label={{ value: referenceY.label, position: "insideTopRight", fill: COLORS.muted, fontSize: 12 }}
+                />
+              ) : null}
+              {series.map((s) => (
+                <Line
+                  key={s.name}
+                  dataKey={s.name}
+                  name={s.name}
+                  type="linear"
+                  stroke={seriesColor(s.tone)}
+                  strokeWidth={2}
+                  strokeDasharray={s.dashed ? "6 4" : undefined}
+                  dot={
+                    s.marker === "none"
+                      ? false
+                      : s.marker === "square"
+                        ? (p: { cx?: number; cy?: number; index?: number }) =>
+                            p.cx === undefined || p.cy === undefined ? (
+                              <g key={`${s.name}-${p.index}`} />
+                            ) : (
+                              <rect key={`${s.name}-${p.index}`} x={p.cx - 3.5} y={p.cy - 3.5} width={7} height={7} fill={seriesColor(s.tone)} />
+                            )
+                        : { r: 3.5, fill: seriesColor(s.tone), strokeWidth: 0 }
+                  }
+                  activeDot={{ r: 4 }}
+                  connectNulls
+                  isAnimationActive={false}
+                />
+              ))}
+              {marker ? (
+                <ReferenceDot x={marker.x} y={marker.y} r={6} fill={COLORS.gold} stroke={COLORS.ink} strokeWidth={1.5}
+                  label={{ value: marker.label, position: "top", fill: COLORS.ink, fontSize: 12 }} />
+              ) : null}
+            </ComposedChart>
+          </ResponsiveContainer>
+        </Deferred>
+      </div>
       <SeriesLegend series={series} />
     </div>
   );

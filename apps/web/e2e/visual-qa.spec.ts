@@ -251,6 +251,54 @@ test.describe("charts", () => {
     await context.close();
   });
 
+  test("N-01: on touch a chart's tooltip closes again: a second tap on its bar, a tap outside, a scroll, Escape (390)", async ({ browser }) => {
+    const { context, page } = await openCharts(browser, "/app/target-a", 390, 844, true);
+    const fig = chartFigure(page, /^Lift by score decile$/);
+    const wrapper = fig.locator(".recharts-wrapper");
+    const tip = fig.locator(".recharts-tooltip-wrapper");
+    const tapBar = async () => {
+      await wrapper.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      const b = await wrapper.boundingBox();
+      if (!b) throw new Error("the chart has no box");
+      await page.touchscreen.tap(b.x + b.width * 0.3, b.y + b.height * 0.5);
+    };
+    const open = async () => {
+      await tapBar();
+      await expect(tip).toBeVisible();
+    };
+    await open();
+    await tapBar(); // the same bar again
+    await expect(tip, "a second tap on the same bar").toBeHidden();
+    await open();
+    const title = await fig.getByRole("heading").boundingBox();
+    if (!title) throw new Error("the card has no title");
+    await page.touchscreen.tap(title.x + 8, title.y + title.height / 2);
+    await expect(tip, "a tap outside the chart").toBeHidden();
+    await open();
+    await page.evaluate(() => window.scrollBy({ top: 120, behavior: "instant" }));
+    await expect(tip, "a scroll of the page").toBeHidden();
+    await open();
+    await page.keyboard.press("Escape");
+    await expect(tip, "Escape").toBeHidden();
+    await context.close();
+  });
+
+  test("N-01: with a mouse the tooltip still follows hover, and leaves with it (1440)", async ({ browser }) => {
+    const { context, page } = await openCharts(browser, "/app/target-a", 1440, 900);
+    const fig = chartFigure(page, /^Lift by score decile$/);
+    const wrapper = fig.locator(".recharts-wrapper");
+    await wrapper.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const b = await wrapper.boundingBox();
+    if (!b) throw new Error("the chart has no box");
+    await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.5);
+    await expect(fig.locator(".recharts-tooltip-wrapper")).toBeVisible();
+    await page.mouse.move(b.x + b.width * 0.3, b.y - 60); // off the chart, onto the card's header
+    await expect(fig.locator(".recharts-tooltip-wrapper")).toBeHidden();
+    await context.close();
+  });
+
   test("V-17: every chart card on Target A keeps its provenance badge beside its title (1440)", async ({ browser }) => {
     const { context, page } = await openCharts(browser, "/app/target-a", 1440, 900);
     const { checked, off } = await page.evaluate(() => {
