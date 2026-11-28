@@ -48,8 +48,9 @@ needed.
 | `no-webgl` | 1 | The landing works with WebGL disabled |
 | `links` | 2 (added in Loop 9) | Every internal link on every page, both builds |
 
-The Loop 9 gap tests (`links`, a served-source test in `public` and a server-HTML test in `app`) were
-added after that run. The final audit's run counts them (`POST_IMPLEMENTATION_AUDIT.md`).
+The Loop 9 gap tests (`links`, a served-source test in `public` and a server-HTML test in `app`) and the
+V-07 `test.fixme` were added after that run. The final run on `754b1b1` counts them: e2e 191 passed and
+4 skipped, with the other suites unchanged (`POST_IMPLEMENTATION_AUDIT.md`).
 
 ## The visual capture harness (not a pass/fail suite)
 

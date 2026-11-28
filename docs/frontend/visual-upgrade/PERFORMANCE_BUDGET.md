@@ -8,7 +8,7 @@ or one local machine. None is a field Core Web Vital (brief §17.4).
 
 | Budget | Limit | Enforced by | Latest measured | Source |
 |---|---|---|---|---|
-| 3D chunk, encoded | ≤ 262,000 B | `e2e/hero-scene.spec.ts` "the 3D chunk stays within budget" (every `verify.sh` run) | 248,794 B | That test's annotation, run 2026-11-28 on images built from `f0bed6a` |
+| 3D chunk, encoded | ≤ 262,000 B | `e2e/hero-scene.spec.ts` "the 3D chunk stays within budget" (every `verify.sh` run) | 248,794 B | That test's `3d-chunk-encoded-bytes` annotation (`--reporter=json`), run on images built from `754b1b1`; the same on `f0bed6a` |
 | Route JavaScript at 390 px, read to the bottom | ≤ 110 % of the 2026-11-27 size per route | `e2e/budgets.spec.ts` (every run, both builds) | Local: −2.8 % to +1.0 % (e.g. `/` 392 KiB against 398). Public: −4.1 % to −1.3 %. | `reports/verification/20261128T051649Z/e2e.log` (official run on `f0bed6a`) |
 | No 3D download on workspace routes | 0 scene chunks | `budgets.spec.ts`; `a11y-responsive.spec.ts` "the 3D chunk loads only on the landing page" | 0 | Same run |
 | Draw calls per frame | ≤ 40 | Measured, not asserted by a test | 34 per frame, idle at the top (10,211 draws/s over 900 frames in 3 s); 0 while paused | Real-GPU pass, RTX 3060, 2026-11-27 (`screenshots/loop8/gpu/frames.json`) |
@@ -17,8 +17,9 @@ or one local machine. None is a field Core Web Vital (brief §17.4).
 | CLS, lab | ≤ 0.1 | Same | 0.000 on every page | Same |
 | TBT, lab, mobile | 200 ms mark (kept in view, not a gate) | Same | 15–354 ms (median); above 200 ms on chart-heavy pages | Same; follow-up F-03 |
 
-The final audit's own official run replaces the "latest measured" values above wherever it differs. Its
-numbers are in `POST_IMPLEMENTATION_AUDIT.md`.
+The final audit's official run on `754b1b1` matched these byte and layout figures exactly. Its TBT medians
+were higher on a 27 % slower host, by Lighthouse's own CPU benchmark (`POST_IMPLEMENTATION_AUDIT.md`,
+"Final official run").
 
 ## Where the 3D cost is held down
 

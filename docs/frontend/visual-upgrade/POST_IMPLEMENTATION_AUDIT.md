@@ -45,7 +45,7 @@ pressed state its label contradicts (F9-01).
 - three gap tests, each shown to fail on a planted fault before its pass counted;
 - the final official run, `verify.sh --lighthouse`.
 
-**Actual results:** below, and in "Final official run".
+**Actual results:** every step of the final official run passed (`754b1b1`); see "Final official run".
 
 **Screenshots captured:**
 - none new in this loop;
@@ -195,6 +195,61 @@ Two creation dates looked old, and both are BuildKit keeping the creation time o
 2. **`e01398d`, `609f451` and `127d168`:** PRs #6–#8, merged by the owner. They add a Graphify section at
    the top of the README and its images; a `/knowledge-map` route added in PR #7 was reverted in PR #8.
    No app, test or Docker file changed, and the README's relative links all resolve.
+
+## Final official run
+
+`bash scripts/docker/verify.sh --lighthouse` on `754b1b1`, from a clean build tree, 2026-11-29 (logs:
+`reports/verification/20261128T191226Z/`, kept outside the repository). The commits after it change
+documentation and the e2e-refreshed screenshots only.
+
+| Step | Result |
+|---|---|
+| build | PASS; public scan OK, 788 data-derived and private markers checked, none found |
+| images | 7 of 7 built from `754b1b1` |
+| stack | api, dashboard, web, web-public healthy |
+| web-tests | 242 passed (lint, strict types, Vitest) |
+| pytest | 257 passed |
+| e2e | 191 passed, 4 skipped (3 resilience-scenario tests run by `resilience.sh`; the V-07 first-screen check, a `test.fixme` until the owner decides), retries off |
+| resilience | 4 of 4 scenarios pass |
+| audit self-test / audit | 2 of 2 canaries exact / 7 images, 0 findings |
+| lighthouse | 27 runs, 27 usable, 0 failed |
+
+**3D chunk:** 248,794 B encoded (budget 262,000), measured on the `754b1b1` images by
+`npx playwright test e2e/hero-scene.spec.ts --grep "chunk stays within budget" --reporter=json` (its
+`3d-chunk-encoded-bytes` annotation).
+
+**Route JavaScript at 390 px** (`budgets.spec.ts`, against the 2026-11-27 sizes): local −2.8 % to +1.0 %,
+public −4.1 % to −1.3 %. These are byte-identical to the Loop 8 run.
+
+**Lighthouse, medians of 3** (lab; mobile with default emulation):
+
+| Page | Build | Form | Perf | FCP | LCP | CLS | TBT median (range) | Loop 8 TBT median | Transfer |
+|---|---|---|--:|--:|--:|--:|--:|--:|--:|
+| landing | local | desktop | 100 | 0.25 s | 0.25 s | 0.000 | 37 ms (27–145) | 15 ms | 395 KB |
+| landing | local | mobile | 91 | 0.91 s | 0.91 s | 0.000 | 387 ms (352–424) | 178 ms | 395 KB |
+| overview | local | mobile | 88 | 0.76 s | 0.76 s | 0.000 | 473 ms (379–492) | 227 ms | 296 KB |
+| campaign-planner | local | mobile | 86 | 0.91 s | 0.91 s | 0.000 | 564 ms (536–598) | 330 ms | 434 KB |
+| scoring | local | mobile | 89 | 0.76 s | 0.76 s | 0.000 | 440 ms (404–459) | 254 ms | 321 KB |
+| target-a | local | mobile | 85 | 0.91 s | 0.91 s | 0.000 | 594 ms (591–644) | 354 ms | 437 KB |
+| target-b | local | mobile | 85 | 0.91 s | 0.91 s | 0.000 | 586 ms (546–625) | 328 ms | 431 KB |
+| landing | public | mobile | 90 | 0.91 s | 0.91 s | 0.000 | 399 ms (343–437) | 220 ms | 394 KB |
+| overview | public | mobile | 92 | 0.76 s | 0.76 s | 0.000 | 360 ms (350–375) | 190 ms | 292 KB |
+
+Accessibility 100, Best Practices 78 and SEO 63 on every page, as before.
+
+**Reading:**
+- **Unchanged:** FCP, LCP, CLS, transfer sizes and route-JavaScript bytes are identical to the Loop 8 run
+  on every page.
+- **TBT is higher, and the cause is the host.** Every page's TBT median rose 1.7–2.5×, which moved the
+  performance scores 5–9 points.
+  - The cause is the machine, not the code. Lighthouse's own CPU benchmark (`environment.benchmarkIndex`
+    in each report) had a median of 1,933 in this run, against 2,660 in the Loop 8 run: a 27 % slower
+    host.
+  - The app's code between the two runs differs by one removed attribute and one comment.
+  - TBT is the host's observed main-thread time scaled by the CPU slowdown, so it tracks host speed
+    while byte counts do not.
+  - No regression is claimed, and none is hidden. The TBT follow-up F-03 stands.
+- **Lab numbers only:** no field Core Web Vital is claimed.
 
 ## Known limitations
 
