@@ -235,6 +235,49 @@ loads; the V-05 fix relies on Recharts' internal class name and the chart outlin
 `svg`/`g`; a scroll region is a Tab stop even when nothing overflows; the new `KHR_parallel_shader_compile`
 warning; test gaps (V-01 at 390, V-07 at one phone size, V-17 on one page).
 
+## Final numbers (official run, 2026-11-28)
+
+`bash scripts/docker/verify.sh --lighthouse` on `f0bed6a`, from a clean build tree (logs:
+`reports/verification/20261128T051649Z/`, gitignored). The later commits change documentation only.
+
+| Step | Result |
+|---|---|
+| build | PASS; public scan OK, 788 data-derived and private markers checked, none found |
+| images | 7 of 7 built from `f0bed6a` |
+| stack | api, dashboard, web, web-public healthy |
+| web-tests | 242 passed |
+| pytest | 257 passed |
+| e2e | 187 passed, 3 skipped (the resilience scenario tests), retries off |
+| resilience | 4 of 4 scenarios pass |
+| audit self-test / audit | 2 of 2 canaries exact / 7 images, 0 findings |
+| lighthouse | 27 runs, 27 usable, 0 failed (the first end-to-end `--lighthouse` run; closes deferred minor M11) |
+
+**Lighthouse, medians of 3** (lab; Lighthouse 13.6.0 in Docker, mobile with default emulation), against
+the Loop 6 medians in `PERFORMANCE_AUDIT.md`:
+
+| Page | Build | Form | Perf | FCP | LCP | CLS | TBT median (range) | Loop 6 TBT median (range) | Transfer (Loop 6) |
+|---|---|---|--:|--:|--:|--:|--:|--:|--:|
+| landing | local | desktop | 100 | 0.25 s | 0.25 s | 0.000 | 15 ms (13–23) | 23 ms (21–23) | 395 KB (400) |
+| landing | local | mobile | 98 | 0.91 s | 0.91 s | 0.000 | 178 ms (122–183) | 154 ms (128–227) | 395 KB (391) |
+| overview | local | mobile | 96 | 0.76 s | 0.76 s | 0.000 | 227 ms (226–294) | 233 ms (229–252) | 296 KB (293) |
+| campaign-planner | local | mobile | 93 | 0.91 s | 0.91 s | 0.000 | 330 ms (300–356) | 417 ms (298–459) | 434 KB (430) |
+| scoring | local | mobile | 95 | 0.76 s | 0.76 s | 0.000 | 254 ms (250–298) | 263 ms (224–278) | 321 KB (322) |
+| target-a | local | mobile | 92 | 0.91 s | 0.91 s | 0.000 | 354 ms (312–420) | 345 ms (343–348) | 437 KB (432) |
+| target-b | local | mobile | 93 | 0.91 s | 0.91 s | 0.000 | 328 ms (319–342) | 290 ms (288–331) | 431 KB (426) |
+| landing | public | mobile | 96 | 0.91 s | 0.91 s | 0.000 | 220 ms (168–236) | 210 ms (197–296) | 394 KB (389) |
+| overview | public | mobile | 97 | 0.76 s | 0.76 s | 0.000 | 190 ms (186–219) | 225 ms (222–259) | 292 KB (289) |
+
+Accessibility 100, Best Practices 78 and SEO 63 on every page, as in Loop 6.
+
+**Reading:**
+- FCP, LCP and CLS are unchanged on every page, and every performance score is within 3 points.
+- Every TBT median is within one run-to-run spread of its Loop 6 median. The largest moves are
+  target-b +38 ms (Loop 6 spread 43 ms), the planner −87 ms (161 ms) and the public overview −35 ms
+  (37 ms). No change is claimed. TBT stays above the 200 ms lab mark on chart-heavy pages (follow-up
+  F-03, unchanged).
+- Transfer is up 4–5 KB on the chart pages and the mobile landing: the label fitting, the scroll
+  region and the controlled tap tooltip (charts), and the focus reveal (landing).
+
 ## Limits
 
 - **No real devices.** Phones and tablets are emulated in Chromium; iOS Safari and hybrid touch
