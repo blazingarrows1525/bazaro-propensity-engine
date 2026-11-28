@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, Eraser, RotateCcw } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Eraser, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ErrorState, NotConfiguredState, Skeleton, UnreachableState } from "@/components/feedback/states";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
@@ -204,10 +204,14 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
 
           <div className="space-y-3">
             {groups.map(([family, feats], gi) => (
-              <details key={family} open={gi === 0} className="rounded-card border border-border-subtle bg-surface">
-                <summary className="flex min-h-12 items-center justify-between gap-3 px-4 font-medium">
+              <details key={family} open={gi === 0} className="group rounded-card border border-border-subtle bg-surface">
+                {/* a flex summary drops the native triangle, so the chevron is the disclosure cue (V-16) */}
+                <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-medium">
                   <span>{FAMILY_LABEL[family] ?? family} <span className="font-normal text-muted-foreground">({feats.length})</span></span>
-                  <span className="text-xs font-normal text-muted-foreground">{feats.filter((f) => values[f] === null || values[f] === "").length} missing</span>
+                  <span className="flex shrink-0 items-center gap-2 text-xs font-normal text-muted-foreground">
+                    {feats.filter((f) => values[f] === null || values[f] === "").length} missing
+                    <ChevronDown aria-hidden className="size-4 transition-transform duration-[var(--motion-fast)] group-open:rotate-180 motion-reduce:transition-none" />
+                  </span>
                 </summary>
                 <div className="grid grid-cols-1 gap-x-5 gap-y-4 border-t border-border-subtle p-4 md:grid-cols-2">
                   {feats.map((f) => {

@@ -376,4 +376,20 @@ test.describe("details", () => {
       expect(badges.filter((b) => !b.startsWith("synthetic:") && !b.endsWith("solid"))).toEqual([]);
     });
   }
+
+  test("V-16: each scoring feature group shows a disclosure chevron that turns when the group opens", async ({ page }) => {
+    await page.goto("/app/scoring");
+    const groups = page.locator("details").filter({ has: page.locator("summary", { hasText: /\((cust|cc|comm|hist|camp|demo)_\)|Campaign type/ }) });
+    await expect(groups.first()).toBeVisible(); // the form renders once the model's features have loaded
+    expect(await groups.count()).toBeGreaterThan(1);
+    for (const g of await groups.all()) await expect(g.locator("summary svg")).toBeVisible();
+    const turn = (g: import("@playwright/test").Locator) =>
+      g.locator("summary svg").evaluate((s) => `${getComputedStyle(s).rotate} ${getComputedStyle(s).transform}`);
+    const open = groups.first(); // the first group starts open
+    const closed = groups.nth(1);
+    const openTurn = await turn(open);
+    expect(await turn(closed)).not.toBe(openTurn);
+    await closed.locator("summary").click();
+    await expect.poll(() => turn(closed)).toBe(openTurn);
+  });
 });
