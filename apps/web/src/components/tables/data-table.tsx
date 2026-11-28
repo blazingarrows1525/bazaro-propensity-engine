@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ScrollRegion } from "./scroll-region";
 
 export type Column<T> = {
   key: string;
@@ -29,12 +30,7 @@ export function DataTable<T>({
   dense?: boolean;
 }) {
   return (
-    <div
-      className="max-w-full overflow-x-auto rounded-card border border-border-subtle"
-      role="region"
-      aria-label={caption}
-      tabIndex={0}
-    >
+    <ScrollRegion label={caption}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className={cn("px-3 py-2 text-left text-sm font-medium text-muted-foreground", captionHidden && "sr-only")}>
           {caption}
@@ -82,6 +78,6 @@ export function DataTable<T>({
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }

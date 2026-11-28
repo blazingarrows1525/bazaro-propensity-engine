@@ -50,8 +50,9 @@ function Node({ x, y, w, h, title, sub, accent }: ArchNode) {
 export function ArchitectureDiagram() {
   return (
     <>
-      {/* phones (G-02): the same parts as readable stacked cards instead of a 7 px sideways-scrolling drawing */}
-      <div className="space-y-3 sm:hidden">
+      {/* below 1024 px (G-02, V-11): the same parts as readable stacked cards; the 980-unit drawing would
+          shrink its text to about 8 px there */}
+      <div className="space-y-3 lg:hidden">
         <ol aria-label="System architecture" className="space-y-2">
           {NODES.map((n) => (
             <li key={n.title} className="space-y-2">
@@ -72,7 +73,7 @@ export function ArchitectureDiagram() {
         <p className="text-sm text-muted-foreground">{DESC}</p>
       </div>
 
-      <div className="hidden overflow-x-auto rounded-card border border-border-subtle bg-surface p-3 sm:block" role="region" aria-label="Architecture diagram" tabIndex={0}>
+      <div className="hidden overflow-x-auto rounded-card border border-border-subtle bg-surface p-3 lg:block" role="region" aria-label="Architecture diagram" tabIndex={0}>
         <svg viewBox="0 0 980 260" className="h-auto w-full min-w-[640px]" role="img" aria-labelledby="arch-title arch-desc">
           <title id="arch-title">System architecture</title>
           <desc id="arch-desc">{DESC}</desc>

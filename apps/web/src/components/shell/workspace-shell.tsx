@@ -156,6 +156,10 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         </header>
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen} title="Bazaro workspace" description="Workspace navigation" returnFocus={menuButton}>
+          {/* below 1024 px this drawer is the only navigation: it leads home too, as the desktop sidebar does (V-06) */}
+          <div className="border-b border-border-subtle px-4 py-3">
+            <Wordmark />
+          </div>
           <div className="px-3 py-4">
             <NavLinks onNavigate={() => setMobileOpen(false)} />
           </div>

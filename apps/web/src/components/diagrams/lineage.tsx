@@ -2,6 +2,9 @@
  * Data lineage as an inline SVG with real text (screen readers read the <title>/<desc> and the
  * list below it). Three separate domains: real dunnhumby → Target A; real households + synthetic
  * membership process → Target B; X5 RetailHero as an unconnected external study.
+ * The drawing's smallest text is 12 units of 960, inside 26 px of padding and border, so it stays at
+ * 11 px or more only in a container of at least 906 px; below 57rem (912 px) the same parts are shown
+ * as stacked cards instead (V-10), as the landing's architecture diagram does.
  */
 const INK = "#14213d";
 const A = "#2a6f97";
@@ -22,10 +25,69 @@ const Arrow = ({ x1, y1, x2, y2, color = INK }: { x1: number; y1: number; x2: nu
   <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={1.5} markerEnd="url(#arrow)" />
 );
 
+/** The same parts and words as the drawing, as stacked cards: one group per domain. */
+const STACK: { name: string; color: string; dashed?: boolean; steps: { label: string; sub: string; join?: boolean }[] }[] = [
+  {
+    name: "Target A (REAL)",
+    color: A,
+    steps: [
+      { label: "dunnhumby raw files", sub: "REAL · US grocer, 711 days" },
+      { label: "Canonical layer", sub: "12 tables, 23 checks" },
+      { label: "Target A labels", sub: "REAL · [C, C+30)" },
+      { label: "Target A features", sub: "REAL · day < C only" },
+    ],
+  },
+  {
+    name: "Target B (SYNTHETIC)",
+    color: B,
+    steps: [
+      { label: "Real households + behaviour", sub: "REAL · 2,500 households" },
+      { label: "Membership process", sub: "SYNTHETIC · seeded generator", join: true },
+      { label: "Target B labels", sub: "SYNTHETIC · join in [s, s+90)" },
+    ],
+  },
+  {
+    name: "Separate study",
+    color: EXT,
+    dashed: true,
+    steps: [{ label: "X5 RetailHero", sub: "EXTERNAL STUDY · another retailer, randomised SMS test; never joined to dunnhumby" }],
+  },
+];
+
 export function LineageDiagram() {
   return (
-    <div className="space-y-3">
-      <div className="overflow-x-auto rounded-card border border-border-subtle bg-surface p-3" role="region" aria-label="Data lineage diagram" tabIndex={0}>
+    <div className="@container space-y-3">
+      <ol aria-label="Data lineage" className="space-y-5 @min-[57rem]:hidden">
+        {STACK.map((g) => (
+          <li key={g.name} className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.name}</p>
+            <ol className="space-y-1.5">
+              {g.steps.map((s, i) => (
+                <li key={s.label} className="space-y-1.5">
+                  {i > 0 ? (
+                    <span aria-hidden className="block text-center text-muted-foreground">
+                      {s.join ? "+" : "↓"}
+                    </span>
+                  ) : null}
+                  <div
+                    className="rounded-card border border-l-4 border-border-subtle bg-surface p-3"
+                    style={{ borderLeftColor: g.color, borderStyle: g.dashed ? "dashed" : undefined, borderColor: g.dashed ? g.color : undefined }}
+                  >
+                    <p className="font-semibold">{s.label}</p>
+                    <p className="text-sm text-muted-foreground">{s.sub}</p>
+                  </div>
+                  {s.join ? (
+                    <span aria-hidden className="block text-center text-muted-foreground">
+                      ↓
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
+      </ol>
+      <div className="hidden overflow-x-auto rounded-card border border-border-subtle bg-surface p-3 @min-[57rem]:block" role="region" aria-label="Data lineage diagram" tabIndex={0}>
         <svg viewBox="0 0 960 340" className="h-auto w-full min-w-[640px]" role="img" aria-labelledby="lineage-title lineage-desc">
           <title id="lineage-title">Data lineage</title>
           <desc id="lineage-desc">
@@ -46,12 +108,13 @@ export function LineageDiagram() {
           <Arrow x1={480} y1={58} x2={528} y2={58} />
           <Arrow x1={730} y1={58} x2={758} y2={58} />
 
-          <Box x={270} y={150} w={210} h={56} label="Real households + behaviour" sub="REAL · 2,500 households" stroke={A} fill="#e3eef5" />
-          <Box x={270} y={226} w={210} h={56} label="Membership process" sub="SYNTHETIC · seeded generator" stroke={B} fill="#f0e8f4" />
+          {/* 244 wide: the bold "Real households + behaviour" ran past a 210-wide box (V-09) */}
+          <Box x={270} y={150} w={244} h={56} label="Real households + behaviour" sub="REAL · 2,500 households" stroke={A} fill="#e3eef5" />
+          <Box x={270} y={226} w={244} h={56} label="Membership process" sub="SYNTHETIC · seeded generator" stroke={B} fill="#f0e8f4" />
           <Box x={600} y={186} w={250} h={56} label="Target B labels" sub="SYNTHETIC · join in [s, s+90)" stroke={B} fill="#f0e8f4" />
           <Arrow x1={375} y1={86} x2={375} y2={148} />
-          <Arrow x1={480} y1={178} x2={598} y2={206} color={B} />
-          <Arrow x1={480} y1={254} x2={598} y2={224} color={B} />
+          <Arrow x1={514} y1={178} x2={598} y2={206} color={B} />
+          <Arrow x1={514} y1={254} x2={598} y2={224} color={B} />
 
           <rect x={10} y={150} width={210} height={132} rx={6} fill="none" stroke={EXT} strokeWidth={1.5} strokeDasharray="6 4" />
           <text x={22} y={174} fontSize={14} fontWeight={600} fill={INK}>X5 RetailHero</text>

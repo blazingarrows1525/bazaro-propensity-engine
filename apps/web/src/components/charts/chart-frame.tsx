@@ -26,13 +26,16 @@ export function ChartFrame({
 }) {
   return (
     <figure className="min-w-0 space-y-3 rounded-card border border-border-subtle bg-surface p-4 sm:p-5">
-      {/* a fixed column for the badge: it stays beside the title whatever the description's length (V-17) */}
-      <div className="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-2">
-        <div className="min-w-0 space-y-1">
+      {/* The title block claims a fixed 10rem whatever its text (basis 40), so the badge stays beside the
+          title whatever the description's length (V-17); only when 10rem and the badge no longer fit, as at
+          200% text in a narrow card, does the badge drop below. min-w-0 lets the block, alone on its line,
+          shrink to a card narrower than 10rem instead of spilling out of it. */}
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <div className="min-w-0 grow basis-40 space-y-1">
           <h3 className="text-base font-semibold">{title}</h3>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
-        <ProvenanceBadge kind={provenance} />
+        <ProvenanceBadge kind={provenance} className="ml-auto shrink-0" />
       </div>
       <div role="img" aria-label={summary}>
         {children}

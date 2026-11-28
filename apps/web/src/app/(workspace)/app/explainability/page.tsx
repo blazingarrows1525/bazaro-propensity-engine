@@ -8,6 +8,7 @@ import { PageHeader, Panel, Period, Prose, Section } from "@/components/dashboar
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { WithheldPage } from "@/components/provenance/withheld";
 import { DataTable } from "@/components/tables/data-table";
+import { ScrollRegion } from "@/components/tables/scroll-region";
 import beeswarm from "@/data/generated/figures/shap_beeswarm_target_a.png";
 import { explainability, WITHHELD } from "@/lib/data";
 import { fmtDecimal, fmtPct, fmtProbability, fmtSigned } from "@/lib/format";
@@ -77,20 +78,24 @@ export default function ExplainabilityPage() {
             <BarListChart data={top.map((s) => ({ label: s.feature, value: s.share }))} valueFormat="pct" tone="a" valueLabel="Share of mean |SHAP|" />
           </ChartFrame>
           <figure className="min-w-0 space-y-3 rounded-card border border-border-subtle bg-surface p-4 sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="text-base font-semibold">Direction of effect (beeswarm)</h3>
-              <ProvenanceBadge kind="real" />
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+              {/* the ChartFrame header pattern: the badge sits beside the title until both cannot fit */}
+              <h3 className="min-w-0 grow basis-40 text-base font-semibold">Direction of effect (beeswarm)</h3>
+              <ProvenanceBadge kind="real" className="ml-auto shrink-0" />
             </div>
             <p className="text-sm text-muted-foreground">
-              Each dot is one sampled test offer; colour is the feature value (red high, blue low), position is its contribution.
+              Each dot is one sampled test offer; colour is the feature value (darker blue is higher), position is its contribution.
               An aggregate plot: no identifiers are shown.
             </p>
-            <Image
-              src={beeswarm}
-              alt="SHAP beeswarm for the top 20 Target A features. More, and more recent, private-label history in the category pushes scores up; categories with little private-label share push them down. Demographic features sit near zero."
-              sizes="(min-width: 1280px) 520px, 100vw"
-              className="h-auto w-full rounded-control border border-border-subtle bg-white"
-            />
+            {/* on a phone the figure keeps a readable size and scrolls sideways (V-12) */}
+            <ScrollRegion label="SHAP beeswarm figure" className="border-0">
+              <Image
+                src={beeswarm}
+                alt="SHAP beeswarm for the top 20 Target A features. More, and more recent, private-label history in the category pushes scores up; categories with little private-label share push them down. Demographic features sit near zero."
+                sizes="(min-width: 1280px) 520px, 640px"
+                className="h-auto w-full min-w-[640px] rounded-control border border-border-subtle bg-white sm:min-w-0"
+              />
+            </ScrollRegion>
             <figcaption className="text-xs text-muted-foreground">Source: reports/figures/model/04_shap_beeswarm.png ({e.meta.evaluation_period})</figcaption>
           </figure>
         </div>

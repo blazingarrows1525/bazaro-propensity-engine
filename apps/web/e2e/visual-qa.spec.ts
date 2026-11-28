@@ -252,3 +252,114 @@ test.describe("charts", () => {
     await context.close();
   });
 });
+
+/** The smallest font size, in screen pixels, of any text in the lineage drawing. */
+const smallestLineageText = (page: Page) =>
+  page.getByRole("region", { name: "Data lineage diagram" }).locator("svg").evaluate((s) =>
+    Math.min(...[...s.querySelectorAll("text")].map((t) => {
+      const m = (t as SVGGraphicsElement).getScreenCTM();
+      return parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.a, m.b) : 1);
+    })),
+  );
+
+test.describe("narrow widths", () => {
+  for (const [width, height] of [[768, 1024], [390, 844]] as const) {
+    test(`V-06: below 1024 px the workspace menu leads back to the landing page (${width})`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+      const page = await context.newPage();
+      await page.goto("/app/overview");
+      await page.getByRole("button", { name: "Open navigation menu" }).click();
+      const drawer = page.getByRole("dialog", { name: "Bazaro workspace" });
+      await expect(drawer).toBeVisible();
+      const home = drawer.locator('a[href="/"]');
+      await expect(home).toBeVisible();
+      await home.click();
+      await expect(page).toHaveURL(/\/$/);
+      await context.close();
+    });
+  }
+
+  test("V-11: between 640 and 1023 px the architecture is shown as readable cards, not an 8 px drawing (768)", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.getByRole("list", { name: "System architecture" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Architecture diagram" })).toBeHidden();
+    await context.close();
+  });
+
+  test("V-09: every lineage label stays inside its box (1440)", async ({ page }) => {
+    await page.goto("/app/data-quality");
+    const svg = page.getByRole("region", { name: "Data lineage diagram" }).locator("svg");
+    await svg.scrollIntoViewIfNeeded();
+    const outside = await svg.evaluate((s) =>
+      [...s.querySelectorAll("g")].flatMap((g) => {
+        const rect = g.querySelector(":scope > rect");
+        if (!rect) return [];
+        const box = rect.getBoundingClientRect();
+        return [...g.querySelectorAll(":scope > text")].filter((t) => t.getBoundingClientRect().right > box.right - 4).map((t) => t.textContent ?? "");
+      }),
+    );
+    expect(outside).toEqual([]);
+  });
+
+  for (const [width, height] of [[1024, 768], [768, 1024], [390, 844]] as const) {
+    test(`V-10: the lineage never renders text below 11 px; narrow screens get stacked cards (${width})`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024, isMobile: width < 1024 });
+      const page = await context.newPage();
+      await page.goto("/app/data-quality");
+      const shown = await page.getByRole("region", { name: "Data lineage diagram" }).isVisible();
+      if (shown) expect(await smallestLineageText(page)).toBeGreaterThanOrEqual(11);
+      else await expect(page.getByRole("list", { name: "Data lineage" })).toBeVisible();
+      await context.close();
+    });
+  }
+
+  test("V-10: the lineage switches to cards before its drawing's text would drop below 11 px (containers 880-960 px)", async ({ page }) => {
+    await page.goto("/app/data-quality");
+    const region = page.getByRole("region", { name: "Data lineage diagram" });
+    // the @container element the switch is measured against (found by attribute: role queries skip the hidden drawing)
+    const container = page.locator('[aria-label="Data lineage diagram"]').locator("..");
+    for (const px of [880, 900, 906, 912, 960]) {
+      await container.evaluate((el, w) => { (el as HTMLElement).style.width = `${w}px`; }, px);
+      if (await region.isVisible()) expect(await smallestLineageText(page), `container ${px}px`).toBeGreaterThanOrEqual(11);
+      else await expect(page.getByRole("list", { name: "Data lineage" }), `container ${px}px`).toBeVisible();
+    }
+  });
+
+  test("V-13: on a phone, identifiers in tables stay whole and a wide table shows that it scrolls (390)", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto("/app/data-quality");
+    // broken = its boxes sit on more than one line (several boxes on one line are just several text nodes)
+    const broken = await page.evaluate(() =>
+      [...document.querySelectorAll("main td code, main th code")]
+        .filter((c) => new Set([...c.getClientRects()].map((r) => Math.round(r.top))).size > 1)
+        .map((c) => c.textContent),
+    );
+    expect(broken).toEqual([]);
+    // the cue is set once the page has hydrated, so wait for it rather than read the first paint
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>("main [role=region]")]
+            .filter((r) => r.querySelector("table") && r.scrollWidth > r.clientWidth + 1 && r.dataset.more !== "right")
+            .map((r) => r.getAttribute("aria-label")),
+        ),
+      )
+      .toEqual([]);
+    await context.close();
+  });
+
+  test("V-12: on a phone the beeswarm is shown at a readable size, inside a sideways scroller (390)", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto("/app/explainability");
+    const img = page.getByRole("img", { name: /SHAP beeswarm/ });
+    await img.scrollIntoViewIfNeeded();
+    const box = await img.boundingBox();
+    expect(box && box.width).toBeGreaterThanOrEqual(600);
+    expect(await img.evaluate((e) => e.closest("[role=region]") !== null)).toBe(true);
+    await context.close();
+  });
+});

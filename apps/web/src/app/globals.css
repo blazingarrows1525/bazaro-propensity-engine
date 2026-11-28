@@ -128,6 +128,11 @@
   :not(pre) > code {
     overflow-wrap: anywhere;
   }
+  /* in a table an identifier stays whole; the table scrolls sideways inside its region instead (V-13) */
+  :is(td, th) code {
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
   /* smooth in-page anchors only when motion is welcome (G-20); route changes stay instant via
      data-scroll-behavior="smooth" on <html> (Next 16) */
   @media (prefers-reduced-motion: no-preference) {
