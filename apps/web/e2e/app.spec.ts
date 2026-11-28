@@ -32,6 +32,18 @@ test.describe("every route renders real content", () => {
 });
 
 test.describe("landing page", () => {
+  // §17.4 "Initial page text/CTA is visible before WebGL loads" (Loop 9 final audit): the server HTML,
+  // before any script runs, already holds the headline and both calls to action, and no canvas.
+  test("the headline and both calls to action arrive in the server HTML, before any script or WebGL", async ({ request }) => {
+    const html = await (await request.get("/")).text();
+    expect(html).toContain("Turn retail signals into sharper campaign decisions.");
+    expect(html).toContain('href="/app/overview"');
+    expect(html).toContain("Explore the workspace");
+    expect(html).toContain('href="/methodology"');
+    expect(html).toContain("Read the methodology");
+    expect(html).not.toContain("<canvas");
+  });
+
   test("CTAs lead to the workspace and the methodology", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /Explore the workspace/ }).click();

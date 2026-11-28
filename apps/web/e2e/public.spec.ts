@@ -41,6 +41,22 @@ test.describe("public build: results withheld, live scoring disabled", () => {
     }
   });
 
+  // Every page is prerendered, so its HTML is the build output scan-public-build.mjs reads at build time;
+  // this reads what the server actually sends (HTML source, <meta> tags, attributes) and the API routes,
+  // which are server-rendered on demand and so never in that build output (Loop 9 final audit).
+  test("no served page source or API response carries a headline value", async ({ request }) => {
+    const hits: string[] = [];
+    const look = (where: string, body: string) => {
+      for (const v of ["64.3%", "8.40×", "6.43×", "146,326", "408,404", "1.78×", "2.21×"]) if (body.includes(v)) hits.push(`${where}: ${v}`);
+    };
+    for (const path of [...ROUTES.map((r) => r.path), "/app", "/no-such-page"]) look(path, await (await request.get(path)).text());
+    for (const path of ["/api/health", "/api/healthz", "/api/models"]) look(`GET ${path}`, await (await request.get(path)).text());
+    for (const path of ["/api/score/target_a", "/api/score/target_b"]) {
+      look(`POST ${path}`, await (await request.post(path, { data: { records: [{}] } })).text());
+    }
+    expect(hits).toEqual([]);
+  });
+
   test("the landing chapters render and the evidence strip stays withheld", async ({ page }) => {
     await page.goto("/");
     for (const title of [
