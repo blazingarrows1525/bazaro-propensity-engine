@@ -113,7 +113,7 @@ named by its ID; each test failed on images built before the fix and passed afte
 | V-14 | P2 | SYNTHETIC badges had a solid border; ART_DIRECTION asks for a dashed one | 1 px dashed border in Target B plum | `81943cd` | FIXED | `review/evidence/synthetic-badge-solid-border-vs-prototype-dashed.png` → `review/shots/recheck/ws/v14-target-b-top.png` |
 | V-16 | P2 | The scoring feature groups showed no disclosure cue | A chevron that turns when a group opens | `512e56b` | FIXED | `review/evidence/scoring-feature-groups-no-disclosure-cue-1440.png` → `review/shots/recheck/ws/v16-groups-*.png` |
 | V-18 | P2 | The 404 page had no site header or footer | The 404 uses the site's own frame | `2d73379` | FIXED | `review/evidence/not-found-1440-bare-page.png` → `review/shots/recheck/ws/v18-404-*.png` |
-| V-07 | P2 | On phones the calls to action fell below the first screen | The stop list moved below the buttons (owner-approved) | `0ad371a` | FIXED at 390 × 844 and 430 × 932; **NOT FIXED** at 375 × 667, 360 × 740 and 320 × 568 (owner's list) | `review/evidence/landing-390-first-screen-cta-below-fold.png` → `review/evidence/recheck-v07-phone-first-screens-390-375-360-430-320.png` |
+| V-07 | P2 | On phones the calls to action fell below the first screen | The stop list moved below the buttons (owner-approved) | `0ad371a` | **NOT FIXED** (corrected in Loop 9: the 390 × 844 and 430 × 932 checks used phone screen sizes; in the browser viewports of every common phone the button ends below the first screen, owner's list) | `review/evidence/landing-390-first-screen-cta-below-fold.png` → `review/evidence/recheck-v07-phone-first-screens-390-375-360-430-320.png` |
 | A-05 | P2 (new) | Shift+Tab back from chapter 1 put focus on Reset, Pause and stops 5 and 3 while the evidence band covered them (WCAG 2.4.11) | The page scrolls the shorter way until the focused control clears the band | `40042de` | FIXED | `review/evidence/recheck-a05-public-before-vs-local-after.png` |
 | N-01 | P2 (new) | On touch, a tooltip opened by a tap never closed | A second tap on the same point, a tap outside the chart, a scroll or Escape closes it; with a mouse it still follows hover | `4cfb214` | Fixed after the re-check (its tests) | `review/evidence/recheck-n1-tap-tooltip-never-closes-390.png` |
 
@@ -136,11 +136,12 @@ named by its ID; each test failed on images built before the fix and passed afte
 
 ## The re-check (`review/RECHECK.md`)
 
-- **Status of the 19 rows plus A-05:** 18 FIXED and A-05 FIXED, V-07 NOT FIXED below 390 × 844,
+- **Status of the 19 rows plus A-05:** 18 FIXED and A-05 FIXED, V-07 NOT FIXED (the re-check said below 390 × 844; Loop 9 found it open in every
+  common phone's browser viewport),
   0 REGRESSED, A-01 not judged.
 - **New:** 7 findings, P1 0, P2 1 (N-01, fixed in `4cfb214`), P3 6 (N-02 to N-07, on the owner's
   list). None of V-19 to V-34 or A-03 got worse.
-- **Code review of `3402b75..40042de`:** Critical 0, Important 2 (N-01, fixed; V-07 on short phones,
+- **Code review of `3402b75..40042de`:** Critical 0, Important 2 (N-01, fixed; V-07 on phones,
   owner's list), Minor 11 (owner's list). Verdict: ready to merge with fixes.
 - **Review Focus,** checked point by point: no motion judged from Docker frames; the only scene-text
   failures are the controls under the evidence band (occlusion by design, not contrast); every chart
@@ -195,10 +196,11 @@ from `2d73379`. Pairs are in `compare/baseline-vs-final/`.
 ## The owner's list
 
 **Decisions:**
-1. **V-07 on phones shorter than 844 px.** The "Explore the workspace" button misses the first screen
-   by 158 px at 375 × 667, 145 px at 360 × 740 and 332 px at 320 × 568. A height cap on the picture
-   would have to bring it to about 115 px (and cannot reach 320 × 568). The working options change the
-   design: a much smaller picture on short phones, the buttons above the picture on short screens
+1. **V-07 on phones.** Measured in each phone's browser viewport (the screen minus the browser's bars;
+   corrected in Loop 9), the "Explore the workspace" button ends below the first screen on every common
+   phone: by 173 px on an iPhone 13 (390 × 664), 181 px on an iPhone 15 (393 × 659), 86 px on an iPhone
+   14 Pro Max (430 × 740), 16 px on a Pixel 7 (412 × 839) and 332 px on an iPhone SE (320 × 568). The
+   working options change the design: a much smaller picture on phones, the buttons above the picture
    (reversing G-16), or a smaller headline.
 2. **Stop 3 ("Understand") framing:** pull the camera back slightly, if wanted (A-02's crop).
 3. **What a dashed line means (N-07):** the lineage uses dashed for "separate study" (X5) while
@@ -238,7 +240,8 @@ warning; test gaps (V-01 at 390, V-07 at one phone size, V-17 on one page).
 ## Final numbers (official run, 2026-11-28)
 
 `bash scripts/docker/verify.sh --lighthouse` on `f0bed6a`, from a clean build tree (logs:
-`reports/verification/20261128T051649Z/`, gitignored). The later commits change documentation only.
+`reports/verification/20261128T051649Z/`, gitignored). The Loop 8 commits after it change documentation only; Loop 9's are recorded in
+`docs/frontend/visual-upgrade/POST_IMPLEMENTATION_AUDIT.md`.
 
 | Step | Result |
 |---|---|
@@ -271,7 +274,8 @@ Accessibility 100, Best Practices 78 and SEO 63 on every page, as in Loop 6.
 
 **Reading:**
 - FCP, LCP and CLS are unchanged on every page, and every performance score is within 3 points.
-- Every TBT median is within one run-to-run spread of its Loop 6 median. The largest moves are
+- Every TBT median is within the larger of the two runs' run-to-run spreads (two moves are wider than
+  Loop 6's own narrow spread: landing desktop −8 ms against 2 ms, Target A +9 ms against 5 ms). The largest moves are
   target-b +38 ms (Loop 6 spread 43 ms), the planner −87 ms (161 ms) and the public overview −35 ms
   (37 ms). No change is claimed. TBT stays above the 200 ms lab mark on chart-heavy pages (follow-up
   F-03, unchanged).

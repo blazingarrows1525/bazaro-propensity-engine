@@ -41,10 +41,13 @@ bash scripts/docker/verify.sh --check-only   # only: was every image built from 
 ```
 
 It runs these steps in order, each with its real exit code:
+0. A preflight (`scripts/docker/preflight.sh`): the model bundles named in the manifest are present, the bind-mounted sample is a real file, and the running stack's ports match this shell's. If not, it stops with exit 2 before anything is built or started.
 1. Build every image, labelled with the commit it is built from (`org.opencontainers.image.revision`, set from `BAZARO_REVISION`).
 2. Refuse any image built from another commit.
 3. Start `api`, `dashboard`, `web` and `web-public`.
-4. Run `web-tests` (lint, strict types, Vitest), `tests` (pytest), `web-e2e` (retries off), `scripts/docker/resilience.sh` (the four API fault scenarios) and `scripts/docker/audit_images.sh` (no household rows, raw data, model bundles or secrets in any image).
+4. Run `web-tests` (lint, strict types, Vitest), `tests` (pytest), `web-e2e` (retries off), `scripts/docker/resilience.sh` (the four API fault scenarios), `scripts/docker/audit_selftest.sh` (the image audit must find exactly what is planted in two canary images) and `scripts/docker/audit_images.sh` (no household rows, raw data, model bundles or secrets in any image).
+
+The e2e step rewrites the 20 tracked screenshots in `docs/frontend/screenshots/` (mounted into `web-e2e`), so a run leaves them modified; commit them when the UI changed, or `git checkout -- docs/frontend/screenshots` otherwise.
 
 On Windows, run these from Git Bash. Logs go to `reports/verification/<UTC time>/` (gitignored). Uncommitted changes in a build context label the images `<commit>-dirty`; an official run comes from a clean tree.
 

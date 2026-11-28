@@ -219,7 +219,7 @@ Tested on **146,326** later coupon offers the model never saw during training or
 | Calibration error (ECE) | ≤ 0.02 | **0.003** | A score of 30% means roughly 30 in 100 households act |
 
 - **Budget focus:** contacting only the top 10% of scored offers would have reached **64%** of all the purchases that happened, at a **42%** hit rate (against 6.6% on average).
-- **Stable over time:** across three campaign waves, lift stays between **5.9× and 6.6×**.
+- **Stable over time:** across three campaign waves, lift stays between **5.9× and 6.5×**.
 - **Beats a strong baseline:** a calibrated logistic regression scores 8.12× / 6.32× / 0.012, so LightGBM wins on all three.
 
 ## Why it can be trusted
@@ -352,7 +352,7 @@ Stop everything with `docker compose down`.
 | `/app/campaign-planner` | Move the cut-off and see how many historical purchases it would have reached (not causal) |
 | `/app/target-b` | Target B (SYNTHETIC) simulation design, results and integrity checks |
 | `/app/explainability` | What drives the scores, and how to read a contribution |
-| `/app/scoring` | Score a household against the API (local Docker build only) |
+| `/app/scoring` | Score a feature vector against the API (local Docker build only) |
 | `/app/data-quality` | Canonical tables, checks, missing values and data lineage |
 | `/app/system` | API and model state, verified model versions |
 
@@ -384,7 +384,7 @@ The [uplift study](#beyond-propensity-uplift) shows this on a real randomised ca
 **"Can I trust a score of 30%?"**
 Yes, on this data. Scores are calibrated on held-out data, and the test calibration error is
 0.003. Calibration does depend on recent data: at the earliest rolling origin the error is 0.0200,
-right at the 0.02 limit, so it should be refreshed on recent campaign waves before reuse.
+just over the 0.02 limit, so it should be refreshed on recent campaign waves before reuse.
 
 **"Why are Target B's numbers so much lower?"**
 On purpose. Generator v2 stopped leaking real campaign exposures into the simulation, so the task
@@ -397,7 +397,9 @@ dollars), and 97.6% of the Target A test fold is one campaign type. Retrain and 
 own data first.
 
 **"Is customer data safe?"**
-No licensed data is committed or baked into images. The web app reads only an allowlisted
+No raw data, database or model file is committed, and no licensed data is baked into images. Two
+small samples keyed by real household IDs are tracked in this private repository, awaiting the owner's
+decision ([data exposure audit](docs/frontend/audit/DATA_EXPOSURE_AUDIT.md), R-01). The web app reads only an allowlisted
 aggregate export. The public build is checked automatically for any data-derived value before it
 ships. See the [DPDP governance note](docs/governance/DPDP_GOVERNANCE_NOTE.md).
 

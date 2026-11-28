@@ -7,7 +7,7 @@ import { STOPS } from "./stops";
 import { initialStageState, readPausePreference, stageReducer, type StageAction, type StageState } from "./stage-state";
 
 /**
- * One state for the hero scene and the landing chapters (docs/frontend/visual-upgrade/LOOP_3_PLAN.md):
+ * One state for the hero scene and the landing chapters (docs/frontend/visual-upgrade/SCROLL_STORYBOARD.md):
  * the active stop, the cut-off, whether the 3D view is live, and the registered chapters. While the
  * scene is live on a wide screen, the chapter crossing the focus line sets the stop.
  */
