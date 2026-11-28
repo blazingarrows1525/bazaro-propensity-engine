@@ -10,61 +10,150 @@ honest about everything it cannot prove.
 
 **8.4×** better than chance at finding buyers · **64%** of purchases in the top 10% of scores · probabilities that mean what they say (calibration error **0.003**)
 
-[Live demo](https://bazaro-propensity-engine-web.vercel.app) · [Graphify Knowledge Map](#graphify-knowledge-map-live-interactive-explorer) · [Run it locally in one command](#see-it-in-one-command) · [Answers to hard questions](#answers-to-the-hard-questions) · [Methodology](docs/model_card/MODEL_CARD_TARGET_A.md)
+[Live demo](https://bazaro-propensity-engine-web.vercel.app) · [Graphify Knowledge Map](#graphify-knowledge-map) · [Run it locally in one command](#see-it-in-one-command) · [Answers to hard questions](#answers-to-the-hard-questions) · [Methodology](docs/model_card/MODEL_CARD_TARGET_A.md)
 
 </div>
 
 ---
 
 <!-- graphify-front:start -->
-## Graphify Knowledge Map (Live Interactive Explorer)
+## Graphify Knowledge Map
 
-The entire codebase, frontend audit (Phases 0–13), and documentation mapped into one live interactive knowledge graph with [Graphify](https://pypi.org/project/graphifyy/) (`commit 77836e08`) — deployed directly on the connected Vercel web app.
+The entire codebase, frontend audit (Phases 0–13), and documentation mapped into one connected knowledge graph with [Graphify](https://pypi.org/project/graphifyy/) (`commit 77836e08` — **1,706 nodes**, **3,967 links**, **94 communities**, **21 hyperedges**, **0 cut-off audit documents**).
 
-<div align="center">
+**Interactive on GitHub:** Use the **zoom & pan controls** on the diagram below and **click any node** to jump straight to that file, audit report, or cluster wiki page inside this repository.
 
-[![Launch Live Interactive Graphify Explorer — 1,706 nodes, 3,967 edges, 94 communities](docs/knowledge-map/knowledge-map-live.gif)](https://bazaro-propensity-engine-web.vercel.app/knowledge-map)
+```mermaid
+flowchart LR
+  subgraph AUD["Frontend Audit Docs (Phases 0–13)"]
+    BUG["Bug-fix register<br/>66 links · BUG-01..13"]
+    INV["Frontend file inventory<br/>62 links · Phase 1"]
+    RSK["Initial Risk Register<br/>57 links · Phases 0–2"]
+    DSY["Design System<br/>52 links · Tokens & UI"]
+    OPN["Open issues & CI<br/>46 links · O-1..O-6"]
+    ADR["Frontend ADRs<br/>44 links · ADR-01..17"]
+  end
 
-**1,706 nodes** · **3,967 links** · **94 communities** · **21 hyperedges** · **94% EXTRACTED / 6% INFERRED** · **0 cut-off audit documents**
+  RDM["Project README<br/>Bridge Hub · 75 links"]
 
-**[Launch Live Interactive Graph ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map)** · **[Live Cluster Ring ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=ring)** · **[Live Tree Explorer ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=tree)** · **[Live God Nodes & Audit Hubs ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=report)** · [Graphify README](docs/knowledge-map/README.md) · [Wiki (94)](docs/knowledge-map/wiki/index.md)
+  subgraph WEB["Next.js Web App & BFF"]
+    PLY["scoring-playground.tsx<br/>45 links"]
+    SRV["server.ts (BFF)<br/>35 links"]
+    API["api-status.tsx<br/>35 links"]
+    IDX["index.ts (web export)<br/>35 links"]
+    TA["target-a/page.tsx<br/>35 links · REAL"]
+    TB["target-b/page.tsx<br/>36 links · SYNTHETIC"]
+  end
 
-</div>
+  subgraph PY["Python ML Pipeline & Tests"]
+    WEX["webexport.py<br/>31 links"]
+    CAN["build_canonical_db.py<br/>Canonical layer"]
+    FTR["build_features.py<br/>62 PIT features"]
+    GBM["train_gbm.py<br/>Calibrated LightGBM"]
+    TGB["build_target_b.py<br/>SYNTHETIC labels"]
+    UPL["train_uplift.py<br/>X5 uplift study"]
+  end
 
-> GitHub strips `<script>` and `<iframe>` inside repository Markdown, so the animated preview above links straight into the **live deployed Graphify app** at [`bazaro-propensity-engine-web.vercel.app/knowledge-map`](https://bazaro-propensity-engine-web.vercel.app/knowledge-map) — pan, zoom, drag nodes, search all 1,706 symbols, filter 94 communities, and inspect neighbors in real time (no file downloads needed).
+  RSK --> BUG
+  RSK --> DSY
+  OPN --> BUG
+  INV --> DSY
+  INV --> PLY
+  INV --> SRV
+  INV --> API
+  INV --> IDX
+  INV --> WEX
+  BUG --> DSY
+  BUG --> PLY
+  BUG --> SRV
+  BUG --> API
+  TA --> IDX
+  TB --> IDX
+  RDM --> DSY
+  RDM --> CAN
+  RDM --> FTR
+  RDM --> GBM
+  RDM --> TGB
+  RDM --> UPL
+  WEX -.->|"allowlisted JSON"| IDX
+
+  click BUG "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/frontend/BUG_FIX_REGISTER.md" "Open Bug-fix register"
+  click INV "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/frontend/audit/FRONTEND_FILE_INVENTORY.md" "Open Frontend file inventory"
+  click RSK "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/frontend/audit/INITIAL_RISK_REGISTER.md" "Open Initial Risk Register"
+  click DSY "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/frontend/DESIGN_SYSTEM.md" "Open Design System"
+  click OPN "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/frontend/OPEN_ISSUES_AND_NEXT_STEPS.md" "Open Open issues and next steps"
+  click ADR "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/frontend/FRONTEND_ADR.md" "Open Frontend ADRs"
+  click RDM "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/knowledge-map/wiki/Project_README_introduction.md" "Open Project README wiki cluster"
+  click PLY "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/apps/web/src/components/scoring/scoring-playground.tsx" "Open scoring-playground.tsx"
+  click SRV "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/apps/web/src/lib/api/server.ts" "Open server.ts"
+  click API "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/apps/web/src/components/shell/api-status.tsx" "Open api-status.tsx"
+  click IDX "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/apps/web/src/lib/data/index.ts" "Open index.ts"
+  click TA "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/apps/web/src/app/(workspace)/app/target-a/page.tsx" "Open target-a/page.tsx"
+  click TB "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/apps/web/src/app/(workspace)/app/target-b/page.tsx" "Open target-b/page.tsx"
+  click WEX "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/src/bazaro/webexport.py" "Open webexport.py"
+  click CAN "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/scripts/build_canonical_db.py" "Open build_canonical_db.py"
+  click FTR "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/scripts/build_features.py" "Open build_features.py"
+  click GBM "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/scripts/train_gbm.py" "Open train_gbm.py"
+  click TGB "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/scripts/build_target_b.py" "Open build_target_b.py"
+  click UPL "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/scripts/train_uplift.py" "Open train_uplift.py"
+
+  classDef doc fill:#e0e7ff,stroke:#4338ca,color:#0f172a
+  classDef hub fill:#ffe4e6,stroke:#be123c,color:#0f172a
+  classDef web fill:#ccfbf1,stroke:#0f766e,color:#0f172a
+  classDef py fill:#fef3c7,stroke:#b45309,color:#0f172a
+  class BUG,INV,RSK,DSY,OPN,ADR doc
+  class RDM hub
+  class PLY,SRV,API,IDX,TA,TB web
+  class WEX,CAN,FTR,GBM,TGB,UPL py
+```
+
+[Graphify README](docs/knowledge-map/README.md) · [Cluster Wiki (94)](docs/knowledge-map/wiki/index.md) · [Graph Report](docs/knowledge-map/GRAPH_REPORT.md) · [Bug → Code → Test Map](docs/knowledge-map/README.md#every-bug-the-code-it-changed-and-the-test-that-guards-it) · [Full HTML Graph (`graph.html`)](docs/knowledge-map/graph.html) · [Tree Viewer (`GRAPH_TREE.html`)](docs/knowledge-map/GRAPH_TREE.html)
+
+> **Why Mermaid on GitHub:** GitHub's README renderer strips `<script>`, `<iframe>`, and `<canvas>` tags for security, so `docs/knowledge-map/graph.html` cannot run inline on `github.com`. The Mermaid graph above uses GitHub's native interactive viewer (live pan, zoom, and clickable repository nodes right inside `README.md`), while [`docs/knowledge-map/graph.html`](docs/knowledge-map/graph.html) provides the full 1,706-node `vis-network` explorer locally when downloaded.
+
+<details>
+<summary><b>Interactive cluster directory, God Nodes &amp; animated Graphify visuals</b> (click to expand)</summary>
+
+<br/>
 
 <table>
 <tr>
 <td width="44%" align="center" valign="top">
-<a href="https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=ring">
+<a href="docs/knowledge-map/README.md">
 <img src="docs/knowledge-map/knowledge-map.svg" alt="Graphify cluster ring: 36 largest of 94 clusters" width="380" />
 </a>
 <br/>
-<sub><b>Cluster ring</b>: 36 largest of 94 communities (indigo = audit docs, teal = code, amber = mixed). Click to open the <a href="https://bazaro-propensity-engine-web.vercel.app/knowledge-map?view=ring">live interactive ring</a>.</sub>
+<sub><b>Cluster ring</b>: 36 largest of 94 communities (indigo = audit docs, teal = code, amber = mixed).</sub>
 </td>
 <td width="56%" valign="top">
 
-**What Graphify connects**
+**Top clusters &amp; wiki pages**
 
-| Layer | Coverage | Top hubs (connections) |
-|---|---|---|
-| **Audit & README** | 35 frontend audit docs + README | `Project README` (75), `Bug-fix register` (66), `Frontend file inventory` (62) |
-| **Next.js Frontend** | App Router, BFF routes, 3D hero, tests | `scoring-playground.tsx` (45), `target-b/page.tsx` (36), `server.ts` (35), `index.ts` (35) |
-| **Python ML Pipeline** | Canonical DB, features, Target B, uplift | `webexport.py` (31), `test_membership_generator.py` (28), `test_point_in_time.py` (27), `canonical.py` (17) |
+| Cluster | Nodes | Wiki page |
+|---|--:|---|
+| Web export &amp; legacy dashboard | 78 | [Web_export_and_legacy_dashboard.md](docs/knowledge-map/wiki/Web_export_and_legacy_dashboard.md) |
+| Point-in-time features | 77 | [Point-in-time_features.md](docs/knowledge-map/wiki/Point-in-time_features.md) |
+| Synthetic membership (Target B) | 76 | [Synthetic_membership_Target_B.md](docs/knowledge-map/wiki/Synthetic_membership_Target_B.md) |
+| API proxy &amp; contract | 74 | [API_proxy_and_contract.md](docs/knowledge-map/wiki/API_proxy_and_contract.md) |
+| App shell &amp; file inventory | 72 | [App_shell_and_file_inventory.md](docs/knowledge-map/wiki/App_shell_and_file_inventory.md) |
+| Uplift study | 49 | [Uplift_study.md](docs/knowledge-map/wiki/Uplift_study.md) |
+| Release checklist, Loop 10 review | 45 | [Release_checklist,_Loop_10_review.md](docs/knowledge-map/wiki/Release_checklist,_Loop_10_review.md) |
+| Workspace analytics pages | 44 | [Workspace_analytics_pages.md](docs/knowledge-map/wiki/Workspace_analytics_pages.md) |
 
-**Explore & query**
-- **Live web app:** [bazaro-propensity-engine-web.vercel.app/knowledge-map](https://bazaro-propensity-engine-web.vercel.app/knowledge-map) (auto-deployed from `master`)
-- **Repo docs:** [Graphify README](docs/knowledge-map/README.md) · [Graph Report](docs/knowledge-map/GRAPH_REPORT.md) · [Local HTML viewer (`graph.html`)](docs/knowledge-map/graph.html)
-- **Regenerate web data & animated preview:** `python -I scripts/diagrams/build_knowledge_map_preview.py`
-- **Query with Graphify CLI:**
+**Query locally with Graphify CLI**
 
 ```bash
 graphify query "fail-closed public build" --graph docs/knowledge-map/graph.json
+graphify path "BUG-01" "planner.tsx" --graph docs/knowledge-map/graph.json
 ```
 
 </td>
 </tr>
 </table>
+
+[![Animated Graphify Knowledge Graph preview](docs/knowledge-map/knowledge-map-live.gif)](docs/knowledge-map/README.md)
+
+</details>
 
 ```mermaid
 flowchart LR
@@ -75,24 +164,28 @@ flowchart LR
   end
   GRP["Graphify Knowledge Graph<br/>1,706 nodes · 3,967 links · 94 clusters"]
   subgraph OUT["docs/knowledge-map/"]
-    NET["Network Preview<br/>knowledge-map-network.png"]
+    README_G["Graphify README<br/>Mermaid maps & tables"]
     RNG["36-Cluster Ring<br/>knowledge-map.svg"]
-    HTM["Interactive Explorers<br/>graph.html · GRAPH_TREE.html"]
+    HTM["Local Interactive HTML<br/>graph.html · GRAPH_TREE.html"]
     WIK["94 Wiki Pages & Report<br/>wiki/index.md · GRAPH_REPORT.md"]
   end
   AUD -->|"semantic extraction"| GRP
   RDM -->|"deep extraction + 846 cross-links"| GRP
   COD -->|"AST call & import graph"| GRP
-  GRP --> NET
+  GRP --> README_G
   GRP --> RNG
   GRP --> HTM
   GRP --> WIK
+  click README_G "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/knowledge-map/README.md" "Open Graphify README"
+  click RNG "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/knowledge-map/knowledge-map.svg" "Open cluster ring SVG"
+  click HTM "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/knowledge-map/graph.html" "Open graph.html source"
+  click WIK "https://github.com/blazingarrows1525/bazaro-propensity-engine/blob/master/docs/knowledge-map/wiki/index.md" "Open cluster wiki index"
   classDef src fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
   classDef hub fill:#fef3c7,stroke:#b45309,color:#0f172a
   classDef out fill:#ede9fe,stroke:#6d28d9,color:#0f172a
   class AUD,RDM,COD src
   class GRP hub
-  class NET,RNG,HTM,WIK out
+  class README_G,RNG,HTM,WIK out
 ```
 
 ---
@@ -162,8 +255,7 @@ private Docker network, and model files never leave the API container. (Diagram 
 
 | Start here | What you will find |
 |---|---|
-| **[Live Graphify Knowledge Map ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map)** | Deployed interactive network explorer, cluster ring, tree viewer, and God-node inspector |
-| **[Graphify README & section overview](#graphify-knowledge-map-live-interactive-explorer)** | Animated network preview, cluster ring, and Mermaid map at the top of this page |
+| **[Graphify Knowledge Map](#graphify-knowledge-map)** | Interactive Mermaid knowledge graph (pan, zoom, click nodes), cluster index, and animated preview |
 | **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
 | **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
 | **[Every document, mapped](#every-document-mapped)** | All 104 hand-written documents in the repository, grouped by what they are for |
@@ -642,13 +734,12 @@ flowchart LR
 
 ## The frontend audit as a knowledge map
 
-The map is introduced [at the top of this page](#graphify-knowledge-map-live-interactive-explorer) (see also [Explore the project](#explore-the-project)). Its parts:
+The map is introduced [at the top of this page](#graphify-knowledge-map) (see also [Explore the project](#explore-the-project)). Its parts:
 
-- **[Live interactive explorer ↗](https://bazaro-propensity-engine-web.vercel.app/knowledge-map)**: pan, zoom, drag nodes, search all 1,706 symbols, and inspect neighbors live in the browser
 - [Knowledge map page](docs/knowledge-map/README.md): the diagrams, what each cluster holds, and how to explore the graph
 - [Animated preview](docs/knowledge-map/knowledge-map-live.gif) & [static network preview](docs/knowledge-map/knowledge-map-network.png): `graph.html`-style overview of all 1,706 nodes, 3,967 links, and top hubs
 - [Cluster ring overview](docs/knowledge-map/knowledge-map.svg): the 36 largest of 94 communities
 - [Wiki](docs/knowledge-map/wiki/index.md): one page per cluster, linked to its sources
 - [Graph report](docs/knowledge-map/GRAPH_REPORT.md): hubs, surprising links and open questions
-- [Offline interactive HTML](docs/knowledge-map/graph.html): standalone local file (GitHub shows HTML as source)
+- [Interactive HTML graph](docs/knowledge-map/graph.html): download and open in a browser (GitHub shows HTML as source)
 <!-- knowledge-map:end -->

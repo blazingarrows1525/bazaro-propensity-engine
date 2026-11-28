@@ -12,7 +12,6 @@ const LINKS = [
   { href: "/#objectives", label: "Product" },
   { href: "/#evidence", label: "Model evidence" },
   { href: "/methodology", label: "Methodology" },
-  { href: "/knowledge-map", label: "Knowledge map" },
 ];
 
 export function SiteHeader() {
