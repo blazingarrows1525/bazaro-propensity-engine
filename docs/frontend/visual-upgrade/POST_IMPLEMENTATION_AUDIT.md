@@ -260,9 +260,11 @@ The owner chose the smaller picture on phones. Below 768 px:
 
 The 3D scene and the layout from 768 px up are unchanged. `e2e/visual-qa.spec.ts` checks four phone browser viewports, each with the button on the first screen and the caption under the picture: iPhone 13 (390 × 664), iPhone 15 (393 × 659), iPhone 14 Pro Max (430 × 740) and Pixel 7 (412 × 839). They replace the V-07 `test.fixme`.
 
+The owner then chose a smaller headline on 320 px-wide phones: below 360 px it is 1.875 rem (30 px) instead of 2.6 rem, three lines instead of five. A fifth test checks the Galaxy S9+ (320 × 658). The iPhone SE (320 × 568) is a new `test.fixme`: its button ends at 621 px.
+
 ## Known limitations
 
-- **V-07 on 320 px-wide phones:** the iPhone SE and Galaxy S9+ still need a scroll to reach the main button; their headline wraps onto more lines than any picture size can make up for.
+- **V-07 on the iPhone SE and 360 px-wide Androids:** the iPhone SE (320 × 568) still needs a scroll to reach the main button, about 50 px, even with the smaller headline; so does a 360 × 740 viewport (Galaxy S8), about 45 px, which was not in the tested set.
 - **TBT** stays above the 200 ms lab mark on chart-heavy pages (F-03).
 - **NOT TESTED:**
   - a human screen-reader pass (PENDING, as §17.3 allows);

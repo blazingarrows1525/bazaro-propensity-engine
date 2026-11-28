@@ -155,8 +155,9 @@ test.describe("hero and 3D", () => {
 
   // The owner chose a smaller picture on phones (2026-11-29): its height is capped by the viewport, so the
   // main call to action fits the first screen of common phones' browser viewports (Playwright's device
-  // descriptors), and the caption moves under the picture so it never covers the drawing.
-  for (const [name, width, height] of [["iPhone 13", 390, 664], ["iPhone 15", 393, 659], ["iPhone 14 Pro Max", 430, 740], ["Pixel 7", 412, 839]] as const) {
+  // descriptors), and the caption moves under the picture so it never covers the drawing. On 320 px-wide
+  // phones the owner also chose a smaller headline (2026-11-29), which brings the Galaxy S9+ in.
+  for (const [name, width, height] of [["iPhone 13", 390, 664], ["iPhone 15", 393, 659], ["iPhone 14 Pro Max", 430, 740], ["Pixel 7", 412, 839], ["Galaxy S9+", 320, 658]] as const) {
     test(`V-07: a phone shows the main call to action on the first screen (${name}, ${width}×${height})`, async ({ browser }) => {
       const context = await browser.newContext({ ...PHONE, viewport: { width, height } });
       const page = await context.newPage();
@@ -169,6 +170,17 @@ test.describe("hero and 3D", () => {
       await context.close();
     });
   }
+
+  // Still open: the iPhone SE's viewport is only 568 px tall. With the smaller headline the main call to action
+  // ends about 50 px below it; closing that needs a further change to the phone hero (owner's list).
+  test.fixme("V-07: a phone shows the main call to action on the first screen (iPhone SE, 320×568)", async ({ browser }) => {
+    const context = await browser.newContext({ ...PHONE, viewport: { width: 320, height: 568 } });
+    const page = await context.newPage();
+    await page.goto("/");
+    const cta = await page.getByRole("link", { name: /Explore the workspace/ }).boundingBox();
+    expect(cta && cta.y + cta.height).toBeLessThanOrEqual(568);
+    await context.close();
+  });
 });
 
 /** Open a workspace page at a size and scroll through it, so every deferred chart has rendered. */

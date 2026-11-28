@@ -61,7 +61,8 @@ export default function LandingPage() {
             <div aria-hidden className="hidden lg:col-[1/7] lg:row-[1/3] lg:block lg:min-h-[calc((min(100vw,1280px)-5.5rem)/2*0.8+16rem)]" />
             <div className="space-y-6 pt-8 md:pt-20 lg:col-[1/7] lg:row-[1/2] lg:self-end [&>*]:animate-[rise_.3s_ease-out_both]">
               <p className="eyebrow text-muted-foreground">Research prototype · retail propensity</p>
-              <h1 className="text-[2.6rem] font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+              {/* 320 px-wide phones (V-07, owner's choice): three lines instead of five, so the calls to action reach the first screen */}
+              <h1 className="text-[2.6rem] font-semibold leading-[1.05] tracking-tight max-[359px]:text-[1.875rem] sm:text-6xl">
                 Turn retail signals into sharper campaign decisions.
               </h1>
             </div>
