@@ -1,0 +1,209 @@
+# Post-implementation audit — Signal Studio upgrade (Loop 9, the brief's LOOP 10)
+
+The final audit of `feature/immersive-bazaro-frontend`, 2026-11-28 to 2026-11-29. It covers the brief's
+LOOP 10: "Inspect the final diff, test outputs, screenshots, public build, Docker images and docs.
+Re-run all appropriate suites. Produce an implementation summary with exact evidence."
+
+Every number names the log, test or file it comes from. NOT TESTED marks what nobody checked.
+
+## Loop report (brief §19)
+
+**Loop:** 9, the brief's LOOP 10, final audit. Plan: `LOOP_9_PLAN.md` (kept outside the repository).
+
+**Goal:** Audit the whole upgrade as it will be handed over, close the gaps the evidence shows, and write
+the implementation summary and the §18 documents.
+
+**Files inspected:**
+- the branch diff against `origin/master` (77 commits, 146 files at the review);
+- every test suite and its logs;
+- the before/after screenshots;
+- the public build as served;
+- the seven Docker images;
+- the committed documents.
+
+**Files changed:**
+- **Merge:** `README.md`, merging `origin/master` (PR #5).
+- **Tests:**
+  - `apps/web/e2e/links.spec.ts`, new;
+  - `public.spec.ts`, `app.spec.ts` and `visual-qa.spec.ts`;
+  - `hero-scene.spec.ts` and `hero-ui.test.tsx`.
+- **App code:** `hero-controls.tsx`; a comment in `observatory-context.tsx`.
+- **Documents:**
+  - `README.md`, `PROJECT_PROGRESS.md`, `VISUAL_QA_AUDIT.md` and `DEPLOYMENT_RUNBOOK.md`;
+  - the §18 and §14 documents in this folder.
+
+**Research evidence:** none new; the reference research is `REFERENCE_RESEARCH.md` (Loop 0).
+
+**Design decisions:** none; this loop changes no design. The open design questions are in
+`REMAINING_IMPROVEMENTS.md` §1.
+
+**Interactions implemented:** none new. One fix: the hero's Pause/Play control no longer carries a
+pressed state its label contradicts (F9-01).
+
+**Tests executed:**
+- the §17 acceptance matrix below;
+- three gap tests, each shown to fail on a planted fault before its pass counted;
+- the final official run, `verify.sh --lighthouse`.
+
+**Actual results:** below, and in "Final official run".
+
+**Screenshots captured:**
+- none new in this loop;
+- `before-after/`: 8 curated pairs from Loop 8's sets (`SCREENSHOT_INDEX.md`);
+- `docs/frontend/screenshots/`: refreshed by the final run.
+
+**Known limitations:** see the end of this file.
+
+**Next loop:** none in the brief. What remains is in `REMAINING_IMPROVEMENTS.md`.
+
+## What the upgrade delivered
+
+The landing page became the Signal Observatory:
+- a procedural 3D scene with five stops, Pause/Play and Reset;
+- a five-chapter scroll story it follows on wide screens;
+- a static picture under reduced motion and on small screens, without WebGL, and after a context loss.
+
+The rest of the product, loop by loop:
+- **Interaction polish (Loop 4):** pressed, hover and busy states.
+- **Workspace (Loop 5):** clearer panels and charts.
+- **Measured (Loop 6):** performance and accessibility re-measured.
+- **One Docker command (Loop 7):** a single official `verify.sh` with commit-labelled images and an image
+  audit.
+- **Independent visual QA (Loop 8):** 21 fixes, each with a test.
+
+Loop by loop: `IMPLEMENTATION_PLAN.md`. Every fix: `BUG_FIX_REGISTER.md` (28 fixes).
+
+**Data, labels, metrics, the model and the test protocol are unchanged.**
+- No export, metric or report JSON changed.
+- The one figure change, the SHAP beeswarm restyle, was owner-approved, and its script refuses to draw
+  unless the recomputed shares equal `reports/evaluation/model_evaluation.json`.
+- No dependency was added: `apps/web/package.json` and its lockfile are unchanged on the branch.
+
+## §17 acceptance matrix
+
+Spec names are under `apps/web/e2e/`. Every row's test runs in the final official run.
+
+### 17.1 Functional
+| Criterion | Evidence | Status |
+|---|---|---|
+| Every link navigates correctly | `links.spec.ts` (every internal link, both builds; new); `app.spec` CTAs, sidebar links, Target cards | PASS |
+| Every visible button performs its named action | `interaction-states.spec` "no fake controls on <route>"; `hero-scene` stops, Pause, Reset; `api.spec` scoring; `app.spec` planner slider and field; `a11y-responsive` drawer and popover | PASS |
+| Scene hotspots by pointer and touch; keyboard alternatives | `hero-scene` "choosing a stop…", "keyboard: arrows and Enter…"; `a11y-input` "tapping a stop opens its chapter" | PASS |
+| Reset and pause work | `hero-scene` "choosing a stop … Reset returns to stop 1", "pause is remembered…" | PASS |
+| Scroll story does not trap or hijack scrolling | `scroll-story` (takeover, chapter sync); `a11y-input` vertical swipe on the scene scrolls the page; touch-action pan-y | PASS |
+| No runtime console errors | `app.spec` every route (errors collected); `hero-scene` "no console errors while the scene runs"; `public.spec` every route; Loop 8 probe: the only error is the 404 page's own 404 response | PASS |
+| Back/forward correct | `app.spec` "deep links with query strings, back and forward work" | PASS |
+| No fake API status or scoring output | `api.spec` health separates responded/loaded; `resilience` "no version is claimed as verified"; `public.spec` scoring disabled | PASS |
+| Public deployment analytics-only/withheld | `public.spec` (10 tests incl. the new served-source test); fail-closed build scan (788 markers); the final review read the served public build (52 resources, 0 withheld values) | PASS |
+
+### 17.2 Visual
+| Criterion | Evidence | Status |
+|---|---|---|
+| Hero hierarchy, intentional art direction | Loop 8 reviewer (FINDINGS, RECHECK); Loop 9 reviewer's §22 judgement | Reviewer judgement |
+| 3D depth and material quality | Loop 8 real-GPU pass (RTX 3060) screenshots; HiDPI NOT TESTED | PASS (1×), HiDPI NOT TESTED |
+| No overlap with headline/CTA | `app.spec` "the hero visual never hides the text…"; `visual-qa` V-08, V-03; probe sceneText | PASS |
+| Interactions noticeable but restrained | `interaction-states` (nudge, pressed); reviewer | PASS / reviewer |
+| No unintended horizontal scroll at any width | `a11y-responsive` 10 widths and 200 % text; `a11y-input` "every route stays usable" | PASS |
+| Workspace keeps a professional research tone | reviewer | Reviewer judgement |
+| Target A/B colour and provenance distinction | `app.spec` provenance tests; `visual-qa` V-14; `public.spec` SYNTHETIC | PASS |
+| Charts and values legible | `visual-qa` V-01, V-02, V-10, V-11, V-12, V-13; probe chart labels (0 under 11 px, 0 overlaps) | PASS (N-03 minor) |
+
+### 17.3 Accessibility
+| Criterion | Evidence | Status |
+|---|---|---|
+| axe WCAG 2.2 A/AA: no serious/critical | `a11y-responsive` per route; `a11y-input` ten widths; `public.spec`; `hero-scene`; `scroll-story` | PASS |
+| Keyboard path verified | `a11y-input` focus walk forwards/backwards, no trap; `hero-scene` keyboard; `visual-qa` A-05 | PASS |
+| Focus visible and unobscured | `app.spec` every focus stop visible; probe (ring missing 0); `visual-qa` A-05, V-03 | PASS |
+| Reduced motion respected | `a11y-responsive`, `app.spec`, `scroll-story`, `visual-qa` V-15, `hero-lifecycle` | PASS |
+| Touch alternatives present | `a11y-input` tap/swipe/drag; `visual-qa` V-04, N-01; `interaction-states` no stuck hover | PASS |
+| Screen-reader labelling as far as tooling allows | axe names and roles; hero status text (live region); labelled regions | PASS (tooling) |
+| Manual screen-reader pass | — | PENDING (human) |
+
+### 17.4 Performance
+| Criterion | Evidence | Status |
+|---|---|---|
+| Text/CTA visible before WebGL loads | `app.spec` "…arrive in the server HTML, before any script or WebGL" (new) | PASS |
+| 3D scene lazy-loaded | `a11y-responsive` "the 3D chunk loads only on the landing page"; `hero-scene` chunk budget; dynamic import, ssr:false, IntersectionObserver | PASS |
+| Workspace routes do not load Three.js | `a11y-responsive` (as above); `budgets.spec` "no 3D download" | PASS |
+| WebGL failure never blanks the hero | `no-webgl.spec`; `hero-scene` context loss; `hero-lifecycle` | PASS |
+| No repeated memory growth | `hero-lifecycle` five round trips: one canvas, no leaked context, flat memory | PASS |
+| Core Web Vitals in view | Lighthouse lab (run): LCP ≤ 0.91 s, CLS 0.000; TBT above 200 ms on chart pages (F-03) | PASS except TBT (F-03) |
+| Exact bundle and transfer changes against baseline | `PERFORMANCE_AUDIT.md` (route JS vs 2026-11-26), `budgets.spec` (110 %), Lighthouse transfer per page (run) | PASS |
+
+### 17.5 Regression (all in `verify.sh`)
+| Suite | Evidence | Status |
+|---|---|---|
+| Python suite | pytest (run) | Run |
+| Web lint | `npm run check` (run) | Run |
+| Strict TypeScript | `npm run check` (run) | Run |
+| Vitest | `npm run check` (run) | Run |
+| Playwright | e2e (run) | Run |
+| Public build scanner | build step (run) | Run |
+| Resilience scenarios | resilience (run) | Run |
+| Data privacy/provenance tests | pytest privacy tests, `public.spec`, image audit (run) | Run |
+
+## The final review (fresh reviewer, D-1)
+
+- **Who and what:** a fresh agent, on the same model as every earlier loop's reviewer, reviewed
+  `origin/master..c2fa830`. It got the brief's LOOP 10, §9, §13, §17, §20 and §22 and the plan's Review
+  Focus, and drove both builds in Chrome on a real GPU. Its report is `loop9-review/FINAL_REVIEW.md`,
+  kept outside the repository.
+- **Verdict:** ready to hand over, with fixes. Critical 0, Important 3, Minor 11.
+- **Public build:** clean as served. 52 resources (every route's HTML and RSC payload, plus each script,
+  stylesheet and image) were searched for the scanner's 788 markers and 2,657 formatted export values,
+  with 0 hits.
+- **§22:** every statement "agree" or "partly agree".
+- **What was done with the findings:**
+
+  | Finding | Outcome |
+  |---|---|
+  | I-1: V-07 was measured at phone screen sizes | Confirmed: in every common phone's browser viewport the main button ends 16–332 px below the first screen. The test now runs at a phone viewport and holds the first-screen check as a `test.fixme`. V-07 is restated as open (`b765772`, `c9fa1ec`) |
+  | I-2: two softened README statements | Fixed (`c9fa1ec`) |
+  | M-11: two older README inaccuracies | Raised to Important and fixed with I-2 |
+  | I-3: tracked files cite untracked documents | Fixed: the cited design and Loop 0 documents are now committed; loop-plan citations point at `IMPLEMENTATION_PLAN.md` |
+  | M-2: Pause/Play `aria-pressed` | Raised to Important and fixed (`327d236`) |
+  | M-3, M-4, M-5: documentation | Corrected |
+  | M-1, M-9 | To the owner's list |
+  | M-6, M-7, M-8, M-10 | Deferred (`REMAINING_IMPROVEMENTS.md`) |
+
+## Docker images
+
+`docker image inspect` at the last official run before this audit (`f0bed6a`). All seven carried that
+commit's revision label:
+
+| Image | Size |
+|---|--:|
+| api | 684 MB |
+| dashboard | 772 MB |
+| pipeline | 1,434 MB |
+| web | 413 MB |
+| web-public | 411 MB |
+| web-test | 1,593 MB |
+| web-e2e | 4,910 MB |
+
+Two creation dates looked old, and both are BuildKit keeping the creation time of a fully cached build:
+- `bazaro-pipeline` shows 2026-11-21. It holds only the Python requirements, and the code is mounted
+  from the checkout at run time.
+- `bazaro-api` and `bazaro-dashboard` show the `2d73379` build time, because their inputs did not change
+  between those commits.
+
+`verify.sh` refuses any image whose label is not the commit under test.
+
+## Merges from `origin/master` during this loop
+
+1. **`c835d08`:** PR #5, the knowledge map. It conflicted only in `README.md`, resolved as approved (D-3).
+2. **`e01398d`, `609f451` and `127d168`:** PRs #6–#8, merged by the owner. They add a Graphify section at
+   the top of the README and its images; a `/knowledge-map` route added in PR #7 was reverted in PR #8.
+   No app, test or Docker file changed, and the README's relative links all resolve.
+
+## Known limitations
+
+- **V-07 is open:** on phones the main call to action is below the first screen. It is the owner's
+  decision, because every fix changes the phone hero's design.
+- **TBT** stays above the 200 ms lab mark on chart-heavy pages (F-03).
+- **NOT TESTED:**
+  - a human screen-reader pass (PENDING, as §17.3 allows);
+  - real phones and tablets, iOS Safari, Firefox and hybrid touch laptops;
+  - displays at 2× and above;
+  - motion on integrated or low-end GPUs.
+- **Lab numbers only:** no field Core Web Vital is claimed.

@@ -1,0 +1,42 @@
+# Bug-fix register — Signal Studio upgrade
+
+Every `fix` commit on `feature/immersive-bazaro-frontend`, from `git log --grep '^fix'` over
+`origin/master..HEAD`, compiled at the final audit (Loop 9, 2026-11-28). Each row gives what was wrong,
+why, and what guards the fix now. Every guard listed runs in `scripts/docker/verify.sh`. Findings
+numbered V-nn, A-nn and N-nn are described in full in `docs/frontend/audit/VISUAL_QA_AUDIT.md`. The Loop 9
+fix pass added one code fix (F9-01); its other items were a test correction and documentation.
+
+| Commit | Loop | What was wrong | Cause | Guard |
+|---|---|---|---|---|
+| `b253e1c` | 2 | Scrolling away from the hero and back left the static fallback for the rest of the visit | The canvas unmounted off-screen, and React Three Fiber's forced context loss on unmount was reported as a failure | `e2e/hero-scene.spec.ts` "scrolling the hero away and back keeps the 3D view"; `hero-visual.test.tsx` |
+| `948417f` | 3 | Architecture labels overlapped; the phone layout was a sideways-scrolling drawing | Fixed label positions in the SVG; no phone layout | `architecture.test.tsx` |
+| `8c33606` | 3 | Taking over a stop button's scroll left the camera on the button's target; the pinned scene did not fit laptop windows | The scroll lock did not re-check the chapter on the focus line when it opened; the scene frame was not capped to the window height | `scroll-story.spec.ts`, `hero-scene.spec.ts`, `chapter-sync.test.ts`, `hero-ui.test.tsx` |
+| `d700a63` | 4 | The last block on the landing could stay faded; the Target card link lost the site focus outline | A bottom margin on the reveal observer | `reveal.test.tsx`; `app.spec.ts` focus-indicator test |
+| `cadfc0f` | 4 | A fast scroll could leave a block faded | IntersectionObserver only sees a block on screen at a rendered frame | `reveal.test.tsx` |
+| `874cb73` | 4 | A focused button that turned busy lost focus to `<body>`; reveals armed before any scroll | Chromium drops focus from a disabled button | `interaction-states.spec.ts` "a busy button gives keyboard focus back…"; `button.test.tsx`; `reveal.test.tsx` |
+| `349c929` | 4 | The camera followed chapters a stop scroll passed | Chromium can fire `scrollend` just after a smooth scroll starts | `scroll-story.spec.ts`; `chapter-sync.test.ts` |
+| `391751d` | 5 | The scroll lock still opened mid-scroll on a busy main thread | Timing heuristics on `scrollend` | `scroll-story.spec.ts`; `chapter-sync.test.ts` |
+| `f5d80e6` | 5 | A press on Reset during a stop scroll was undone | A pointer press counted as a scroll takeover | `chapter-sync.test.ts` |
+| `30d1d44` | 5 | A tap on a control counted as a takeover; Reset could be overridden; the sidebar showed content while animating | `touchstart` counted as scrolling; pending re-checks survived Reset | `chapter-sync.test.ts`; `workspace-shell.test.tsx` |
+| `be55caf` | 6 | Mobile LCP on every workspace page was 3.1–3.7 s (was 0.76–0.91 s) | The Loop 5 page fade started the server-rendered page at opacity 0 | `app.spec.ts` "the first page is never faded in…"; `workspace-shell.test.tsx`; Lighthouse |
+| `74dc4c6` | 7 | The dashboard image carried two household-keyed samples | `COPY` of the sample and of `reports/synthetic/` | `tests/test_docker_context.py`; the image audit (`audit_images.sh`) |
+| `f773f06` | 7 | `verify.sh` printed an empty line for a cached public build's scan | The scan line exists only when the build layer runs | No automated test; checked on the official run's own output |
+| `9a3bd83` | 7 | `verify.sh` printed an empty web-tests result | Vitest colours its summary | No automated test; checked on the official run's own output |
+| `5d3bd39` | 7 | The documented scripts failed with "Permission denied" outside Git Bash | Scripts were mode 100644 | `tests/test_docker_context.py` |
+| `2198eca` | 7 | On Docker Desktop the dashboard reported healthy, then threw on the sample page | A missing bind source becomes an empty folder; `exists()` accepted it | `tests/dashboard/test_dashboard.py`; `tests/test_docker_context.py` |
+| `3df9e0e` | 7 | A run could start without its model bundles or ports and fail late, or recreate the API on the wrong port | No preflight | No automated test; `preflight.sh` runs at the start of every `verify.sh` and `resilience.sh` |
+| `ae1b939` | 7 | A run with edited tests or scripts still reported a clean commit | The dirty check covered only the build contexts | No automated test; checked on the official run's own output |
+| `eac1f68` | 7 | The image audit missed large, BOM, JSON-lines and compressed files and other datasets' keys | Size cap and narrow patterns | `scripts/docker/audit_selftest.sh` (two canary images must give exactly their planted findings) |
+| `0ad371a` | 8 | V-08, V-03, V-15, V-07, A-01 (hero and scroll story) | See the audit | `e2e/visual-qa.spec.ts` "hero and 3D" |
+| `d87b437` | 8 | V-01, V-02, V-04, V-05, V-17 (charts) | See the audit | `visual-qa.spec.ts` "charts"; `fit-label.test.ts` |
+| `8754949` | 8 | V-06, V-11, V-09, V-10, V-13, V-12 (narrow widths) | See the audit | `visual-qa.spec.ts` "narrow widths"; `tests/test_figures.py` |
+| `81943cd` | 8 | V-14 SYNTHETIC badges had a solid border | Plain `border` class | `visual-qa.spec.ts` "V-14" |
+| `512e56b` | 8 | V-16 scoring feature groups had no disclosure cue | A flex `<summary>` drops the native marker | `visual-qa.spec.ts` "V-16" |
+| `2d73379` | 8 | V-18 the 404 page had no site header or footer | Rendered outside the marketing layout | `visual-qa.spec.ts` "V-18" |
+| `40042de` | 8 | A-05 focus could sit hidden under the evidence band | A control inside the viewport but covered is not scrolled into view | `visual-qa.spec.ts` "A-05"; `band-clearance.test.ts` |
+| `4cfb214` | 8 | N-01 a tap-opened chart tooltip never closed | Recharts' click trigger only moves the tooltip | `visual-qa.spec.ts` "N-01" (two tests) |
+| `327d236` | 9 | F9-01 a paused hero read "Play, toggle button, pressed" to screen readers | The Pause/Play control swapped its label and also set `aria-pressed` | `hero-ui.test.tsx`; `hero-scene.spec.ts` |
+
+**Totals:** 28 fixes across Loops 2–9. 24 have an automated guard. The 4 without one are
+`verify.sh`/preflight behaviour (`f773f06`, `9a3bd83`, `3df9e0e`, `ae1b939`), and each official run's
+output shows them working.

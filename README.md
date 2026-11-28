@@ -258,7 +258,7 @@ private Docker network, and model files never leave the API container. (Diagram 
 | **[Graphify Knowledge Map](#graphify-knowledge-map)** | Interactive Mermaid knowledge graph (pan, zoom, click nodes), cluster index, and animated preview |
 | **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
 | **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
-| **[Every document, mapped](#every-document-mapped)** | All 104 hand-written documents in the repository, grouped by what they are for |
+| **[Every document, mapped](#every-document-mapped)** | All 124 hand-written documents in the repository, grouped by what they are for |
 | **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public, analytics-only website |
 
 ## How the pieces connect
@@ -547,7 +547,7 @@ docker compose --profile tools run --rm web-e2e     # Playwright, axe accessibil
 <!-- knowledge-map:start -->
 ## Every document, mapped
 
-All 104 hand-written Markdown documents in the repository, grouped by what they are for. Open a group to see its documents. The knowledge map's generated wiki pages are listed in [its own index](docs/knowledge-map/wiki/index.md).
+All 124 hand-written Markdown documents in the repository, grouped by what they are for. Open a group to see its documents. The knowledge map's generated wiki pages are listed in [its own index](docs/knowledge-map/wiki/index.md).
 
 ```mermaid
 flowchart LR
@@ -560,8 +560,10 @@ flowchart LR
   G6["Frontend audit (2026-11-26)<br/>18 documents"]
   G7["Project management and governance<br/>13 documents"]
   G8["Background and archive<br/>11 documents"]
+  G9["Frontend: Signal Studio upgrade<br/>20 documents"]
   G0 --> G1 --> G2 --> G3 --> G4
   G1 --> G5 --> G6
+  G5 --> G9
   G4 --> G6
   G7 -.-> G0
   G8 -.-> G3
@@ -668,6 +670,33 @@ flowchart LR
 | [RESEARCH_AND_TECH_DECISIONS.md](docs/frontend/RESEARCH_AND_TECH_DECISIONS.md) | Research and technology decisions (Loop 1) |
 | [VISUAL_DIRECTION.md](docs/frontend/VISUAL_DIRECTION.md) | Visual direction (proposal for review) |
 | [VISUAL_QA_AUDIT.md](docs/frontend/audit/VISUAL_QA_AUDIT.md) | Visual QA audit (Loop 8, the brief's LOOP 9) |
+
+</details>
+
+<details><summary><b>Frontend: Signal Studio upgrade (3D landing)</b> (20)</summary>
+
+| Document | What it is |
+|---|---|
+| [POST_IMPLEMENTATION_AUDIT.md](docs/frontend/visual-upgrade/POST_IMPLEMENTATION_AUDIT.md) | Post-implementation audit — Signal Studio upgrade (Loop 9, the brief's LOOP 10) |
+| [IMPLEMENTATION_PLAN.md](docs/frontend/visual-upgrade/IMPLEMENTATION_PLAN.md) | Implementation plan — Signal Studio upgrade (as built) |
+| [BUG_FIX_REGISTER.md](docs/frontend/visual-upgrade/BUG_FIX_REGISTER.md) | Bug-fix register — Signal Studio upgrade |
+| [REMAINING_IMPROVEMENTS.md](docs/frontend/visual-upgrade/REMAINING_IMPROVEMENTS.md) | Remaining improvements — Signal Studio upgrade |
+| [TEST_PLAN.md](docs/frontend/visual-upgrade/TEST_PLAN.md) | Test plan — Signal Studio upgrade |
+| [PERFORMANCE_BUDGET.md](docs/frontend/visual-upgrade/PERFORMANCE_BUDGET.md) | Performance budget — Signal Studio upgrade |
+| [ACCESSIBILITY_PLAN.md](docs/frontend/visual-upgrade/ACCESSIBILITY_PLAN.md) | Accessibility plan — Signal Studio upgrade |
+| [ASSET_REGISTER.md](docs/frontend/visual-upgrade/ASSET_REGISTER.md) | Asset register — Signal Studio upgrade |
+| [SCREENSHOT_INDEX.md](docs/frontend/visual-upgrade/SCREENSHOT_INDEX.md) | Screenshot index — Signal Studio upgrade |
+| [DEMO_SCRIPT.md](docs/frontend/visual-upgrade/DEMO_SCRIPT.md) | Demo script — Signal Studio upgrade (about 8 minutes) |
+| [DESIGN_DECISIONS.md](docs/frontend/visual-upgrade/DESIGN_DECISIONS.md) | Design decisions (Loop 1) |
+| [ART_DIRECTION.md](docs/frontend/visual-upgrade/ART_DIRECTION.md) | Art direction: Bazaro Signal Studio (Loop 1) |
+| [3D_SCENE_STORYBOARD.md](docs/frontend/visual-upgrade/3D_SCENE_STORYBOARD.md) | 3D scene storyboard: Signal Observatory (Loop 1) |
+| [SCROLL_STORYBOARD.md](docs/frontend/visual-upgrade/SCROLL_STORYBOARD.md) | Scroll storyboard: the landing page as five chapters (Loop 1) |
+| [INTERACTION_MATRIX.md](docs/frontend/visual-upgrade/INTERACTION_MATRIX.md) | Interaction matrix (Loop 0 baseline and target) |
+| [DESIGN_CONCEPTS.md](docs/frontend/visual-upgrade/DESIGN_CONCEPTS.md) | Design concepts (Loop 0 proposal, for review) |
+| [REFERENCE_RESEARCH.md](docs/frontend/visual-upgrade/REFERENCE_RESEARCH.md) | Reference research (Loop 0) |
+| [BASELINE_AUDIT.md](docs/frontend/visual-upgrade/BASELINE_AUDIT.md) | Baseline audit: Loop 0 of the 3D visual upgrade |
+| [INITIAL_VISUAL_GAP_REGISTER.md](docs/frontend/visual-upgrade/INITIAL_VISUAL_GAP_REGISTER.md) | Initial visual gap register (Loop 0) |
+| [ROUTE_AND_COMPONENT_INVENTORY.md](docs/frontend/visual-upgrade/ROUTE_AND_COMPONENT_INVENTORY.md) | Route and component inventory (Loop 0) |
 
 </details>
 

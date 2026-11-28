@@ -15,5 +15,10 @@ and tests it discusses.
 | [Deployment runbook](DEPLOYMENT_RUNBOOK.md) | How the public website is built and released |
 | [Frontend guide](BAZARO_FRONTEND_GUIDE.md) and [demo script](BAZARO_DEMO_SCRIPT.md) | Walkthroughs in plain language (also as PDF) |
 
+**The 3D landing upgrade (Signal Studio)** has its own folder, [visual-upgrade/](visual-upgrade/):
+[final audit](visual-upgrade/POST_IMPLEMENTATION_AUDIT.md), [bug-fix register](visual-upgrade/BUG_FIX_REGISTER.md),
+[remaining improvements](visual-upgrade/REMAINING_IMPROVEMENTS.md), [demo script](visual-upgrade/DEMO_SCRIPT.md) and the
+design documents it was built from. Its independent visual QA is [audit/VISUAL_QA_AUDIT.md](audit/VISUAL_QA_AUDIT.md).
+
 The audit's phase reports are in [audit/](audit/). Every document in this folder is listed in
 [Every document, mapped](../../README.md#every-document-mapped).
