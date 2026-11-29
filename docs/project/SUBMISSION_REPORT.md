@@ -135,8 +135,9 @@ Each step lists what was done, what it produced, and where its documents are in 
 ## Step 7. Deployment, governance and publication
 
 - **Live site:** Vercel, deployed from `master`. Since 2026-11-29 it shows the full aggregate results
-  (the owner's decision, recorded in the publication review). Live scoring stays in the local
-  Docker build because no model is hosted publicly.
+  (the owner's decision, recorded in the publication review). It also scores live on
+  `/app/scoring`: the web server runs a sealed copy of both models and returns exactly the FastAPI
+  service's answers (checked on 857 real rows before release; the key is held only in Vercel).
 - **Fail-closed by default:** preview deployments and the public Docker preview build withhold every
   dataset-derived value, and a scan fails the build if one slips in.
 - **Governance:** the DPDP governance note. Row-level data, household IDs and model files are never

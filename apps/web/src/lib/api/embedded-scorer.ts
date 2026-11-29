@@ -265,7 +265,7 @@ export function createScorer(model: ExportedModel) {
         .map(([, j]) => j);
       const reasons: Reason[] = order.map((j) => {
         const f = features[j]!;
-        const v = row[f];
+        const v = row[f] ?? null;
         const value = v === null || (typeof v === "number" && Number.isNaN(v)) ? null : v;
         return { feature: f, value, contribution_log_odds: phi[j]!, direction: phi[j]! > 0 ? "raises" : "lowers" };
       });

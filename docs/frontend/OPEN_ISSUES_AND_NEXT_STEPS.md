@@ -25,13 +25,13 @@ listed is either fixed (`BUG_FIX_REGISTER.md`) or verified (`FINAL_VERIFICATION_
 | F-06 | P2 | **ESLint upgrade** (9.39.5 prints an end-of-support notice) | Move to the major supported by `eslint-config-next` 16.x in its own PR |
 | F-07 | P2 | **CSP without `'unsafe-inline'`** | Revisit when Next.js Subresource Integrity (experimental since 16.2) is stable; keeps pages static |
 | F-08 | P2 | **Container image scanning** (Trivy or Docker Scout) | Not installed; not run |
-| F-09 | P2 | **Rate limiting** before any public scoring | Part of the blocked public-scoring design (runbook §3) |
+| F-09 | P2 | **Per-user rate limiting** for public scoring | Public scoring is live since 2026-11-29 (D-29) with request caps (5 records, 64 KB, 10 reasons) but no per-user limit; Vercel Hobby usage limits bound the cost (runbook §3) |
 | F-11 | P2 | ~~Public build downloads chart code on withheld pages~~ **Fixed 2026-11-29** (`de303f2`) | The full page bodies moved to `src/views/`, and the withheld build swaps them for a stub. The four pages dropped about 120–130 KB gzip each and now load what the overview does. Guarded by `e2e/public.spec.ts` "F-11" (`audit/PERFORMANCE_AUDIT.md`) |
 | F-10 | P2 | Mobile check **on Vercel itself** | Covered by Playwright on the identical build; the in-browser resize on Vercel did not take effect on 2026-11-23 |
 
 ## Not planned (by decision)
 
-- Public live scoring: blocked until licence, auth, rate limiting and private artefact storage
-  exist (runbook §3).
+- Hosting the FastAPI service publicly: not needed for the demo since live scoring runs in the web
+  service (D-29); it still needs licence, auth, rate limiting and private artefact storage (runbook §3).
 - Dark theme: not requested.
 - More 3D scenes: the brief limits 3D to the landing hero.

@@ -24,5 +24,17 @@ describe("deployment mode is fail-closed", () => {
     const m = await load({ BAZARO_DATA_PUBLICATION: "full", NEXT_PUBLIC_BAZARO_DEPLOYMENT: "local" });
     expect(m.WITHHELD).toBe(false);
     expect(m.PUBLIC_DEPLOYMENT).toBe(false);
+    expect(m.LIVE_DEPLOYMENT).toBe(false);
+  });
+  it("the live public site opts in to scoring explicitly", async () => {
+    const m = await load({ BAZARO_DATA_PUBLICATION: "full", NEXT_PUBLIC_BAZARO_DEPLOYMENT: "live" });
+    expect(m.DEPLOYMENT).toBe("live");
+    expect(m.LIVE_DEPLOYMENT).toBe(true);
+    expect(m.PUBLIC_DEPLOYMENT).toBe(false);
+  });
+  it.each(["LIVE", "Live", " live", "true", "1"])("only the exact value 'live' turns live scoring on (%s does not)", async (v) => {
+    const m = await load({ NEXT_PUBLIC_BAZARO_DEPLOYMENT: v });
+    expect(m.DEPLOYMENT).toBe("public");
+    expect(m.LIVE_DEPLOYMENT).toBe(false);
   });
 });

@@ -15,6 +15,7 @@ import { ScrollRegion } from "@/components/tables/scroll-region";
 import beeswarm from "@/data/generated/figures/shap_beeswarm_target_a.png";
 import { explainability } from "@/lib/data";
 import { fmtDecimal, fmtPct, fmtProbability, fmtSigned } from "@/lib/format";
+import { LIVE_DEPLOYMENT } from "@/lib/deployment";
 
 export default function ExplainabilityView() {
   const e = explainability;
@@ -117,7 +118,7 @@ export default function ExplainabilityView() {
         )}
         <p className="text-sm">
           Live explanations for any feature vector are in the{" "}
-          <Link href="/app/scoring" className="font-medium text-target-a underline">scoring playground</Link> (local Docker build).
+          <Link href="/app/scoring" className="font-medium text-target-a underline">scoring playground</Link>{LIVE_DEPLOYMENT ? "." : " (local Docker build)."}
         </p>
       </Section>
 

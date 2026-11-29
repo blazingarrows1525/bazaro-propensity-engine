@@ -4,7 +4,7 @@ import { ModelStatusPanel } from "@/components/system/model-status";
 import { DataTable } from "@/components/tables/data-table";
 import { NotConfiguredState } from "@/components/feedback/states";
 import { exportIndex, WITHHELD } from "@/lib/data";
-import { PUBLIC_DEPLOYMENT } from "@/lib/deployment";
+import { LIVE_DEPLOYMENT, PUBLIC_DEPLOYMENT } from "@/lib/deployment";
 import { fmtTimestamp } from "@/lib/format";
 import pkg from "../../../../../package.json";
 
@@ -21,7 +21,15 @@ export default function SystemPage() {
         description="What is running, which models the API has loaded, and which versions they are. Versions appear only when the API has checked the bundle against the artifact manifest."
       />
 
-      <Section id="api" title="Scoring API (live)" description="Checked through the web service's server-side BFF; the browser never talks to the API directly.">
+      <Section
+        id="api"
+        title="Scoring API (live)"
+        description={
+          LIVE_DEPLOYMENT
+            ? "On this public site the scoring API is the web service itself: it runs a sealed copy of both models on the server. The browser reaches it only through the server-side routes."
+            : "Checked through the web service's server-side BFF; the browser never talks to the API directly."
+        }
+      >
         <Panel>
           <ModelStatusPanel detailed />
         </Panel>
@@ -36,7 +44,11 @@ export default function SystemPage() {
               <dt className="font-medium">Built</dt>
               <dd>{fmtTimestamp(process.env.BAZARO_WEB_BUILT_AT)}</dd>
               <dt className="font-medium">Runtime</dt>
-              <dd>Docker (local) is the official v1 runtime; the API URL is configured on the server only.</dd>
+              <dd>
+                {LIVE_DEPLOYMENT
+                  ? "Public deployment with live scoring. The models ship encrypted and are opened on the server with a key held only in the hosting environment; their answers were checked against the FastAPI service on real rows before release. Docker (local) remains the official v1 runtime."
+                  : "Docker (local) is the official v1 runtime; the API URL is configured on the server only."}
+              </dd>
             </dl>
           </Panel>
         </Section>
@@ -61,11 +73,19 @@ export default function SystemPage() {
       </div>
 
       <Section id="help" title="If something is not working">
+        {LIVE_DEPLOYMENT ? (
+          <ul className="list-disc space-y-1.5 pl-5 text-sm">
+            <li><strong>Degraded:</strong> the server could not open the sealed model file, usually because the model key is missing or does not match the file. No score is produced until it is fixed.</li>
+            <li><strong>Analytics-only:</strong> this build has no model key. Every analytics page still works.</li>
+            <li>The same scores come from the local Docker build, where the FastAPI service holds the models.</li>
+          </ul>
+        ) : (
         <ul className="list-disc space-y-1.5 pl-5 text-sm">
           <li><strong>API unreachable:</strong> run <code>docker compose ps</code> and check that <code>api</code> is healthy; <code>docker compose logs api</code> shows why a model did not load.</li>
           <li><strong>Degraded:</strong> a model bundle is missing, or it does not match <code>artifacts/models/MANIFEST.json</code>. Rebuild it with the pipeline, or restore the matching bundle.</li>
           <li><strong>Analytics-only build:</strong> no API is configured on purpose. Every analytics page still works; live scoring needs the local Docker build.</li>
         </ul>
+        )}
       </Section>
     </div>
   );

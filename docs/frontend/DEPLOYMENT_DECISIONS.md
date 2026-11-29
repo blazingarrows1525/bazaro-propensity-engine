@@ -9,7 +9,7 @@ Terms reviewed 2026-11-23. Re-check them before changing plan, team or use.
 | Host | Vercel, personal **Hobby** plan, new project in the owner's personal scope |
 | Use | Personal, non-commercial portfolio and training project |
 | Public deployment | Authorised |
-| Live scoring | Not authorised: disabled, no FastAPI connection, no model files |
+| Live scoring | On the production site since 2026-11-29 by the owner's decision: the web service runs a sealed copy of both models, key only in Vercel (`PUBLICATION_PERMISSION_REVIEW.md`). No FastAPI connection. Previews and the `web-public` image stay without it |
 | Dataset-derived results | Published on the production site since 2026-11-29 by the owner's decision, without written permission on file (`PUBLICATION_PERMISSION_REVIEW.md`). Previews and the `web-public` image stay withheld |
 | Streamlit dashboard | Kept until the web frontend is accepted |
 
