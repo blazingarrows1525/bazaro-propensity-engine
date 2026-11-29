@@ -1,9 +1,80 @@
 # Post-deployment audit: public website on Vercel
 
-Audited 2026-11-23, right after the first production deployment. Every item below was checked in
-this session. Nothing is claimed from memory.
+Two production releases are recorded here, each audited right after it went live: the Signal
+Studio release (2026-11-29, below) and the first deployment (2026-11-23, further down). Every item
+was checked in the session that deployed it. Nothing is claimed from memory.
 
-## What is live
+## Release 2: Signal Studio (2026-11-29)
+
+### What is live
+
+| Item | Value |
+|---|---|
+| Production URL | https://bazaro-propensity-engine-web.vercel.app |
+| Production deployment | `dpl_89d9kLS1Gw2WBCeNafEhaPz8yTzS`, state READY, target production, region `iad1` |
+| Source | `master` at merge commit `2729d63` ([PR #9](https://github.com/blazingarrows1525/bazaro-propensity-engine/pull/9)), the same tree as the PR head `0d742c4` |
+| Build | `npm run build:public` on Node 26.x (Next.js 16.4.6, Turbopack), 36 s. Scan: "OK — 788 data-derived and private markers checked, none found" |
+| Mode | Unchanged: dataset-derived results withheld; live scoring disabled; no API connected |
+| Rollback target | `dpl_EVGWhRb851uvAfT9BxVdHBV3MGa3` (Release 1 line, `master` at `5d2dc52`), marked as a rollback candidate |
+
+### Release path as run
+
+1. The release check on the last code commit `6d43c07` (`bash scripts/docker/verify.sh --lighthouse`,
+   clean tree) passed every step: 7 of 7 images, web-tests 242, pytest 257, e2e 197 passed / 3
+   skipped, resilience 4/4, image audit 0 findings, Lighthouse 27/27 usable
+   (`docs/frontend/visual-upgrade/POST_IMPLEMENTATION_AUDIT.md`, "Release run").
+2. The Vercel preview of the PR head `0d742c4` (`dpl_4UAwj3Drk9z7LtCjFpNKUP24Jyyw`) was READY,
+   returned 200, served the new phone hero and kept the withheld notices.
+3. CI on `0d742c4`: images, public, python and web passed; Vercel passed. GitHub reported the PR
+   as mergeable and clean.
+4. The owner approved the merge. PR #9 was merged with a merge commit (2026-11-29 07:57 UTC), pinned
+   to the head `0d742c4`. Vercel built production from `2729d63`; the production domain served the
+   new hero about a minute after the merge.
+
+### Production checks (unauthenticated, 2026-11-29)
+
+| Check | Result |
+|---|---|
+| `/`, `/methodology`, 8 workspace routes (overview, Target A, Target B, planner, scoring, explainability, data quality, system) | 200; `/app` → 307 to the overview; `/app/nope` → 404 |
+| New release on the domain | the phone hero classes and "Explore the workspace" present in the served HTML |
+| "Results withheld" notice | present on landing, methodology, overview, Target A, Target B, planner, explainability, data quality and system (scoring shows "live scoring disabled" instead, as in Release 1) |
+| SYNTHETIC / REAL labels | SYNTHETIC on Target B, REAL on Target A |
+| Headline values (`64.3%`, `8.40×`, `146,326`, `408,404`) | absent from the HTML of all 10 pages and all 23 JS chunks they load (1.45 MB) |
+| Private markers (`api:8000`, `BAZARO_API_`, `household_key`, `.joblib`, local paths) | absent from the same files; source maps not served (403) |
+| `POST /api/score/target_a` and `target_b` | 503 `not_configured` for a body that passes the input check; 400 `invalid_input` for one that does not |
+| `/api/models`, `/api/health` | 503 `not_configured`, so the Release 1 P2 status-code item (BUG-05) is fixed on production; `/api/healthz` 200 |
+| HTTP → HTTPS | 308 redirect |
+| Security headers | CSP (`connect-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`), HSTS 1 year, COOP same-origin, nosniff, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy |
+| Indexing | `robots.txt` disallows all; `<meta name="robots" content="noindex, nofollow">` on the landing; `X-Robots-Tag: noindex, nofollow` on `/app/*` and `/api/*` |
+| Phone first screen (V-07), Playwright against the production domain | the device-list sweep, the five named phones and the picture-order test: 7 of 7 passed. The main button ends 13 px above the fold on the iPhone 16e (390×651), 19 px on the iPhone 15, 23 px on the iPhone SE; tablet and desktop keep the 60 px headline |
+
+The rest of `visual-qa.spec.ts` was also run against the domain by mistake (a loose title
+filter): 35 passed and 12 failed. All 12 need what this build withholds by design: the result
+charts on Target A and explainability, and the scoring form, which needs a connected model.
+Those tests belong to the local Docker build with data, where they passed in the release run.
+
+### Lighthouse on the production domain (2026-11-29 08:15–08:19 UTC)
+
+Lighthouse 13.6.0 with the presets of `scripts/frontend/lighthouse.sh`, run from the `web-e2e`
+image against the live URL, 3 runs per page, medians; 15 of 15 runs usable; host benchmark index
+1,985. These runs include the real network to Vercel's edge (root document 30 ms), so they are a
+live spot check, not a replacement for the lab runs on the containers.
+
+| Page | Performance | Accessibility | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|
+| Landing, desktop | 100 | 100 | 0.30 s | 0.30 s | 40 ms | 0 |
+| Landing, mobile | 89 (89–90) | 100 | 1.01 s | 1.01 s | 436 ms | 0 |
+| Overview, mobile | 93 (90–94) | 100 | 0.94 s | 0.94 s | 331 ms | 0 |
+| Target A, mobile | 91 (90–92) | 100 | 0.93 s | 0.93 s | 376 ms | 0 |
+| Campaign planner, mobile | 90 (90–91) | 100 | 0.93 s | 0.93 s | 405 ms | 0 |
+
+LCP stays near a second and CLS at 0 on every page; the landing is within two points of the lab
+release run (91 mobile, 100 desktop). Mobile TBT stays above 200 ms, as in the lab (follow-up
+F-03).
+
+## Release 1 (2026-11-23)
+
+### What went live
 
 | Item | Value |
 |---|---|
@@ -15,7 +86,7 @@ this session. Nothing is claimed from memory.
 | Mode | Dataset-derived results withheld; live scoring disabled; no API connected |
 | Streamlit dashboard | Unchanged and still running locally (Docker `dashboard` healthy) |
 
-## Release path as run
+### Release path as run
 
 1. Git identity set to `blazingarrows1525`. The six feature commits were re-authored onto
    `origin/master` with an identical tree. Backup branch:
@@ -47,7 +118,7 @@ this session. Nothing is claimed from memory.
 7. The Vercel check passed on the final PR commit `51caf81`, and PR #2 was merged (merge commit).
    That produced the production deployment above.
 
-## Production checks (unauthenticated)
+### Production checks (unauthenticated)
 
 | Check | Result |
 |---|---|
@@ -64,7 +135,7 @@ this session. Nothing is claimed from memory.
 | Indexing | `robots.txt` disallows all and `X-Robots-Tag: noindex, nofollow`, because `NEXT_PUBLIC_SITE_URL` is unset (by design) |
 | Per-deployment URLs | 302 to Vercel login (Vercel Authentication, `all_except_custom_domains`). Only the production domain is public |
 
-## Independent review
+### Independent review
 
 This is a second pass over the deployed state and the decisions. It was a self-review by the same
 agent, not a separate reviewer.
@@ -98,6 +169,7 @@ or machine path is in the public output.
 
 ## Rollback
 
-Promote the previous production deployment in the Vercel dashboard (none exists yet: this is the
-first), or revert the merge commit on `master`. To take the site down, pause the project in
-Vercel.
+To undo Release 2, promote `dpl_EVGWhRb851uvAfT9BxVdHBV3MGa3` (the last Release 1 line deployment,
+`master` at `5d2dc52`) in the Vercel dashboard, or revert merge commit `2729d63` on `master` with
+`git revert -m 1 2729d63`, which deploys the previous code. To take the site down, pause the
+project in Vercel. (When Release 1 shipped there was no earlier production deployment to promote.)
