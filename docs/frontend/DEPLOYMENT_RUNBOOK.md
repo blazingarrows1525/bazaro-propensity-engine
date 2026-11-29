@@ -102,7 +102,7 @@ revert the merge commit. The Graphify knowledge map is a separate static site on
 website's `/graphify` page links to it. Since 2026-11-29 the project deploys from the clean repository
 `blazingarrows1525/bazaro-propensity-engine`; PRs #1–#11 are in the private, archived
 `bazaro-propensity-engine-archive`. Each release, its live checks and its rollback target are recorded in
-`POST_DEPLOYMENT_AUDIT.md` (latest: the Signal Studio release, 2026-11-29).
+`POST_DEPLOYMENT_AUDIT.md` (latest: Release 3, live scoring, 2026-11-29).
 
 ## 3. Public live scoring (since 2026-11-29)
 
