@@ -27,6 +27,9 @@ WEBSITE = "https://bazaro-propensity-engine-web.vercel.app"
 WEB_SUMMARY = ROOT / "apps" / "web" / "src" / "data" / "graphify.json"
 WEB_RING = ROOT / "apps" / "web" / "public" / "graphify" / "knowledge-map.svg"
 COPIED = ["GRAPH_TREE.html", "graph.json", "knowledge-map-live.gif", "knowledge-map-network.png", "knowledge-map.svg"]
+# Sources the graph names that are not in the repository: the two samples keyed by real household IDs
+# are git-ignored since 2026-11-29 (R-01). The graph shows their path without a link to a missing file.
+LOCAL_ONLY = ["reports/features/target_a_features_sample.csv", "reports/synthetic/target_b_membership_sample_SYNTHETIC.csv"]
 
 
 def patch_once(text: str, old: str, new: str) -> str:
@@ -52,8 +55,10 @@ def patch_graph(src: str, wiki: dict[str, str], commit: str, loc: dict[str, str]
         f"const KM_REPO = {json.dumps(REPO)};\n"
         f"const KM_WIKI = {json.dumps(wiki, ensure_ascii=False)};\n"
         f"const KM_LOC = {json.dumps(loc, separators=(',', ':'))};\n"
+        f"const KM_LOCAL = {json.dumps(LOCAL_ONLY)};\n"
         "function kmSource(n) {\n"
         "  if (!n.source_file) return '-';\n"
+        "  if (KM_LOCAL.includes(n.source_file)) return `${esc(n.source_file)} <em>(local only, not in the repository)</em>`;\n"
         "  const md = /\\.md$/i.test(n.source_file);\n"
         "  const at = n.source_location || KM_LOC[n.id];\n"
         "  const line = !md && at && /^L\\d+$/.test(at) ? '#' + at : '';\n"

@@ -11,7 +11,7 @@ Outputs: data/synthetic/bazaro_plus_membership_SYNTHETIC.parquet        (gitigno
          data/synthetic/target_b_labels_SYNTHETIC.parquet                (gitignored, reproducible)
          data/processed/features/target_b_features.parquet               (gitignored)
          reports/synthetic/target_b_build_report.json + .md              (committed, statistics only)
-         reports/synthetic/target_b_membership_sample_SYNTHETIC.csv      (committed, 50 rows)
+         reports/synthetic/target_b_membership_sample_SYNTHETIC.csv      (local only, git-ignored, 50 rows)
 Run:  python -I scripts/build_target_b.py [--seed 20261121]
 """
 from __future__ import annotations

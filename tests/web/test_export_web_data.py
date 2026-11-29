@@ -92,8 +92,11 @@ def test_demo_vector_is_exactly_the_aggregate_medians(docs):
 def test_no_real_sample_row_values_leak_into_the_export(docs):
     """The 50-row samples hold real household keys; none of their (customer, campaign) pairs may appear."""
     import pandas as pd
+    path = ROOT / "reports/features/target_a_features_sample.csv"
+    if not path.is_file():  # local only (git-ignored); a fresh clone without the pipeline output has none
+        pytest.skip("no local Target A sample: run scripts/build_features.py")
     blob = json.dumps(docs)
-    sample = pd.read_csv(ROOT / "reports/features/target_a_features_sample.csv")
+    sample = pd.read_csv(path)
     assert len(sample) == 50   # the sample exists locally but is not part of the export
     assert "target_a_features_sample" not in blob
     # Column NAMES may appear as schema metadata (e.g. a table's primary key); real row VALUES may not.

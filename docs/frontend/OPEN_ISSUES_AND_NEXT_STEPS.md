@@ -9,7 +9,7 @@ listed is either fixed (`BUG_FIX_REGISTER.md`) or verified (`FINAL_VERIFICATION_
 |---|---|---|---|
 | O-1 | **Publication permission** for dataset-derived results | dunnhumby's terms do not clearly cover publishing derived aggregates | Ask dunnhumby (and X5 for the uplift section) in writing; then set `BAZARO_DATA_PUBLICATION=full` for Vercel production (`PUBLICATION_PERMISSION_REVIEW.md`) |
 | O-2 | **Vercel AI-training opt-out** | not readable through the API used in this audit | Check it in the Vercel team settings |
-| O-3 | **Two tracked 50-row samples** keyed by real household IDs | never in any build, but Vercel clones the repo | Follow the staged plan in `audit/DATA_EXPOSURE_AUDIT.md`. A history rewrite needs explicit approval |
+| O-3 | ~~Two tracked 50-row samples~~ **Resolved 2026-11-29**: removed from the repository, git-ignored, local only; keyed by real household IDs | never in any build, but Vercel clones the repo | Follow the staged plan in `audit/DATA_EXPOSURE_AUDIT.md`. A history rewrite needs explicit approval |
 | O-4 | **D-23 premium definition** | product decision | Unchanged; the UI keeps the caveat |
 | O-5 | **Push and open a pull request** for this branch | pushing is outward-facing and was not pre-authorised in this task | After review: push `audit/frontend-reverse-engineering`, open a PR. CI then runs on GitHub for the first time |
 | O-6 | **Deploy** the fixes to Vercel | deployment needs approval | Merging the PR to `master` deploys production. BUG-05 changes the public `/api/health` and `/api/models` status from 200 to 503 |

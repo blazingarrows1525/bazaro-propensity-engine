@@ -68,3 +68,8 @@ docs/frontend/*.print.html
 
 # scripts/docker/verify.sh run logs
 reports/verification/
+
+# --- the two 50-row samples hold real household keys: local only, never committed (owner, 2026-11-29) ---
+# written by scripts/build_features.py and scripts/build_target_b.py; the dashboard reads the first at run time
+reports/features/target_a_features_sample.csv
+reports/synthetic/target_b_membership_sample_SYNTHETIC.csv

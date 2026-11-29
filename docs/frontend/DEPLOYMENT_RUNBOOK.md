@@ -5,7 +5,8 @@ Two builds come from one codebase, fixed at build time (`src/lib/deployment.ts`)
 | Build | `BAZARO_DATA_PUBLICATION` | `NEXT_PUBLIC_BAZARO_DEPLOYMENT` | Contents |
 |---|---|---|---|
 | Local Docker `web` | `full` | `local` | full aggregate export, live scoring through the local API |
-| Public (Vercel, `web-public`) | unset → withheld | unset → public | site shell and methodology; dataset-derived results withheld; no API calls |
+| Live site (Vercel Production, since 2026-11-29) | `full` | unset → public | full aggregate export; no API calls; live scoring disabled |
+| Public preview (`web-public`, Vercel previews) | unset → withheld | unset → public | site shell and methodology; dataset-derived results withheld; no API calls |
 
 The decisions behind the public build are in `DEPLOYMENT_DECISIONS.md` and
 `PUBLICATION_PERMISSION_REVIEW.md`. Provider comparison: `DEPLOYMENT_COMPARISON.md`.
@@ -91,8 +92,9 @@ makes no API request. The build fails if the scan finds any export value or priv
 output.
 
 **Vercel (Hobby, personal scope).** The project settings are in `DEPLOYMENT_DECISIONS.md`: root
-directory `apps/web`, build command `npm run build:public`, `BAZARO_HTTPS=true`, and no API origin,
-token or publication variable. Pull requests get preview deployments, which are protected by Vercel
+directory `apps/web`, build command `npm run build:public`, `BAZARO_HTTPS=true`, and no API origin
+or token. Since 2026-11-29 the Production environment also sets `BAZARO_DATA_PUBLICATION=full`
+(the owner's decision, `PUBLICATION_PERMISSION_REVIEW.md`); previews stay withheld. Pull requests get preview deployments, which are protected by Vercel
 Authentication. Merging to `master` deploys production at https://bazaro-propensity-engine-web.vercel.app. To roll back, promote the previous production deployment in the Vercel dashboard, or
 revert the merge commit. The Graphify knowledge map is a separate static site on GitHub Pages
 (https://blazingarrows1525.github.io/bazaro-propensity-engine/): `.github/workflows/pages.yml` rebuilds it with

@@ -10,7 +10,7 @@ Terms reviewed 2026-11-23. Re-check them before changing plan, team or use.
 | Use | Personal, non-commercial portfolio and training project |
 | Public deployment | Authorised |
 | Live scoring | Not authorised: disabled, no FastAPI connection, no model files |
-| Dataset-derived results | Withheld until written permission is available (`PUBLICATION_PERMISSION_REVIEW.md`) |
+| Dataset-derived results | Published on the production site since 2026-11-29 by the owner's decision, without written permission on file (`PUBLICATION_PERMISSION_REVIEW.md`). Previews and the `web-public` image stay withheld |
 | Streamlit dashboard | Kept until the web frontend is accepted |
 
 ## Vercel terms reviewed
@@ -34,7 +34,7 @@ recording it.
 | Build command | `npm run build:public` | `next build` plus the fail-closed output scan |
 | Production branch | `master` | Production only after the PR is merged |
 | `BAZARO_HTTPS` | `true` | Served over HTTPS, so HSTS and COOP are sent |
-| `BAZARO_DATA_PUBLICATION` | unset (withheld) | Fail-closed default |
+| `BAZARO_DATA_PUBLICATION` | `full` on Production only, since 2026-11-29; unset elsewhere | The owner's decision; the code default stays withheld |
 | `NEXT_PUBLIC_BAZARO_DEPLOYMENT` | unset (public) | Fail-closed default: no API request is ever made |
 | `BAZARO_API_ORIGIN`, `BAZARO_API_ACCESS_TOKEN` | **unset** | No backend is connected |
 | Any other `NEXT_PUBLIC_*` | none | Nothing secret in the browser |

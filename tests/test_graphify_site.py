@@ -83,8 +83,21 @@ def test_every_community_and_every_node_source_resolves_to_a_real_file(site):
     assert communities <= set(wiki), sorted(communities - set(wiki))[:5]
     for page in wiki.values():
         assert (KM / "wiki" / page).is_file(), page
+    # a source is a file in the repository, or a local-only file (git-ignored, so never linked)
+    ignored = {ln.strip() for ln in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()}
+    local = set(_builder().LOCAL_ONLY)
+    assert local <= ignored, "every local-only source must be git-ignored"
     for n in g["nodes"]:
-        assert (ROOT / n["source_file"]).is_file(), n["source_file"]
+        assert n["source_file"] in local or (ROOT / n["source_file"]).is_file(), n["source_file"]
+
+
+def test_a_local_only_source_is_shown_but_not_linked(site):
+    """The household-keyed samples left the repository (R-01); a link to them would be a dead link."""
+    out, _ = site
+    html = (out / "graph.html").read_text(encoding="utf-8")
+    m = re.search(r"const KM_LOCAL = (\[.*?\]);\n", html)
+    assert m and set(json.loads(m.group(1))) == set(_builder().LOCAL_ONLY)
+    assert "KM_LOCAL.includes(n.source_file)" in html and "local only, not in the repository" in html
 
 
 def test_the_website_summary_lists_the_largest_communities_with_their_wiki_pages(site):
