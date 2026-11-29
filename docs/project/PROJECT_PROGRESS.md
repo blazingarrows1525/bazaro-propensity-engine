@@ -17,7 +17,7 @@
 ## Final deliverables (from the brief) — status
 | Deliverable | Status | Where |
 |---|---|---|
-| GitHub repo w/ regular commits | ✅ public repo, pushed | https://github.com/blazingarrows1525/bazaro-propensity-engine |
+| GitHub repo w/ regular commits | ✅ public repo, full cleaned history since 2026-11-29 (PRs #1–#11 in a private archive) | https://github.com/blazingarrows1525/bazaro-propensity-engine |
 | Data dictionary | ✅ | `docs/data_dictionary/` |
 | Architecture diagram | ✅ Excalidraw source + PNG | `docs/architecture/architecture.excalidraw`, `docs/architecture/ARCHITECTURE.md` |
 | ER diagram | ✅ (+ visual ER/schema artifact) | `docs/architecture/ER_DIAGRAM.md` |
@@ -103,6 +103,7 @@
 - ✅ Deployed to production (2026-11-29): PR #9 merged into `master` (merge commit `0f9f636`, same tree as `5777719`) after CI passed; Vercel production `dpl_89d9kLS1Gw2WBCeNafEhaPz8yTzS` READY (rebuilt as `dpl_AW9RdZBDK3TKh8SPENxZY5hzunhu` after the history rewrite, same files), build 36 s, public scan OK (788 markers). Live checks: 10 pages 200, the new phone hero served, withheld notices and SYNTHETIC / REAL labels in place, no headline value or private marker in the HTML or the 23 JS chunks, scoring 503 `not_configured`, security headers and noindex unchanged; the V-07 phone tests 7/7 against the live domain; live Lighthouse (3 runs per page) LCP ≤ 1.01 s, CLS 0, Accessibility 100, landing 89 mobile / 100 desktop. Rollback: promote `dpl_EVGWhRb851uvAfT9BxVdHBV3MGa3` or revert `0f9f636` (`docs/frontend/POST_DEPLOYMENT_AUDIT.md`, Release 2)
 - ✅ History rewrite (2026-11-29, owner's decision): Claude co-author trailers removed from all 126 commits and the 25 placeholder-identity commits re-authored to the owner, on all 8 branches; each of 141 commits checked (same tree, mapped parents, same dates) before the force-push; commit IDs cited in 40 files mapped to the new IDs. No Claude attribution from now on (`docs/frontend/POST_DEPLOYMENT_AUDIT.md`, Release 2)
 - ✅ F-11 fixed (2026-11-29, `de303f2`): the public build's withheld pages (Target A, Target B, explainability, planner) no longer download the chart library. Full page bodies moved to `src/views/`, and the withheld build stubs them. About 120–130 KB gzip less per page, now the same as the overview. Official run `verify.sh --lighthouse` on `de303f2`: web-tests 242, pytest 257, e2e 198 passed / 3 skipped, resilience 4/4, audit 0 findings, Lighthouse 27/27; LCP and CLS unchanged. The phone before/after pair was retaken after V-07
+- ✅ Clean repository (2026-11-29, owner's decision): the old repository became the private, archived `bazaro-propensity-engine-archive` (PRs #1–#11 kept); a new public `bazaro-propensity-engine` holds the full cleaned history (148 commits, one contributor: the owner); Vercel reconnected to it with the same project and URL (`docs/frontend/POST_DEPLOYMENT_AUDIT.md`, Release 2)
 - ⏳ Owner decisions G-15, G-12, gold outline on explored stops, public-scan false positives on random build keys; Loop 8: stop-3 framing, what a dashed line means (lineage vs badges), and the P3 list in `VISUAL_QA_AUDIT.md`
 
 ## Blockers
