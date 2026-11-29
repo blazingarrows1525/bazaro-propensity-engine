@@ -171,9 +171,12 @@ Each step lists what was done, what it produced, and where its documents are in 
 - **Landing page:** the five-chapter story and the 3D tour.
 - **Workspace** (*Open workspace*): every result and chart, the campaign planner (move the cut-off)
   and explainability.
+- **Live scoring** (`/app/scoring`): edit a feature vector and score it with Target A (REAL) or
+  Target B (SYNTHETIC). The answer is the calibrated probability, the model version, its provenance
+  and disclaimer, and the largest TreeSHAP contributions, exactly as the FastAPI service returns them.
 - **Graphify** (header link): the knowledge map, with the interactive graph on GitHub Pages.
 
-**Locally, with live scoring** (Docker Desktop):
+**Locally, with the FastAPI service** (Docker Desktop):
 
 ```bash
 git clone https://github.com/blazingarrows1525/bazaro-propensity-engine.git
@@ -200,8 +203,9 @@ every analytics page still works and the app says scoring is unavailable.
 - Target B is simulated: its metrics describe the simulation, not real customers.
 - The official premium definition (private label, or a price tier) awaits the owner's and mentor's
   decision (D-23).
-- Publishing the aggregate results is the owner's decision; no written dunnhumby permission is on
-  file.
+- Publishing the aggregate results and hosting the models for live scoring are the owner's
+  decisions; no written dunnhumby permission is on file.
+- Public scoring has request caps (five records, 64 KB) but no login or per-user rate limit.
 - Not yet done by a person: a manual screen-reader pass and tests on real phones.
 
 # 7. Deliverables index

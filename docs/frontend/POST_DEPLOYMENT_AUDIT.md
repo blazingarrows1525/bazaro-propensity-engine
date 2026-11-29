@@ -1,8 +1,55 @@
 # Post-deployment audit: public website on Vercel
 
-Two production releases are recorded here, each audited right after it went live: the Signal
-Studio release (2026-11-29, below) and the first deployment (2026-11-23, further down). Every item
+Three production releases are recorded here, each audited right after it went live: live scoring
+(2026-11-29, below), the Signal Studio release (2026-11-29) and the first deployment (2026-11-23,
+further down). Every item
 was checked in the session that deployed it. Nothing is claimed from memory.
+
+## Release 3: live scoring (2026-11-29)
+
+### What is live
+
+| Item | Value |
+|---|---|
+| Production URL | https://bazaro-propensity-engine-web.vercel.app (scoring: `/app/scoring`) |
+| Production deployment | `dpl_5woYcr831Rh4EQktdscezFS2b2Zm`, state READY, target production |
+| Source | `master` at merge commit `ed26eb9` ([PR #4](https://github.com/blazingarrows1525/bazaro-propensity-engine/pull/4)), the same tree as the PR head `f7d2578` |
+| Build | `npm run build:public` with `BAZARO_DATA_PUBLICATION=full` and `NEXT_PUBLIC_BAZARO_DEPLOYMENT=live` (Production only); the scan skips itself for full builds |
+| Mode | Full aggregate results, and live scoring by the web service itself: a sealed copy of both models, opened with `BAZARO_MODEL_KEY` (sensitive, Production only). No FastAPI service. Decision and safeguards: `PUBLICATION_PERMISSION_REVIEW.md` ("Live scoring") |
+| Rollback target | `dpl_9rKn13DKoL5XNFZs94Z8aefty5q2` (full results, scoring disabled; `master` at `3491800`), marked as a rollback candidate |
+
+### Release path as run
+
+1. The website's scorer was checked against the API on the real models before anything was sealed:
+   400 real rows per target plus 57 edge cases, 857 records, largest absolute difference 3.3e-16
+   (`scripts/make_parity_cases.py`, `embedded-scorer.parity.test.ts`; the rows stay on the owner's
+   computer).
+2. The models were exported, sealed with a new key (`artifacts/web/model.key`, git-ignored) and the
+   production configuration was run locally (`web-live`). Against the local build with FastAPI, 17 of
+   17 BFF responses were identical; the FastAPI build's scoring and app e2e specs passed 41 of 41 on
+   it; the sealed model was in one server chunk and in no browser-facing file; the local `web` and
+   `web-public` images carried no copy of it.
+3. The release check on `f7d2578` (`bash scripts/docker/verify.sh`, clean tree) passed every step:
+   build (scan: 789 markers, none found), 7 of 7 images, stack, web-tests 291 passed / 2 skipped,
+   pytest 268, e2e 203 passed / 3 skipped, resilience 4/4, image audit 0 findings.
+4. `NEXT_PUBLIC_BAZARO_DEPLOYMENT=live` and `BAZARO_MODEL_KEY` (sensitive) were added to Vercel
+   Production before the merge; the code then on `master` ignored both. Previews got neither.
+5. CI on `f7d2578`: images, public, python, web and Vercel passed; GitHub reported the PR clean. PR #4
+   was merged with a merge commit as `ed26eb9`, and Vercel built production from it.
+
+### Production checks (unauthenticated, 2026-11-29)
+
+| Check | Result |
+|---|---|
+| `/api/health` | `healthy`; both models loaded, version 2.0 verified, REAL and SYNTHETIC provenance. The key in Vercel opens the committed file |
+| Production against the local build with FastAPI, request for request | **17 of 17 responses identical**: health, model metadata, scores on the demo vectors (one, three and partly missing records), an unseen category, unknown and non-numeric features, `top_k` 0, an unknown target, an empty and a malformed body |
+| `api.spec.ts` and `app.spec.ts` against the production domain | 40 passed, 1 flaky: on the first load after the deploy the scoring form waited for `/api/models` longer than the test's 10 s (both functions starting cold); it passed on retry |
+| Response time | warm: about 0.33 s per call to `/api/models`, `/api/health` and `/api/score` from the owner's network. Right after the deploy, the first calls took more than 10 s (the flaky test above); after about four minutes idle, the first call took 0.36 s. A longer idle cold start was not measured, so a visitor after a quiet spell may wait a few seconds on "Checking API…" |
+| Model and key exposure | 71 JS chunks (4.3 MB) loaded by `/`, `/app/scoring`, `/app/system`, `/app/overview` and `/app/explainability`: no ciphertext, no tree fields, no key name |
+| Limits | six records: 400 `invalid_input`; a 70 KB body: 413 `payload_too_large`; `Cache-Control: no-store` on scoring |
+| Security headers | CSP (`connect-src 'self'`, `frame-ancestors 'none'`), HSTS 1 year, `X-Frame-Options: DENY`, `X-Robots-Tag: noindex, nofollow` on `/app/*` and `/api/*` |
+
+Still open: per-user rate limiting (F-09) and written permission to host the models (O-3).
 
 ## Release 2: Signal Studio (2026-11-29)
 

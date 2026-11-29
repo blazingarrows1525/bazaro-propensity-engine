@@ -16,6 +16,7 @@ until written permission is available."
 For the internship submission, the owner decided to show the aggregate dataset-derived results on the
 public production site. **No written permission from dunnhumby or X5 is on file**; the owner takes this
 decision knowing the uncertainty recorded below. Scope and safeguards:
+
 - **Published:** the aggregate export the local build already shows (metrics, lift and capture tables,
   charts, the SHAP figure, data-quality checks, the X5 uplift study, and Target B labelled SYNTHETIC).
   The same aggregates were already visible in the public repository (README headline figures and
