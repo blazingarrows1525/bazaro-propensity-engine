@@ -60,9 +60,18 @@ const withheldAliases: Record<string, string> = PUBLISH_DATA
       ...Object.fromEntries(FULL_VIEWS.map((v) => [`@/views/${v}`, "./src/views/withheld.tsx"])),
     };
 
+/**
+ * Live scoring gate (fail-closed). The sealed scoring models (src/data/model/models.enc.json, opened by
+ * src/lib/api/embedded.ts with a key held only in the hosting environment) are bundled only into the live
+ * public build: full data and NEXT_PUBLIC_BAZARO_DEPLOYMENT exactly "live". Every other build, the local
+ * Docker one included (it scores through FastAPI), gets a stub that holds no model.
+ */
+const LIVE_SCORING = PUBLISH_DATA && process.env.NEXT_PUBLIC_BAZARO_DEPLOYMENT === "live";
+const modelAliases: Record<string, string> = LIVE_SCORING ? {} : { "@/data/model/models.enc.json": "./src/data/model/none.json" };
+
 const nextConfig: NextConfig = {
   output: "standalone",
-  turbopack: { resolveAlias: withheldAliases },
+  turbopack: { resolveAlias: { ...withheldAliases, ...modelAliases } },
   poweredByHeader: false,
   reactStrictMode: true,
   // Public, non-secret build stamp shown on the system page.

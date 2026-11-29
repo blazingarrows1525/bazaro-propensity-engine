@@ -1,9 +1,12 @@
 /**
  * Server-side BFF core. The only module that knows the FastAPI origin. Fixed upstream paths only:
- * user input never becomes part of a URL except a target that has passed the allowlist.
+ * user input never becomes part of a URL except a target that has passed the allowlist. Without an
+ * origin, the live public build answers from its own copy of the models (embedded.ts) through the
+ * same validation and error mapping.
  */
 import "server-only";
 
+import { embeddedFetch } from "./embedded";
 import {
   type BffError,
   type BffResult,
@@ -51,7 +54,17 @@ type Fetcher = typeof fetch;
 
 async function call(path: string, init: RequestInit, timeoutMs: number, fetcher: Fetcher): Promise<Response | BffError> {
   const origin = apiOrigin();
-  if (!origin) return NOT_CONFIGURED;
+  if (!origin) {
+    // The live public site has no FastAPI service: its own copy of the models answers the same paths
+    // with the same bodies (embedded.ts). Anywhere else this is the analytics-only build.
+    const embedded = embeddedFetch();
+    if (!embedded) return NOT_CONFIGURED;
+    try {
+      return await embedded(path, init);
+    } catch {
+      return err("upstream_error", "The scorer could not answer this request.");
+    }
+  }
   try {
     return await fetcher(`${origin}${path}`, { ...init, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
   } catch (e) {

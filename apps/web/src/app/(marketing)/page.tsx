@@ -14,6 +14,7 @@ import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenanc
 import { ButtonLink } from "@/components/ui/button";
 import { WithheldNotice } from "@/components/provenance/withheld";
 import { headlineA, headlineB, planner, targetA, targetB, WITHHELD } from "@/lib/data";
+import { LIVE_DEPLOYMENT } from "@/lib/deployment";
 import { fmtDecimal, fmtPct, fmtRatio } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -275,7 +276,15 @@ export default function LandingPage() {
         {/* architecture */}
         <section aria-labelledby="arch-heading" className="space-y-8">
           <SectionHead n="06" eyebrow="Architecture" title="One Docker Compose stack, one model authority." >
-            The web app never re-implements the model: scores and explanations come from the FastAPI service, and model files stay inside it.
+            {LIVE_DEPLOYMENT ? (
+              <>
+                In the Docker stack, scores and explanations come from the FastAPI service and model files stay inside it. On this public
+                site the web server runs a sealed copy of the same two models, held to the FastAPI service&apos;s answers on real rows before
+                release.
+              </>
+            ) : (
+              <>The web app never re-implements the model: scores and explanations come from the FastAPI service, and model files stay inside it.</>
+            )}
           </SectionHead>
           <h2 id="arch-heading" className="sr-only">Architecture</h2>
           <Reveal>

@@ -1,11 +1,11 @@
 # Deployment runbook
 
-Two builds come from one codebase, fixed at build time (`src/lib/deployment.ts`):
+Three builds come from one codebase, fixed at build time (`src/lib/deployment.ts`):
 
 | Build | `BAZARO_DATA_PUBLICATION` | `NEXT_PUBLIC_BAZARO_DEPLOYMENT` | Contents |
 |---|---|---|---|
 | Local Docker `web` | `full` | `local` | full aggregate export, live scoring through the local API |
-| Live site (Vercel Production, since 2026-11-29) | `full` | unset → public | full aggregate export; no API calls; live scoring disabled |
+| Live site (Vercel Production, since 2026-11-29) | `full` | `live` | full aggregate export; live scoring by the web service itself with a sealed copy of the models, opened with `BAZARO_MODEL_KEY` (§3) |
 | Public preview (`web-public`, Vercel previews) | unset → withheld | unset → public | site shell and methodology; dataset-derived results withheld; no API calls |
 
 The decisions behind the public build are in `DEPLOYMENT_DECISIONS.md` and
@@ -104,15 +104,36 @@ website's `/graphify` page links to it. Since 2026-11-29 the project deploys fro
 `bazaro-propensity-engine-archive`. Each release, its live checks and its rollback target are recorded in
 `POST_DEPLOYMENT_AUDIT.md` (latest: the Signal Studio release, 2026-11-29).
 
-## 3. Public live scoring (blocked)
+## 3. Public live scoring (since 2026-11-29)
 
-Out of scope until all of these hold: licence permission to host a model derived from dunnhumby
-data (O-3); a private, checksummed artifact store the API fetches at start-up and verifies against
-`MANIFEST.json`; API-side token authentication with a server-only `BAZARO_API_ACCESS_TOKEN` sent by
-the BFF; rate limiting; `/docs` disabled publicly; and generic error paths (already in place).
-Render Free (512 MB, 0.1 CPU, 15-minute spin-down, ephemeral disk) fits the measured 124 MiB
-footprint but cold-starts in about a minute; Selfhost.dev runs the whole Compose stack from about
-$14 per month after the $5 credit.
+The production site scores without a FastAPI service: its server routes run a sealed copy of both
+models (`src/lib/api/embedded.ts`) and answer exactly as the API does. The owner's decision, its
+safeguards and the release evidence are in `PUBLICATION_PERMISSION_REVIEW.md` ("Live scoring").
+
+| Vercel Production variable | Value | Purpose |
+|---|---|---|
+| `BAZARO_DATA_PUBLICATION` | `full` | the aggregate results (build time) |
+| `NEXT_PUBLIC_BAZARO_DEPLOYMENT` | `live` | scoring pages on; the sealed model is bundled (build time) |
+| `BAZARO_MODEL_KEY` | the text of `artifacts/web/model.key` (sensitive) | opens the sealed model (run time) |
+
+Preview deployments get none of these, so they stay withheld and scoring-free.
+
+- **Try it locally first:** `BAZARO_MODEL_KEY="$(cat artifacts/web/model.key)" docker compose --profile live-preview up -d --build web-live`
+  serves the production configuration on `BAZARO_WEB_LIVE_PORT` (default 3002).
+- **When the models change:** run the release check in the publication review (export, real-row
+  parity, seal), commit the new `models.enc.json`, and deploy. Keep the same key unless rotating.
+- **Rotating the key:** move `artifacts/web/model.key` aside, seal again (a new key is written),
+  commit, set the new key in Vercel, redeploy. Until both are deployed the site reports "degraded"
+  and scores nothing; it never serves a wrong model.
+- **Turning scoring off:** delete `BAZARO_MODEL_KEY` (scoring reports "analytics only") or unset
+  `NEXT_PUBLIC_BAZARO_DEPLOYMENT` (scoring pages disabled, model not bundled), then redeploy.
+
+Not in place, and needed before anything beyond a demo: authentication, per-user rate limiting (F-09),
+written permission to host the models (O-3). Hosting the FastAPI service itself was the earlier
+plan: a private, checksummed artifact store verified against `MANIFEST.json`, API-side token
+authentication, `/docs` disabled publicly. Render Free (512 MB, 0.1 CPU, 15-minute spin-down) fits
+its measured 124 MiB but cold-starts in about a minute; Selfhost.dev runs the whole Compose stack
+from about $14 per month after the $5 credit.
 
 ## 4. Rollback
 

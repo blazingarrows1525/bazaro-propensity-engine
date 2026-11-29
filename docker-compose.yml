@@ -121,6 +121,26 @@ services:
       - "${BAZARO_WEB_PUBLIC_PORT:-3001}:3000"
     restart: "no"
 
+  # The live public site, as deployed to Vercel production: full results and live scoring by the web
+  # service itself (a sealed copy of both models, no FastAPI). It scores only when the model key is
+  # given at run time; the key is never part of the image:
+  #   BAZARO_MODEL_KEY="$(cat artifacts/web/model.key)" docker compose --profile live-preview up -d --build web-live
+  web-live:
+    build:
+      <<: *web-build
+      target: runtime
+      args:
+        BAZARO_DATA_PUBLICATION: full
+        NEXT_PUBLIC_BAZARO_DEPLOYMENT: live
+    image: bazaro-web-live:1.0
+    container_name: bazaro-web-live
+    profiles: ["live-preview"]
+    environment:
+      BAZARO_MODEL_KEY: ${BAZARO_MODEL_KEY:-}
+    ports:
+      - "${BAZARO_WEB_LIVE_PORT:-3002}:3000"
+    restart: "no"
+
   web-tests:
     build:
       <<: *web-build

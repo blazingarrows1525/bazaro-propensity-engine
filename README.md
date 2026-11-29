@@ -268,7 +268,7 @@ private Docker network, and model files never leave the API container. (Diagram 
 | **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
 | **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
 | **[Every document, mapped](#every-document-mapped)** | All 124 hand-written documents in the repository, grouped by what they are for |
-| **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public website: every result, chart, the campaign planner and explainability (live scoring runs in the local Docker build) |
+| **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public website: every result, chart, the campaign planner, explainability, and live scoring with both models on [`/app/scoring`](https://bazaro-propensity-engine-web.vercel.app/app/scoring) |
 
 ## How the pieces connect
 
@@ -361,14 +361,16 @@ Stop everything with `docker compose down`.
 | `/app/campaign-planner` | Move the cut-off and see how many historical purchases it would have reached (not causal) |
 | `/app/target-b` | Target B (SYNTHETIC) simulation design, results and integrity checks |
 | `/app/explainability` | What drives the scores, and how to read a contribution |
-| `/app/scoring` | Score a feature vector against the API (local Docker build only) |
+| `/app/scoring` | Score a feature vector: through the FastAPI service locally, with the website's sealed copy of the models on the live site |
 | `/app/data-quality` | Canonical tables, checks, missing values and data lineage |
 | `/app/system` | API and model state, verified model versions |
 
 **Public demo:** https://bazaro-propensity-engine-web.vercel.app shows the full analytics: every
 result and chart, the campaign planner, explainability and data quality. The owner published these
 aggregate results on 2026-11-29 ([publication review](docs/frontend/PUBLICATION_PERMISSION_REVIEW.md)).
-Live scoring is off there because no model is hosted; it runs in the local Docker build. The withheld
+It also scores live: the website runs a sealed copy of both models on its server and returns exactly
+the FastAPI service's answers (checked on 857 real rows; see
+[live scoring](docs/frontend/PUBLICATION_PERMISSION_REVIEW.md#live-scoring-on-the-production-site-owners-decision-2026-11-29)). The withheld
 public build still exists and runs locally with
 `docker compose --profile public-preview up -d --build web-public` (port 3001). See the
 [deployment runbook](docs/frontend/DEPLOYMENT_RUNBOOK.md) and the
@@ -415,8 +417,9 @@ aggregate export. The public build is checked automatically for any data-derived
 ships. See the [DPDP governance note](docs/governance/DPDP_GOVERNANCE_NOTE.md).
 
 **"What would it take to go to production?"**
-Authentication, artifact hosting, abuse controls and a licence decision. Until then the API, web
-app and dashboard are local prototypes and public live scoring stays off.
+Authentication, per-user rate limits, a licence decision and, for the FastAPI service, private artifact
+hosting. The live demo already scores publicly (owner's decision, 2026-11-29) with request caps but no
+authentication; the FastAPI service and the dashboard are local prototypes.
 
 ## Full results
 
@@ -530,7 +533,7 @@ docker compose --profile tools run --rm web-e2e     # Playwright, axe accessibil
 - The data come from a US grocer with relative days and US dollars: the pipeline transfers to Bazaro, the numbers do not.
 - 97.6% of the Target A test fold is one TypeA campaign wave, so the results say little about other campaign types.
 - Target B is simulated. Its metrics describe the simulation, not real customers.
-- The API, web app and dashboard are local prototypes with no authentication. Public live scoring stays disabled until licence, artifact hosting and abuse controls are decided.
+- The API and dashboard are local prototypes with no authentication. The live site scores publicly (owner's decision, 2026-11-29) with request caps but no authentication or per-user rate limit, and without written permission to host the models.
 
 ## Repository layout
 

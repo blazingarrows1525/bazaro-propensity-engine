@@ -73,3 +73,6 @@ reports/verification/
 # written by scripts/build_features.py and scripts/build_target_b.py; the dashboard reads the first at run time
 reports/features/target_a_features_sample.csv
 reports/synthetic/target_b_membership_sample_SYNTHETIC.csv
+
+# --- plain model export for the website scorer (scripts/export_web_model.py): local only; the site ships it encrypted ---
+artifacts/web/

@@ -53,6 +53,14 @@ for (const f of readdirSync(GEN).filter((f) => f.endsWith(".json"))) {
 for (const v of ["8.40×", "6.43×", "64.3%", "1.78×", "2.21×", "146,326", "408,404"]) tokens.add(v);
 
 const list = [...tokens].filter((t) => t.length >= 5);
+// The sealed scoring models ship only in the live build (next.config.ts): no other build may carry even
+// their ciphertext, so a stretch of it is a marker too.
+try {
+  const sealed = JSON.parse(readFileSync(join(ROOT, "src/data/model/models.enc.json"), "utf-8"));
+  if (typeof sealed.data === "string" && sealed.data.length > 200) list.push(sealed.data.slice(100, 164));
+} catch {
+  // no sealed file in this checkout: nothing to look for
+}
 const hits = [];
 const browserFacing = (p) => p.includes(join(".next", "static")) || /\.(html|rsc)$/.test(p) || p.includes(join("public", ""));
 function walk(dir) {

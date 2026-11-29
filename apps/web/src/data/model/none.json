@@ -1,0 +1,1 @@
+{ "sealed": false, "note": "This build carries no model. Only the live public build (BAZARO_DATA_PUBLICATION=full, NEXT_PUBLIC_BAZARO_DEPLOYMENT=live) includes the sealed model file; see next.config.ts." }

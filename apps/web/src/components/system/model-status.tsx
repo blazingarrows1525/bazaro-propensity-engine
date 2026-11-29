@@ -4,7 +4,7 @@ import { CheckCircle2, CircleDashed, CircleX } from "lucide-react";
 import { describeHealth, useHealth } from "@/components/shell/api-status";
 import { NotConfiguredState, Skeleton, UnreachableState } from "@/components/feedback/states";
 import { Button } from "@/components/ui/button";
-import { PUBLIC_DEPLOYMENT } from "@/lib/deployment";
+import { LIVE_DEPLOYMENT, PUBLIC_DEPLOYMENT } from "@/lib/deployment";
 import { fmtTimestamp } from "@/lib/format";
 import type { ModelState } from "@/lib/schemas/api";
 
@@ -83,7 +83,7 @@ function LiveModelStatus({ detailed }: { detailed: boolean }) {
         <UnreachableState>
           <p className="font-semibold">{d.label}</p>
           <p>{result.message}</p>
-          {detailed ? (
+          {detailed && !LIVE_DEPLOYMENT ? (
             <p className="mt-1 text-muted-foreground">
               In local Docker, check that the <code>api</code> service is running and healthy:{" "}
               <code>docker compose ps</code>. Analytics pages keep working without it.
