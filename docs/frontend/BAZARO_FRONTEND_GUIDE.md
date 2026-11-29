@@ -2,7 +2,7 @@
 title: "Bazaro Propensity Engine — Frontend and system walkthrough"
 subtitle: "An easy-language guide for trainees, mentors and reviewers"
 label: "Research prototype · internal document"
-build: "branch audit/frontend-reverse-engineering, based on master 08238bf"
+build: "branch audit/frontend-reverse-engineering, based on master 9397d71"
 date: "2026-11-26"
 ---
 
@@ -437,7 +437,7 @@ The full script, with words to say, is in `BAZARO_DEMO_SCRIPT.pdf`. Short versio
 
 | Item | Value |
 |---|---|
-| Code | branch `audit/frontend-reverse-engineering`, based on `master` at `08238bf` |
+| Code | branch `audit/frontend-reverse-engineering`, based on `master` at `9397d71` |
 | Generated | 2026-11-26 |
 | Frontend | Next.js 16.4.6, React 19.3.1, TypeScript 6.0.3, Node 26.13.1 (Docker) |
 | Tests | Vitest 5.1.1, Playwright 1.65.1, axe-core 4.14, Lighthouse 13.6.0 |

@@ -1,6 +1,6 @@
 # Frontend inventory and architecture map (Phase 1)
 
-Reverse-engineered from the checkout at `08238bf` on 2026-11-26 by reading every hand-written file
+Reverse-engineered from the checkout at `9397d71` on 2026-11-26 by reading every hand-written file
 under `apps/web/src`, `apps/web/e2e` and `apps/web/scripts`, and by running both Docker builds.
 It covers about 3,500 hand-written lines plus the generated export and the OpenAPI snapshot.
 

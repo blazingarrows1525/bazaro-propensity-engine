@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **BUG-05 /api/health and /api/models returned 200 for errors** (8 connections) — `docs/frontend/BUG_FIX_REGISTER.md`
-- **Baseline (08238bf) vs final comparison** (8 connections) — `docs/frontend/POST_FIX_INDEPENDENT_AUDIT.md`
+- **Baseline (9397d71) vs final comparison** (8 connections) — `docs/frontend/POST_FIX_INDEPENDENT_AUDIT.md`
 - **BUG-08 No CI** (7 connections) — `docs/frontend/BUG_FIX_REGISTER.md`
 - **Playwright reproduction probes R1-R11** (7 connections) — `docs/frontend/BUG_FIX_REGISTER.md`
 - **BUG-02 Duplicate /api/health requests and timers** (6 connections) — `docs/frontend/BUG_FIX_REGISTER.md`

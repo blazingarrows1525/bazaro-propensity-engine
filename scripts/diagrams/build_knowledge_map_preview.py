@@ -352,7 +352,7 @@ def _render_static_and_live(
         )
 
     ax.text(
-        0.025, 0.955, "GRAPHIFY KNOWLEDGE GRAPH  ·  commit 77836e08",
+        0.025, 0.955, "GRAPHIFY KNOWLEDGE GRAPH  ·  commit f799164b",
         transform=ax.transAxes, fontsize=9.2, fontweight="bold", color="#93c5fd", va="top",
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#171b34", edgecolor="#313966", linewidth=1.0), zorder=10,
     )

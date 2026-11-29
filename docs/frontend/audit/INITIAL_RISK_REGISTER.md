@@ -1,6 +1,6 @@
 # Initial risk and issue register (Phases 0–2)
 
-Recorded 2026-11-26 against the baseline images built from `08238bf`. Each row is classified once.
+Recorded 2026-11-26 against the baseline images built from `9397d71`. Each row is classified once.
 Only rows marked **Confirmed** have a reproduction. Everything else is a risk, a design concern or
 an enhancement, and is not called a bug.
 

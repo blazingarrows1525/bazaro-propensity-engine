@@ -38,7 +38,7 @@ design is sound: point-in-time features, explicit provenance, and real and synth
 |---|---|
 | Branch at start | `master`, clean, 0 commits ahead or behind `origin/master` |
 | Remote | `https://github.com/blazingarrows1525/bazaro-propensity-engine` (private) |
-| Latest commits | `904cc18` uplift · `acddfb5` Day 20–21 QA and deck · `0f7fee3` Day 19 docs |
+| Latest commits | `e52e377` uplift · `4a5592b` Day 20–21 QA and deck · `af623a2` Day 19 docs |
 | Audit branch | `feature/mentor-feedback-refinement`, created for this work; nothing committed |
 | Local-only data (gitignored) | `data/raw/` (dunnhumby, UCI, X5), `data/processed/`, `data/synthetic/`, `artifacts/models/` — all present |
 | Untracked | `.github/workflows/`, an empty folder |

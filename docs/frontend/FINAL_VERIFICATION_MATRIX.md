@@ -1,7 +1,7 @@
 # Final verification matrix
 
 Every row below was produced on 2026-11-26 by running the command on the final code of branch
-`audit/frontend-reverse-engineering` (based on `master` `08238bf`), in Docker unless stated. The run
+`audit/frontend-reverse-engineering` (based on `master` `9397d71`), in Docker unless stated. The run
 logs are summarised in `POST_FIX_INDEPENDENT_AUDIT.md`. **NOT RUN** marks anything not executed.
 
 ## Commands and results

@@ -18,7 +18,7 @@
 - **Search indexing off (robots disallow, X-Robots-Tag noindex)** (2 connections) — `docs/frontend/POST_DEPLOYMENT_AUDIT.md`
 - **P2 Vercel Node 24.x setting ignored for engines Node 26.x** (2 connections) — `docs/frontend/POST_DEPLOYMENT_AUDIT.md`
 - **P2 Temporary preview share link** (2 connections) — `docs/frontend/POST_DEPLOYMENT_AUDIT.md`
-- **PR #2 merged to master (merge commit 8c5c742)** (2 connections) — `docs/frontend/POST_DEPLOYMENT_AUDIT.md`
+- **PR #2 merged to master (merge commit 113ff07)** (2 connections) — `docs/frontend/POST_DEPLOYMENT_AUDIT.md`
 - **Preview QA on protected deployment (0 /api/ and 0 cross-origin requests)** (2 connections) — `docs/frontend/POST_DEPLOYMENT_AUDIT.md`
 - **Incident: API-triggered branch deployment targeted production** (2 connections) — `docs/frontend/POST_DEPLOYMENT_AUDIT.md`
 - **Vercel Authentication on per-deployment URLs** (2 connections) — `docs/frontend/POST_DEPLOYMENT_AUDIT.md`

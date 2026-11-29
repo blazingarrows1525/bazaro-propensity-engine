@@ -18,7 +18,7 @@ needed.
 
 ## Suites
 
-| Step | What runs | Covers | Count at the latest official run (`f0bed6a`, 2026-11-28) |
+| Step | What runs | Covers | Count at the latest official run (`6805936`, 2026-11-28) |
 |---|---|---|---|
 | build | Every image, including the public build | The public build fails closed if a data-derived or private marker reaches its output (`apps/web/scripts/scan-public-build.mjs`) | Scan OK, 788 markers |
 | web-tests | `npm run check` in `bazaro-web-test` | ESLint, strict TypeScript, Vitest: 33 unit-test files (components, chart helpers, observatory state and geometry, chapter sync, formatting, schemas) | 242 passed |
@@ -49,10 +49,10 @@ needed.
 | `links` | 2 (added in Loop 9) | Every internal link on every page, both builds |
 
 The Loop 9 gap tests (`links`, a served-source test in `public` and a server-HTML test in `app`) and the
-V-07 `test.fixme` were added after that run. The final run on `754b1b1` counts them: e2e 191 passed and
+V-07 `test.fixme` were added after that run. The final run on `9d1f42b` counts them: e2e 191 passed and
 4 skipped, with the other suites unchanged (`POST_IMPLEMENTATION_AUDIT.md`).
 
-The V-07 fixes then replaced the `test.fixme` with five named phones and one sweep over Playwright's phone device list (`visual-qa.spec.ts`, "hero and 3D"). The release run on `6d43c07` counts e2e 197 passed and 3 skipped (the resilience-scenario tests).
+The V-07 fixes then replaced the `test.fixme` with five named phones and one sweep over Playwright's phone device list (`visual-qa.spec.ts`, "hero and 3D"). The release run on `624431f` counts e2e 197 passed and 3 skipped (the resilience-scenario tests).
 
 ## The visual capture harness (not a pass/fail suite)
 

@@ -11,24 +11,49 @@ was checked in the session that deployed it. Nothing is claimed from memory.
 | Item | Value |
 |---|---|
 | Production URL | https://bazaro-propensity-engine-web.vercel.app |
-| Production deployment | `dpl_89d9kLS1Gw2WBCeNafEhaPz8yTzS`, state READY, target production, region `iad1` |
-| Source | `master` at merge commit `2729d63` ([PR #9](https://github.com/blazingarrows1525/bazaro-propensity-engine/pull/9)), the same tree as the PR head `0d742c4` |
+| Production deployment | `dpl_AW9RdZBDK3TKh8SPENxZY5hzunhu`, state READY, target production, built from `0f9f636` after the history rewrite below. The first build of the same files, from the same merge before the rewrite, was `dpl_89d9kLS1Gw2WBCeNafEhaPz8yTzS` (region `iad1`); the checks below ran on it |
+| Source | `master` at merge commit `0f9f636` ([PR #9](https://github.com/blazingarrows1525/bazaro-propensity-engine/pull/9)), the same tree as the PR head `5777719` |
 | Build | `npm run build:public` on Node 26.x (Next.js 16.4.6, Turbopack), 36 s. Scan: "OK — 788 data-derived and private markers checked, none found" |
 | Mode | Unchanged: dataset-derived results withheld; live scoring disabled; no API connected |
-| Rollback target | `dpl_EVGWhRb851uvAfT9BxVdHBV3MGa3` (Release 1 line, `master` at `5d2dc52`), marked as a rollback candidate |
+| Rollback target | `dpl_EVGWhRb851uvAfT9BxVdHBV3MGa3` (Release 1 line, `master` at `09473e3`), marked as a rollback candidate |
+
+### History rewrite (2026-11-29, owner's decision)
+
+GitHub listed Claude as a contributor because 126 commits carried a `Co-Authored-By: Claude …
+<noreply@anthropic.com>` trailer. It also listed two unrelated accounts, because 25 early commits used
+placeholder identities (`your-email@example.com`, `noreply@example.com`) that GitHub links to them.
+At the owner's request every branch was rewritten with `git filter-branch`:
+- the trailer was removed from every commit message;
+- the 25 placeholder commits were re-authored to the owner;
+- commit IDs cited inside commit messages were mapped to the new IDs.
+
+Each of the 141 rewritten commits was checked against its original: same tree, mapped parents, same
+author and committer dates. The 8 branches were then force-pushed. Every commit ID cited in the
+repository's files (40 files, 163 lines) was mapped to its new ID in one follow-up commit, so the
+citations in this audit and the other documents name commits that exist.
+
+What changed and what did not:
+- No file content changed.
+- GitHub's web merge commits lost GitHub's signature.
+- Vercel's record of earlier deployments still shows the old commit IDs.
+- The force-push to `master` rebuilt production from the same files (`dpl_AW9Rd…`, above). All 10
+  pages still return 200, the new hero is served and scoring returns 503.
+- A bundle of the history before the rewrite is kept outside the repository.
+
+From now on, commits and PR descriptions carry no Claude attribution (`.claude/settings.local.json`).
 
 ### Release path as run
 
-1. The release check on the last code commit `6d43c07` (`bash scripts/docker/verify.sh --lighthouse`,
+1. The release check on the last code commit `624431f` (`bash scripts/docker/verify.sh --lighthouse`,
    clean tree) passed every step: 7 of 7 images, web-tests 242, pytest 257, e2e 197 passed / 3
    skipped, resilience 4/4, image audit 0 findings, Lighthouse 27/27 usable
    (`docs/frontend/visual-upgrade/POST_IMPLEMENTATION_AUDIT.md`, "Release run").
-2. The Vercel preview of the PR head `0d742c4` (`dpl_4UAwj3Drk9z7LtCjFpNKUP24Jyyw`) was READY,
+2. The Vercel preview of the PR head `5777719` (`dpl_4UAwj3Drk9z7LtCjFpNKUP24Jyyw`) was READY,
    returned 200, served the new phone hero and kept the withheld notices.
-3. CI on `0d742c4`: images, public, python and web passed; Vercel passed. GitHub reported the PR
+3. CI on `5777719`: images, public, python and web passed; Vercel passed. GitHub reported the PR
    as mergeable and clean.
 4. The owner approved the merge. PR #9 was merged with a merge commit (2026-11-29 07:57 UTC), pinned
-   to the head `0d742c4`. Vercel built production from `2729d63`; the production domain served the
+   to the head `5777719`. Vercel built production from `0f9f636`; the production domain served the
    new hero about a minute after the merge.
 
 ### Production checks (unauthenticated, 2026-11-29)
@@ -81,7 +106,7 @@ F-03).
 | Production URL | https://bazaro-propensity-engine-web.vercel.app |
 | Vercel project | `bazaro-propensity-engine-web` (personal Hobby scope) |
 | Production deployment | `dpl_F6UMbiW5xstCcDMSNtjZD3ewNudY`, state READY, target production |
-| Source | `master` at merge commit `8c5c742` ([PR #2](https://github.com/blazingarrows1525/bazaro-propensity-engine/pull/2)) |
+| Source | `master` at merge commit `113ff07` ([PR #2](https://github.com/blazingarrows1525/bazaro-propensity-engine/pull/2)) |
 | Build | `npm run build:public` on Node 26.x, 42 s. Scan: "OK — 788 data-derived and private markers checked, none found" |
 | Mode | Dataset-derived results withheld; live scoring disabled; no API connected |
 | Streamlit dashboard | Unchanged and still running locally (Docker `dashboard` healthy) |
@@ -107,7 +132,7 @@ F-03).
 5. **Incident.** An API-triggered deployment from the feature branch came back with target
    `production`. It was cancelled during its build (`dpl_GQH4…`, CANCELED) and never served.
    Previews were then produced by the Git integration on push.
-6. **Preview QA.** Deployment `dpl_ES1g…`, commit `83f565f`; protected by Vercel Authentication and
+6. **Preview QA.** Deployment `dpl_ES1g…`, commit `b081a29`; protected by Vercel Authentication and
    accessed through a temporary share link:
    - 10 routes returned 200 and unknown routes 404.
    - Withheld notices were on every results page.
@@ -115,7 +140,7 @@ F-03).
    - Client-side navigation through 9 routes made **0 `/api/` requests** and **0 cross-origin
      requests**, with no console errors.
    - The header showed "Public demo · live scoring disabled".
-7. The Vercel check passed on the final PR commit `51caf81`, and PR #2 was merged (merge commit).
+7. The Vercel check passed on the final PR commit `29028d7`, and PR #2 was merged (merge commit).
    That produced the production deployment above.
 
 ### Production checks (unauthenticated)
@@ -170,6 +195,6 @@ or machine path is in the public output.
 ## Rollback
 
 To undo Release 2, promote `dpl_EVGWhRb851uvAfT9BxVdHBV3MGa3` (the last Release 1 line deployment,
-`master` at `5d2dc52`) in the Vercel dashboard, or revert merge commit `2729d63` on `master` with
-`git revert -m 1 2729d63`, which deploys the previous code. To take the site down, pause the
+`master` at `09473e3`) in the Vercel dashboard, or revert merge commit `0f9f636` on `master` with
+`git revert -m 1 0f9f636`, which deploys the previous code. To take the site down, pause the
 project in Vercel. (When Release 1 shipped there was no earlier production deployment to promote.)

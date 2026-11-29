@@ -1,6 +1,6 @@
 /**
  * BUG-05 (status codes of the read endpoints) and BUG-06 (bounded body reading), from the
- * 2026-11-26 frontend audit. Both failed on the baseline commit 08238bf.
+ * 2026-11-26 frontend audit. Both failed on the baseline commit 9397d71.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { _resetCaches } from "@/lib/api/server";
