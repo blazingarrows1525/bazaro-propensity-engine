@@ -94,7 +94,10 @@ output.
 directory `apps/web`, build command `npm run build:public`, `BAZARO_HTTPS=true`, and no API origin,
 token or publication variable. Pull requests get preview deployments, which are protected by Vercel
 Authentication. Merging to `master` deploys production at https://bazaro-propensity-engine-web.vercel.app. To roll back, promote the previous production deployment in the Vercel dashboard, or
-revert the merge commit. Since 2026-11-29 the project deploys from the clean repository
+revert the merge commit. The Graphify knowledge map is a separate static site on GitHub Pages
+(https://blazingarrows1525.github.io/bazaro-propensity-engine/): `.github/workflows/pages.yml` rebuilds it with
+`scripts/diagrams/build_graphify_site.py` whenever `docs/knowledge-map/` or the builder changes on `master`, and the
+website's `/graphify` page links to it. Since 2026-11-29 the project deploys from the clean repository
 `blazingarrows1525/bazaro-propensity-engine`; PRs #1–#11 are in the private, archived
 `bazaro-propensity-engine-archive`. Each release, its live checks and its rollback target are recorded in
 `POST_DEPLOYMENT_AUDIT.md` (latest: the Signal Studio release, 2026-11-29).
