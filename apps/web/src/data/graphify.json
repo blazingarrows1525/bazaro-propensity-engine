@@ -1,0 +1,70 @@
+{
+  "builtAt": "f799164",
+  "nodes": 1706,
+  "links": 3967,
+  "communities": 94,
+  "pagesUrl": "https://blazingarrows1525.github.io/bazaro-propensity-engine/",
+  "repo": "https://github.com/blazingarrows1525/bazaro-propensity-engine",
+  "topCommunities": [
+    {
+      "name": "Web export and legacy dashboard",
+      "nodes": 78,
+      "wiki": "docs/knowledge-map/wiki/Web_export_and_legacy_dashboard.md"
+    },
+    {
+      "name": "Point-in-time features",
+      "nodes": 77,
+      "wiki": "docs/knowledge-map/wiki/Point-in-time_features.md"
+    },
+    {
+      "name": "Synthetic membership (Target B)",
+      "nodes": 76,
+      "wiki": "docs/knowledge-map/wiki/Synthetic_membership_Target_B.md"
+    },
+    {
+      "name": "API proxy and contract",
+      "nodes": 74,
+      "wiki": "docs/knowledge-map/wiki/API_proxy_and_contract.md"
+    },
+    {
+      "name": "App shell and file inventory",
+      "nodes": 72,
+      "wiki": "docs/knowledge-map/wiki/App_shell_and_file_inventory.md"
+    },
+    {
+      "name": "Uplift study",
+      "nodes": 49,
+      "wiki": "docs/knowledge-map/wiki/Uplift_study.md"
+    },
+    {
+      "name": "Release checklist, Loop 10 review",
+      "nodes": 45,
+      "wiki": "docs/knowledge-map/wiki/Release_checklist,_Loop_10_review.md"
+    },
+    {
+      "name": "Workspace analytics pages",
+      "nodes": 44,
+      "wiki": "docs/knowledge-map/wiki/Workspace_analytics_pages.md"
+    },
+    {
+      "name": "Frontend ADRs and architecture",
+      "nodes": 40,
+      "wiki": "docs/knowledge-map/wiki/Frontend_ADRs_and_architecture.md"
+    },
+    {
+      "name": "Canonical database",
+      "nodes": 36,
+      "wiki": "docs/knowledge-map/wiki/Canonical_database.md"
+    },
+    {
+      "name": "Design system and System page",
+      "nodes": 35,
+      "wiki": "docs/knowledge-map/wiki/Design_system_and_System_page.md"
+    },
+    {
+      "name": "Initial risk register",
+      "nodes": 33,
+      "wiki": "docs/knowledge-map/wiki/Initial_risk_register.md"
+    }
+  ]
+}

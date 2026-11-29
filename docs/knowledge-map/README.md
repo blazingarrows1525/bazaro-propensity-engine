@@ -2,6 +2,8 @@
 
 The project's introduction is the [README](../../README.md). This page is the map of the 2026-11-26 frontend audit: every audit document, the README and the code they discuss, joined into one graph. Each link added on top of the original extraction cites the exact document line that states it. It was built with [graphify](https://pypi.org/project/graphifyy/).
 
+**[▶ Open the live, interactive graph](https://blazingarrows1525.github.io/bazaro-propensity-engine/)** (GitHub Pages)
+
 **On this page:** [How the audit fits together](#how-the-audit-fits-together) · [Every bug, its code and its test](#every-bug-the-code-it-changed-and-the-test-that-guards-it) · [Decisions, risks and follow-ups](#decisions-risks-and-follow-ups-and-where-each-is-discussed) · [What each cluster holds](#what-each-cluster-holds) · [Explore it yourself](#explore-it-yourself) · [How it was built](#how-it-was-built)
 
 | | Before (audit documents only) | Now |
@@ -306,7 +308,8 @@ Clusters come from community detection on the links, so a cluster can span sever
 
 | File | What it is |
 |---|---|
-| [graph.html](graph.html) | Interactive graph: search, click a node to see its links and source. GitHub shows HTML as source, so download it and open it in a browser. |
+| [graph.html](https://blazingarrows1525.github.io/bazaro-propensity-engine/graph.html) (live) | Interactive graph on GitHub Pages: drag, zoom, search, click a node to see its links and open its source file and cluster wiki on GitHub. The [landing page](https://blazingarrows1525.github.io/bazaro-propensity-engine/) has the overview; [`graph.html`](graph.html) here is graphify's unchanged output, which GitHub shows as source. |
+| [GRAPH_TREE.html](https://blazingarrows1525.github.io/bazaro-propensity-engine/GRAPH_TREE.html) (live) | The same graph as a collapsible tree. |
 | [knowledge-map-live.gif](knowledge-map-live.gif) | Animated live-motion graph preview. |
 | [knowledge-map-network.png](knowledge-map-network.png) | High-resolution dark network overview matching `graph.html`. |
 | [knowledge-map.svg](knowledge-map.svg) | The cluster overview above. |

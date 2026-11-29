@@ -10,7 +10,7 @@ honest about everything it cannot prove.
 
 **8.4×** better than chance at finding buyers · **64%** of purchases in the top 10% of scores · probabilities that mean what they say (calibration error **0.003**)
 
-[Live demo](https://bazaro-propensity-engine-web.vercel.app) · [Graphify Knowledge Map](#graphify-knowledge-map) · [Run it locally in one command](#see-it-in-one-command) · [Answers to hard questions](#answers-to-the-hard-questions) · [Methodology](docs/model_card/MODEL_CARD_TARGET_A.md)
+[Live demo](https://bazaro-propensity-engine-web.vercel.app) · [Graphify Knowledge Map](#graphify-knowledge-map) · [**Live interactive graph**](https://blazingarrows1525.github.io/bazaro-propensity-engine/) · [Run it locally in one command](#see-it-in-one-command) · [Answers to hard questions](#answers-to-the-hard-questions) · [Methodology](docs/model_card/MODEL_CARD_TARGET_A.md)
 
 </div>
 
@@ -21,7 +21,16 @@ honest about everything it cannot prove.
 
 The entire codebase, frontend audit (Phases 0–13), and documentation mapped into one connected knowledge graph with [Graphify](https://pypi.org/project/graphifyy/) (`commit f799164b` — **1,706 nodes**, **3,967 links**, **94 communities**, **21 hyperedges**, **0 cut-off audit documents**).
 
-**Interactive on GitHub:** Use the **zoom & pan controls** on the diagram below and **click any node** to jump straight to that file, audit report, or cluster wiki page inside this repository.
+<p align="center">
+  <a href="https://blazingarrows1525.github.io/bazaro-propensity-engine/"><img src="docs/knowledge-map/knowledge-map-live.gif" alt="Animated preview of the Bazaro knowledge graph: clusters of linked nodes settling into place. Click to open the live, interactive graph." width="860"></a>
+</p>
+
+<p align="center">
+  <a href="https://blazingarrows1525.github.io/bazaro-propensity-engine/"><b>▶ Open the live, interactive graph</b></a> · all 1,706 nodes: drag, zoom, search, and click any node to see its neighbours and open its source file or community wiki on GitHub<br/>
+  <a href="https://blazingarrows1525.github.io/bazaro-propensity-engine/graph.html">Straight to the graph</a> · <a href="https://blazingarrows1525.github.io/bazaro-propensity-engine/GRAPH_TREE.html">Tree view</a> · published to GitHub Pages from <a href="docs/knowledge-map/"><code>docs/knowledge-map/</code></a> on every change
+</p>
+
+**Right here in the README:** the map below is drawn by GitHub's own Mermaid renderer, so it is live, not a picture. Use its zoom and pan controls to move around it.
 
 ```mermaid
 flowchart LR
@@ -107,9 +116,9 @@ flowchart LR
   class WEX,CAN,FTR,GBM,TGB,UPL py
 ```
 
-[Graphify README](docs/knowledge-map/README.md) · [Cluster Wiki (94)](docs/knowledge-map/wiki/index.md) · [Graph Report](docs/knowledge-map/GRAPH_REPORT.md) · [Bug → Code → Test Map](docs/knowledge-map/README.md#every-bug-the-code-it-changed-and-the-test-that-guards-it) · [Full HTML Graph (`graph.html`)](docs/knowledge-map/graph.html) · [Tree Viewer (`GRAPH_TREE.html`)](docs/knowledge-map/GRAPH_TREE.html)
+[Graphify README](docs/knowledge-map/README.md) · [Cluster Wiki (94)](docs/knowledge-map/wiki/index.md) · [Graph Report](docs/knowledge-map/GRAPH_REPORT.md) · [Bug → Code → Test Map](docs/knowledge-map/README.md#every-bug-the-code-it-changed-and-the-test-that-guards-it) · [**Live interactive graph**](https://blazingarrows1525.github.io/bazaro-propensity-engine/graph.html) · [Live tree view](https://blazingarrows1525.github.io/bazaro-propensity-engine/GRAPH_TREE.html)
 
-> **Why Mermaid on GitHub:** GitHub's README renderer strips `<script>`, `<iframe>`, and `<canvas>` tags for security, so `docs/knowledge-map/graph.html` cannot run inline on `github.com`. The Mermaid graph above uses GitHub's native interactive viewer (live pan, zoom, and clickable repository nodes right inside `README.md`), while [`docs/knowledge-map/graph.html`](docs/knowledge-map/graph.html) provides the full 1,706-node `vis-network` explorer locally when downloaded.
+> **Why two views:** GitHub's README renderer strips `<script>`, `<iframe>` and `<canvas>` for security, so graphify's `graph.html` cannot run inside this page; opened from the file list, GitHub only shows its source. The full 1,706-node explorer is therefore published as a real page on [GitHub Pages](https://blazingarrows1525.github.io/bazaro-propensity-engine/) by [`.github/workflows/pages.yml`](.github/workflows/pages.yml), rebuilt from `docs/knowledge-map/` whenever it changes, with every node's source file and community linked back to this repository. The Mermaid map above is GitHub's own renderer, live inside the README.
 
 <details>
 <summary><b>Interactive cluster directory, God Nodes &amp; animated Graphify visuals</b> (click to expand)</summary>
@@ -151,7 +160,7 @@ graphify path "BUG-01" "planner.tsx" --graph docs/knowledge-map/graph.json
 </tr>
 </table>
 
-[![Animated Graphify Knowledge Graph preview](docs/knowledge-map/knowledge-map-live.gif)](docs/knowledge-map/README.md)
+[![Animated Graphify Knowledge Graph preview](docs/knowledge-map/knowledge-map-live.gif)](https://blazingarrows1525.github.io/bazaro-propensity-engine/)
 
 </details>
 
@@ -166,7 +175,7 @@ flowchart LR
   subgraph OUT["docs/knowledge-map/"]
     README_G["Graphify README<br/>Mermaid maps & tables"]
     RNG["36-Cluster Ring<br/>knowledge-map.svg"]
-    HTM["Local Interactive HTML<br/>graph.html · GRAPH_TREE.html"]
+    HTM["Live Interactive Graph<br/>GitHub Pages · graph.html · tree"]
     WIK["94 Wiki Pages & Report<br/>wiki/index.md · GRAPH_REPORT.md"]
   end
   AUD -->|"semantic extraction"| GRP

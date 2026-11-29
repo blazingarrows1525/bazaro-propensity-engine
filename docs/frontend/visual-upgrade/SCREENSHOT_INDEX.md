@@ -24,7 +24,7 @@ in the full sets.
 
 ## Committed, refreshed by the test suite (`docs/frontend/screenshots/`)
 
-Twenty files: the ten routes at 1440 and 390 in the local build (`<route>-1440.png`, `<route>-390.png`).
+Twenty-two files: the eleven routes (with `/graphify` since 2026-11-29) at 1440 and 390 in the local build (`<route>-1440.png`, `<route>-390.png`).
 `e2e/a11y-responsive.spec.ts` rewrites them on every e2e run. The committed copies come from the final
 official run (see `POST_IMPLEMENTATION_AUDIT.md`). `docs/frontend/screenshots/guide/` belongs to the
 earlier frontend guide.

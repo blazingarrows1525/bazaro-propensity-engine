@@ -3,6 +3,7 @@ export const PUBLIC_URL = process.env.PUBLIC_URL ?? "http://localhost:3001";
 export const ROUTES = [
   { path: "/", name: "landing", h1: /Turn retail signals/ },
   { path: "/methodology", name: "methodology", h1: /How the evidence is built/ },
+  { path: "/graphify", name: "graphify", h1: /The whole project as one interactive graph/ },
   { path: "/app/overview", name: "overview", h1: /^Overview$/ },
   { path: "/app/target-a", name: "target-a", h1: /Target A — premium trade-up/ },
   { path: "/app/campaign-planner", name: "campaign-planner", h1: /Campaign planner/ },
