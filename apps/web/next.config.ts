@@ -49,11 +49,15 @@ const securityHeaders = [
  */
 const PUBLISH_DATA = process.env.BAZARO_DATA_PUBLICATION === "full";
 const EXPORT_DOCS = ["data_quality", "explainability", "features", "index", "planner", "target_a", "target_b", "uplift"];
+// The full page bodies of the withheld routes (src/views). Swapping them for a stub keeps their chart code
+// out of the public build: a withheld page renders no chart, so it should not download one (F-11).
+const FULL_VIEWS = ["campaign-planner", "explainability", "target-a", "target-b"];
 const withheldAliases: Record<string, string> = PUBLISH_DATA
   ? {}
   : {
       ...Object.fromEntries(EXPORT_DOCS.map((d) => [`@/data/generated/${d}.json`, "./src/data/withheld.json"])),
       "@/data/generated/figures/shap_beeswarm_target_a.png": "./src/data/withheld.png",
+      ...Object.fromEntries(FULL_VIEWS.map((v) => [`@/views/${v}`, "./src/views/withheld.tsx"])),
     };
 
 const nextConfig: NextConfig = {

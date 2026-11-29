@@ -102,3 +102,17 @@ test.describe("route JavaScript budgets (lab)", () => {
     });
   }
 });
+
+// F-11 control for public.spec.ts, which looks for "recharts-wrapper" (a class name inside Recharts'
+// own code) to prove withheld pages skip the chart library. If Recharts stopped carrying that string,
+// that test would pass vacuously; this one, on the local build that does draw charts, would fail first.
+test("F-11 control: the local build's Target A loads a script carrying the chart-library marker", async ({ page }) => {
+  const marked: string[] = [];
+  page.on("response", async (res) => {
+    if (!/\.js(\?|$)/.test(res.url())) return;
+    if ((await res.text().catch(() => "")).includes("recharts-wrapper")) marked.push(new URL(res.url()).pathname);
+  });
+  await page.goto(`${LOCAL}/app/target-a`);
+  await page.waitForLoadState("networkidle");
+  expect(marked.length).toBeGreaterThan(0);
+});

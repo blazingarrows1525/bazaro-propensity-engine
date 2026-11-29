@@ -41,3 +41,5 @@ fix pass added one code fix (F9-01); its other items were a test correction and 
 **Totals:** 29 fixes across Loops 2–9. 25 have an automated guard. The 4 without one are
 `verify.sh`/preflight behaviour (`bb68e46`, `6ab8bb4`, `e534867`, `d29d59a`), and each official run's
 output shows them working.
+
+**After the release (2026-11-29):** `de303f2` fixes F-11, a performance finding from the Loop 6 audit. The public build's withheld pages downloaded the chart library although they render no chart, because each page module imported its chart components at the top. Guard: `e2e/public.spec.ts` "F-11: withheld pages do not download the chart library".
