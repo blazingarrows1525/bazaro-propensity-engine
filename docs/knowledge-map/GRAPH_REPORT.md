@@ -10,7 +10,7 @@
 - Token cost: the README extraction used about 267,000 AI tokens; code parsing and the cross-links used none. The original 35-document extraction was not metered.
 
 ## Graph Freshness
-- Built from commit: `77836e08`
+- Built from commit: `f799164b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -361,7 +361,7 @@ Nodes (6): library_versions(), ManifestMismatch, read_manifest(), sha256_of(), v
 
 ### Community 54 - "Repository baseline and trust boundaries"
 Cohesion: 0.18
-Nodes (6): Public build scanner (scripts/scan-public-build.mjs), Repository baseline (Phase 0), Docker services: api, dashboard, web, web-public, Git baseline (commit 08238bf, audit branch audit/frontend-reverse-engineering), Two tracked 50-row sample CSVs (real household keys), Trust boundaries (private repo, local Docker stack, public Vercel)
+Nodes (6): Public build scanner (scripts/scan-public-build.mjs), Repository baseline (Phase 0), Docker services: api, dashboard, web, web-public, Git baseline (commit 9397d71, audit branch audit/frontend-reverse-engineering), Two tracked 50-row sample CSVs (real household keys), Trust boundaries (private repo, local Docker stack, public Vercel)
 
 ### Community 55 - "Security and dependency audits"
 Cohesion: 0.20

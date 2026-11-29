@@ -45,7 +45,7 @@ pressed state its label contradicts (F9-01).
 - three gap tests, each shown to fail on a planted fault before its pass counted;
 - the final official run, `verify.sh --lighthouse`.
 
-**Actual results:** every step of the final official run passed (`754b1b1`); see "Final official run".
+**Actual results:** every step of the final official run passed (`9d1f42b`); see "Final official run".
 
 **Screenshots captured:**
 - none new in this loop;
@@ -145,7 +145,7 @@ Spec names are under `apps/web/e2e/`. Every row's test runs in the final officia
 ## The final review (fresh reviewer, D-1)
 
 - **Who and what:** a fresh agent, on the same model as every earlier loop's reviewer, reviewed
-  `origin/master..c2fa830`. It got the brief's LOOP 10, §9, §13, §17, §20 and §22 and the plan's Review
+  `origin/master..8f618ac`. It got the brief's LOOP 10, §9, §13, §17, §20 and §22 and the plan's Review
   Focus, and drove both builds in Chrome on a real GPU. Its report is `loop9-review/FINAL_REVIEW.md`,
   kept outside the repository.
 - **Verdict:** ready to hand over, with fixes. Critical 0, Important 3, Minor 11.
@@ -157,18 +157,18 @@ Spec names are under `apps/web/e2e/`. Every row's test runs in the final officia
 
   | Finding | Outcome |
   |---|---|
-  | I-1: V-07 was measured at phone screen sizes | Confirmed: in every common phone's browser viewport the main button ended 16–332 px below the first screen. Corrected in the record (`b765772`, `c9fa1ec`); then the owner chose a smaller picture on phones, and V-07 is fixed for common phones with four viewport tests (see below) |
-  | I-2: two softened README statements | Fixed (`c9fa1ec`) |
+  | I-1: V-07 was measured at phone screen sizes | Confirmed: in every common phone's browser viewport the main button ended 16–332 px below the first screen. Corrected in the record (`46f9d15`, `b1ce64c`); then the owner chose a smaller picture on phones, and V-07 is fixed for common phones with four viewport tests (see below) |
+  | I-2: two softened README statements | Fixed (`b1ce64c`) |
   | M-11: two older README inaccuracies | Raised to Important and fixed with I-2 |
   | I-3: tracked files cite untracked documents | Fixed: the cited design and Loop 0 documents are now committed; loop-plan citations point at `IMPLEMENTATION_PLAN.md` |
-  | M-2: Pause/Play `aria-pressed` | Raised to Important and fixed (`327d236`) |
+  | M-2: Pause/Play `aria-pressed` | Raised to Important and fixed (`bbfae44`) |
   | M-3, M-4, M-5: documentation | Corrected |
   | M-1, M-9 | To the owner's list |
   | M-6, M-7, M-8, M-10 | Deferred (`REMAINING_IMPROVEMENTS.md`) |
 
 ## Docker images
 
-`docker image inspect` at the last official run before this audit (`f0bed6a`). All seven carried that
+`docker image inspect` at the last official run before this audit (`6805936`). All seven carried that
 commit's revision label:
 
 | Image | Size |
@@ -184,28 +184,28 @@ commit's revision label:
 Two creation dates looked old, and both are BuildKit keeping the creation time of a fully cached build:
 - `bazaro-pipeline` shows 2026-11-21. It holds only the Python requirements, and the code is mounted
   from the checkout at run time.
-- `bazaro-api` and `bazaro-dashboard` show the `2d73379` build time, because their inputs did not change
+- `bazaro-api` and `bazaro-dashboard` show the `22a6571` build time, because their inputs did not change
   between those commits.
 
 `verify.sh` refuses any image whose label is not the commit under test.
 
 ## Merges from `origin/master` during this loop
 
-1. **`c835d08`:** PR #5, the knowledge map. It conflicted only in `README.md`, resolved as approved (D-3).
-2. **`e01398d`, `609f451` and `127d168`:** PRs #6–#8, merged by the owner. They add a Graphify section at
+1. **`be5b746`:** PR #5, the knowledge map. It conflicted only in `README.md`, resolved as approved (D-3).
+2. **`edd5364`, `eb7e38a` and `c9e7014`:** PRs #6–#8, merged by the owner. They add a Graphify section at
    the top of the README and its images; a `/knowledge-map` route added in PR #7 was reverted in PR #8.
    No app, test or Docker file changed, and the README's relative links all resolve.
 
 ## Final official run
 
-`bash scripts/docker/verify.sh --lighthouse` on `754b1b1`, from a clean build tree, 2026-11-29 (logs:
+`bash scripts/docker/verify.sh --lighthouse` on `9d1f42b`, from a clean build tree, 2026-11-29 (logs:
 `reports/verification/20261128T191226Z/`, kept outside the repository). The commits after it change
 documentation and the e2e-refreshed screenshots only.
 
 | Step | Result |
 |---|---|
 | build | PASS; public scan OK, 788 data-derived and private markers checked, none found |
-| images | 7 of 7 built from `754b1b1` |
+| images | 7 of 7 built from `9d1f42b` |
 | stack | api, dashboard, web, web-public healthy |
 | web-tests | 242 passed (lint, strict types, Vitest) |
 | pytest | 257 passed |
@@ -214,7 +214,7 @@ documentation and the e2e-refreshed screenshots only.
 | audit self-test / audit | 2 of 2 canaries exact / 7 images, 0 findings |
 | lighthouse | 27 runs, 27 usable, 0 failed |
 
-**3D chunk:** 248,794 B encoded (budget 262,000), measured on the `754b1b1` images by
+**3D chunk:** 248,794 B encoded (budget 262,000), measured on the `9d1f42b` images by
 `npx playwright test e2e/hero-scene.spec.ts --grep "chunk stays within budget" --reporter=json` (its
 `3d-chunk-encoded-bytes` annotation).
 
@@ -267,7 +267,7 @@ The owner then chose a smaller phone hero, so the button reaches the first scree
   text 1 rem and the top padding 1 rem.
 
 A fifth named test checks the Galaxy S9+ (320 × 658). A sweep test checks every phone in Playwright's device
-list, portrait and at least 560 px tall (`af965e9`, `1ac308d`, `6d43c07`):
+list, portrait and at least 560 px tall (`fa90072`, `1de207b`, `624431f`):
 - before the change, it named 11 viewport sizes where the button ended below the first screen: 320 × 568 (iPhone SE),
   360 × 640 (Galaxy S5, Moto G4 and others), 384 × 640, 360 × 732 (Pixel 9 and 10), 360 × 740 (Galaxy S8),
   360 × 764 (Galaxy Z Flip 7, Z Fold 7 cover), 360 × 780 (Galaxy S24), 360 × 804 (Galaxy Z Flip 6),
@@ -276,14 +276,14 @@ list, portrait and at least 560 px tall (`af965e9`, `1ac308d`, `6d43c07`):
 
 ## Release run
 
-`bash scripts/docker/verify.sh --lighthouse` on `6d43c07`, from a clean build tree, 2026-11-29 (logs:
+`bash scripts/docker/verify.sh --lighthouse` on `624431f`, from a clean build tree, 2026-11-29 (logs:
 `reports/verification/20261128T225940Z/`, kept outside the repository). This is the code that goes to
 production; the commits after it change documentation only.
 
 | Step | Result |
 |---|---|
 | build | PASS; the public image came from the build cache, whose layer ran the fail-closed scan when it was built from the same sources |
-| images | 7 of 7 built from `6d43c07` |
+| images | 7 of 7 built from `624431f` |
 | stack | api, dashboard, web, web-public healthy |
 | web-tests | 242 passed (lint, strict types, Vitest) |
 | pytest | 257 passed |
@@ -293,7 +293,7 @@ production; the commits after it change documentation only.
 | lighthouse | 27 runs, 27 usable, 0 failed |
 
 **Lighthouse, medians of 3** (lab; mobile with default emulation; host benchmark index 1,930, against 1,933 in
-the `754b1b1` run, so the two runs are comparable):
+the `9d1f42b` run, so the two runs are comparable):
 
 | Page | Build | Form | Perf | FCP | LCP | CLS | TBT median (range) | Transfer |
 |---|---|---|--:|--:|--:|--:|--:|--:|
@@ -307,7 +307,7 @@ the `754b1b1` run, so the two runs are comparable):
 | landing | public | mobile | 91 | 0.91 s | 0.91 s | 0.000 | 390 ms (347–448) | 395 KB |
 | overview | public | mobile | 92 | 0.76 s | 0.76 s | 0.000 | 347 ms (319–352) | 293 KB |
 
-Accessibility 100, Best Practices 78 and SEO 63 on every page. Against the `754b1b1` run on the same host
+Accessibility 100, Best Practices 78 and SEO 63 on every page. Against the `9d1f42b` run on the same host
 speed: FCP, LCP and CLS are identical, transfer is within 1 KB, and the TBT medians sit inside both runs'
 ranges. The V-07 change is CSS classes only.
 

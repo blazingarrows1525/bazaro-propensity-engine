@@ -19,7 +19,7 @@ honest about everything it cannot prove.
 <!-- graphify-front:start -->
 ## Graphify Knowledge Map
 
-The entire codebase, frontend audit (Phases 0–13), and documentation mapped into one connected knowledge graph with [Graphify](https://pypi.org/project/graphifyy/) (`commit 77836e08` — **1,706 nodes**, **3,967 links**, **94 communities**, **21 hyperedges**, **0 cut-off audit documents**).
+The entire codebase, frontend audit (Phases 0–13), and documentation mapped into one connected knowledge graph with [Graphify](https://pypi.org/project/graphifyy/) (`commit f799164b` — **1,706 nodes**, **3,967 links**, **94 communities**, **21 hyperedges**, **0 cut-off audit documents**).
 
 **Interactive on GitHub:** Use the **zoom & pan controls** on the diagram below and **click any node** to jump straight to that file, audit report, or cluster wiki page inside this repository.
 
@@ -157,7 +157,7 @@ graphify path "BUG-01" "planner.tsx" --graph docs/knowledge-map/graph.json
 
 ```mermaid
 flowchart LR
-  subgraph SRC["Indexed Corpus (commit 77836e08)"]
+  subgraph SRC["Indexed Corpus (commit f799164b)"]
     AUD["35 Frontend Audit Docs<br/>Phases 0–13 · ADRs · Guides"]
     RDM["Project README<br/>Bridge Hub (75 edges)"]
     COD["198 Code & Config Files<br/>Python · Next.js · Tests · CI"]
@@ -398,7 +398,7 @@ own data first.
 
 **"Is customer data safe?"**
 No raw data, database or model file is committed, and no licensed data is baked into images. Two
-small samples keyed by real household IDs are tracked in this private repository, awaiting the owner's
+small samples keyed by real household IDs are tracked in this repository, which is public on GitHub, awaiting the owner's
 decision ([data exposure audit](docs/frontend/audit/DATA_EXPOSURE_AUDIT.md), R-01). The web app reads only an allowlisted
 aggregate export. The public build is checked automatically for any data-derived value before it
 ships. See the [DPDP governance note](docs/governance/DPDP_GOVERNANCE_NOTE.md).

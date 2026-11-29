@@ -8,16 +8,16 @@ or one local machine. None is a field Core Web Vital (brief §17.4).
 
 | Budget | Limit | Enforced by | Latest measured | Source |
 |---|---|---|---|---|
-| 3D chunk, encoded | ≤ 262,000 B | `e2e/hero-scene.spec.ts` "the 3D chunk stays within budget" (every `verify.sh` run) | 248,794 B | That test's `3d-chunk-encoded-bytes` annotation (`--reporter=json`), run on images built from `754b1b1`; the same on `f0bed6a` |
-| Route JavaScript at 390 px, read to the bottom | ≤ 110 % of the 2026-11-27 size per route | `e2e/budgets.spec.ts` (every run, both builds) | Local: −2.8 % to +1.0 % (e.g. `/` 392 KiB against 398). Public: −4.1 % to −1.3 %. | `reports/verification/20261128T051649Z/e2e.log` (official run on `f0bed6a`) |
+| 3D chunk, encoded | ≤ 262,000 B | `e2e/hero-scene.spec.ts` "the 3D chunk stays within budget" (every `verify.sh` run) | 248,794 B | That test's `3d-chunk-encoded-bytes` annotation (`--reporter=json`), run on images built from `9d1f42b`; the same on `6805936` |
+| Route JavaScript at 390 px, read to the bottom | ≤ 110 % of the 2026-11-27 size per route | `e2e/budgets.spec.ts` (every run, both builds) | Local: −2.8 % to +1.0 % (e.g. `/` 392 KiB against 398). Public: −4.1 % to −1.3 %. | `reports/verification/20261128T051649Z/e2e.log` (official run on `6805936`) |
 | No 3D download on workspace routes | 0 scene chunks | `budgets.spec.ts`; `a11y-responsive.spec.ts` "the 3D chunk loads only on the landing page" | 0 | Same run |
 | Draw calls per frame | ≤ 40 | Measured, not asserted by a test | 34 per frame, idle at the top (10,211 draws/s over 900 frames in 3 s); 0 while paused | Real-GPU pass, RTX 3060, 2026-11-27 (`screenshots/loop8/gpu/frames.json`) |
 | WebGL contexts and memory over 5 landing ↔ workspace round trips | ≤ 1 canvas, no leaked context, heap growth < 10 MB | `e2e/hero-lifecycle.spec.ts` (every run) | Pass; +1.8 MB heap in Loop 6 | Same run; `docs/frontend/audit/PERFORMANCE_AUDIT.md` |
-| LCP, lab, mobile | ≤ 2.5 s | Lighthouse 13.6.0 in Docker, 3 runs per page (`verify.sh --lighthouse`) | ≤ 0.91 s on every page | Official run on `f0bed6a`; table in `docs/frontend/audit/VISUAL_QA_AUDIT.md` |
+| LCP, lab, mobile | ≤ 2.5 s | Lighthouse 13.6.0 in Docker, 3 runs per page (`verify.sh --lighthouse`) | ≤ 0.91 s on every page | Official run on `6805936`; table in `docs/frontend/audit/VISUAL_QA_AUDIT.md` |
 | CLS, lab | ≤ 0.1 | Same | 0.000 on every page | Same |
 | TBT, lab, mobile | 200 ms mark (kept in view, not a gate) | Same | 15–354 ms (median); above 200 ms on chart-heavy pages | Same; follow-up F-03 |
 
-The final audit's official run on `754b1b1` matched these byte and layout figures exactly. Its TBT medians
+The final audit's official run on `9d1f42b` matched these byte and layout figures exactly. Its TBT medians
 were higher on a 27 % slower host, by Lighthouse's own CPU benchmark (`POST_IMPLEMENTATION_AUDIT.md`,
 "Final official run").
 

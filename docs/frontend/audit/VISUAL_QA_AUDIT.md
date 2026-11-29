@@ -33,11 +33,11 @@ measurement made in this loop. Anything not checked says **NOT TESTED**. Evidenc
 ## Method
 
 - **Capture.** The capture harness is committed (`scripts/frontend/visual_capture.sh`, `apps/web/e2e/visual/`,
-  `d9106b8`):
+  `eb2b4a1`):
   - It runs in the `web-e2e` image against containers built from the commit under test, and refuses
     to run otherwise.
   - Its sets are written to `screenshots/loop8/<set>/`: `pre` (339 files, before any fix) and `final`
-    (295 files, images built from `2d73379`).
+    (295 files, images built from `22a6571`).
   - Files use the Loop 0 baseline's names, so `scripts/frontend/visual_compare.sh` pairs the sets by
     name: `compare/baseline-vs-final/` (70 pairs) and `compare/pre-vs-final/` (266 pairs).
 - **`probe.json`** records, for each page, build and width:
@@ -58,7 +58,7 @@ measurement made in this loop. Anything not checked says **NOT TESTED**. Evidenc
   - It drove the pages itself through real interactions (wheel, mouse, keyboard, CDP touch), and
     changed no code. Its first pass is `review/FINDINGS.md`.
   - After the fixes, the same agent re-checked every finding and reviewed the loop's code diff
-    (`3402b75..40042de`): `review/RECHECK.md`.
+    (`24ce029..5770811`): `review/RECHECK.md`.
 - **The real-GPU pass** of the 3D scene ran in the installed Chrome, headless with a temporary profile,
   on an NVIDIA RTX 3060 through ANGLE on Direct3D 11 (the in-app browser pane throttles animation
   frames while hidden). It measured frame times, Long Animation Frames, WebGL program compiles and
@@ -95,27 +95,27 @@ named by its ID; each test failed on images built before the fix and passed afte
 
 | Row | Grade | What a visitor saw | Fix | Commit | Re-check | Evidence (before → after) |
 |---|---|---|---|---|---|---|
-| V-08 + A-02 | P1 | The scene crossed the caption "Illustrative geometry · no data values" at stops 2–5 | The caption has its own paper backing above the scene | `0ad371a` | FIXED | `review/evidence/hero-note-crossed-by-plinth-stops-2-3-5-1440.png` → `review/evidence/recheck-v08-caption-backing-stops-2-3-5-1440.png` |
-| V-03 | P1 | At 1366 × 768 and 1280 × 720 Pause/Reset slid under the sticky header while chapter 5 was read | The scene and its controls keep below the header on short laptop screens | `0ad371a` | FIXED | `review/evidence/decide-1366x768-after-stop-click-vs-80px-further.png` → `review/evidence/recheck-v03-1366x768-controls-clear-at-reading-position.png` |
-| V-15 | P2 | Under reduced motion the static picture stayed pinned beside the chapters | Nothing pins under reduced motion | `0ad371a` | FIXED | `review/evidence/reduced-motion-1440-picture-pinned-and-repeated.png` → `review/shots/recheck/hero-reduced/` |
-| A-01 | P2 | The first visit to stops 2–4 stalled once for 63–173 ms on a real GPU | Every scene material compiles in the background at mount | `0ad371a` | Not judged (needs a real GPU); its test counts no new WebGL program per first stop visit | `gpu/frames.json`, `gpu/diagnose-a01.json` |
-| V-01 | P1 | "Lift by score decile": the reference label covered the value labels; on phones the values ran together | The reference line is named in a key under the plot; value labels give way below a 28rem card | `d87b437` | FIXED | `review/evidence/lift-chart-label-collisions-390-1440.png` → `review/shots/recheck/ws/v01-lift-*.png` |
-| V-02 | P1 | SHAP bar charts lost the first characters of feature names | Names are fitted to the axis by measuring the text: the end is cut, never the start | `d87b437` | FIXED | `review/evidence/bar-chart-labels-clipped-target-a-1440-explainability-390.png` → `review/shots/recheck/ws/v02-shap-*.png` |
-| V-04 | P2 | A tap on a chart drew black focus frames and opened no tooltip | A tap opens the tooltip on touch screens; no focus frame | `d87b437` | FIXED (opening; closing became N-01) | `review/evidence/chart-tap-390-no-tooltip-black-focus-frame.png` → `review/evidence/recheck-v04-tap-opens-tooltip-390.png` |
-| V-05 | P2 | Each chart was a run of dead Tab stops | The chart's portal layers are out of the Tab order | `d87b437` | FIXED | `review/evidence/lift-chart-five-dead-tab-stops-1440.png` → `review/shots/recheck/ws/log.txt` |
-| V-17 | P2 | Chart-card badges jumped between two positions | The badge holds the top-right corner beside the title (a wrapping row, so it drops below only at 200% text in a narrow card) | `d87b437`, `8754949` | FIXED | `review/evidence/chart-badge-position-jumps-target-a-1440.png` → `review/shots/recheck/ws/v17-*.png` |
-| V-06 | P2 | Below 1024 px the workspace had no way back to the landing | The drawer starts with the wordmark, a link home | `8754949` | FIXED | `review/evidence/workspace-below-1024-no-home-link.png` → `review/shots/recheck/ws/v06-drawer-*.png` |
-| V-11 | P2 | Between 640 and 1023 px the architecture drawing rendered its text at about 8 px | Stacked cards below 1024 px | `8754949` | FIXED | `review/evidence/architecture-diagram-768-text-8px.png` → `review/shots/recheck/ws/v11-arch-*.png` |
-| V-09 | P2 | A lineage label overflowed its box | Wider lower boxes | `8754949` | FIXED | `review/evidence/lineage-label-overflows-box-1440.png` → `review/shots/recheck/ws/v10-lineage-1440.png` |
-| V-10 | P2 | The lineage diagram on phones had 8 px text in a sideways scroller | Stacked cards in any container under 57rem, where the drawing's text would fall under 11 px | `8754949` | FIXED | `review/evidence/lineage-diagram-390-sideways-8px.png` → `review/shots/recheck/ws/v10-lineage-*.png` |
-| V-13 | P2 | Phone tables broke identifiers mid-word and gave no scroll cue | Identifiers stay whole; a right-edge fade shows while more waits | `8754949` | FIXED | `review/evidence/tables-390-identifiers-broken-mid-word.png` → `review/shots/recheck/ws/v13-*.png` |
-| V-12 | P2 | The beeswarm figure was unreadable at 390 px, off-palette, and its title ran into a label | Redrawn in the Target A palette with no title (same data, model and sample; checked against `model_evaluation.json`); on phones it scrolls sideways at 640 px | `8754949` | FIXED | `review/evidence/beeswarm-raster-offpalette-1440-and-unreadable-390.png` → `review/shots/recheck/ws/v12-beeswarm-*.png` |
-| V-14 | P2 | SYNTHETIC badges had a solid border; ART_DIRECTION asks for a dashed one | 1 px dashed border in Target B plum | `81943cd` | FIXED | `review/evidence/synthetic-badge-solid-border-vs-prototype-dashed.png` → `review/shots/recheck/ws/v14-target-b-top.png` |
-| V-16 | P2 | The scoring feature groups showed no disclosure cue | A chevron that turns when a group opens | `512e56b` | FIXED | `review/evidence/scoring-feature-groups-no-disclosure-cue-1440.png` → `review/shots/recheck/ws/v16-groups-*.png` |
-| V-18 | P2 | The 404 page had no site header or footer | The 404 uses the site's own frame | `2d73379` | FIXED | `review/evidence/not-found-1440-bare-page.png` → `review/shots/recheck/ws/v18-404-*.png` |
-| V-07 | P2 | On phones the calls to action fell below the first screen | The stop list moved below the buttons (owner-approved) | `0ad371a` | **FIXED in Loop 9** after the owner chose a smaller picture on phones (the Loop 8 check had used phone screen sizes), then a smaller phone hero below 390 px; every listed phone at least 560 px tall now shows the main button on its first screen (`af965e9`, `1ac308d`, `6d43c07`) | `review/evidence/landing-390-first-screen-cta-below-fold.png` → `review/evidence/recheck-v07-phone-first-screens-390-375-360-430-320.png` |
-| A-05 | P2 (new) | Shift+Tab back from chapter 1 put focus on Reset, Pause and stops 5 and 3 while the evidence band covered them (WCAG 2.4.11) | The page scrolls the shorter way until the focused control clears the band | `40042de` | FIXED | `review/evidence/recheck-a05-public-before-vs-local-after.png` |
-| N-01 | P2 (new) | On touch, a tooltip opened by a tap never closed | A second tap on the same point, a tap outside the chart, a scroll or Escape closes it; with a mouse it still follows hover | `4cfb214` | Fixed after the re-check (its tests) | `review/evidence/recheck-n1-tap-tooltip-never-closes-390.png` |
+| V-08 + A-02 | P1 | The scene crossed the caption "Illustrative geometry · no data values" at stops 2–5 | The caption has its own paper backing above the scene | `22ae177` | FIXED | `review/evidence/hero-note-crossed-by-plinth-stops-2-3-5-1440.png` → `review/evidence/recheck-v08-caption-backing-stops-2-3-5-1440.png` |
+| V-03 | P1 | At 1366 × 768 and 1280 × 720 Pause/Reset slid under the sticky header while chapter 5 was read | The scene and its controls keep below the header on short laptop screens | `22ae177` | FIXED | `review/evidence/decide-1366x768-after-stop-click-vs-80px-further.png` → `review/evidence/recheck-v03-1366x768-controls-clear-at-reading-position.png` |
+| V-15 | P2 | Under reduced motion the static picture stayed pinned beside the chapters | Nothing pins under reduced motion | `22ae177` | FIXED | `review/evidence/reduced-motion-1440-picture-pinned-and-repeated.png` → `review/shots/recheck/hero-reduced/` |
+| A-01 | P2 | The first visit to stops 2–4 stalled once for 63–173 ms on a real GPU | Every scene material compiles in the background at mount | `22ae177` | Not judged (needs a real GPU); its test counts no new WebGL program per first stop visit | `gpu/frames.json`, `gpu/diagnose-a01.json` |
+| V-01 | P1 | "Lift by score decile": the reference label covered the value labels; on phones the values ran together | The reference line is named in a key under the plot; value labels give way below a 28rem card | `af7cf07` | FIXED | `review/evidence/lift-chart-label-collisions-390-1440.png` → `review/shots/recheck/ws/v01-lift-*.png` |
+| V-02 | P1 | SHAP bar charts lost the first characters of feature names | Names are fitted to the axis by measuring the text: the end is cut, never the start | `af7cf07` | FIXED | `review/evidence/bar-chart-labels-clipped-target-a-1440-explainability-390.png` → `review/shots/recheck/ws/v02-shap-*.png` |
+| V-04 | P2 | A tap on a chart drew black focus frames and opened no tooltip | A tap opens the tooltip on touch screens; no focus frame | `af7cf07` | FIXED (opening; closing became N-01) | `review/evidence/chart-tap-390-no-tooltip-black-focus-frame.png` → `review/evidence/recheck-v04-tap-opens-tooltip-390.png` |
+| V-05 | P2 | Each chart was a run of dead Tab stops | The chart's portal layers are out of the Tab order | `af7cf07` | FIXED | `review/evidence/lift-chart-five-dead-tab-stops-1440.png` → `review/shots/recheck/ws/log.txt` |
+| V-17 | P2 | Chart-card badges jumped between two positions | The badge holds the top-right corner beside the title (a wrapping row, so it drops below only at 200% text in a narrow card) | `af7cf07`, `05ceefc` | FIXED | `review/evidence/chart-badge-position-jumps-target-a-1440.png` → `review/shots/recheck/ws/v17-*.png` |
+| V-06 | P2 | Below 1024 px the workspace had no way back to the landing | The drawer starts with the wordmark, a link home | `05ceefc` | FIXED | `review/evidence/workspace-below-1024-no-home-link.png` → `review/shots/recheck/ws/v06-drawer-*.png` |
+| V-11 | P2 | Between 640 and 1023 px the architecture drawing rendered its text at about 8 px | Stacked cards below 1024 px | `05ceefc` | FIXED | `review/evidence/architecture-diagram-768-text-8px.png` → `review/shots/recheck/ws/v11-arch-*.png` |
+| V-09 | P2 | A lineage label overflowed its box | Wider lower boxes | `05ceefc` | FIXED | `review/evidence/lineage-label-overflows-box-1440.png` → `review/shots/recheck/ws/v10-lineage-1440.png` |
+| V-10 | P2 | The lineage diagram on phones had 8 px text in a sideways scroller | Stacked cards in any container under 57rem, where the drawing's text would fall under 11 px | `05ceefc` | FIXED | `review/evidence/lineage-diagram-390-sideways-8px.png` → `review/shots/recheck/ws/v10-lineage-*.png` |
+| V-13 | P2 | Phone tables broke identifiers mid-word and gave no scroll cue | Identifiers stay whole; a right-edge fade shows while more waits | `05ceefc` | FIXED | `review/evidence/tables-390-identifiers-broken-mid-word.png` → `review/shots/recheck/ws/v13-*.png` |
+| V-12 | P2 | The beeswarm figure was unreadable at 390 px, off-palette, and its title ran into a label | Redrawn in the Target A palette with no title (same data, model and sample; checked against `model_evaluation.json`); on phones it scrolls sideways at 640 px | `05ceefc` | FIXED | `review/evidence/beeswarm-raster-offpalette-1440-and-unreadable-390.png` → `review/shots/recheck/ws/v12-beeswarm-*.png` |
+| V-14 | P2 | SYNTHETIC badges had a solid border; ART_DIRECTION asks for a dashed one | 1 px dashed border in Target B plum | `132fcef` | FIXED | `review/evidence/synthetic-badge-solid-border-vs-prototype-dashed.png` → `review/shots/recheck/ws/v14-target-b-top.png` |
+| V-16 | P2 | The scoring feature groups showed no disclosure cue | A chevron that turns when a group opens | `b426e44` | FIXED | `review/evidence/scoring-feature-groups-no-disclosure-cue-1440.png` → `review/shots/recheck/ws/v16-groups-*.png` |
+| V-18 | P2 | The 404 page had no site header or footer | The 404 uses the site's own frame | `22a6571` | FIXED | `review/evidence/not-found-1440-bare-page.png` → `review/shots/recheck/ws/v18-404-*.png` |
+| V-07 | P2 | On phones the calls to action fell below the first screen | The stop list moved below the buttons (owner-approved) | `22ae177` | **FIXED in Loop 9** after the owner chose a smaller picture on phones (the Loop 8 check had used phone screen sizes), then a smaller phone hero below 390 px; every listed phone at least 560 px tall now shows the main button on its first screen (`fa90072`, `1de207b`, `624431f`) | `review/evidence/landing-390-first-screen-cta-below-fold.png` → `review/evidence/recheck-v07-phone-first-screens-390-375-360-430-320.png` |
+| A-05 | P2 (new) | Shift+Tab back from chapter 1 put focus on Reset, Pause and stops 5 and 3 while the evidence band covered them (WCAG 2.4.11) | The page scrolls the shorter way until the focused control clears the band | `5770811` | FIXED | `review/evidence/recheck-a05-public-before-vs-local-after.png` |
+| N-01 | P2 (new) | On touch, a tooltip opened by a tap never closed | A second tap on the same point, a tap outside the chart, a scroll or Escape closes it; with a mouse it still follows hover | `567ee93` | Fixed after the re-check (its tests) | `review/evidence/recheck-n1-tap-tooltip-never-closes-390.png` |
 
 **What the reviewer declined to judge, and how each item was settled:**
 - **Motion:** judged on the real GPU. Medians are 3.3 ms and p95 at most 6.7 ms; the one problem was
@@ -139,20 +139,20 @@ named by its ID; each test failed on images built before the fix and passed afte
 - **Status of the 19 rows plus A-05:** 18 FIXED and A-05 FIXED, V-07 NOT FIXED (the re-check said below 390 × 844; Loop 9 found it open in every
   common phone's browser viewport),
   0 REGRESSED, A-01 not judged.
-- **New:** 7 findings, P1 0, P2 1 (N-01, fixed in `4cfb214`), P3 6 (N-02 to N-07, on the owner's
+- **New:** 7 findings, P1 0, P2 1 (N-01, fixed in `567ee93`), P3 6 (N-02 to N-07, on the owner's
   list). None of V-19 to V-34 or A-03 got worse.
-- **Code review of `3402b75..40042de`:** Critical 0, Important 2 (N-01, fixed; V-07 on phones,
+- **Code review of `24ce029..5770811`:** Critical 0, Important 2 (N-01, fixed; V-07 on phones,
   owner's list), Minor 11 (owner's list). Verdict: ready to merge with fixes.
 - **Review Focus,** checked point by point: no motion judged from Docker frames; the only scene-text
   failures are the controls under the evidence band (occlusion by design, not contrast); every chart
-  tooltip opens by tap, and since `4cfb214` closes again; at 320 px and at 200% text no page scrolls
+  tooltip opens by tap, and since `567ee93` closes again; at 320 px and at 200% text no page scrolls
   sideways and wide tables scroll inside their own regions by touch, wheel and keyboard; the public
   build shows no empty chart, "undefined", NaN, zero-height box or broken image.
 
 ## Baseline → final, route by route
 
 The baseline is Loop 0 (`screenshots/baseline/`), before the Signal Studio upgrade; the final set is
-from `2d73379`. Pairs are in `compare/baseline-vs-final/`.
+from `22a6571`. Pairs are in `compare/baseline-vs-final/`.
 
 - **`/` landing.** The baseline's floating cube is replaced by the Signal Observatory: five numbered
   stops, Pause and Reset, a stop note under the scene, a caption on its own backing, and the five-chapter
@@ -234,14 +234,14 @@ warning; test gaps (V-01 at 390, V-07 at one phone size, V-17 on one page).
 
 ## Final numbers (official run, 2026-11-28)
 
-`bash scripts/docker/verify.sh --lighthouse` on `f0bed6a`, from a clean build tree (logs:
+`bash scripts/docker/verify.sh --lighthouse` on `6805936`, from a clean build tree (logs:
 `reports/verification/20261128T051649Z/`, gitignored). The Loop 8 commits after it change documentation only; Loop 9's are recorded in
 `docs/frontend/visual-upgrade/POST_IMPLEMENTATION_AUDIT.md`.
 
 | Step | Result |
 |---|---|
 | build | PASS; public scan OK, 788 data-derived and private markers checked, none found |
-| images | 7 of 7 built from `f0bed6a` |
+| images | 7 of 7 built from `6805936` |
 | stack | api, dashboard, web, web-public healthy |
 | web-tests | 242 passed |
 | pytest | 257 passed |
@@ -284,6 +284,6 @@ Accessibility 100, Best Practices 78 and SEO 63 on every page, as in Loop 6.
 - **The human screen-reader pass is still pending**, as §17.3 allows.
 - **Software WebGL** in every Docker capture: motion is judged only from the real-GPU pass on one
   machine (RTX 3060); displays at 2× and above **NOT TESTED**.
-- **The final set is from `2d73379`.** The two later fixes change no state the capture records: A-05
+- **The final set is from `22a6571`.** The two later fixes change no state the capture records: A-05
   acts only when a scene control takes focus under the evidence band, and N-01 only after a tap on a
   chart. Their evidence is their tests.

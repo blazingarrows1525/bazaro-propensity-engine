@@ -1,6 +1,6 @@
 # Bug-fix register: frontend audit 2026-11-26
 
-Branch `audit/frontend-reverse-engineering`, from `master` at `08238bf`.
+Branch `audit/frontend-reverse-engineering`, from `master` at `9397d71`.
 
 Every fix followed one loop:
 

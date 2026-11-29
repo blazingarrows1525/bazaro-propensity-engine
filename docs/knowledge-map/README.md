@@ -258,7 +258,7 @@ Clusters come from community detection on the links, so a cluster can span sever
 | [Static export approach](wiki/Static_export_approach.md) | 22 | docs | Frontend Architecture (proposal); export_web_data.py; O-5: Git author identity for future commits | [FRONTEND_ARCHITECTURE.md](../../docs/frontend/FRONTEND_ARCHITECTURE.md) |
 | [API manifest tests](wiki/API_manifest_tests.md) | 21 | code | create_app(); test_manifest.py; _bundle() | [test_manifest.py](../../tests/api/test_manifest.py) |
 | [Project README (introduction)](wiki/Project_README_introduction.md) | 21 | docs | Project README (introduction); Target B — Bazaro Plus membership (SYNTHETIC labels); Synthetic membership layer (Target B) | [README.md](../../README.md) |
-| [Bug-fix register](wiki/Bug-fix_register.md) | 21 | docs | BUG-05 /api/health and /api/models returned 200 for errors; Baseline (08238bf) vs final comparison; BUG-08 No CI | [BUG_FIX_REGISTER.md](../../docs/frontend/BUG_FIX_REGISTER.md) |
+| [Bug-fix register](wiki/Bug-fix_register.md) | 21 | docs | BUG-05 /api/health and /api/models returned 200 for errors; Baseline (9397d71) vs final comparison; BUG-08 No CI | [BUG_FIX_REGISTER.md](../../docs/frontend/BUG_FIX_REGISTER.md) |
 | [Resilience and fault injection](wiki/Resilience_and_fault_injection.md) | 19 | docs | Resilience and failure-injection report (Phase 8); resilience.spec.ts; OWASP Top 10:2025 mapping | [RESILIENCE_TEST_REPORT.md](../../docs/frontend/audit/RESILIENCE_TEST_REPORT.md) |
 | [Loop 0 audits and runbook](wiki/Loop_0_audits_and_runbook.md) | 19 | docs | Implementation Start Audit (Loop 0); Frontend Repository Audit (Loop 0); Dockerfile.web | [IMPLEMENTATION_START_AUDIT.md](../../docs/frontend/IMPLEMENTATION_START_AUDIT.md) |
 | [README: services and routes](wiki/README-_services_and_routes.md) | 19 | docs | Next.js web app (landing page and analytics workspace); Scoring API (port 8000); Rule: no licensed data in git or in images | [README.md](../../README.md) |
@@ -324,7 +324,7 @@ graphify explain "Final verification matrix" --graph docs/knowledge-map/graph.js
 
 ## How it was built
 
-- **Sources, all at `master` commit `77836e0`:** the 35 audit documents in `docs/frontend/`, the project README (kept as the introduction), and 198 code and config files (the web app, its tests, the Python package, scripts and tests, Dockerfiles and CI).
+- **Sources, all at `master` commit `f799164`:** the 35 audit documents in `docs/frontend/`, the project README (kept as the introduction), and 198 code and config files (the web app, its tests, the Python package, scripts and tests, Dockerfiles and CI).
 - **Audit documents:** concepts and relations extracted by reading each document in full (the original 434-node graph, unchanged).
 - **README:** extracted the same way, in deep mode.
 - **Code:** parsed structurally (functions, classes, imports and calls; no AI). Library symbols outside the repository, such as `DataFrame`, are left out.

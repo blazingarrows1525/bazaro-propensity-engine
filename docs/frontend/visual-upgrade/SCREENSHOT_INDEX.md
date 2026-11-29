@@ -8,7 +8,7 @@ against images built from a named commit.
 
 Eight side-by-side pairs, copied unchanged from `screenshots/loop8/compare/baseline-vs-final/`. Each
 pair has the Loop 0 baseline on the left (2026-11-26, before any change) and the final set on the right
-(images built from `2d73379`, 2026-11-28). They show the first screen only; changes lower on a page are
+(images built from `22a6571`, 2026-11-28). They show the first screen only; changes lower on a page are
 in the full sets.
 
 | File | Build, width | What changed |
@@ -37,7 +37,7 @@ earlier frontend guide.
 | `prototype/` | 20 | Loop 1 | Concepts A and C as throwaway prototypes |
 | `loop2/` … `loop6/` | 15, 16, 13, 7, 13 | Loops 2–6 | What each loop changed (hero, scroll story, interaction states, workspace, performance and accessibility checks) |
 | `loop8/pre/` | 339 | Loop 8, before any fix | The full capture: every route at 1440, 768 (touch) and 390 (touch) in both builds; the landing at 10 widths; 320 px and 200 % text; states; hero stops and transitions; `probe.json` |
-| `loop8/final/` | 295 | Loop 8, images from `2d73379` | The same capture after the fixes; fewer files because failure crops are written only for failures |
+| `loop8/final/` | 295 | Loop 8, images from `22a6571` | The same capture after the fixes; fewer files because failure crops are written only for failures |
 | `loop8/compare/` | — | Loop 8 | `baseline-vs-pre/`, `baseline-vs-final/` (70 pairs) and `pre-vs-final/` (266 pairs), each with an `index.html` |
 | `loop8/gpu/` | — | Loop 8 | The real-GPU pass (RTX 3060): frame-time JSON, stop-change sheets |
 | `loop8/review/` | — | Loop 8 | The independent reviewer's `FINDINGS.md`, `RECHECK.md`, evidence and scripts |

@@ -27,7 +27,7 @@ a separate reviewer.
 
 ## 2. Baseline vs final
 
-| Measure | Baseline (`08238bf`) | Final |
+| Measure | Baseline (`9397d71`) | Final |
 |---|---|---|
 | Unit tests | 105 | **124** |
 | E2E tests | 57 | **90** (+3 scenario-only) |

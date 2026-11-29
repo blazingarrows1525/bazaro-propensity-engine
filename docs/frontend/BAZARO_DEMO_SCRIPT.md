@@ -2,7 +2,7 @@
 title: "Bazaro Propensity Engine — 7-minute demo script"
 subtitle: "What to click, what to say, what the audience should see"
 label: "Research prototype · internal document"
-build: "branch audit/frontend-reverse-engineering, based on master 08238bf"
+build: "branch audit/frontend-reverse-engineering, based on master 9397d71"
 date: "2026-11-26"
 ---
 

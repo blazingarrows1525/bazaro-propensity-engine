@@ -2,7 +2,7 @@
 
 A complete reverse-engineering, bug-fix, security, resilience and documentation pass over the
 Next.js frontend (`apps/web`). Branch `audit/frontend-reverse-engineering`, based on `master`
-`08238bf`. Everything was run in Docker and re-verified on the final code.
+`9397d71`. Everything was run in Docker and re-verified on the final code.
 
 ## Outcome in one paragraph
 

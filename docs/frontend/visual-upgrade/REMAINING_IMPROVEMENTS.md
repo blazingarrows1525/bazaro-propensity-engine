@@ -116,7 +116,7 @@ recorded them.
 - The audit's wording on which first page fades.
 - The TBT reading names no rule for "noise".
 - Evidence hygiene notes on that loop's ledger.
-- Resolved since: `lighthouse.sh` now fails on failed runs and prints the run window (Loop 7, `3537a71`).
+- Resolved since: `lighthouse.sh` now fails on failed runs and prints the run window (Loop 7, `90d1f40`).
 
 **Loop 7 (Docker)**
 - M1: Ctrl-C does not stop `verify.sh`.
@@ -140,7 +140,7 @@ recorded them.
   one width.
 
 **Loop 9 (final audit), final review**
-- M-6: four Docker-script fixes (`ae1b939`, `3df9e0e`, `9a3bd83`, `f773f06`) have no regression test.
+- M-6: four Docker-script fixes (`d29d59a`, `e534867`, `6ab8bb4`, `bb68e46`) have no regression test.
 - M-7: CI's public e2e job runs with one retry (`CI=1` in the e2e image); the official rule is retries off.
 - M-8: `components/ui/button.tsx` calls a client hook without `"use client"`; rendering `<Button>` from a
   server page would fail to build.
