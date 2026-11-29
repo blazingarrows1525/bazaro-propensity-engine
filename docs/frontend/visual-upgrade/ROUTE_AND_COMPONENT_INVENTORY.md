@@ -1,6 +1,6 @@
 # Route and component inventory (Loop 0)
 
-Source: `apps/web/src`, branch `feature/immersive-bazaro-frontend` at `77836e0`, 2026-11-26.
+Source: `apps/web/src`, branch `feature/immersive-bazaro-frontend` at `f799164`, 2026-11-26.
 "Client" means the file starts with `"use client"`. Line counts are from the files. The last
 column says what the visual upgrade may do to each item; nothing has been changed yet.
 

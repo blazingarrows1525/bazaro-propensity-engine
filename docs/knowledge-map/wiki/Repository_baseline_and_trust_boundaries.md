@@ -15,7 +15,7 @@
 - **target_b_membership_sample_SYNTHETIC.csv** (2 connections) — `reports/synthetic/target_b_membership_sample_SYNTHETIC.csv`
 - **.dockerignore** (1 connections) — `apps/web/.dockerignore`
 - **Docker services: api, dashboard, web, web-public** (1 connections) — `docs/frontend/audit/REPOSITORY_BASELINE.md`
-- **Git baseline (commit 08238bf, audit branch audit/frontend-reverse-engineering)** (1 connections) — `docs/frontend/audit/REPOSITORY_BASELINE.md`
+- **Git baseline (commit 9397d71, audit branch audit/frontend-reverse-engineering)** (1 connections) — `docs/frontend/audit/REPOSITORY_BASELINE.md`
 
 ## Relationships
 

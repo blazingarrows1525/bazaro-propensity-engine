@@ -11,7 +11,7 @@ session. Secrets and environment values are not printed.
 | Remote | `origin` → `https://github.com/blazingarrows1525/bazaro-propensity-engine.git` (no credentials embedded) |
 | Repository visibility | **PRIVATE** (`gh repo view`) |
 | Default branch | `master` |
-| Baseline commit | `08238bfe6b8c2bce7dd1460a9e7983fcd545e958`, "Merge pull request #3: post-deployment audit" (2026-11-23) |
+| Baseline commit | `9397d717c4b8a900a05d25cd3e7539edd6d48625`, "Merge pull request #3: post-deployment audit" (2026-11-23) |
 | Branch found at start | `docs/post-deployment-audit`, already merged, working tree clean (`git status`, `git diff --stat` both empty) |
 | Audit branch | `audit/frontend-reverse-engineering`, created from `origin/master` at the baseline commit |
 | Other local branches | `master`, `feature/nextjs-frontend`, `feature/mentor-feedback-refinement`, `backup/nextjs-frontend-pre-author-20261123013336` |
@@ -20,18 +20,18 @@ session. Secrets and environment values are not printed.
 Recent history on `origin/master`, newest first:
 
 ```
-08238bf Merge pull request #3: post-deployment audit
-a27b8b8 docs(frontend): post-deployment audit and live URL
-8c5c742 Merge pull request #2: Next.js frontend with fail-closed public build
-51caf81 docs(frontend): Vercel builds with Node 26 from engines
-83f565f docs(frontend): record the Vercel project as created
-4fe6eb2 feat(web): fail-closed public build for an analytics-only Vercel deployment
-8fb0165 docs(web): frontend architecture, ADRs, design system, runbook and audit
-92acc1f test(web): add Playwright end-to-end, accessibility and responsive suite
-35b4e10 build(docker): add Next.js web image and compose services
-4feccb2 feat(web): Next.js app with design system, analytics workspace, BFF and 3D landing
-d7e13b1 feat(web): add allowlisted aggregate report export with privacy tests
-1c42e0f fix(api): authoritative model versions from a checksummed artifact manifest
+9397d71 Merge pull request #3: post-deployment audit
+3ba91be docs(frontend): post-deployment audit and live URL
+113ff07 Merge pull request #2: Next.js frontend with fail-closed public build
+29028d7 docs(frontend): Vercel builds with Node 26 from engines
+b081a29 docs(frontend): record the Vercel project as created
+d06e541 feat(web): fail-closed public build for an analytics-only Vercel deployment
+46582af docs(web): frontend architecture, ADRs, design system, runbook and audit
+e877bc7 test(web): add Playwright end-to-end, accessibility and responsive suite
+5f69224 build(docker): add Next.js web image and compose services
+cc2def1 feat(web): Next.js app with design system, analytics workspace, BFF and 3D landing
+42597ff feat(web): add allowlisted aggregate report export with privacy tests
+12459cb fix(api): authoritative model versions from a checksummed artifact manifest
 ```
 
 ## Data, artefacts and ignores

@@ -1,6 +1,6 @@
 # Post-implementation audit (Loop 10)
 
-Date: 2026-11-23. Branch `feature/nextjs-frontend`, based on `origin/master` `26fcedf`. Written
+Date: 2026-11-23. Branch `feature/nextjs-frontend`, based on `origin/master` `65d34c2`. Written
 as an independent review of the finished work: each question below is answered from evidence
 collected in Docker, not from intent.
 

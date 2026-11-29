@@ -1,6 +1,6 @@
 /**
  * Regression tests for the defects confirmed in the 2026-11-26 frontend audit
- * (docs/frontend/BUG_FIX_REGISTER.md). Each test failed on the baseline commit 08238bf.
+ * (docs/frontend/BUG_FIX_REGISTER.md). Each test failed on the baseline commit 9397d71.
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -19,8 +19,8 @@ Companion documents in this folder:
 | Item | Value |
 |---|---|
 | Branch | `feature/immersive-bazaro-frontend` |
-| HEAD | `77836e08b65a2df7de5d14691180eb9c6d983bf3` ("Merge pull request #4: frontend audit fixes, CI and audit documentation") |
-| `origin/master` after `git fetch` | `77836e08b65a2df7de5d14691180eb9c6d983bf3`, the same commit. The branch has no commits of its own yet |
+| HEAD | `f799164b48cc941c40fb92e84111b111e87476fb` ("Merge pull request #4: frontend audit fixes, CI and audit documentation") |
+| `origin/master` after `git fetch` | `f799164b48cc941c40fb92e84111b111e87476fb`, the same commit. The branch has no commits of its own yet |
 | Remote | `origin` → the private GitHub repository (no credentials in the URL) |
 | Uncommitted work at start | `docs/frontend/screenshots/{landing-1440,system-1440,system-390}.png` were rewritten by the baseline e2e run (the e2e container mounts that folder); `docs/frontend/graphify-out/` is the separate graphify session's output. Neither was touched by this audit |
 | New in this loop | `docs/frontend/visual-upgrade/` (these documents and `screenshots/baseline/`) |
