@@ -72,6 +72,29 @@ test.describe("public build: results withheld, live scoring disabled", () => {
     await expect(page.locator("#decide").getByRole("note")).toContainText(/propensity is not uplift/i);
   });
 
+  // F-11 (PERFORMANCE_AUDIT.md, brief §12.2): a withheld page renders no chart, so it must not download
+  // the chart library. "recharts-wrapper" is a class name inside Recharts' own code; the control below
+  // shows it is in the chart chunk the local build loads, so an empty list here is not a vacuous pass.
+  test("F-11: withheld pages do not download the chart library", async ({ page }) => {
+    let path = "";
+    const loads: string[] = [];
+    page.on("response", async (res) => {
+      if (!/\.js(\?|$)/.test(res.url())) return;
+      const body = await res.text().catch(() => "");
+      if (body.includes("recharts-wrapper")) loads.push(`${path}: ${new URL(res.url()).pathname}`);
+    });
+    const visit = async (url: string) => {
+      path = url;
+      await page.goto(url);
+      await page.waitForLoadState("networkidle");
+    };
+    await visit(`${process.env.BASE_URL ?? "http://localhost:3000"}/app/target-a`);
+    expect(loads.length, "control: the local build's Target A loads the chart library").toBeGreaterThan(0);
+    loads.length = 0;
+    for (const p of ["/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability"]) await visit(p);
+    expect(loads).toEqual([]);
+  });
+
   test("Target B keeps its SYNTHETIC label", async ({ page }) => {
     await page.goto("/app/target-b");
     await expect(page.getByText("SYNTHETIC").first()).toBeVisible();
