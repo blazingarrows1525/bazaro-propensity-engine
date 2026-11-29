@@ -12,7 +12,7 @@ was checked in the session that deployed it. Nothing is claimed from memory.
 |---|---|
 | Production URL | https://bazaro-propensity-engine-web.vercel.app |
 | Production deployment | `dpl_AW9RdZBDK3TKh8SPENxZY5hzunhu`, state READY, target production, built from `0f9f636` after the history rewrite below. The first build of the same files, from the same merge before the rewrite, was `dpl_89d9kLS1Gw2WBCeNafEhaPz8yTzS` (region `iad1`); the checks below ran on it |
-| Source | `master` at merge commit `0f9f636` ([PR #9](https://github.com/blazingarrows1525/bazaro-propensity-engine/pull/9)), the same tree as the PR head `5777719` |
+| Source | `master` at merge commit `0f9f636` ([PR #9](https://github.com/blazingarrows1525/bazaro-propensity-engine-archive/pull/9), in the private archive), the same tree as the PR head `5777719` |
 | Build | `npm run build:public` on Node 26.x (Next.js 16.4.6, Turbopack), 36 s. Scan: "OK — 788 data-derived and private markers checked, none found" |
 | Mode | Unchanged: dataset-derived results withheld; live scoring disabled; no API connected |
 | Rollback target | `dpl_EVGWhRb851uvAfT9BxVdHBV3MGa3` (Release 1 line, `master` at `09473e3`), marked as a rollback candidate |
@@ -41,6 +41,24 @@ What changed and what did not:
 - A bundle of the history before the rewrite is kept outside the repository.
 
 From now on, commits and PR descriptions carry no Claude attribution (`.claude/settings.local.json`).
+
+### Clean repository (2026-11-29, owner's decision)
+
+GitHub kept listing Claude among the contributors after the rewrite, from a cache it rebuilds on its own
+schedule. At the owner's request the project moved to a fresh repository with the same history:
+- The old repository was renamed `bazaro-propensity-engine-archive`, then made private and archived.
+  Nothing was deleted: PRs #1–#11, their reviews and the CI runs are kept there.
+- A new public repository took the original name, `blazingarrows1525/bazaro-propensity-engine`, so the
+  links in this repository keep working. It received the full cleaned `master` (148 commits, tip
+  `dd65f2b`) with unchanged commit IDs, so every commit cited in these documents exists in it.
+- Before the push, all 148 commits were checked: none mentions Claude, and every author is the owner.
+  The new repository lists one contributor, the owner. The old repository's other branches were all
+  merged into `master` and were not carried over; they remain in the archive.
+- The Vercel project (`bazaro-propensity-engine-web`, same settings and production URL) was
+  disconnected from the old repository and connected to the new one with `vercel git connect`. The
+  last production deployment built from the old repository is `dpl_7bhLK5VUhH4Na7b5yrWCSLyrTTes`
+  (PR #11, F-11). The first from the new repository is the merge of the PR that adds this section.
+- CI needed no change: the workflows use no secrets or variables.
 
 ### Release path as run
 
@@ -106,7 +124,7 @@ F-03).
 | Production URL | https://bazaro-propensity-engine-web.vercel.app |
 | Vercel project | `bazaro-propensity-engine-web` (personal Hobby scope) |
 | Production deployment | `dpl_F6UMbiW5xstCcDMSNtjZD3ewNudY`, state READY, target production |
-| Source | `master` at merge commit `113ff07` ([PR #2](https://github.com/blazingarrows1525/bazaro-propensity-engine/pull/2)) |
+| Source | `master` at merge commit `113ff07` ([PR #2](https://github.com/blazingarrows1525/bazaro-propensity-engine-archive/pull/2), in the private archive) |
 | Build | `npm run build:public` on Node 26.x, 42 s. Scan: "OK — 788 data-derived and private markers checked, none found" |
 | Mode | Dataset-derived results withheld; live scoring disabled; no API connected |
 | Streamlit dashboard | Unchanged and still running locally (Docker `dashboard` healthy) |
