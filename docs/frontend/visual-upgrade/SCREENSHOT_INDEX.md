@@ -8,14 +8,14 @@ against images built from a named commit.
 
 Eight side-by-side pairs, copied unchanged from `screenshots/loop8/compare/baseline-vs-final/`. Each
 pair has the Loop 0 baseline on the left (2026-11-26, before any change) and the final set on the right
-(images built from `22a6571`, 2026-11-28). They show the first screen only; changes lower on a page are
+(images built from `22a6571`, 2026-11-28). The phone landing pair was retaken after V-07 (below). They show the first screen only; changes lower on a page are
 in the full sets.
 
 | File | Build, width | What changed |
 |---|---|---|
 | `landing-local-1440.png` | local, 1440 | The floating-cube hero is replaced by the Signal Observatory: numbered stops on the scene, Pause and Reset, "1 of 5 explored", the caption on its own backing, and a stop note under the scene |
 | `landing-public-1440.png` | public, 1440 | The same hero; the evidence block below it stays withheld in the public build |
-| `landing-local-390.png` | local, 390 | On phones the picture now sits between the headline and its supporting text (G-16), and the stop list follows the buttons. This capture predates the owner's V-07 decision: since 2026-11-29 the phone picture is smaller, so the main button is on the first screen of common phones |
+| `landing-local-390.png` | local, 390 | On phones the picture now sits between the headline and its supporting text (G-16), and the stop list follows the buttons. Since the owner's V-07 decision the picture is smaller, so "Explore the workspace" is on the first screen. The right side was retaken on 2026-11-29 from images built from `de303f2` (`visual_capture.sh v07-final --grep "pages local 390"`, then `visual_compare.sh baseline loop8/v07-final`) |
 | `overview-local-1440.png` | local, 1440 | The target panels lay their four metrics out 2 × 2 with definitions beside their labels (Loop 5); the SYNTHETIC badge is dashed (Loop 8, V-14) |
 | `overview-local-390.png` | local, 390 | On a phone the metrics stack one per row, each label on one line with its definition button |
 | `overview-local-390-drawer-open.png` | local, 390 | The phone drawer now starts with the Bazaro wordmark, a link home (Loop 8, V-06) |

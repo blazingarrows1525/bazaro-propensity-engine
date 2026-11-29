@@ -321,3 +321,32 @@ ranges. The V-07 change is CSS classes only.
   - displays at 2× and above;
   - motion on integrated or low-end GPUs.
 - **Lab numbers only:** no field Core Web Vital is claimed.
+
+## After the release: F-11 (2026-11-29)
+
+The brief's §12.2 asks that withheld public routes not load unnecessary chart modules, if the F-11
+finding can be fixed without compromising the architecture. It could:
+- Each withheld page's full body moved to `src/views/<page>.tsx`.
+- The public build aliases those modules to a stub, the same fail-closed mechanism that stubs the
+  data files.
+
+Target A, Target B, explainability and the planner each dropped the 457 KB (raw) Recharts chunk. Each
+now loads 13 scripts, 231 KB gzip, like the overview (`docs/frontend/audit/PERFORMANCE_AUDIT.md`). The
+new test failed first on all four pages, and its control shows the local build still loads the library.
+
+Official run: `bash scripts/docker/verify.sh --lighthouse` on `de303f2`, clean tree, every step PASS.
+
+| Step | Result |
+|---|---|
+| Images | 7 of 7 built from the commit; public build scan OK (788 markers) |
+| Web tests | 242 passed |
+| pytest | 257 passed |
+| e2e | 198 passed, 3 skipped (one more: the F-11 test) |
+| Resilience | 4 of 4 scenarios |
+| Image audit | canary self-test 2 of 2; 0 findings over 7 images |
+| Lighthouse | 27 of 27 runs usable |
+
+LCP (0.76–0.97 s) and CLS (0) are unchanged on every page, and Accessibility is 100 everywhere. TBT
+medians are higher than in the release run. Lighthouse's own benchmark shows a much slower host for this
+run (index 900–1,850 against about 1,930), and the local build's pages did not change, so this is not
+read as a regression. The F-11 effect itself is measured on the public build's script bytes above.

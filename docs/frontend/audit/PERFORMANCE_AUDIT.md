@@ -80,6 +80,16 @@ Findings:
   components, so their client chunks are referenced even when the withheld branch returns early.
   If so, splitting the withheld and full variants into separate modules would save roughly 120 KB
   per page in the public build.
+  **Fixed 2026-11-29 (`de303f2`), cause confirmed.** Each page's full body now lives in
+  `src/views/<page>.tsx`. The withheld build aliases those modules to a stub (`next.config.ts`, the
+  same mechanism that stubs the data files), so the Recharts chunk (457 KB raw) is gone from Target A,
+  Target B, explainability and the planner.
+  - Measured on the public container, scripts gzip-compressed: each of those pages now loads 13
+    scripts and 231 KB, like the overview (234 KB).
+  - Before the fix, the live site's copies of those pages loaded 351–359 KB against 227 KB for its
+    overview.
+  - Guard: `e2e/public.spec.ts` "F-11: withheld pages do not download the chart library". It failed
+    on all four pages before the fix; it has a control showing the local build does load the library.
 - **No layout shift** after scrolling through every route (CLS 0.000 in both builds), including
   while charts mount and the API status loads.
 

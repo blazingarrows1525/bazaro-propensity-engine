@@ -26,7 +26,7 @@ listed is either fixed (`BUG_FIX_REGISTER.md`) or verified (`FINAL_VERIFICATION_
 | F-07 | P2 | **CSP without `'unsafe-inline'`** | Revisit when Next.js Subresource Integrity (experimental since 16.2) is stable; keeps pages static |
 | F-08 | P2 | **Container image scanning** (Trivy or Docker Scout) | Not installed; not run |
 | F-09 | P2 | **Rate limiting** before any public scoring | Part of the blocked public-scoring design (runbook §3) |
-| F-11 | P2 | **Public build downloads chart code on withheld pages** (about 120 KB extra on Target A/B, planner, explainability) | Measured in `audit/PERFORMANCE_AUDIT.md`; the likely fix is separate modules for the withheld and full page variants |
+| F-11 | P2 | ~~Public build downloads chart code on withheld pages~~ **Fixed 2026-11-29** (`de303f2`) | The full page bodies moved to `src/views/`, and the withheld build swaps them for a stub. The four pages dropped about 120–130 KB gzip each and now load what the overview does. Guarded by `e2e/public.spec.ts` "F-11" (`audit/PERFORMANCE_AUDIT.md`) |
 | F-10 | P2 | Mobile check **on Vercel itself** | Covered by Playwright on the identical build; the in-browser resize on Vercel did not take effect on 2026-11-23 |
 
 ## Not planned (by decision)
