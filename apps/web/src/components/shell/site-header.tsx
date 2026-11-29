@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/#objectives", label: "Product" },
   { href: "/#evidence", label: "Model evidence" },
   { href: "/methodology", label: "Methodology" },
+  { href: "/graphify", label: "Graphify" },
 ];
 
 export function SiteHeader() {

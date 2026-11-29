@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 2100" width="1800" height="2100" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Bazaro frontend audit knowledge map</title>
+<desc id="d">The 36 largest of 94 clusters in the graph of the frontend audit, the README and the code, on a ring. Circle size is the number of nodes; a curve joins two clusters that link to each other, thicker for more links.</desc>
+<rect width="1800" height="2100" fill="#ffffff"/>
+<text x="60" y="76" font-size="44" font-weight="700" fill="#111827">Bazaro frontend audit: knowledge map</text>
+<text x="60" y="122" font-size="25" fill="#4b5563">1,706 nodes · 3,967 links · 94 clusters; the 36 largest are drawn. Circle area = nodes. Curve width = links between two clusters.</text>
+<path d="M827.1,1473.6 Q878.8,1118.3 690.0,1423.7" fill="none" stroke="#0f766e" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M827.1,1473.6 Q910.3,1118.3 1110.0,1423.7" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M827.1,1473.6 Q870.4,1070.8 578.3,790.0" fill="none" stroke="#0f766e" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M630.0,1381.7 Q895.5,1111.4 1110.0,1423.7" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M578.3,1330.0 Q891.6,1107.5 1110.0,1423.7" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M505.3,1203.6 Q894.5,1091.0 1221.7,1330.0" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M505.3,1203.6 Q886.1,1043.5 1110.0,696.3" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M505.3,1203.6 Q897.7,1086.5 1263.7,1270.0" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M578.3,790.0 Q906.9,1034.3 1313.6,987.1" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M578.3,790.0 Q907.4,1039.8 1320.0,1060.0" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M578.3,790.0 Q896.1,1015.6 1170.0,738.3" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M900.0,640.0 Q915.8,1055.8 1110.0,1423.7" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M900.0,640.0 Q924.1,1008.3 1221.7,790.0" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M900.0,640.0 Q868.5,1028.5 480.0,1060.0" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M900.0,640.0 Q910.8,1058.1 1043.6,1454.7" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M900.0,640.0 Q927.3,1044.2 1263.7,1270.0" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M486.4,987.1 Q900.0,1049.1 1313.6,987.1" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M486.4,987.1 Q896.3,1038.8 1263.7,850.0" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M486.4,987.1 Q893.1,1034.3 1221.7,790.0" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1221.7,790.0 Q892.6,1039.8 480.0,1060.0" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M480.0,1060.0 Q888.7,1035.9 1170.0,738.3" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M480.0,1060.0 Q895.8,1044.2 1263.7,850.0" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M480.0,1060.0 Q898.1,1049.2 1294.7,916.4" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M480.0,1060.0 Q879.3,1030.4 1043.6,665.3" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M480.0,1060.0 Q884.2,1087.3 1110.0,1423.7" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M480.0,1060.0 Q879.3,1089.6 1043.6,1454.7" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1263.7,850.0 Q896.3,1049.7 486.4,1132.9" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1263.7,850.0 Q958.8,1044.2 1320.0,1060.0" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1263.7,850.0 Q897.7,1033.5 505.3,916.4" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1263.7,850.0 Q916.5,1073.9 756.4,1454.7" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M536.3,1270.0 Q888.5,1103.0 1110.0,1423.7" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M756.4,665.3 Q905.0,1057.7 1110.0,1423.7" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M536.3,850.0 Q878.2,1075.3 972.9,1473.6" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1313.6,987.1 Q901.4,1043.8 505.3,916.4" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1313.6,987.1 Q951.3,1078.7 1170.0,1381.7" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1294.7,1203.6 Q945.4,1098.1 1110.0,1423.7" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1294.7,1203.6 Q940.4,1041.2 1043.6,665.3" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1320.0,1060.0 Q937.0,1091.0 972.9,1473.6" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1320.0,1060.0 Q951.7,1035.9 1170.0,738.3" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M900.0,1480.0 Q915.8,1064.2 1110.0,696.3" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M900.0,1480.0 Q910.8,1061.9 1043.6,665.3" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M972.9,646.4 Q932.7,1044.7 1263.7,1270.0" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M972.9,646.4 Q921.2,1001.7 1110.0,696.3" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M972.9,646.4 Q925.7,1004.8 1170.0,738.3" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1221.7,1330.0 Q939.9,1107.5 1110.0,1423.7" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1221.7,1330.0 Q934.9,1109.8 1043.6,1454.7" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1221.7,1330.0 Q944.4,1056.1 1170.0,738.3" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1170.0,738.3 Q936.0,1063.1 1110.0,1423.7" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1110.0,1423.7 Q926.5,1057.7 1043.6,665.3" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M972.9,1473.6 Q916.2,1061.4 1043.6,665.3" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1110.0,696.3 Q905.0,1062.3 756.4,1454.7" fill="none" stroke="#94a3b8" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M1043.6,1454.7 Q921.5,1060.0 1043.6,665.3" fill="none" stroke="#4f46e5" stroke-opacity="0.21" stroke-width="2.27"/>
+<path d="M827.1,1473.6 Q894.5,1059.5 900.0,640.0" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M827.1,1473.6 Q910.3,1063.7 1110.0,696.3" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M578.3,1330.0 Q848.6,1096.0 536.3,1270.0" fill="none" stroke="#0f766e" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M505.3,1203.6 Q901.4,1065.3 1313.6,987.1" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M505.3,1203.6 Q901.9,1070.8 1320.0,1060.0" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M505.3,1203.6 Q890.6,1094.9 1170.0,1381.7" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M578.3,790.0 Q903.1,1055.5 1263.7,1270.0" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M578.3,790.0 Q905.5,1029.0 1294.7,916.4" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M630.0,738.3 Q895.5,1063.1 1110.0,1423.7" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M900.0,640.0 Q900.0,1060.0 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M900.0,640.0 Q915.8,1001.2 1110.0,696.3" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M486.4,987.1 Q869.0,1086.0 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1221.7,790.0 Q951.4,1024.0 1263.7,850.0" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1221.7,790.0 Q929.6,1008.7 972.9,646.4" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M480.0,1060.0 Q874.0,1029.0 972.9,646.4" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M480.0,1060.0 Q899.5,1054.5 1313.6,987.1" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M480.0,1060.0 Q868.5,1091.5 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1263.7,850.0 Q943.0,1017.0 1110.0,696.3" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1263.7,850.0 Q954.6,1060.0 1263.7,1270.0" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1294.7,916.4 Q949.8,1073.4 1170.0,1381.7" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1313.6,1132.9 Q931.0,1097.0 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1313.6,987.1 Q900.0,1060.0 486.4,1132.9" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1313.6,987.1 Q936.5,1085.6 972.9,1473.6" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1313.6,987.1 Q962.5,1054.5 1320.0,1060.0" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1294.7,1203.6 Q929.6,1102.3 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M900.0,1480.0 Q869.0,1097.0 486.4,1132.9" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M972.9,646.4 Q929.6,1049.2 1221.7,1330.0" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1221.7,1330.0 Q944.4,1104.4 1170.0,1381.7" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M1110.0,1423.7 Q931.5,1060.0 1110.0,696.3" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M690.0,1423.7 Q889.7,1118.3 972.9,1473.6" fill="none" stroke="#94a3b8" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M972.9,1473.6 Q921.2,1063.7 1110.0,696.3" fill="none" stroke="#4f46e5" stroke-opacity="0.24" stroke-width="2.88"/>
+<path d="M827.1,1473.6 Q883.8,1120.6 756.4,1454.7" fill="none" stroke="#0f766e" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M630.0,1381.7 Q855.6,1104.4 578.3,1330.0" fill="none" stroke="#0f766e" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M505.3,1203.6 Q900.0,1081.5 1294.7,1203.6" fill="none" stroke="#94a3b8" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M578.3,790.0 Q844.8,1045.2 486.4,1132.9" fill="none" stroke="#0f766e" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M578.3,790.0 Q848.6,1024.0 536.3,850.0" fill="none" stroke="#0f766e" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M900.0,640.0 Q929.6,1017.7 1294.7,916.4" fill="none" stroke="#4f46e5" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M900.0,640.0 Q924.1,1048.7 1221.7,1330.0" fill="none" stroke="#4f46e5" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M900.0,640.0 Q920.2,1052.6 1170.0,1381.7" fill="none" stroke="#4f46e5" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M486.4,987.1 Q838.0,1060.0 486.4,1132.9" fill="none" stroke="#0f766e" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M486.4,987.1 Q898.6,1043.8 1294.7,916.4" fill="none" stroke="#94a3b8" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M1221.7,790.0 Q934.9,1010.2 1043.6,665.3" fill="none" stroke="#4f46e5" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M1221.7,790.0 Q939.9,1012.5 1110.0,696.3" fill="none" stroke="#4f46e5" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M1294.7,916.4 Q961.1,1049.2 1320.0,1060.0" fill="none" stroke="#4f46e5" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M536.3,850.0 Q841.7,1049.7 486.4,1132.9" fill="none" stroke="#0f766e" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M900.0,1480.0 Q905.5,1122.5 972.9,1473.6" fill="none" stroke="#94a3b8" stroke-opacity="0.25" stroke-width="3.35"/>
+<path d="M827.1,1473.6 Q914.8,1066.9 1170.0,738.3" fill="none" stroke="#94a3b8" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M505.3,1203.6 Q846.3,1050.5 578.3,790.0" fill="none" stroke="#0f766e" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M505.3,1203.6 Q838.9,1070.8 480.0,1060.0" fill="none" stroke="#0f766e" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M505.3,1203.6 Q900.0,1060.0 1294.7,916.4" fill="none" stroke="#94a3b8" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M578.3,790.0 Q903.1,1024.0 1263.7,850.0" fill="none" stroke="#94a3b8" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M578.3,790.0 Q881.3,1070.8 972.9,1473.6" fill="none" stroke="#94a3b8" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M1263.7,850.0 Q956.9,1055.0 1294.7,1203.6" fill="none" stroke="#4f46e5" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M1263.7,850.0 Q932.7,1075.3 972.9,1473.6" fill="none" stroke="#4f46e5" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M1263.7,850.0 Q947.5,1068.4 1170.0,1381.7" fill="none" stroke="#4f46e5" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M1294.7,916.4 Q959.2,1060.0 1294.7,1203.6" fill="none" stroke="#4f46e5" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M1294.7,916.4 Q956.9,1065.0 1263.7,1270.0" fill="none" stroke="#4f46e5" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M1294.7,1203.6 Q949.8,1094.9 1170.0,1381.7" fill="none" stroke="#4f46e5" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M1263.7,1270.0 Q932.7,1106.8 972.9,1473.6" fill="none" stroke="#4f46e5" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M1263.7,1270.0 Q951.4,1096.0 1221.7,1330.0" fill="none" stroke="#4f46e5" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M1263.7,1270.0 Q947.5,1099.9 1170.0,1381.7" fill="none" stroke="#4f46e5" stroke-opacity="0.27" stroke-width="3.74"/>
+<path d="M505.3,1203.6 Q875.9,1101.8 972.9,1473.6" fill="none" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="4.09"/>
+<path d="M900.0,640.0 Q920.2,1004.4 1170.0,738.3" fill="none" stroke="#4f46e5" stroke-opacity="0.28" stroke-width="4.09"/>
+<path d="M480.0,1060.0 Q841.2,1044.2 536.3,850.0" fill="none" stroke="#0f766e" stroke-opacity="0.28" stroke-width="4.09"/>
+<path d="M1263.7,850.0 Q958.3,1038.8 1313.6,987.1" fill="none" stroke="#4f46e5" stroke-opacity="0.28" stroke-width="4.09"/>
+<path d="M1294.7,1203.6 Q953.7,1091.0 1221.7,1330.0" fill="none" stroke="#4f46e5" stroke-opacity="0.28" stroke-width="4.09"/>
+<path d="M1320.0,1060.0 Q958.8,1075.8 1263.7,1270.0" fill="none" stroke="#4f46e5" stroke-opacity="0.28" stroke-width="4.09"/>
+<path d="M900.0,1480.0 Q927.3,1107.2 1263.7,1270.0" fill="none" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="4.09"/>
+<path d="M505.3,916.4 Q839.4,1054.7 486.4,1132.9" fill="none" stroke="#0f766e" stroke-opacity="0.28" stroke-width="4.09"/>
+<path d="M505.3,1203.6 Q839.4,1076.2 486.4,1132.9" fill="none" stroke="#0f766e" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M900.0,640.0 Q929.6,1039.3 1294.7,1203.6" fill="none" stroke="#4f46e5" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M1294.7,916.4 Q929.6,1080.7 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M1294.7,916.4 Q960.6,1043.8 1313.6,987.1" fill="none" stroke="#4f46e5" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M1313.6,1132.9 Q962.5,1065.5 1320.0,1060.0" fill="none" stroke="#4f46e5" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M1313.6,987.1 Q931.0,1086.0 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M1294.7,1203.6 Q961.1,1070.8 1320.0,1060.0" fill="none" stroke="#4f46e5" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M1294.7,1203.6 Q935.1,1039.8 972.9,646.4" fill="none" stroke="#4f46e5" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M1170.0,738.3 Q931.0,1006.3 1043.6,665.3" fill="none" stroke="#4f46e5" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M1170.0,738.3 Q936.0,1008.6 1110.0,696.3" fill="none" stroke="#4f46e5" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M690.0,1423.7 Q873.5,1116.9 756.4,1454.7" fill="none" stroke="#0f766e" stroke-opacity="0.30" stroke-width="4.40"/>
+<path d="M578.3,790.0 Q846.3,1029.0 505.3,916.4" fill="none" stroke="#0f766e" stroke-opacity="0.31" stroke-width="4.69"/>
+<path d="M900.0,640.0 Q910.8,998.9 1043.6,665.3" fill="none" stroke="#4f46e5" stroke-opacity="0.31" stroke-width="4.69"/>
+<path d="M1320.0,1060.0 Q931.5,1091.5 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.31" stroke-width="4.69"/>
+<path d="M972.9,646.4 Q916.2,999.4 1043.6,665.3" fill="none" stroke="#4f46e5" stroke-opacity="0.31" stroke-width="4.69"/>
+<path d="M505.3,1203.6 Q897.7,1055.0 1263.7,850.0" fill="none" stroke="#94a3b8" stroke-opacity="0.32" stroke-width="4.96"/>
+<path d="M1263.7,850.0 Q956.9,1033.5 1294.7,916.4" fill="none" stroke="#4f46e5" stroke-opacity="0.32" stroke-width="4.96"/>
+<path d="M536.3,850.0 Q843.1,1033.5 505.3,916.4" fill="none" stroke="#0f766e" stroke-opacity="0.32" stroke-width="4.96"/>
+<path d="M578.3,790.0 Q875.9,1071.3 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.33" stroke-width="5.21"/>
+<path d="M900.0,640.0 Q905.5,997.5 972.9,646.4" fill="none" stroke="#4f46e5" stroke-opacity="0.33" stroke-width="5.21"/>
+<path d="M1221.7,790.0 Q944.4,1015.6 1170.0,738.3" fill="none" stroke="#4f46e5" stroke-opacity="0.33" stroke-width="5.21"/>
+<path d="M480.0,1060.0 Q838.9,1049.2 505.3,916.4" fill="none" stroke="#0f766e" stroke-opacity="0.33" stroke-width="5.21"/>
+<path d="M900.0,1480.0 Q920.2,1115.6 1170.0,1381.7" fill="none" stroke="#94a3b8" stroke-opacity="0.34" stroke-width="5.45"/>
+<path d="M505.3,1203.6 Q870.4,1102.3 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="5.68"/>
+<path d="M486.4,987.1 Q841.7,1038.8 536.3,850.0" fill="none" stroke="#0f766e" stroke-opacity="0.35" stroke-width="5.68"/>
+<path d="M1294.7,1203.6 Q956.9,1086.5 1263.7,1270.0" fill="none" stroke="#4f46e5" stroke-opacity="0.35" stroke-width="5.68"/>
+<path d="M1110.0,696.3 Q926.5,1003.1 1043.6,665.3" fill="none" stroke="#4f46e5" stroke-opacity="0.35" stroke-width="5.68"/>
+<path d="M1263.7,850.0 Q927.3,1075.8 900.0,1480.0" fill="none" stroke="#94a3b8" stroke-opacity="0.36" stroke-width="5.89"/>
+<path d="M480.0,1060.0 Q837.5,1065.5 486.4,1132.9" fill="none" stroke="#0f766e" stroke-opacity="0.38" stroke-width="6.49"/>
+<path d="M578.3,790.0 Q844.8,1034.3 486.4,987.1" fill="none" stroke="#0f766e" stroke-opacity="0.39" stroke-width="6.68"/>
+<path d="M1110.0,1423.7 Q926.5,1116.9 1043.6,1454.7" fill="none" stroke="#4f46e5" stroke-opacity="0.43" stroke-width="7.54"/>
+<path d="M578.3,790.0 Q844.4,1039.8 480.0,1060.0" fill="none" stroke="#0f766e" stroke-opacity="0.43" stroke-width="7.69"/>
+<path d="M486.4,987.1 Q837.5,1054.5 480.0,1060.0" fill="none" stroke="#0f766e" stroke-opacity="0.54" stroke-width="10.44"/>
+<path d="M486.4,987.1 Q839.4,1043.8 505.3,916.4" fill="none" stroke="#0f766e" stroke-opacity="0.60" stroke-width="11.80"/>
+<circle cx="900.0" cy="640.0" r="27.4" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="900.0" y="647.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">45</text>
+<text x="900.0" y="598.6" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(-90.0 900.0 598.6)">Release checklist, Loop 10 review</text>
+<circle cx="972.9" cy="646.4" r="23.3" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="972.9" y="653.4" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">26</text>
+<text x="979.4" y="609.7" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(-80.0 979.4 609.7)">Deployment and publication</text>
+<circle cx="1043.6" cy="665.3" r="21.3" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1043.6" y="672.3" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">19</text>
+<text x="1055.7" y="632.1" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(-70.0 1055.7 632.1)">Owner decisions and hosting (Loo…</text>
+<circle cx="1110.0" cy="696.3" r="21.3" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1110.0" y="703.3" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">19</text>
+<text x="1127.7" y="665.7" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(-60.0 1127.7 665.7)">Loop 0 audits and runbook</text>
+<circle cx="1170.0" cy="738.3" r="22.2" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1170.0" y="745.3" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">22</text>
+<text x="1193.2" y="710.5" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(-50.0 1193.2 710.5)">Static export approach</text>
+<circle cx="1221.7" cy="790.0" r="26.4" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1221.7" y="797.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">40</text>
+<text x="1252.7" y="764.0" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(-40.0 1252.7 764.0)">Frontend ADRs and architecture</text>
+<circle cx="1263.7" cy="850.0" r="24.9" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1263.7" y="857.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">33</text>
+<text x="1297.5" y="830.5" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(-30.0 1297.5 830.5)">Initial risk register</text>
+<circle cx="1294.7" cy="916.4" r="24.5" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1294.7" y="923.4" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">31</text>
+<text x="1330.8" y="903.2" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(-20.0 1330.8 903.2)">Accessibility audit</text>
+<circle cx="1313.6" cy="987.1" r="23.8" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1313.6" y="994.1" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">28</text>
+<text x="1350.8" y="980.5" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(-10.0 1350.8 980.5)">Design recommendations</text>
+<circle cx="1320.0" cy="1060.0" r="23.5" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1320.0" y="1067.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">27</text>
+<text x="1357.5" y="1060.0" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(0.0 1357.5 1060.0)">Guide and demo script</text>
+<circle cx="1313.6" cy="1132.9" r="24.5" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1313.6" y="1139.9" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">31</text>
+<text x="1351.5" y="1139.6" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(10.0 1351.5 1139.6)">Guide: product walkthrough</text>
+<circle cx="1294.7" cy="1203.6" r="23.5" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1294.7" y="1210.6" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">27</text>
+<text x="1329.9" y="1216.5" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(20.0 1329.9 1216.5)">Open issues and CI</text>
+<circle cx="1263.7" cy="1270.0" r="22.7" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1263.7" y="1277.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">24</text>
+<text x="1295.5" y="1288.4" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(30.0 1295.5 1288.4)">Verification and performance</text>
+<circle cx="1221.7" cy="1330.0" r="22.5" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1221.7" y="1337.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">23</text>
+<text x="1249.7" y="1353.4" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(40.0 1249.7 1353.4)">Post-deployment audit</text>
+<circle cx="1170.0" cy="1381.7" r="21.9" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1170.0" y="1388.7" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">21</text>
+<text x="1193.1" y="1409.3" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(50.0 1193.1 1409.3)">Bug-fix register</text>
+<circle cx="1110.0" cy="1423.7" r="21.9" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1110.0" y="1430.7" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">21</text>
+<text x="1128.0" y="1454.8" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(60.0 1128.0 1454.8)">Project README (introduction)</text>
+<circle cx="1043.6" cy="1454.7" r="21.3" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="1043.6" y="1461.7" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">19</text>
+<text x="1055.7" y="1487.9" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(70.0 1055.7 1487.9)">README: services and routes</text>
+<circle cx="972.9" cy="1473.6" r="21.3" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+<text x="972.9" y="1480.6" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">19</text>
+<text x="979.1" y="1508.4" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(80.0 979.1 1508.4)">Resilience and fault injection</text>
+<circle cx="900.0" cy="1480.0" r="23.3" fill="#b45309" stroke="#ffffff" stroke-width="3"/>
+<text x="900.0" y="1487.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">26</text>
+<text x="900.0" y="1517.3" font-size="23" font-weight="600" fill="#111827" text-anchor="start" dominant-baseline="middle" transform="rotate(90.0 900.0 1517.3)">End-to-end and responsive tests</text>
+<circle cx="827.1" cy="1473.6" r="33.0" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="827.1" y="1480.6" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">78</text>
+<text x="818.9" y="1519.9" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(280.0 818.9 1519.9)">Web export and legacy dashboard</text>
+<circle cx="756.4" cy="1454.7" r="21.0" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="756.4" y="1461.7" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">18</text>
+<text x="744.4" y="1487.6" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(290.0 744.4 1487.6)">API response models</text>
+<circle cx="690.0" cy="1423.7" r="21.9" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="690.0" y="1430.7" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">21</text>
+<text x="672.0" y="1454.8" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(300.0 672.0 1454.8)">API manifest tests</text>
+<circle cx="630.0" cy="1381.7" r="32.8" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="630.0" y="1388.7" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">77</text>
+<text x="599.9" y="1417.6" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(310.0 599.9 1417.6)">Point-in-time features</text>
+<circle cx="578.3" cy="1330.0" r="32.7" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="578.3" y="1337.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">76</text>
+<text x="542.5" y="1360.0" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(320.0 542.5 1360.0)">Synthetic membership (Target B)</text>
+<circle cx="536.3" cy="1270.0" r="24.2" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="536.3" y="1277.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">30</text>
+<text x="503.2" y="1289.1" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(330.0 503.2 1289.1)">Model metrics, Target B training</text>
+<circle cx="505.3" cy="1203.6" r="32.4" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="505.3" y="1210.6" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">74</text>
+<text x="461.8" y="1219.5" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(340.0 461.8 1219.5)">API proxy and contract</text>
+<circle cx="486.4" cy="1132.9" r="21.0" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="486.4" y="1139.9" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">18</text>
+<text x="451.9" y="1139.0" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(350.0 451.9 1139.0)">Scoring playground</text>
+<circle cx="480.0" cy="1060.0" r="25.4" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="480.0" y="1067.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">35</text>
+<text x="440.6" y="1060.0" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(360.0 440.6 1060.0)">Design system and System page</text>
+<circle cx="486.4" cy="987.1" r="27.2" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="486.4" y="994.1" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">44</text>
+<text x="445.8" y="979.9" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(370.0 445.8 979.9)">Workspace analytics pages</text>
+<circle cx="505.3" cy="916.4" r="23.3" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="505.3" y="923.4" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">26</text>
+<text x="470.3" y="903.6" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(380.0 470.3 903.6)">Methodology and provenance UI</text>
+<circle cx="536.3" cy="850.0" r="23.8" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="536.3" y="857.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">28</text>
+<text x="503.6" y="831.1" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(390.0 503.6 831.1)">Web export schema</text>
+<circle cx="578.3" cy="790.0" r="32.1" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="578.3" y="797.0" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">72</text>
+<text x="543.0" y="760.4" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(400.0 543.0 760.4)">App shell and file inventory</text>
+<circle cx="630.0" cy="738.3" r="28.2" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="630.0" y="745.3" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">49</text>
+<text x="602.9" y="705.9" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(410.0 602.9 705.9)">Uplift study</text>
+<circle cx="690.0" cy="696.3" r="25.6" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="690.0" y="703.3" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">36</text>
+<text x="670.2" y="662.0" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(420.0 670.2 662.0)">Canonical database</text>
+<circle cx="756.4" cy="665.3" r="24.0" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="756.4" y="672.3" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">29</text>
+<text x="743.4" y="629.6" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(430.0 743.4 629.6)">Target A labels</text>
+<circle cx="827.1" cy="646.4" r="22.2" fill="#0f766e" stroke="#ffffff" stroke-width="3"/>
+<text x="827.1" y="653.4" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">22</text>
+<text x="820.8" y="610.7" font-size="23" font-weight="600" fill="#111827" text-anchor="end" dominant-baseline="middle" transform="rotate(440.0 820.8 610.7)">Premium tier classification</text>
+<circle cx="73" cy="2052" r="13" fill="#4f46e5"/>
+<text x="96" y="2060" font-size="25" fill="#374151">mostly audit documents and the README</text>
+<circle cx="633" cy="2052" r="13" fill="#b45309"/>
+<text x="656" y="2060" font-size="25" fill="#374151">documents and code together</text>
+<circle cx="1193" cy="2052" r="13" fill="#0f766e"/>
+<text x="1216" y="2060" font-size="25" fill="#374151">mostly code</text>
+</svg>
