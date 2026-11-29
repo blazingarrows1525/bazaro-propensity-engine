@@ -112,7 +112,7 @@ def segment_frame(rolling: dict) -> pd.DataFrame:
 
 
 def sample_rows(root: Path | None = None) -> pd.DataFrame | None:
-    """The committed 50-row Target A feature sample (real observations), or None."""
+    """The local 50-row Target A feature sample (real observations, git-ignored), or None."""
     f = Path(root or reports_root()) / "features/target_a_features_sample.csv"
     # is_file, not exists: Docker Desktop turns a missing bind-mount source into an empty folder
     return pd.read_csv(f) if f.is_file() else None

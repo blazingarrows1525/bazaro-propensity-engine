@@ -74,3 +74,10 @@ def test_dashboard_gets_the_target_a_sample_read_only():
     ]
     assert [w for w in want if w not in block] == []
     assert [ln for ln in block if ln.startswith("source:") and ln != f"source: ./{SAMPLE}"] == [], "only the sample is bound"
+
+
+def test_the_household_keyed_samples_are_git_ignored():
+    """The two 50-row samples hold real household keys, so they stay local (owner's decision, 2026-11-29)."""
+    ignored = _rules(ROOT / ".gitignore")
+    for path in (SAMPLE, "reports/synthetic/target_b_membership_sample_SYNTHETIC.csv"):
+        assert path in ignored, f"{path} must be listed in .gitignore"

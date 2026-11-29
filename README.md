@@ -268,7 +268,7 @@ private Docker network, and model files never leave the API container. (Diagram 
 | **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
 | **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
 | **[Every document, mapped](#every-document-mapped)** | All 124 hand-written documents in the repository, grouped by what they are for |
-| **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public, analytics-only website |
+| **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public website: every result, chart, the campaign planner and explainability (live scoring runs in the local Docker build) |
 
 ## How the pieces connect
 
@@ -295,7 +295,7 @@ flowchart LR
     WEB["Next.js web app :3000<br/>server-side API proxy"]
     DASH["Streamlit dashboard :8501<br/>legacy"]
   end
-  PUB["Public website on Vercel<br/>results withheld · scoring off"]
+  PUB["Public website on Vercel<br/>results shown · scoring off"]
   RAW --> DB --> LA --> FA --> MA
   DB --> GEN --> LB --> MB
   X5 --> UP
@@ -365,9 +365,11 @@ Stop everything with `docker compose down`.
 | `/app/data-quality` | Canonical tables, checks, missing values and data lineage |
 | `/app/system` | API and model state, verified model versions |
 
-**Public demo:** https://bazaro-propensity-engine-web.vercel.app shows the site and the
-methodology. Dataset-derived results are withheld until the data owner gives permission, and live
-scoring is off. Run the same public build locally with
+**Public demo:** https://bazaro-propensity-engine-web.vercel.app shows the full analytics: every
+result and chart, the campaign planner, explainability and data quality. The owner published these
+aggregate results on 2026-11-29 ([publication review](docs/frontend/PUBLICATION_PERMISSION_REVIEW.md)).
+Live scoring is off there because no model is hosted; it runs in the local Docker build. The withheld
+public build still exists and runs locally with
 `docker compose --profile public-preview up -d --build web-public` (port 3001). See the
 [deployment runbook](docs/frontend/DEPLOYMENT_RUNBOOK.md) and the
 [post-deployment audit](docs/frontend/POST_DEPLOYMENT_AUDIT.md).
@@ -406,9 +408,9 @@ dollars), and 97.6% of the Target A test fold is one campaign type. Retrain and 
 own data first.
 
 **"Is customer data safe?"**
-No raw data, database or model file is committed, and no licensed data is baked into images. Two
-small samples keyed by real household IDs are tracked in this repository, which is public on GitHub, awaiting the owner's
-decision ([data exposure audit](docs/frontend/audit/DATA_EXPOSURE_AUDIT.md), R-01). The web app reads only an allowlisted
+No raw data, database or model file is committed, and no licensed data is baked into images. The two
+50-row samples keyed by real household IDs are kept out of the repository since 2026-11-29 (local and
+git-ignored; older commits still contain them) ([data exposure audit](docs/frontend/audit/DATA_EXPOSURE_AUDIT.md), R-01). The web app reads only an allowlisted
 aggregate export. The public build is checked automatically for any data-derived value before it
 ships. See the [DPDP governance note](docs/governance/DPDP_GOVERNANCE_NOTE.md).
 

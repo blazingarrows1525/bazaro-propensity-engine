@@ -40,6 +40,12 @@ fail on them. The forgotten alias is caught by the build itself.
 
 ## R-01: two tracked samples keyed by real household IDs
 
+**Resolved 2026-11-29 (owner's decision):** both files were removed from git tracking and are
+git-ignored. Local copies stay for the dashboard and the local checks; the pipeline writes them again.
+They remain in older commits' history: purging it would change every commit ID, so that was not done.
+Guard: `tests/test_docker_context.py` "the household-keyed samples are git-ignored". The record below
+is kept as it was.
+
 `reports/features/target_a_features_sample.csv` (real) and
 `reports/synthetic/target_b_membership_sample_SYNTHETIC.csv` (synthetic labels on real household
 keys) are committed to the **private** repository.

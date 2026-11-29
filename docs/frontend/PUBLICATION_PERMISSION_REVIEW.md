@@ -11,6 +11,26 @@ to publish them. This follows the release prompt: "If permission to publish part
 outputs is uncertain, deploy the site shell … but hide or omit the uncertain dataset-derived output
 until written permission is available."
 
+## Owner's decision, 2026-11-29
+
+For the internship submission, the owner decided to show the aggregate dataset-derived results on the
+public production site. **No written permission from dunnhumby or X5 is on file**; the owner takes this
+decision knowing the uncertainty recorded below. Scope and safeguards:
+- **Published:** the aggregate export the local build already shows (metrics, lift and capture tables,
+  charts, the SHAP figure, data-quality checks, the X5 uplift study, and Target B labelled SYNTHETIC).
+  The same aggregates were already visible in the public repository (README headline figures and
+  `apps/web/src/data/generated/`).
+- **Not published:** row-level data, household IDs, model files and live scoring. The two 50-row
+  samples keyed by real household IDs were removed from the repository the same day (R-01).
+- **How:** `BAZARO_DATA_PUBLICATION=full` in the Vercel project's Production environment only. Preview
+  deployments and the `web-public` image keep the fail-closed default (withheld), and so does the code.
+- **Checked before release:** the full-data public build was built and run locally: every route
+  renders, no API request, no console error, the results and charts show, Target B keeps its
+  SYNTHETIC label, scoring stays disabled (503), and axe finds no serious or critical issue. That run
+  found one defect, fixed test-first: the overview's model-status panel polled `/api/health` in a
+  public deployment.
+- **To withdraw:** remove the variable from Production and redeploy; the site returns to withheld.
+
 ## Sources reviewed
 
 | Source | URL | What it says (summarised) |

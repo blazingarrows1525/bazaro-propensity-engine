@@ -4,6 +4,7 @@ import { CheckCircle2, CircleDashed, CircleX } from "lucide-react";
 import { describeHealth, useHealth } from "@/components/shell/api-status";
 import { NotConfiguredState, Skeleton, UnreachableState } from "@/components/feedback/states";
 import { Button } from "@/components/ui/button";
+import { PUBLIC_DEPLOYMENT } from "@/lib/deployment";
 import { fmtTimestamp } from "@/lib/format";
 import type { ModelState } from "@/lib/schemas/api";
 
@@ -28,8 +29,25 @@ function ModelLine({ target, m }: { target: string; m: ModelState }) {
   );
 }
 
-/** Live API + per-model state. "The health endpoint answered" and "all models loaded" are shown separately. */
+/** Public builds have no API: say so without making any request, as the header status does. */
 export function ModelStatusPanel({ detailed = false }: { detailed?: boolean }) {
+  return PUBLIC_DEPLOYMENT ? <PublicModelStatus /> : <LiveModelStatus detailed={detailed} />;
+}
+
+function PublicModelStatus() {
+  return (
+    <div className="flex items-start gap-2 text-sm">
+      <CircleDashed aria-hidden className="mt-0.5 size-4 shrink-0 text-baseline" />
+      <p className="text-muted-foreground">
+        Public demo: live scoring is disabled and no model is served here. The scoring API, both models and their
+        checksummed versions run in the local Docker build.
+      </p>
+    </div>
+  );
+}
+
+/** Live API + per-model state. "The health endpoint answered" and "all models loaded" are shown separately. */
+function LiveModelStatus({ detailed }: { detailed: boolean }) {
   const { loading, result, refresh } = useHealth(detailed ? 30000 : 60000);
   const d = describeHealth(result);
 

@@ -69,7 +69,7 @@ services:
     ports:
       - "${BAZARO_DASHBOARD_PORT:-8501}:8501"
     volumes:
-      # The committed 50-row Target A sample has real household keys, so it is read at run time and
+      # The local, git-ignored 50-row Target A sample has real household keys, so it is read at run time and
       # never baked into the image (brief LOOP 8). create_host_path: false makes a Linux engine refuse
       # a missing file; Docker Desktop mounts an empty folder instead, so scripts/docker/preflight.sh
       # checks the file and the dashboard treats a folder as "no sample".

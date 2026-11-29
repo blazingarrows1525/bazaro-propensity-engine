@@ -6,7 +6,7 @@ Inputs  (gitignored, produced by scripts/build_canonical_db.py + scripts/build_t
 Outputs:
   data/processed/features/target_a_features.parquet   (gitignored — derived from licensed data)
   reports/features/feature_report.json + .md          (committed — stats only)
-  reports/features/target_a_features_sample.csv        (committed — 50-row inspection sample)
+  reports/features/target_a_features_sample.csv        (local only, git-ignored — 50-row inspection sample)
   reports/features/leakage_audit.json                  (committed — real-data invariance audit)
 
 Run:  python -I scripts/build_features.py [--skip-audit]
