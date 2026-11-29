@@ -89,7 +89,8 @@ Findings:
   - Before the fix, the live site's copies of those pages loaded 351–359 KB against 227 KB for its
     overview.
   - Guard: `e2e/public.spec.ts` "F-11: withheld pages do not download the chart library". It failed
-    on all four pages before the fix; it has a control showing the local build does load the library.
+    on all four pages before the fix. Its control, in `e2e/budgets.spec.ts`, shows the local build
+    does load the library, so the public test cannot pass vacuously.
 - **No layout shift** after scrolling through every route (CLS 0.000 in both builds), including
   while charts mount and the API status loads.
 

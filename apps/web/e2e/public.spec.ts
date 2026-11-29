@@ -73,25 +73,27 @@ test.describe("public build: results withheld, live scoring disabled", () => {
   });
 
   // F-11 (PERFORMANCE_AUDIT.md, brief §12.2): a withheld page renders no chart, so it must not download
-  // the chart library. "recharts-wrapper" is a class name inside Recharts' own code; the control below
-  // shows it is in the chart chunk the local build loads, so an empty list here is not a vacuous pass.
+  // the chart library. "recharts-wrapper" is a class name inside Recharts' own code; budgets.spec.ts
+  // checks that the local build's chart chunk carries it, so an empty list here is not a vacuous pass.
+  // This file also runs alone against the public build in CI, so it never opens the local build.
   test("F-11: withheld pages do not download the chart library", async ({ page }) => {
     let path = "";
     const loads: string[] = [];
+    const scanned: Record<string, number> = {};
     page.on("response", async (res) => {
       if (!/\.js(\?|$)/.test(res.url())) return;
+      const at = path;
       const body = await res.text().catch(() => "");
-      if (body.includes("recharts-wrapper")) loads.push(`${path}: ${new URL(res.url()).pathname}`);
+      scanned[at] = (scanned[at] ?? 0) + 1;
+      if (body.includes("recharts-wrapper")) loads.push(`${at}: ${new URL(res.url()).pathname}`);
     });
-    const visit = async (url: string) => {
-      path = url;
-      await page.goto(url);
+    const pages = ["/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability"];
+    for (const p of pages) {
+      path = p;
+      await page.goto(p);
       await page.waitForLoadState("networkidle");
-    };
-    await visit(`${process.env.BASE_URL ?? "http://localhost:3000"}/app/target-a`);
-    expect(loads.length, "control: the local build's Target A loads the chart library").toBeGreaterThan(0);
-    loads.length = 0;
-    for (const p of ["/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability"]) await visit(p);
+    }
+    for (const p of pages) expect(scanned[p] ?? 0, `${p}: scripts read`).toBeGreaterThan(0);
     expect(loads).toEqual([]);
   });
 
