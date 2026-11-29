@@ -240,7 +240,7 @@ Tested on **146,326** later coupon offers the model never saw during training or
 | 📏 **Fair, time-ordered testing** | Chronological, purged splits. Calibration and early stopping never see the test fold. Every use of the test fold is logged in the model card. |
 | 🔍 **Every score explains itself** | TreeSHAP shows which recent behaviour moved each score up or down. |
 | 🎯 **Propensity is not uplift** | Scores rank who is likely to act; they do not claim a coupon causes it. The uplift study below shows the difference. |
-| 🔒 **No licensed data leaks** | Raw data, the database and model files are never in git or Docker images. The public site withholds every dataset-derived number. |
+| 🔒 **No licensed data leaks** | Raw data, the database, model files and household-level rows are never in git or Docker images. The public site shows aggregate results only (the owner's decision, 2026-11-29); preview builds withhold them. |
 
 ## How it works
 
