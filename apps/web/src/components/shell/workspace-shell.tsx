@@ -37,6 +37,12 @@ function subscribe(cb: () => void) {
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  // The first page is never faded in: an element that starts at opacity 0 is not counted as the
+  // largest paint until the next main-thread paint (after hydration), which held LCP back by about
+  // 2.5 s on throttled mobile. Only later client-side route changes fade.
+  const [firstPath] = useState(pathname);
+  const [navigated, setNavigated] = useState(false);
+  if (!navigated && pathname !== firstPath) setNavigated(true);
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -63,7 +69,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       {/* desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border-subtle bg-background lg:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-border-subtle bg-background transition-[width] duration-[var(--motion-base)] ease-[var(--ease-standard)] motion-reduce:transition-none lg:flex",
           collapsed ? "w-16" : "w-62",
         )}
         aria-label="Sidebar"
@@ -150,13 +156,20 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         </header>
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen} title="Bazaro workspace" description="Workspace navigation" returnFocus={menuButton}>
+          {/* below 1024 px this drawer is the only navigation: it leads home too, as the desktop sidebar does (V-06) */}
+          <div className="border-b border-border-subtle px-4 py-3">
+            <Wordmark />
+          </div>
           <div className="px-3 py-4">
             <NavLinks onNavigate={() => setMobileOpen(false)} />
           </div>
         </Sheet>
 
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 outline-none sm:px-6 lg:px-8">
-          {children}
+          {/* keyed by route: the fade replays on each later page change while <main> itself stays, so focus can land on it */}
+          <div key={pathname} data-page className={navigated ? "page-in" : undefined}>
+            {children}
+          </div>
         </main>
         <footer className="border-t border-border-subtle px-4 py-4 text-xs text-muted-foreground sm:px-6">
           Research prototype on the dunnhumby <i>Complete Journey</i> data (US grocer, relative days, USD). Target A is

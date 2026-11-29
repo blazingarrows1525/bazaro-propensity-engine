@@ -59,21 +59,32 @@ Acceptance (brief §12):
 ## How to re-run
 
 ```bash
-# healthy stack first
-docker compose --profile public-preview up -d --wait api web web-public
-docker compose --profile tools run --rm -e SCENARIO=healthy web-e2e npx playwright test e2e/resilience.spec.ts
-# API down
-docker compose stop api
-docker compose --profile tools run --rm --no-deps -e SCENARIO=api-down web-e2e npx playwright test e2e/resilience.spec.ts
-# missing model: an override that sets BAZARO_MODEL_DIR=/app/no-models-here for `api`
-docker compose -f docker-compose.yml -f model-missing.yml up -d --wait api
-docker compose --profile tools run --rm --no-deps -e SCENARIO=model-missing web-e2e npx playwright test e2e/resilience.spec.ts
-# checksum mismatch: an override that mounts a MANIFEST.json with wrong sha256 values over the real one
-docker compose -f docker-compose.yml -f checksum-mismatch.yml up -d --wait --force-recreate api
-docker compose --profile tools run --rm --no-deps -e SCENARIO=checksum-mismatch web-e2e npx playwright test e2e/resilience.spec.ts
-# restore
-docker compose up -d --wait --force-recreate api
+bash scripts/docker/resilience.sh   # all four scenarios in order, then restores the normal API
 ```
 
-After switching scenario, call `/api/health?fresh=1` once (or wait 15 s), because the BFF caches
+The runner needs the stack up (`docker compose up -d --wait api web`) and the model bundles named in `artifacts/models/MANIFEST.json`; it stops with a clear message if they are missing.
+- Each scenario is checked by the Playwright suite baked into the `web-e2e` image (`SCENARIO=<name>`, `--retries=0`). A scenario counts as passed only if at least one of its tests ran and none failed.
+- Logs go to `reports/qa/logs/resilience-<UTC time>/` (gitignored).
+- The normal API is put back at the end, also after a failure or an interrupt.
+
+The overrides are committed in `docker/resilience/` (Loop 7; before that the re-run named override files that were never in the repository):
+
+| Scenario | How the API is changed |
+|---|---|
+| `healthy` | the normal stack |
+| `api-down` | `docker compose stop api` |
+| `model-missing` | `docker/resilience/model-missing.yml` sets `BAZARO_MODEL_DIR=/app/no-models-here` |
+| `checksum-mismatch` | `docker/resilience/checksum-mismatch.yml` binds a copy of the manifest with every `sha256` zeroed over the real one. The runner writes that copy to `artifacts/resilience/` (gitignored), so no model metadata is duplicated in git. |
+
+One scenario by hand, for example (for `checksum-mismatch`, run the runner once first so the mismatch file exists: on Docker Desktop a missing bind source becomes an empty folder):
+
+```bash
+docker compose -f docker-compose.yml -f docker/resilience/model-missing.yml up -d --wait --force-recreate api
+docker compose --profile tools run --rm --no-deps -e SCENARIO=model-missing web-e2e npx playwright test e2e/resilience.spec.ts --retries=0
+docker compose up -d --wait --force-recreate api   # restore
+```
+
+After switching by hand, call `/api/health?fresh=1` once (or wait 15 s), because the BFF caches
 health for 15 seconds by design.
+
+**Last run (2026-11-27, Loop 7):** healthy 4 passed, api-down 1, model-missing 1, checksum-mismatch 1, and the API restored to its normal configuration. A run stopped with SIGTERM while switching to model-missing also restored it (exit 130).

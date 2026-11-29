@@ -9,3 +9,4 @@ The project's introduction is the [README](../README.md).
 | Understand the system in one picture | [How the pieces connect](../README.md#how-the-pieces-connect) and [the architecture](architecture/ARCHITECTURE.md) |
 | Read the model evidence | [Target A model card](model_card/MODEL_CARD_TARGET_A.md) and [Target B model card](model_card/MODEL_CARD_TARGET_B.md) (SYNTHETIC labels) |
 | Read the frontend audit | [Audit summary](frontend/FRONTEND_AUDIT_SUMMARY.md) and the [frontend folder](frontend/README.md) |
+| Read about the 3D landing upgrade (Signal Studio) | [Final audit](frontend/visual-upgrade/POST_IMPLEMENTATION_AUDIT.md), [what remains](frontend/visual-upgrade/REMAINING_IMPROVEMENTS.md) and [the visual QA](frontend/audit/VISUAL_QA_AUDIT.md) |

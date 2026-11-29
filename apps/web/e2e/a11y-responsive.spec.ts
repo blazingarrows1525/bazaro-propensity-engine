@@ -87,6 +87,45 @@ test.describe("mobile navigation", () => {
   });
 });
 
+test.describe("drawer and popover motion (Loop 4)", () => {
+  test("under reduced motion the drawer does not animate", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto(process.env.BASE_URL ? `${process.env.BASE_URL}/app/overview` : "/app/overview");
+    await page.getByRole("button", { name: "Open navigation menu" }).click();
+    const dialog = page.getByRole("dialog", { name: "Bazaro workspace" });
+    await expect(dialog).toBeVisible();
+    const duration = await dialog.evaluate((d) => getComputedStyle(d).animationDuration);
+    expect(["0s", "1e-05s", "0.01ms"]).toContain(duration);
+    await ctx.close();
+  });
+
+  test("the drawer slides in when motion is allowed, and still closes on Escape", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/app/overview");
+    const trigger = page.getByRole("button", { name: "Open navigation menu" });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Bazaro workspace" });
+    expect(await dialog.evaluate((d) => getComputedStyle(d).animationName)).toMatch(/sheet-in/);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("a definition popover opens with motion, closes on Escape and returns focus to its button", async ({ page }) => {
+    await page.goto("/app/overview");
+    const trigger = page.getByRole("button", { name: /^Definition of / }).first();
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("data-state", "open");
+    const pop = page.getByRole("dialog").first();
+    await expect(pop).toBeVisible();
+    expect(await pop.evaluate((d) => getComputedStyle(d).animationName)).toMatch(/pop-in/);
+    await page.keyboard.press("Escape");
+    await expect(pop).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+});
+
 test.describe("3D hero fallbacks", () => {
   test("reduced motion keeps the static fallback and mounts no canvas", async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
@@ -96,7 +135,20 @@ test.describe("3D hero fallbacks", () => {
     await expect(hero).toHaveAttribute("data-hero-reason", "reduced-motion");
     await expect(hero).toHaveAttribute("data-hero-mode", "fallback");
     await expect(page.locator("canvas")).toHaveCount(0);
+    // no smooth scrolling and a small picture at the start of each chapter instead of the live scene
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
+    await expect(page.locator("[data-vignette]")).toHaveCount(5);
+    for (const v of await page.locator("[data-vignette]").all()) await expect(v).toBeVisible();
     await ctx.close();
+  });
+
+  test("phones see the picture before the supporting text, with no sideways scroll (G-16)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const picture = await page.locator("[data-hero-mode]").boundingBox();
+    const copy = await page.locator("[data-hero-copy]").boundingBox();
+    expect(picture!.y).toBeLessThan(copy!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
   test("small screens use the static fallback", async ({ page }) => {

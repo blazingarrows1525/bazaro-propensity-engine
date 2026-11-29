@@ -30,7 +30,7 @@ export const viewport: Viewport = { themeColor: "#fbfbf8", colorScheme: "light" 
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en-GB" data-scroll-behavior="smooth" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

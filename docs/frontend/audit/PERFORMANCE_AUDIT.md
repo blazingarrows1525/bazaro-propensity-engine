@@ -99,3 +99,88 @@ Findings:
 | No external assets | procedural geometry only; no models, textures or remote fonts |
 | Keyboard users not trapped by the canvas | canvas is `aria-hidden` and not focusable |
 | Small screens get a lightweight fallback | < 768 px: SVG only, no 3D download (390 px row above) |
+
+## Signal Studio upgrade, re-measured (Loop 6, 2026-11-27)
+
+**Lab data only**, same machine and method as above:
+- Lighthouse 13.6.0 in Docker with the Playwright Chromium, against the production containers;
+- **3 runs per page; medians reported**, with the TBT range;
+- every image checked to be built after the last code commit before its numbers were used.
+
+Runner and summariser: `scripts/frontend/lighthouse.sh`, `scripts/frontend/lighthouse_summary.py`. Raw JSON is gitignored.
+
+### Lighthouse (medians of 3)
+
+| Page | Build | Form | Perf | A11y | BP | SEO | FCP | LCP | CLS | TBT median (range) | Transfer |
+|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| landing | local | desktop | 100 | 100 | 78 | 63 | 0.25 s | 0.25 s | 0.000 | 23 ms (21–23) | 400 KB |
+| landing | local | mobile | 98 | 100 | 78 | 63 | 0.91 s | 0.91 s | 0.000 | 154 ms (128–227) | 391 KB |
+| overview | local | mobile | 96 | 100 | 78 | 63 | 0.76 s | 0.76 s | 0.000 | 233 ms (229–252) | 293 KB |
+| campaign-planner | local | mobile | 90 | 100 | 78 | 63 | 0.91 s | 0.91 s | 0.000 | 417 ms (298–459) | 430 KB |
+| scoring | local | mobile | 95 | 100 | 78 | 63 | 0.76 s | 0.76 s | 0.000 | 263 ms (224–278) | 322 KB |
+| target-a | local | mobile | 92 | 100 | 78 | 63 | 0.91 s | 0.91 s | 0.000 | 345 ms (343–348) | 432 KB |
+| target-b | local | mobile | 94 | 100 | 78 | 63 | 0.91 s | 0.91 s | 0.000 | 290 ms (288–331) | 426 KB |
+| landing | public | mobile | 96 | 100 | 78 | 63 | 0.91 s | 0.91 s | 0.000 | 210 ms (197–296) | 389 KB |
+| overview | public | mobile | 96 | 100 | 78 | 63 | 0.76 s | 0.76 s | 0.000 | 225 ms (222–259) | 289 KB |
+
+**Reading:**
+- **LCP and CLS match the 2026-11-26 audit on every page:** LCP ≤ 0.91 s and CLS 0.000, inside the "good" thresholds (lab).
+- **TBT** is within run-to-run noise of the earlier single runs, or lower. The planner's earlier 333 ms lies inside today's 298–459 ms spread, so no change is claimed. TBT stays above the 200 ms lab mark on chart-heavy pages (follow-up F-03, unchanged).
+- **A regression found and fixed in this pass.** The first set of runs showed **mobile LCP of 3.1–3.7 s on every workspace page.**
+  - Cause: the Loop 5 page fade started the server-rendered page at opacity 0. Chrome does not count it as the largest paint until the next main-thread paint after hydration.
+  - Fix: the first page is no longer faded; only later client-side route changes are (unit test and e2e, both failing first).
+  - The table above is the rerun after the fix.
+
+### Route JavaScript at 390 px (e2e `budgets.spec.ts`)
+
+**Correction after the Loop 6 review.** The first version of this table said the phone landing fell 32% (376 → 255 KiB). **That was a measurement artifact, not a saving.** The spec copied the 2026-11-26 method, a single 4,000 px scroll, which undercounts in two ways:
+- **It stops at 4,900 px.** The phone landing is now about 9,600–9,900 px tall, so the measurement missed 4 of the 19 script files a phone visitor downloads (143 KiB).
+- **It jumps.** Code that loads only when something scrolls into view (deferred charts, Next.js prefetch of links) is skipped when the page jumps past it. The local overview is 3,212 px tall, well inside the window, yet reading it to the bottom downloads 314 KiB, not 188.
+
+**Like-for-like with 2026-11-26** (the same method on both days):
+
+| Page (mobile) | Lighthouse first-load script transfer, 2026-11-26 → 2026-11-27 (median of 3) |
+|---|---|
+| landing (local and public) | 258.0 → 268.2 KiB (+3.9%) |
+| overview (local and public) | 197.4 → 198.4 KiB (+0.5%) |
+| campaign-planner | 329.7 → 330.9 KiB (+0.4%) |
+| scoring | 205.7 → 206.7 KiB (+0.5%) |
+| target-a | 321.2 → 322.0 KiB (+0.3%) |
+| target-b | 321.2 → 322.0 KiB (+0.3%) |
+
+Two routes have no Lighthouse run. With the old 4,000 px method on both days, `/methodology` went from 230 to 240 KiB (+4.4%). `/app/data-quality` went from 184 to 185 KiB local (+0.5%) and from 192 to 194 KiB public (+1.3%). Every like-for-like change is within the 10% limit.
+
+**New budget baseline: read to the bottom (2026-11-27, after Loop 6).** This is what a phone visitor downloads reading the page to the end, including Next.js's prefetch of links that scroll into view. Each route gets a fresh 390 × 900 context and scrolls half a screen at a time. The measurement ends when the network has been quiet for 500 ms and the page has stopped growing. These figures can't be compared with the 2026-11-26 table.
+
+| Route | Local KiB (files) | Public KiB (files) |
+|---|---|---|
+| `/` | 398 (19) | 398 (19) |
+| `/methodology` | 255 (15) | 255 (15) |
+| `/app/overview` | 314 (14) | 198 (13) |
+| `/app/target-a` | 317 (14) | 320 (14) |
+| `/app/scoring` | 196 (13) | 196 (13) |
+| `/app/data-quality` | 185 (11) | 194 (12) |
+
+- **Budget:** each of these six routes may grow by at most 10% over this baseline. The spec enforces that, and also fails if it did not reach the bottom of a page. `campaign-planner`, `target-b`, `explainability` and `system` have no budget yet. No phone route downloads the 3D chunk.
+- **3D chunk** (desktop landing only): **248,742 B encoded** against a 262,000 B budget (e2e `hero-scene.spec.ts`).
+- **Draw calls:** 33–34 per frame at every stop (budget 40), at most 53,426 triangles (Loop 3 capture).
+
+### 3D lifecycle and memory (e2e `hero-lifecycle.spec.ts`, SwiftShader)
+
+- **Five landing ↔ workspace round trips by client-side links:**
+  - after each visit, every WebGL context the landing created (the capability probe and the scene) is lost or released;
+  - 12 created and 11 released at the end, the one left being the scene on screen;
+  - there is never more than one canvas.
+- **JS heap after a forced garbage collection:** 12.9 → 14.7 MB over the five cycles (+1.8 MB, budget < 10 MB). Chromium `performance.memory`, lab.
+- **After a WebGL context loss** the static picture shows. Returning to the landing mounts the 3D scene again, with no page errors.
+- **Under reduced motion**, going from the workspace to the landing never asks for a WebGL context.
+
+### 3D hero checks, current scene (supersedes the table above for the Signal Observatory)
+
+| Requirement | Evidence |
+|---|---|
+| Render loop sleeps when not visible | canvas stays mounted once shown and stops drawing (`frameloop="never"`) while more than 200 px off-screen; no context churn (Loop 2 fix) |
+| DPR | [1, 1.5] below 1024 px, [1, 2] above |
+| GPU preference | `powerPreference: "high-performance"` (changed from `"low-power"` in Loop 2 without a plan item; on dual-GPU laptops this may wake the discrete GPU; recorded as a deferred minor) |
+| Disposal | geometries and materials disposed on unmount (`useDisposable`); context released on unmount (lifecycle spec above) |
+| Pause | visible Pause/Play remembered for the session; paused mode renders on demand only |

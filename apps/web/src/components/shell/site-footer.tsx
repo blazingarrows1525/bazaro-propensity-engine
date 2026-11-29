@@ -26,9 +26,9 @@ export function SiteFooter() {
         <div className="space-y-2">
           <p className="font-semibold">Explore</p>
           <ul className="space-y-1">
-            <li><Link className="hover:underline" href="/app/overview">Analytics workspace</Link></li>
-            <li><Link className="hover:underline" href="/methodology">Methodology</Link></li>
-            <li><Link className="hover:underline" href="/app/data-quality">Data quality and lineage</Link></li>
+            <li><Link className="hover:underline active:opacity-70" href="/app/overview">Analytics workspace</Link></li>
+            <li><Link className="hover:underline active:opacity-70" href="/methodology">Methodology</Link></li>
+            <li><Link className="hover:underline active:opacity-70" href="/app/data-quality">Data quality and lineage</Link></li>
           </ul>
           <p className="pt-2 text-xs text-muted-foreground">Propensity estimates who is likely to buy; it does not measure what a campaign causes.</p>
         </div>

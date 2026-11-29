@@ -12,7 +12,7 @@ export function Definition({ term, children }: { term: string; children: ReactNo
   return (
     <Popover.Root>
       <Popover.Trigger
-        className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+        className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-[var(--motion-fast)] hover:bg-surface-muted hover:text-foreground active:bg-border-subtle data-[state=open]:bg-surface-muted data-[state=open]:text-foreground"
         aria-label={`Definition of ${term}`}
       >
         <Info aria-hidden className="size-4" />
@@ -23,7 +23,7 @@ export function Definition({ term, children }: { term: string; children: ReactNo
           align="start"
           sideOffset={6}
           collisionPadding={12}
-          className="z-50 max-w-xs rounded-card border border-border-subtle bg-surface p-3 text-sm leading-relaxed text-foreground shadow-lg"
+          className="z-50 max-w-xs origin-[var(--radix-popover-content-transform-origin)] rounded-card border border-border-subtle bg-surface p-3 text-sm leading-relaxed text-foreground shadow-lg data-[state=closed]:animate-[pop-out_var(--motion-fast)_var(--ease-standard)] data-[state=open]:animate-[pop-in_var(--motion-fast)_var(--ease-standard)]"
         >
           <p className="mb-1 font-semibold">{term}</p>
           <div className="text-muted-foreground">{children}</div>

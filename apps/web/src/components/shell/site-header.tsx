@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { Wordmark } from "@/components/shell/brand";
 import { ButtonLink } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
+import { useActiveSection } from "./use-active-section";
 
 const LINKS = [
   { href: "/#objectives", label: "Product" },
@@ -16,6 +17,8 @@ const LINKS = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const active = useActiveSection();
+  const current = (label: string) => (active === label ? "true" : undefined);
   return (
     <header className="sticky top-0 z-30 border-b border-border-subtle bg-background/95 backdrop-blur-sm">
       <a href="#main" className="sr-only z-50 rounded-control bg-foreground px-3 py-2 text-background focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
@@ -25,7 +28,12 @@ export function SiteHeader() {
         <Wordmark />
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="inline-flex min-h-10 items-center rounded-control px-3 text-sm hover:bg-surface-muted">
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={current(l.label)}
+              className="inline-flex min-h-10 items-center rounded-control px-3 text-sm decoration-2 underline-offset-[6px] hover:bg-surface-muted active:bg-border-subtle aria-[current=true]:font-medium aria-[current=true]:underline"
+            >
               {l.label}
             </Link>
           ))}
@@ -36,7 +44,7 @@ export function SiteHeader() {
         <button
           ref={menuButton}
           type="button"
-          className="inline-flex size-11 items-center justify-center rounded-control border border-border-control md:hidden"
+          className="inline-flex size-11 items-center justify-center rounded-control border border-border-control hover:bg-surface-muted active:bg-border-subtle md:hidden"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
           aria-haspopup="dialog"
@@ -47,7 +55,13 @@ export function SiteHeader() {
       <Sheet open={open} onOpenChange={setOpen} title="Menu" side="right" description="Site navigation" returnFocus={menuButton}>
         <nav aria-label="Main" className="flex flex-col gap-1 p-3">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-control px-3 hover:bg-surface-muted">
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={current(l.label)}
+              onClick={() => setOpen(false)}
+              className="inline-flex min-h-11 items-center rounded-control px-3 decoration-2 underline-offset-[6px] hover:bg-surface-muted active:bg-border-subtle aria-[current=true]:font-medium aria-[current=true]:underline"
+            >
               {l.label}
             </Link>
           ))}

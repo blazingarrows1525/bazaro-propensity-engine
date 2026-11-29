@@ -45,6 +45,12 @@ fail on them. The forgotten alias is caught by the build itself.
 keys) are committed to the **private** repository.
 
 - They never reach a build: the web build context excludes them, and the scanner would flag them.
+- **Since Loop 7 (2026-11-27) no image carries them.** The dashboard image used to copy both, through `COPY reports/synthetic/` and an explicit copy of the Target A sample.
+  - It now copies only the aggregate `target_b_build_report.json`.
+  - The root `.dockerignore` ends with `**/*.csv`.
+  - The dashboard reads the Target A sample through a read-only bind mount (`docker-compose.yml`).
+
+  `scripts/docker/audit_images.sh` finds no household-level rows in any of the seven images, and `tests/test_docker_context.py` guards the three rules.
 - Vercel clones the whole repository before building. `sourceFilesOutsideRootDirectory` is `false`
   for the project, but that setting does not stop the clone.
 
@@ -52,8 +58,9 @@ Safe removal plan for the owner. Nothing below has been run.
 
 1. Replace what reads them first (`git grep -n "features_sample\|membership_sample"`, run
    2026-11-26):
-   - the legacy Streamlit dashboard copies and loads the real-row sample
-     (`Dockerfile.dashboard`, `src/bazaro/dashboard/data.py`);
+   - the legacy Streamlit dashboard loads the real-row sample (`src/bazaro/dashboard/data.py`);
+     since Loop 7 it reads it through a read-only bind mount (`docker-compose.yml`, checked by
+     `scripts/docker/preflight.sh`) instead of an image copy;
    - `scripts/smoke_test_api.py` and `tests/api/test_app.py` score from it;
    - `tests/web/test_export_web_data.py` uses it to prove the export never contains it;
    - `scripts/build_features.py` and `scripts/build_target_b.py` write them.

@@ -27,6 +27,7 @@ import shap  # noqa: E402
 from sklearn.metrics import precision_recall_curve  # noqa: E402
 
 from bazaro.evaluation.curves import decile_table, reliability_table  # noqa: E402
+from bazaro.evaluation.figures import draw_beeswarm  # noqa: E402
 from bazaro.evaluation.metrics import evaluate_scores  # noqa: E402
 from bazaro.evaluation.split import time_split  # noqa: E402
 from bazaro.models.baselines import prepare_xy  # noqa: E402
@@ -44,9 +45,8 @@ def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def main():
-    FIG.mkdir(parents=True, exist_ok=True)
-    log("loading model + test fold ...")
+def load_test_fold():
+    """The calibrated model bundle and the test fold: (model, cat_cols, calibrator, test, Xte_l)."""
     # joblib/pickle load is safe here: the artifact is produced locally by scripts/train_gbm.py
     # in this repo (gitignored, never downloaded), not from an untrusted source.
     bundle = joblib.load(MODEL)
@@ -56,7 +56,23 @@ def main():
     df = feats.merge(lab, on="observation_id", how="inner")
     _, _, test = time_split(df)
     Xte, _, _ = prepare_xy(test.drop(columns=["label", "is_earliest_in_group"]))
-    Xte_l = to_lgbm_frame(Xte, cat_cols, cats)
+    return model, cat_cols, iso, test, to_lgbm_frame(Xte, cat_cols, cats)
+
+
+def shap_on_sample(model, Xte_l):
+    """SHAP log-odds contributions on the seeded test sample: (idx, Xs, explainer, sv)."""
+    rng = np.random.default_rng(SEED)
+    idx = rng.choice(len(Xte_l), size=min(SHAP_SAMPLE, len(Xte_l)), replace=False)
+    Xs = Xte_l.iloc[idx]
+    explainer = shap.TreeExplainer(model)
+    sv = explainer.shap_values(Xs)
+    return idx, Xs, explainer, (sv[1] if isinstance(sv, list) else sv)
+
+
+def main():
+    FIG.mkdir(parents=True, exist_ok=True)
+    log("loading model + test fold ...")
+    model, cat_cols, iso, test, Xte_l = load_test_fold()
     yte = test["label"].to_numpy()
     raw = model.predict_proba(Xte_l)[:, 1]
     p = iso.predict(raw)
@@ -93,12 +109,7 @@ def main():
 
     # ---------------- SHAP (TreeExplainer on the uncalibrated booster; log-odds contributions)
     log(f"SHAP on a {SHAP_SAMPLE:,}-row test sample ...")
-    rng = np.random.default_rng(SEED)
-    idx = rng.choice(len(Xte_l), size=min(SHAP_SAMPLE, len(Xte_l)), replace=False)
-    Xs = Xte_l.iloc[idx]
-    explainer = shap.TreeExplainer(model)
-    sv = explainer.shap_values(Xs)
-    sv = sv[1] if isinstance(sv, list) else sv
+    idx, Xs, explainer, sv = shap_on_sample(model, Xte_l)
     mean_abs = pd.Series(np.abs(sv).mean(axis=0), index=Xs.columns).sort_values(ascending=False)
     share = mean_abs / mean_abs.sum()
 
@@ -107,10 +118,7 @@ def main():
     plt.title("Global importance — mean |SHAP| (log-odds), test sample"); plt.tight_layout()
     plt.savefig(FIG / "03_shap_global_bar.png", dpi=130); plt.close()
 
-    plt.figure(figsize=(9, 8))
-    shap.summary_plot(sv, Xs, max_display=20, show=False)
-    plt.title("Direction of effect — SHAP beeswarm, test sample"); plt.tight_layout()
-    plt.savefig(FIG / "04_shap_beeswarm.png", dpi=130); plt.close()
+    draw_beeswarm(sv, Xs, FIG / "04_shap_beeswarm.png")  # site palette, no title (Loop 8, V-12)
 
     # ---------------- two local explanations: a high-scored and a low-scored real observation
     locals_ = {}

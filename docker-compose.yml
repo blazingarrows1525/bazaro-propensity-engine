@@ -8,10 +8,19 @@
 #   Web app    http://localhost:3000        (host port: BAZARO_WEB_PORT, default 3000)
 #   API        http://localhost:8000/docs   (host port: BAZARO_PORT, default 8000; local only)
 #   Dashboard  http://localhost:8501        (legacy Streamlit; host port: BAZARO_DASHBOARD_PORT)
+#
+# Official verification: scripts/docker/verify.sh (docs/frontend/DEPLOYMENT_RUNBOOK.md).
+
+# Every image records the commit it was built from. scripts/docker/verify.sh sets BAZARO_REVISION
+# and refuses images built from anything else; a plain `docker compose build` labels them "unset".
+x-revision: &revision
+  org.opencontainers.image.revision: ${BAZARO_REVISION:-unset}
+
 x-tools: &tools
   build:
     context: .
     dockerfile: Dockerfile.pipeline
+    labels: *revision
   image: bazaro-pipeline:1.0
   profiles: ["tools"]
   working_dir: /app
@@ -24,6 +33,7 @@ x-tools: &tools
 x-web-build: &web-build
   context: ./apps/web
   dockerfile: ../../Dockerfile.web
+  labels: *revision
 
 services:
   pipeline:
@@ -35,7 +45,9 @@ services:
     command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
 
   api:
-    build: .
+    build:
+      context: .
+      labels: *revision
     image: bazaro-api:1.0
     container_name: bazaro-api
     ports:
@@ -49,12 +61,24 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dashboard
+      labels: *revision
     image: bazaro-dashboard:1.0
     container_name: bazaro-dashboard
     environment:
       BAZARO_API_URL: http://api:8000      # container-to-container, independent of the host port
     ports:
       - "${BAZARO_DASHBOARD_PORT:-8501}:8501"
+    volumes:
+      # The committed 50-row Target A sample has real household keys, so it is read at run time and
+      # never baked into the image (brief LOOP 8). create_host_path: false makes a Linux engine refuse
+      # a missing file; Docker Desktop mounts an empty folder instead, so scripts/docker/preflight.sh
+      # checks the file and the dashboard treats a folder as "no sample".
+      - type: bind
+        source: ./reports/features/target_a_features_sample.csv
+        target: /app/reports/features/target_a_features_sample.csv
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       api:
         condition: service_healthy

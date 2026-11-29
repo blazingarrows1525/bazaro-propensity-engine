@@ -76,3 +76,31 @@ third-party script, and every origin other than `'self'` is blocked. Re-evaluate
 | Rate limiting | none on the BFF. Accepted because scoring exists only in the local Docker build; required before any public scoring (runbook §3) |
 | Production probes (2026-11-26) | `/.env`, `/.git/config`, `/package.json`, `/next.config.ts`, export JSON, samples, manifest, SHAP figure → all 404 |
 | Clickjacking | `X-Frame-Options: DENY` and `frame-ancestors 'none'` |
+
+## Docker images (Loop 7, 2026-11-27)
+
+`scripts/docker/audit_images.sh` reads each image's final filesystem (as root, with no network), its config and its build history. It runs in `scripts/docker/verify.sh` and in CI.
+
+**Scope:** it skips OS and package folders: `/usr`, `/etc`, `/var`, `/lib*`, `/bin`, `/sbin`, `/boot`, `/ms-playwright`, `/root/.npm`, `/root/.cache`, and every `node_modules`, `site-packages`, `dist-packages` and `__pycache__`. Data copied there on purpose would go unseen. A tool the scan needs that the image lacks counts as a finding, so a missing tool is never mistaken for a clean image.
+
+| Rule | What it looks for |
+|---|---|
+| Model files | `*.joblib`, `*.pkl`, `*.pickle`, `*.onnx`; anything but `.gitkeep` in `artifacts/models/` |
+| Raw data | `*.parquet`; the dunnhumby tables as data files |
+| Household rows | in any file, of any name or size, the first line of the first 4 KiB (minus a byte-order mark) is either a delimited header naming a row key or a JSON record holding one. The row keys are dunnhumby `household_key`, X5 `client_id`, and UCI `CustomerID` / `customer_id` |
+| Archives and databases | `*.zip`, `*.gz`, `*.tar*`, `*.bz2`, `*.xz`, `*.7z`, `*.xlsx`, `*.xls`, `*.db`, `*.sqlite*`, `*.feather`, `*.h5`, `*.hdf5`, `*.npz`, because a first-line check cannot read their rows |
+| Secrets | `.env*` (except `.env.example`), keys, `kaggle.json`, `id_rsa*`, `.git-credentials`, an `.npmrc` with `_authToken`; secret-looking environment variables, labels and history lines |
+| Git history | a `.git` directory |
+| What a browser receives (both web images) | `api:8000`, `BAZARO_API_*`, `.joblib`, `.parquet`, `household_key` or a host path in static chunks, public files, prerendered HTML and RSC payloads; any source map |
+
+**Result:** 0 findings in all seven images (`bazaro-api`, `bazaro-dashboard`, `bazaro-pipeline`, `bazaro-web`, `bazaro-web-public`, `bazaro-web-test`, `bazaro-web-e2e`), all built from commit `eac1f68`. The self-test matched both canaries exactly. This comes from the official `verify.sh` run of 2026-11-27, 04:06 UTC, after the Loop 7 review fixes.
+
+**Before Loop 7**, `bazaro-dashboard:1.0` carried both household-keyed samples; that is fixed (see `DATA_EXPOSURE_AUDIT.md`, R-01).
+
+**Checking the audit itself:** `scripts/docker/audit_selftest.sh` builds two throwaway canary images and expects exactly their planted findings, no more and no fewer. It runs in `verify.sh` and in CI.
+- One canary holds 25 planted violations, one per rule, including files built to slip past a naive scan: a 70 MiB file, a byte-order mark, JSON lines, X5 and UCI row keys, and compressed files.
+- The other holds a household CSV but has no `head`, so the scan cannot read it. That must be reported, not passed.
+
+Before the Loop 7 review fixes, the first canary showed nine of these slipping through, and the second passed in silence.
+
+**Provenance:** every image records the commit it was built from (`org.opencontainers.image.revision`). `verify.sh` refuses images built from another commit.

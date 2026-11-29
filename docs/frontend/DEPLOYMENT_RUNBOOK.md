@@ -28,9 +28,30 @@ The web container reaches the API at `http://api:8000` on the Compose network wh
 
 Model bundles: `artifacts/models/*.joblib` (gitignored) are mounted read-only into `api` only, and
 checked against `artifacts/models/MANIFEST.json`. Without them the web app still serves every
-analytics page; scoring and system pages show the degraded state.
+analytics page; scoring and system pages show the degraded state. The dashboard reads the committed
+50-row Target A sample (real household keys) through a read-only bind mount, so no image contains
+household rows.
 
-Tests:
+**Official verification, one command:**
+
+```bash
+bash scripts/docker/verify.sh                # build, check provenance, start the stack, run every suite
+bash scripts/docker/verify.sh --lighthouse   # plus the Lighthouse lab runs (3 per page)
+bash scripts/docker/verify.sh --check-only   # only: was every image built from this commit?
+```
+
+It runs these steps in order, each with its real exit code:
+0. A preflight (`scripts/docker/preflight.sh`): the model bundles named in the manifest are present, the bind-mounted sample is a real file, and the running stack's ports match this shell's. If not, it stops with exit 2 before anything is built or started.
+1. Build every image, labelled with the commit it is built from (`org.opencontainers.image.revision`, set from `BAZARO_REVISION`).
+2. Refuse any image built from another commit.
+3. Start `api`, `dashboard`, `web` and `web-public`.
+4. Run `web-tests` (lint, strict types, Vitest), `tests` (pytest), `web-e2e` (retries off), `scripts/docker/resilience.sh` (the four API fault scenarios), `scripts/docker/audit_selftest.sh` (the image audit must find exactly what is planted in two canary images) and `scripts/docker/audit_images.sh` (no household rows, raw data, model bundles or secrets in any image).
+
+The e2e step rewrites the 20 tracked screenshots in `docs/frontend/screenshots/` (mounted into `web-e2e`), so a run leaves them modified; commit them when the UI changed, or `git checkout -- docs/frontend/screenshots` otherwise.
+
+On Windows, run these from Git Bash. Logs go to `reports/verification/<UTC time>/` (gitignored). Uncommitted changes in a build context label the images `<commit>-dirty`; an official run comes from a clean tree.
+
+The suites on their own:
 
 ```bash
 docker compose --profile tools run --rm tests        # Python (pipeline, API, export, contract)
@@ -39,8 +60,22 @@ docker compose --profile tools run --rm web-e2e      # Playwright + axe + respon
 ```
 
 `e2e/public.spec.ts` needs only `web-public` (no models), so CI runs it on every pull request
-(`.github/workflows/ci.yml`). Fault injection (API down, missing model, checksum mismatch) is
-described in `audit/RESILIENCE_TEST_REPORT.md`.
+(`.github/workflows/ci.yml`). Fault injection (API down, missing model, checksum mismatch) runs with
+`scripts/docker/resilience.sh`; the scenarios are described in `audit/RESILIENCE_TEST_REPORT.md`.
+
+**Visual QA screenshots (Loop 8).** A named set of screenshots of the running stack, in the web-e2e
+image, with file names that pair with the Loop 0 baseline. It needs images built from this checkout
+(run `verify.sh` first). A set is never overwritten.
+
+```bash
+bash scripts/frontend/visual_capture.sh pre                   # every page × 3 widths × 2 builds, states, 3D hero, probe.json
+bash scripts/frontend/visual_capture.sh hero-only --grep hero # only the captures whose title matches
+bash scripts/frontend/visual_compare.sh baseline loop8/pre    # side-by-side pairs by file name
+```
+
+Sets go to `docs/frontend/visual-upgrade/screenshots/loop8/<set>/` with contact sheets in `sheets/`;
+comparisons go to `loop8/compare/<A>-vs-<B>/`. The 3D scene is drawn with software WebGL there, so
+motion and frame pacing are judged on a real GPU instead.
 
 ## 2. Public build
 

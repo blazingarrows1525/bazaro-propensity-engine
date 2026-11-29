@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { PUBLIC_DEPLOYMENT } from "@/lib/deployment";
 import type { BffResult, HealthView } from "@/lib/schemas/api";
 import { cn } from "@/lib/utils";
+import { useKeepFocusWhileBusy } from "@/components/ui/use-keep-focus";
 
 export type HealthState = { loading: boolean; result: BffResult<HealthView> | null };
 
@@ -144,6 +145,7 @@ function PublicStatus() {
 
 function LiveApiStatus() {
   const { loading, result, refresh } = useHealth();
+  const refreshRef = useKeepFocusWhileBusy<HTMLButtonElement>(loading);
   const d = describeHealth(result);
   return (
     <div className="inline-flex items-center gap-1 rounded-control border border-border-control pl-2 text-xs">
@@ -153,9 +155,11 @@ function LiveApiStatus() {
         <span className="hidden xl:inline">{d.label}</span>
       </span>
       <button
+        ref={refreshRef}
         type="button"
         onClick={() => void refresh()}
         disabled={loading}
+        aria-busy={loading || undefined}
         aria-label="Refresh API status"
         className="inline-flex size-8 items-center justify-center rounded-control text-muted-foreground hover:bg-surface-muted hover:text-foreground"
       >

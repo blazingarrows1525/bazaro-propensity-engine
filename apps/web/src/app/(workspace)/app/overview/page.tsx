@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { WithheldPage } from "@/components/provenance/withheld";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { Metric, MetricGrid, PageHeader, Panel, Period, Section } from "@/components/dashboard/layout";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { ModelStatusPanel } from "@/components/system/model-status";
@@ -54,7 +53,7 @@ export default function OverviewPage() {
             <ProvenanceBadge kind="real" detail="dunnhumby" />
           </div>
           <p className="text-sm text-muted-foreground">{targetA.definition.question}</p>
-          <MetricGrid>
+          <MetricGrid cols={2}>
             <Metric tone="a" label="PR-AUC ÷ base rate" value={fmtRatio(a.pr_auc_over_base_rate)} note={`target ≥ ${targetA.brief_targets.pr_auc_over_base_rate}×`} definition={DEFS.prAucRatio} />
             <Metric tone="a" label="Top-decile lift" value={fmtRatio(a.top_decile_lift)} note={`target ≥ ${targetA.brief_targets.top_decile_lift}×`} definition={DEFS.lift} />
             <Metric tone="a" label="ECE" value={fmtDecimal(a.ece)} note={`target ≤ ${targetA.brief_targets.ece}`} definition={DEFS.ece} />
@@ -63,9 +62,9 @@ export default function OverviewPage() {
           <p className="text-xs text-muted-foreground">
             Calibrated LightGBM, out-of-time {targetA.meta.evaluation_period}. Outcome: {targetA.definition.outcome_proxy}.
           </p>
-          <Link href="/app/target-a" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-target-a hover:underline">
-            Target A model evidence <ArrowRight aria-hidden className="size-4" />
-          </Link>
+          <ArrowLink href="/app/target-a" tone="a" className="text-sm">
+            Target A model evidence
+          </ArrowLink>
         </Panel>
 
         <Panel tone="b" className="space-y-5">
@@ -76,7 +75,7 @@ export default function OverviewPage() {
           <SyntheticBanner compact>
             Simulated membership events on real households. These metrics show the pipeline learns the simulation, not real signup behaviour.
           </SyntheticBanner>
-          <MetricGrid>
+          <MetricGrid cols={2}>
             <Metric tone="b" label="PR-AUC ÷ base rate" value={fmtRatio(b.test.pr_auc_over_base_rate)} note="SYNTHETIC labels" definition={DEFS.prAucRatio} />
             <Metric tone="b" label="Top-decile lift" value={fmtRatio(b.test.top_decile_lift)} note="SYNTHETIC labels" definition={DEFS.lift} />
             <Metric tone="b" label="ECE" value={fmtDecimal(b.test.ece)} note="SYNTHETIC labels" definition={DEFS.ece} />
@@ -85,9 +84,9 @@ export default function OverviewPage() {
           <p className="text-xs text-muted-foreground">
             Calibrated LightGBM, {targetB.meta.evaluation_period}; generator v{targetB.generator.version}, seed {targetB.generator.seed}.
           </p>
-          <Link href="/app/target-b" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-target-b-deep hover:underline">
-            Target B synthetic evidence <ArrowRight aria-hidden className="size-4" />
-          </Link>
+          <ArrowLink href="/app/target-b" tone="b" className="text-sm">
+            Target B synthetic evidence
+          </ArrowLink>
         </Panel>
       </div>
 

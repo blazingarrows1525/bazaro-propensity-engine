@@ -32,6 +32,18 @@ test.describe("every route renders real content", () => {
 });
 
 test.describe("landing page", () => {
+  // §17.4 "Initial page text/CTA is visible before WebGL loads" (Loop 9 final audit): the server HTML,
+  // before any script runs, already holds the headline and both calls to action, and no canvas.
+  test("the headline and both calls to action arrive in the server HTML, before any script or WebGL", async ({ request }) => {
+    const html = await (await request.get("/")).text();
+    expect(html).toContain("Turn retail signals into sharper campaign decisions.");
+    expect(html).toContain('href="/app/overview"');
+    expect(html).toContain("Explore the workspace");
+    expect(html).toContain('href="/methodology"');
+    expect(html).toContain("Read the methodology");
+    expect(html).not.toContain("<canvas");
+  });
+
   test("CTAs lead to the workspace and the methodology", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /Explore the workspace/ }).click();
@@ -50,12 +62,84 @@ test.describe("landing page", () => {
     await expect(page.locator("body")).not.toContainText(/12 million|600 stores/);
   });
 
+  test("the Target A and Target B cards open their workspace pages (G-07)", async ({ page }) => {
+    for (const [name, url] of [
+      ["Target A — premium trade-up", /\/app\/target-a$/],
+      ["Target B — membership signup", /\/app\/target-b$/],
+    ] as const) {
+      await page.goto("/");
+      const card = page.locator("#objectives article").filter({ has: page.getByRole("link", { name }) });
+      await expect(card).toHaveCount(1);
+      // the whole card is the hit area: click near its bottom edge, away from the title
+      await card.scrollIntoViewIfNeeded();
+      await expect(card.locator("xpath=ancestor::*[@data-reveal][1]")).toHaveAttribute("data-reveal", "shown");
+      const box = (await card.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height - 12);
+      await expect(page).toHaveURL(url);
+    }
+    await page.goto("/");
+    await expect(page.locator("#objectives").getByText("SYNTHETIC").first()).toBeVisible();
+  });
+
   test("the hero visual never hides the text and has a fallback", async ({ page }) => {
     await page.goto("/");
     const hero = page.locator("[data-hero-mode]");
     await expect(hero).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /Explore the workspace/ })).toBeVisible();
+  });
+});
+
+test.describe("workspace refinement (Loop 5)", () => {
+  test("each overview target panel lays its four metrics out 2 × 2, and nothing spills at enlarged text", async ({ page }) => {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 720, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/app/overview");
+      const rows = await page.evaluate(() =>
+        [...document.querySelectorAll("main .rounded-card")]
+          .filter((p) => p.querySelectorAll("[data-metric-label]").length === 4)
+          .map((p) => new Set([...p.querySelectorAll("[data-metric-label]")].map((l) => Math.round(l.getBoundingClientRect().top))).size),
+      );
+      expect(rows.length).toBe(2);
+      if (viewport.width === 1440) expect(rows).toEqual([2, 2]);
+      const spills = await page.evaluate(() =>
+        [...document.querySelectorAll("main [data-metric-label]")].map((l) => l.parentElement!).filter((tile) => tile.scrollWidth > tile.clientWidth + 1).length,
+      );
+      expect(spills).toBe(0);
+    }
+  });
+});
+
+test.describe("workspace transitions (Loop 5)", () => {
+  test("the first page is never faded in (that held back the largest paint), so its content is fully visible at once", async ({ page }) => {
+    await page.goto("/app/overview");
+    const wrapper = page.locator("main [data-page]");
+    await expect(wrapper).not.toHaveClass(/page-in/);
+    expect(await wrapper.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  });
+
+  test("a page change fades the new page in, and the sidebar still collapses and expands", async ({ page }) => {
+    await page.goto("/app/overview");
+    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }).click();
+    await expect(page).toHaveURL(/campaign-planner/);
+    expect(await page.locator("main .page-in").evaluate((el) => getComputedStyle(el).animationName)).toBe("page-in");
+    const toggle = page.getByRole("button", { name: "Collapse sidebar" });
+    await toggle.click();
+    await expect(page.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expect(page.getByRole("button", { name: "Collapse sidebar" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("under reduced motion nothing fades or slides", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(process.env.BASE_URL ? `${process.env.BASE_URL}/app/overview` : "/app/overview");
+    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }).click();
+    await expect(page).toHaveURL(/campaign-planner/);
+    expect(await page.locator("main .page-in").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    const aside = page.locator("#workspace-sidebar");
+    expect(["0s", "1e-05s"]).toContain(await aside.evaluate((el) => getComputedStyle(el).transitionDuration));
+    await ctx.close();
   });
 });
 

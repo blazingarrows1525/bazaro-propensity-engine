@@ -74,3 +74,27 @@ checks them:
 5. Windows High Contrast / forced colours: focus outlines and badges remain visible.
 
 Record results in this file when done (follow-up F-01).
+
+## 6. Signal Studio upgrade, re-checked (Loop 6, 2026-11-27)
+
+All checks are automated e2e tests in Docker (Playwright 1.65.1, Chromium; SwiftShader WebGL where the 3D hero is needed). Spec files are named in each row.
+
+| Check | Result | Spec |
+|---|---|---|
+| axe (WCAG 2.2 A/AA tags) on `/` and `/app/overview` at all ten widths: 320, 360, 375, 390, 430, 768, 1024, 1280, 1440 and 1920 px | no serious or critical violations | `a11y-input.spec.ts` |
+| axe on every route at 1440 px (local and public builds), the landing at 390 px, and the hero in WebGL mode | no serious or critical violations | `a11y-responsive`, `public`, `scroll-story`, `hero-scene` |
+| Keyboard walkthrough of `/` with the 3D hero live, and of `/app/overview`, forwards (Tab) and backwards (Shift+Tab) over the whole page | every stop looks different focused than at rest (compared stop by stop; a resting shadow does not count); no focus trap (coming back to any stop but the first fails); Shift+Tab visits the same stops in reverse; all five stop buttons, Pause and Reset are reachable | `a11y-input.spec.ts` |
+| Definition (ⓘ) popover | opens with Enter, closes with Escape, focus returns to its button | `a11y-input`, `a11y-responsive` |
+| Busy buttons ("Check again", "Score with …", header refresh) | `aria-busy`, cannot be pressed twice, keyboard focus restored when the request settles | `interaction-states`, unit tests |
+| 200% text: browser default font size 32 px set through Chrome's own font-size setting, which is what text zoom changes (not a root font-size override) | all 10 routes: no page-level sideways scroll; no text spilling out of KPI tiles, buttons or links (documented scroll regions excepted) | `a11y-input.spec.ts` |
+| Ten widths: no page-level horizontal overflow | all routes, all ten widths | `a11y-responsive.spec.ts` |
+| Reduced motion | no WebGL context is ever requested, so no canvas; no smooth scrolling, section fades, page fades, sidebar width animation, value glow, arrow nudge or press translate | `hero-lifecycle`, `a11y-responsive`, `scroll-story`, `app`, `interaction-states` |
+| WebGL context loss | static picture with its stop list, focus kept on the hero, a polite status message; the 3D view returns on the next visit | `hero-scene`, `hero-lifecycle` |
+| Touch (emulated): tap on a stop | opens its chapter | `a11y-input.spec.ts` |
+| Touch (emulated) on the 3D scene, through Chrome's own touch events (CDP `Input.dispatchTouchEvent`) | a vertical swipe that starts on the canvas scrolls the page; a sideways drag turns the camera (the stop buttons, placed from the camera every frame, move) and does not scroll the page; the canvas sets `touch-action: pan-y` and every ancestor is `auto` | `a11y-input.spec.ts` |
+
+**NOT TESTED:**
+- **Real touch devices.** Touch is emulated in a headless desktop Chromium. Phones, tablets and touch laptops are unverified. (The first version of this report said synthetic touch scrolling did not work in this browser. That holds only for `Input.synthesizeScrollGesture`; Chrome's touch events do scroll, and the swipe tests above use them.)
+- **Screen readers.** No screen reader was run. The checks in section 5 still apply, now including:
+  - the hero's stop announcements: a stop chosen with a button or Reset is announced, and passive scrolling past chapters is not;
+  - the "View data table" / "Hide data table" swap.

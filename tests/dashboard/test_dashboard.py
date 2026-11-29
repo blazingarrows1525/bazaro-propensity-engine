@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 from bazaro.dashboard.data import (PAGES, budget_plan, load_reports, rolling_frame,  # noqa: E402
-                                   segment_frame)
+                                   sample_rows, segment_frame)
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = str(ROOT / "src/bazaro/dashboard/app.py")
@@ -54,6 +54,13 @@ def test_budget_rejects_shares_outside_0_1():
 def test_missing_reports_load_as_none(tmp_path):
     r = load_reports(tmp_path)
     assert all(v is None for v in r.values())
+
+
+def test_a_folder_where_the_sample_should_be_loads_as_no_sample(tmp_path):
+    # Docker Desktop turns a missing bind-mount source into an empty folder (create_host_path: false
+    # does not stop it), so a folder at the sample's path must read as "no sample", not crash the page.
+    (tmp_path / "features" / "target_a_features_sample.csv").mkdir(parents=True)
+    assert sample_rows(tmp_path) is None
 
 
 ROLLING = {"origins": [

@@ -30,6 +30,20 @@
   --border-subtle: #d5dbe1;
   --border-control: #7b8794;
   --focus-ring: #14213d;
+  /* motion and depth (docs/frontend/visual-upgrade/ART_DIRECTION.md); mirrored in src/lib/motion.ts */
+  --motion-fast: 150ms;
+  --motion-base: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --elevation-1: 0 1px 2px rgb(20 33 61 / 0.12);
+  --elevation-2: 0 2px 6px rgb(20 33 61 / 0.18);
+  --ring-hover: 0 0 0 4px rgb(20 33 61 / 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
 }
 
 @theme inline {
@@ -97,6 +111,11 @@
   .on-dark :focus-visible {
     outline-color: var(--background);
   }
+  /* Recharts' layer groups are never meant to take focus (charts.tsx keeps them out of the Tab order);
+     a tap can still focus one, and it must not draw a frame round the plot (V-04). */
+  .recharts-wrapper :is(svg, g):focus {
+    outline: none;
+  }
   a {
     text-underline-offset: 3px;
   }
@@ -108,6 +127,18 @@
   }
   :not(pre) > code {
     overflow-wrap: anywhere;
+  }
+  /* in a table an identifier stays whole; the table scrolls sideways inside its region instead (V-13) */
+  :is(td, th) code {
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+  /* smooth in-page anchors only when motion is welcome (G-20); route changes stay instant via
+     data-scroll-behavior="smooth" on <html> (Next 16) */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -150,3 +181,68 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Arrow nudge for buttons and links (Loop 4): only on pointer devices that hover, never under reduced motion. */
+.nudge {
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group\/btn:hover .nudge,
+  .group\/link:hover .nudge {
+    transform: translateX(2px);
+  }
+}
+
+/* Drawer and popover motion (Loop 4). Radix waits for the closing animation before unmounting.
+   Under reduced motion the global rule above cuts every animation to 0.01 ms. */
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes overlay-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sheet-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes sheet-out-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes sheet-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes sheet-out-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes pop-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.96); } }
+
+/* Landing section reveals (Loop 4, components/landing/reveal.tsx). Only "pending" blocks are faded,
+   and only after hydration, with motion allowed, below the fold. Print always shows everything. */
+[data-reveal] {
+  transition:
+    opacity var(--motion-base) var(--ease-standard),
+    transform var(--motion-base) var(--ease-standard);
+}
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Planner feedback (Loop 5): a value that just changed glows briefly. No motion under reduced motion. */
+@keyframes value-flash {
+  from { background-color: rgb(192 138 42 / 0.22); }
+  to { background-color: transparent; }
+}
+.value-flash {
+  animation: value-flash calc(var(--motion-base) * 2) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .value-flash { animation: none; }
+}
+
+/* Workspace page change (Loop 5): a short fade in place. None under reduced motion. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in {
+  animation: page-in var(--motion-base) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in { animation: none; }
+}
+

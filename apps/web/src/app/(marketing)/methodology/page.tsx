@@ -59,7 +59,7 @@ export default function MethodologyPage() {
           <ol className="space-y-1 text-sm">
             {TOC.map(([id, label]) => (
               <li key={id}>
-                <a href={`#${id}`} className="inline-flex min-h-8 items-center hover:underline">{label}</a>
+                <a href={`#${id}`} className="inline-flex min-h-8 items-center hover:underline active:opacity-70">{label}</a>
               </li>
             ))}
           </ol>

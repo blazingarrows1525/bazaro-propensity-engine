@@ -25,8 +25,8 @@ export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolea
                     aria-label={collapsed ? item.label : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      "flex min-h-10 items-center gap-3 rounded-control px-3 text-sm transition-colors",
-                      active ? "bg-foreground font-medium text-background" : "text-foreground hover:bg-surface-muted",
+                      "flex min-h-10 items-center gap-3 rounded-control px-3 text-sm transition-[background-color,color,opacity] duration-[var(--motion-fast)] ease-[var(--ease-standard)]",
+                      active ? "bg-foreground font-medium text-background active:opacity-90" : "text-foreground hover:bg-surface-muted active:bg-border-subtle",
                       collapsed && "justify-center px-0",
                     )}
                   >
