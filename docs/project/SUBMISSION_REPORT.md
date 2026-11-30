@@ -1,12 +1,12 @@
 ---
-title: "Bazaro Propensity Engine — Project submission"
-subtitle: "Internship submission pack: what was built, the evidence for each step, and every document"
-label: "SUBMISSION · 2026-11-29"
+title: "Bazaro Propensity Engine — Final Project Report"
+subtitle: "Propel internship: what was built, the evidence for each step, and the documentation behind it"
+label: "FINAL REPORT · 2026-11-30"
 build: "master, Vercel production with full results"
-date: "2026-11-29"
+date: "2026-11-30"
 ---
 
-# How to read this pack
+# How to read this report
 
 This PDF has two parts.
 
@@ -66,7 +66,7 @@ product presents propensity as "who is likely to act", not "whom a coupon change
 
 # 3. The work, step by step
 
-Each step lists what was done, what it produced, and where its documents are in this pack.
+Each step lists what was done, what it produced, and where its documents are in this report.
 
 ## Step 1. Data sourcing and feasibility
 
@@ -212,9 +212,10 @@ every analytics page still works and the app says scoring is unavailable.
 
 | Deliverable | Where |
 |---|---|
+| Final project report (this PDF) | `docs/project/BAZARO_FINAL_PROJECT_REPORT.pdf`; one PDF per step: `python -I scripts/build_final_report.py --steps <folder>` |
 | Repository with regular commits | https://github.com/blazingarrows1525/bazaro-propensity-engine |
 | Working prototype (live) | https://bazaro-propensity-engine-web.vercel.app |
-| Data-sourcing note | `docs/data_sourcing/` (Step 1 in this pack) |
+| Data-sourcing note | `docs/data_sourcing/` (Step 1 in this report) |
 | Study guide: data collection and exploration | `docs/project/DATA_COLLECTION_AND_EXPLORATION.md` (Step 2) |
 | Canonical schema, ER diagram, data dictionary | `docs/architecture/`, `docs/data_dictionary/` (Step 3) |
 | Data-quality report | `reports/data_quality/cleaning_report.md` (Step 3) |
@@ -225,6 +226,6 @@ every analytics page still works and the app says scoring is unavailable.
 | Dockerfiles and one-command run | `Dockerfile*`, `docker-compose.yml`, section 5 |
 | Web frontend guide and final audit | `docs/frontend/` (Step 6) |
 | Deployment, publication and governance | `docs/frontend/`, `docs/governance/` (Step 7) |
-| Slide deck and demo script | `docs/presentations/`, `docs/frontend/BAZARO_DEMO_SCRIPT.md` (Step 8) |
+| Final presentation (12 slides) and demo script | `docs/presentations/Bazaro_Propensity_Engine_Final_Presentation.pptx` (and `.pdf`), `docs/frontend/BAZARO_DEMO_SCRIPT.md` (Step 8) |
 | Interactive knowledge graph | https://blazingarrows1525.github.io/bazaro-propensity-engine/ |
 | Progress record | `docs/project/PROJECT_PROGRESS.md` (appendix) |
