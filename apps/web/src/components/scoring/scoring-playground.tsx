@@ -388,7 +388,7 @@ function ScoreResultView({ result, baseRate }: { result: Answer; baseRate: numbe
       <p className="text-sm"><strong>Disclaimer from the API:</strong> {res.data.disclaimer}</p>
 
       <div className="space-y-2">
-        <h3 className="text-base font-semibold">Largest model contributions</h3>
+        <h2 className="text-base font-semibold">Largest model contributions</h2>
         <p className="text-xs text-muted-foreground">TreeSHAP in raw log-odds. Not percentage points of the probability, and not causes.</p>
         <ContributionBars
           caption={`Base ${fmtDecimal(r.base_log_odds, 3)}, raw score ${fmtDecimal(r.raw_log_odds, 3)}`}
