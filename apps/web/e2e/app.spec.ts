@@ -195,6 +195,18 @@ test.describe("workspace navigation", () => {
   });
 });
 
+test("the section links jump to their section and follow the reader", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/app/target-a");
+  const links = page.getByRole("navigation", { name: "On this page" });
+  await links.getByRole("link", { name: "Rolling-origin check" }).click();
+  await expect(page).toHaveURL(/#rolling$/);
+  await expect(page.locator("#rolling")).toBeInViewport();
+  await expect(links.getByRole("link", { name: "Rolling-origin check" })).toHaveAttribute("aria-current", "location");
+  await page.locator("#limits").scrollIntoViewIfNeeded();
+  await expect(links.getByRole("link", { name: "Limitations" })).toHaveAttribute("aria-current", "location");
+});
+
 test.describe("provenance", () => {
   test("Target B shows SYNTHETIC above the first metric and in its KPIs", async ({ page }) => {
     await page.goto("/app/target-b");
@@ -211,6 +223,16 @@ test.describe("provenance", () => {
     await expect(page.getByRole("heading", { name: "Target A — premium trade-up" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Target B — Bazaro Plus membership" })).toBeVisible();
     await expect(page.locator("main")).toContainText("propensity is not uplift");
+  });
+
+  test("a lineage part says what feeds it and what it feeds, by keyboard too", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/app/data-quality");
+    const drawing = page.getByRole("region", { name: "Data lineage diagram" });
+    await drawing.getByRole("button", { name: /Target B labels/ }).focus();
+    await expect(page.locator("p:visible", { hasText: "Made from: Real households + behaviour and Membership process." })).toBeVisible();
+    await drawing.getByRole("button", { name: /X5 RetailHero/ }).focus();
+    await expect(page.locator("p:visible", { hasText: "never joined to dunnhumby." }).first()).toBeVisible();
   });
 
   test("data lineage keeps X5 separate", async ({ page }) => {

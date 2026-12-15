@@ -29,6 +29,25 @@ test.describe("local Docker build: live API", () => {
     await expect(result).toContainText("provenance: SYNTHETIC");
   });
 
+  for (const [width, height, touch] of [[1440, 900, false], [1280, 720, false], [390, 844, true]] as const) {
+    test(`a new score is on screen without scrolling for it (${width}×${height})`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+      const page = await context.newPage();
+      await page.goto("/app/scoring");
+      const button = page.getByRole("button", { name: /^Score with Target A/ });
+      await button.click();
+      await expect(page.getByRole("region", { name: "Score result" }).getByText(/^\d+(\.\d+)?%$/).first()).toBeInViewport({ ratio: 1 });
+      // beside the form the button stays with the answer, so it can be pressed again
+      if (width >= 1280) await expect(button).toBeInViewport({ ratio: 1 });
+      // a double press is two scores, never a cleared answer
+      await button.dblclick();
+      await expect(page.getByRole("region", { name: "Score result" })).toBeVisible();
+      await expect(button).toBeEnabled();
+      await expect(page.getByRole("region", { name: "Score result" })).toHaveCount(1);
+      await context.close();
+    });
+  }
+
   test("invalid input is explained, and no score is shown", async ({ page }) => {
     await page.goto("/app/scoring");
     const field = page.locator('input[id$="-cust_tenure_days"]');

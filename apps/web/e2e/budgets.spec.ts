@@ -113,6 +113,7 @@ test("F-11 control: the local build's Target A loads a script carrying the chart
     if ((await res.text().catch(() => "")).includes("recharts-wrapper")) marked.push(new URL(res.url()).pathname);
   });
   await page.goto(`${LOCAL}/app/target-a`);
-  await page.waitForLoadState("networkidle");
-  expect(marked.length).toBeGreaterThan(0);
+  // charts load their code when one comes near the viewport, so go to one
+  await page.getByRole("heading", { name: "Lift by score decile" }).scrollIntoViewIfNeeded();
+  await expect.poll(() => marked.length).toBeGreaterThan(0);
 });

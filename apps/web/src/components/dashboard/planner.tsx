@@ -62,7 +62,7 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
           <label htmlFor={`${id}-num`} className="block text-sm font-medium">
             Share of test offers to target (top-scored first)
           </label>
-          <div className="grid items-center gap-x-5 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-5 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div>
               <Slider.Root
                 className="relative flex h-11 w-full cursor-pointer touch-none select-none items-center"

@@ -229,12 +229,16 @@ test.describe("charts", () => {
     for (const [path, title] of [["/app/target-a", /^Top 10 features by mean/], ["/app/explainability", /^Share of mean \|SHAP\|/]] as const) {
       test(`V-02: ${path} keeps every feature name of its SHAP chart inside the chart at ${width}`, async ({ browser }) => {
         const { context, page } = await openCharts(browser, path, width, height, touch);
-        const svg = chartFigure(page, title).first().locator("svg.recharts-surface");
-        await svg.scrollIntoViewIfNeeded();
-        const cut = await svg.evaluate((s) => {
-          const left = s.getBoundingClientRect().left;
-          const ticks = [...s.querySelectorAll(".recharts-yAxis-tick-labels text, .recharts-yAxis text")];
-          return { count: ticks.length, cut: ticks.filter((t) => t.getBoundingClientRect().left < left - 0.5).map((t) => t.textContent) };
+        const figure = chartFigure(page, title).first();
+        await figure.scrollIntoViewIfNeeded();
+        const cut = await figure.evaluate((f) => {
+          const box = f.getBoundingClientRect();
+          const names = [...f.querySelectorAll<HTMLElement>("[data-bar-label]")];
+          const outside = (n: HTMLElement) => {
+            const r = n.getBoundingClientRect();
+            return r.left < box.left || r.right > box.right || n.scrollWidth > n.clientWidth + 1;
+          };
+          return { count: names.length, cut: names.filter(outside).map((n) => n.textContent) };
         });
         expect(cut.count).toBeGreaterThan(0);
         expect(cut.cut).toEqual([]);

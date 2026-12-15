@@ -85,7 +85,9 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
     const beside = getComputedStyle(panel.current).position === "sticky";
     if (beside) panel.current.scrollTop = 0;
     const { top } = answer.current.getBoundingClientRect();
-    if (top >= 64 && top < window.innerHeight * 0.6) return;
+    const { bottom } = (answer.current.querySelector("[data-score]") ?? answer.current).getBoundingClientRect();
+    // in view already: leave the page still, so a second press lands on the same button
+    if (top >= 64 && bottom <= window.innerHeight) return;
     const from = beside ? panel.current.getBoundingClientRect().top : top;
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     window.scrollBy({ top: from - (beside ? 80 : 112), behavior: still ? "instant" : "smooth" });
@@ -220,6 +222,10 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
               Model v{model.version ?? "—"} ({model.version_status}) · {model.features.length} features.
             </p>
           </div>
+          {/* with the fields it resets, and away from Score: a quick second press must never clear the answer */}
+          <Button type="button" variant="secondary" size="sm" onClick={reset}>
+            <RotateCcw aria-hidden className="size-4" /> Reset to demo vector
+          </Button>
 
           {errors.length ? (
             <div ref={summary} tabIndex={-1} role="alert" className="scroll-mt-24 rounded-card border border-danger/40 bg-danger-tint px-4 py-3 text-sm">
@@ -304,14 +310,9 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
         </form>
 
         <div ref={panel} className="min-w-0 space-y-5 @min-[56rem]:sticky @min-[56rem]:top-20 @min-[56rem]:max-h-[calc(100dvh-6rem)] @min-[56rem]:overflow-y-auto @min-[56rem]:p-1">
-          <div className="flex flex-wrap gap-3">
-            <Button type="submit" form={`${uid}-form`} size="lg" busy={busy} className="grow">
-              {busy ? "Scoring…" : `Score with ${info.title}`}
-            </Button>
-            <Button type="button" variant="secondary" size="lg" onClick={reset} className="grow">
-              <RotateCcw aria-hidden className="size-4" /> Reset to demo vector
-            </Button>
-          </div>
+          <Button type="submit" form={`${uid}-form`} size="lg" busy={busy} className="w-full">
+            {busy ? "Scoring…" : `Score with ${info.title}`}
+          </Button>
           <div ref={answer}>
             {result ? (
               <ScoreResultView result={result} baseRate={model.test_metrics.base_rate ?? null} />
@@ -375,7 +376,7 @@ function ScoreResultView({ result, baseRate }: { result: Answer; baseRate: numbe
       <div className="space-y-2">
         <ProvenanceBadge kind={synthetic ? "synthetic" : "real"} detail={`provenance: ${res.data.provenance}`} />
         <p className="text-sm text-muted-foreground">Calibrated propensity · {TARGET_TEXT[target].title}</p>
-        <p className="font-display text-6xl font-semibold leading-none tabular">{fmtProbability(r.probability)}</p>
+        <p data-score className="font-display text-6xl font-semibold leading-none tabular">{fmtProbability(r.probability)}</p>
         <ProbabilityScale probability={r.probability} baseRate={baseRate} tone={synthetic ? "b" : "a"} />
         <p className="text-xs text-muted-foreground">
           Model v{res.data.model_version ?? "— (unverified)"} · scored at {result.at} · raw log-odds {fmtDecimal(r.raw_log_odds, 3)} (base {fmtDecimal(r.base_log_odds, 3)})

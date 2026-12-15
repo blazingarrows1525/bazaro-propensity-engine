@@ -34,12 +34,12 @@ function Topic({ id, title, aside, wide = false, children }: { id: string; title
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="grid scroll-mt-20 grid-cols-1 gap-x-14 gap-y-5 border-t border-foreground pb-14 pt-5 xl:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]"
+      className="grid scroll-mt-20 grid-cols-1 gap-x-14 gap-y-5 border-t border-foreground pb-14 pt-5 @min-[56rem]:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]"
     >
-      <h2 id={`${id}-title`} className="text-2xl font-semibold sm:text-[1.75rem] xl:col-span-2">
+      <h2 id={`${id}-title`} className="text-2xl font-semibold sm:text-[1.75rem] @min-[56rem]:col-span-2">
         {title}
       </h2>
-      <div className={wide ? "min-w-0 space-y-5 leading-relaxed xl:col-span-2" : "min-w-0 space-y-5 leading-relaxed"}>{children}</div>
+      <div className={wide ? "min-w-0 space-y-5 leading-relaxed @min-[56rem]:col-span-2" : "min-w-0 space-y-5 leading-relaxed"}>{children}</div>
       {aside ? <div className="min-w-0 space-y-4 text-sm">{aside}</div> : null}
     </section>
   );
@@ -80,7 +80,7 @@ export default function MethodologyPage() {
       <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <Contents items={TOC} />
 
-        <article className="min-w-0">
+        <article className="@container min-w-0">
           {WITHHELD ? <div className="pb-10"><WithheldNotice /></div> : null}
           <Topic
             id="problem"
