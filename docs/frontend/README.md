@@ -20,5 +20,9 @@ and tests it discusses.
 [remaining improvements](visual-upgrade/REMAINING_IMPROVEMENTS.md), [demo script](visual-upgrade/DEMO_SCRIPT.md) and the
 design documents it was built from. Its independent visual QA is [audit/VISUAL_QA_AUDIT.md](audit/VISUAL_QA_AUDIT.md).
 
+**The December 2026 interface upgrade** (layout and look only; no data, model or result changed) is in
+[experience-upgrade/](experience-upgrade/): [release audit](experience-upgrade/POST_IMPLEMENTATION_AUDIT.md),
+[bug register](experience-upgrade/BUG_REGISTER.md) and [remaining improvements](experience-upgrade/REMAINING_IMPROVEMENTS.md).
+
 The audit's phase reports are in [audit/](audit/). Every document in this folder is listed in
 [Every document, mapped](../../README.md#every-document-mapped).
