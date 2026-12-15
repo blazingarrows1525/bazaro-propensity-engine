@@ -1,5 +1,4 @@
 import { devices, expect, test, type Page } from "@playwright/test";
-import { sceneText } from "./visual/probe";
 
 /**
  * Loop 8 visual QA (docs/frontend/audit/VISUAL_QA_AUDIT.md): one test per finding the fix pass closed,
@@ -47,24 +46,13 @@ test.describe("hero and 3D", () => {
     expect(await page.evaluate(() => (window as unknown as { __compiled: number }).__compiled)).toBe(0);
   });
 
-  for (const [width, height] of [[1440, 900], [1024, 768]] as const) {
-    test(`V-08: the "Illustrative geometry" note stays readable at every stop at ${width}`, async ({ browser }) => {
-      test.setTimeout(180_000);
-      const context = await browser.newContext({ viewport: { width, height } });
-      const page = await context.newPage();
-      const scratch = await (await browser.newContext()).newPage();
+  for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024]] as const) {
+    test(`V-08: the "Illustrative geometry" note sits clear of the scene at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
       await openReady(page);
-      await page.getByRole("button", { name: "Pause" }).click(); // a still scene: the measurement repeats exactly
-      const low: string[] = [];
-      for (let i = 0; i < 5; i++) {
-        await stopButton(page, i).click();
-        await page.waitForTimeout(2400);
-        const note = (await sceneText(page, scratch, "[data-hero-mode]", `v08-${width}-${i + 1}`)).find((t) => t.name.includes("Illustrative geometry"));
-        if (!note) low.push(`stop ${i + 1}: the note was not measured`);
-        else if (note.contrastMin < 4.5) low.push(`stop ${i + 1}: ${note.contrastMin}:1`);
-      }
-      expect(low).toEqual([]);
-      await context.close();
+      const scene = (await hero(page).boundingBox())!;
+      const note = (await page.getByText("Illustrative geometry · no data values").boundingBox())!;
+      expect(note.y).toBeGreaterThanOrEqual(scene.y + scene.height - 1);
     });
   }
 
@@ -75,14 +63,14 @@ test.describe("hero and 3D", () => {
       await openReady(page);
       await stopButton(page, 4).click();
       await page.waitForTimeout(1800);
-      const slider = page.locator("#decide").getByRole("slider", { name: "Move the cut-off" });
+      const slider = page.locator("#decide").getByRole("slider");
       const problems: string[] = [];
       for (let step = 0; step < 40; step++) {
         const s = await slider.boundingBox();
         if (!s || s.y < 0 || s.y + s.height > height) break; // the slider has left the screen: chapter 5 is behind the visitor
         const state = await page.evaluate(() => {
           const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-          const pause = [...document.querySelectorAll("[data-hero-mode] button")].find((b) => /^(Pause|Play)$/.test(b.textContent?.trim() ?? ""));
+          const pause = [...document.querySelectorAll("[data-hero-controls] button")].find((b) => /^(Pause|Play)$/.test(b.textContent?.trim() ?? ""));
           if (!pause) return { header, top: -1, covered: true };
           const r = pause.getBoundingClientRect();
           const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -131,8 +119,8 @@ test.describe("hero and 3D", () => {
         const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
         return hit === el || (hit && el.contains(hit)) ? "" : `${el.getAttribute("aria-label") ?? el.textContent?.trim()} under ${hit?.closest("[id]")?.id ?? hit?.tagName}`;
       });
-    for (let i = 0; i < 7; i++) {
-      await page.keyboard.press("Shift+Tab"); // Reset, Pause, then the five stops
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press("Shift+Tab"); // the five stops, then Reset, Pause and Open
       await expect.poll(coveredBy).toBe("");
     }
   });
@@ -241,12 +229,16 @@ test.describe("charts", () => {
     for (const [path, title] of [["/app/target-a", /^Top 10 features by mean/], ["/app/explainability", /^Share of mean \|SHAP\|/]] as const) {
       test(`V-02: ${path} keeps every feature name of its SHAP chart inside the chart at ${width}`, async ({ browser }) => {
         const { context, page } = await openCharts(browser, path, width, height, touch);
-        const svg = chartFigure(page, title).first().locator("svg.recharts-surface");
-        await svg.scrollIntoViewIfNeeded();
-        const cut = await svg.evaluate((s) => {
-          const left = s.getBoundingClientRect().left;
-          const ticks = [...s.querySelectorAll(".recharts-yAxis-tick-labels text, .recharts-yAxis text")];
-          return { count: ticks.length, cut: ticks.filter((t) => t.getBoundingClientRect().left < left - 0.5).map((t) => t.textContent) };
+        const figure = chartFigure(page, title).first();
+        await figure.scrollIntoViewIfNeeded();
+        const cut = await figure.evaluate((f) => {
+          const box = f.getBoundingClientRect();
+          const names = [...f.querySelectorAll<HTMLElement>("[data-bar-label]")];
+          const outside = (n: HTMLElement) => {
+            const r = n.getBoundingClientRect();
+            return r.left < box.left || r.right > box.right || n.scrollWidth > n.clientWidth + 1;
+          };
+          return { count: names.length, cut: names.filter(outside).map((n) => n.textContent) };
         });
         expect(cut.count).toBeGreaterThan(0);
         expect(cut.cut).toEqual([]);

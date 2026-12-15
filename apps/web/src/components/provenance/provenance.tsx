@@ -26,14 +26,14 @@ export function ProvenanceBadge({
     <span
       data-provenance={kind}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-control border px-2 py-0.5 text-xs font-semibold tracking-wide",
+        "inline-flex max-w-full items-center gap-1.5 rounded-control border px-2 py-0.5 text-xs font-semibold tracking-wide",
         s.className,
         className,
       )}
     >
-      <s.Icon aria-hidden className="size-3.5" />
+      <s.Icon aria-hidden className="size-3.5 shrink-0" />
       <span>{s.label}</span>
-      {detail ? <span className="font-normal tracking-normal">· {detail}</span> : null}
+      {detail ? <span className="min-w-0 font-normal tracking-normal [overflow-wrap:anywhere]">· {detail}</span> : null}
     </span>
   );
 }
@@ -71,13 +71,36 @@ export function ExternalStudyNote({ children }: { children: ReactNode }) {
   );
 }
 
-/** A caveat: amber, with an icon and the word "Caveat", so it does not rely on colour. */
-export function Caveat({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
+/**
+ * A caveat, always with an icon and the word "Caveat", so it does not rely on colour. Each page has at
+ * most one `main` caveat (amber): the one to read before its numbers. The others are quiet notes beside
+ * what they qualify, with the same words; a page full of amber boxes made none of them stand out.
+ */
+export function Caveat({
+  title,
+  children,
+  className,
+  level = "main",
+}: {
+  title?: string;
+  children: ReactNode;
+  className?: string;
+  level?: "main" | "note";
+}) {
+  const main = level === "main";
   return (
-    <div role="note" className={cn("flex gap-3 rounded-card border border-warning/40 bg-warning-tint px-4 py-3 text-sm", className)}>
-      <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
-      <div>
-        <p className="font-semibold text-warning">Caveat{title ? `: ${title}` : ""}</p>
+    <div
+      role="note"
+      data-caveat={level}
+      className={cn(
+        "flex gap-3 px-4 py-3 text-sm",
+        main ? "rounded-card border border-warning/40 bg-warning-tint" : "border-l-2 border-border-control bg-surface-sunken",
+        className,
+      )}
+    >
+      <TriangleAlert aria-hidden className={cn("mt-0.5 size-4 shrink-0", main ? "text-warning" : "text-muted-foreground")} />
+      <div className="min-w-0">
+        <p className={cn("font-semibold", main ? "text-warning" : "text-foreground")}>Caveat{title ? `: ${title}` : ""}</p>
         <div className="mt-0.5 text-foreground">{children}</div>
       </div>
     </div>

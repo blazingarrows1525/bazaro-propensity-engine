@@ -18,8 +18,22 @@ export const A_RANGE = [Math.PI, 92 * DEG] as const;
 export const B_RANGE = [88 * DEG, 0] as const;
 
 export const CUT_HIGH = TOP + ARCH_R * Math.sin(82 * DEG);
-export const CUT_LOW = TOP + ARCH_R * Math.sin(28 * DEG);
-export const CUT_DEFAULT = (CUT_HIGH - (TOP + ARCH_R * Math.sin(62 * DEG))) / (CUT_HIGH - CUT_LOW);
+/** Below the lowest mark: at 100% every mark is above the plane, so every one is contacted. */
+export const CUT_LOW = TOP + ARCH_R * Math.sin(2.5 * DEG);
+
+/** The planner's own default: the top 10% of test offers. */
+export const SHARE_DEFAULT = 10;
+/**
+ * Where the illustrative plane sits (0 = top, 1 = low) for a share of offers in percent. Deeper shares
+ * sit lower; the curve only spreads the small shares out enough to see. It is a drawing, not a scale.
+ */
+export function cutFromShare(share: number): number {
+  return Math.pow(Math.min(100, Math.max(1, share)) / 100, 0.85);
+}
+export const CUT_DEFAULT = cutFromShare(SHARE_DEFAULT);
+
+/** How far each part travels when the instrument is opened: along its axis, the two scales sideways. */
+export const OPEN = { ring: 0.46, scaleX: 0.4, cut: 0.74 } as const;
 
 export function archPoint(angle: number, r: number = ARCH_R): [number, number, number] {
   return [ARCH_CENTER[0] + Math.cos(angle) * r, ARCH_CENTER[1] + Math.sin(angle) * r, ARCH_CENTER[2]];

@@ -7,6 +7,7 @@ import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ApiStatus } from "@/components/shell/api-status";
 import { BrandMark, Wordmark } from "@/components/shell/brand";
 import { NavLinks } from "@/components/shell/nav-links";
+import { SectionLinks } from "@/components/shell/section-links";
 import { Sheet } from "@/components/ui/sheet";
 import { findNav } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,8 @@ function subscribe(cb: () => void) {
   };
 }
 
-export function WorkspaceShell({ children }: { children: ReactNode }) {
+/** `sections`: show the "On this page" links. Off where the data is withheld, since those pages have no such sections. */
+export function WorkspaceShell({ children, sections = true }: { children: ReactNode; sections?: boolean }) {
   const pathname = usePathname();
   // The first page is never faded in: an element that starts at opacity 0 is not counted as the
   // largest paint until the next main-thread paint (after hydration), which held LCP back by about
@@ -46,6 +48,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  // where focus goes when the drawer closes: the menu button, or the heading a section link jumped to
+  const afterMenu = useRef<HTMLElement>(null);
   const current = findNav(pathname);
 
   const toggle = () => {
@@ -55,6 +59,19 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       /* storage unavailable: the toggle still works for this page view */
     }
     window.dispatchEvent(new Event(EVENT));
+  };
+
+  const openMenu = () => {
+    afterMenu.current = menuButton.current;
+    setMobileOpen(true);
+  };
+  const jump = (id: string) => {
+    const heading = document.getElementById(`${id}-title`);
+    if (heading) {
+      heading.tabIndex = -1;
+      afterMenu.current = heading;
+    }
+    setMobileOpen(false);
   };
 
   return (
@@ -84,8 +101,9 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             <Wordmark />
           )}
         </div>
-        <div className={cn("min-h-0 flex-1 overflow-y-auto py-4", collapsed ? "px-2" : "px-3")}>
+        <div data-nav-scroll className={cn("min-h-0 flex-1 overflow-y-auto py-4", collapsed ? "px-2" : "px-3")}>
           <NavLinks collapsed={collapsed} />
+          {sections && !collapsed ? <SectionLinks /> : null}
         </div>
         <div className={cn("border-t border-border-subtle p-2", collapsed ? "flex justify-center" : "")}>
           <button
@@ -112,7 +130,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             <button
               ref={menuButton}
               type="button"
-              onClick={() => setMobileOpen(true)}
+              onClick={openMenu}
               aria-label="Open navigation menu"
               aria-haspopup="dialog"
               className="inline-flex size-11 items-center justify-center rounded-control border border-border-control lg:hidden"
@@ -139,8 +157,12 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                         </li>
                       </>
                     ) : null}
-                    <li className="truncate font-medium text-foreground" aria-current="page">
-                      {current.label}
+                    {/* the SYNTHETIC label stands beside the name, so a narrow bar shortens the name, never the label (V-23) */}
+                    <li className="flex min-w-0 items-center gap-2 font-medium text-foreground" aria-current="page">
+                      <span className="truncate">{current.label.replace(/ \(SYNTHETIC\)$/, "")}</span>
+                      {current.provenance === "synthetic" ? (
+                        <span className="shrink-0 rounded-control border border-dashed border-target-b bg-target-b-tint px-1 text-[0.65rem] font-semibold leading-4 tracking-wide text-target-b-deep">SYNTHETIC</span>
+                      ) : null}
                     </li>
                   </>
                 ) : null}
@@ -155,13 +177,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen} title="Bazaro workspace" description="Workspace navigation" returnFocus={menuButton}>
-          {/* below 1024 px this drawer is the only navigation: it leads home too, as the desktop sidebar does (V-06) */}
-          <div className="border-b border-border-subtle px-4 py-3">
-            <Wordmark />
-          </div>
+        {/* below 1024 px this drawer is the only navigation: its wordmark leads home, as the desktop sidebar's does (V-06) */}
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen} title="Bazaro workspace" heading={<Wordmark />} description="Workspace navigation" returnFocus={afterMenu}>
           <div className="px-3 py-4">
             <NavLinks onNavigate={() => setMobileOpen(false)} />
+            {sections ? <SectionLinks onNavigate={jump} /> : null}
           </div>
         </Sheet>
 

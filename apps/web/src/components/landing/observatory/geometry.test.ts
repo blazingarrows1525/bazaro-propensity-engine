@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { A_RANGE, B_RANGE, CUT_DEFAULT, CUT_HIGH, CUT_LOW, archPoint, cutHeight, describeCut, markAngles } from "./geometry";
+import { A_RANGE, B_RANGE, CUT_DEFAULT, CUT_HIGH, CUT_LOW, OPEN, RING_Y, SHARE_DEFAULT, archPoint, cutFromShare, cutHeight, describeCut, markAngles } from "./geometry";
 
 const DEG = Math.PI / 180;
 
@@ -30,11 +30,28 @@ describe("observatory geometry", () => {
 
   it("clamps the cut-off and never returns NaN", () => {
     expect(cutHeight(0)).toBe(CUT_HIGH);
-    expect(cutHeight(1)).toBe(CUT_LOW);
+    expect(cutHeight(1)).toBeCloseTo(CUT_LOW, 9);
     expect(cutHeight(-3)).toBe(CUT_HIGH);
-    expect(cutHeight(7)).toBe(CUT_LOW);
+    expect(cutHeight(7)).toBeCloseTo(CUT_LOW, 9);
     expect(cutHeight(Number.NaN)).toBe(cutHeight(CUT_DEFAULT));
     expect(Number.isFinite(cutHeight(Number.NaN))).toBe(true);
+  });
+
+  it("a deeper share always sets the plane lower, inside its range", () => {
+    let last = -1;
+    for (let s = 1; s <= 100; s++) {
+      const u = cutFromShare(s);
+      expect(u).toBeGreaterThan(last);
+      expect(u).toBeLessThanOrEqual(1);
+      last = u;
+    }
+    expect(cutFromShare(100)).toBe(1);
+    expect(CUT_DEFAULT).toBe(cutFromShare(SHARE_DEFAULT));
+  });
+
+  it("opened, the parts keep their order along the axis and the scales move apart", () => {
+    expect(RING_Y + OPEN.ring).toBeLessThan(CUT_HIGH + OPEN.cut);
+    expect(OPEN.scaleX).toBeGreaterThan(0);
   });
 
   it("describes the cut-off in words", () => {

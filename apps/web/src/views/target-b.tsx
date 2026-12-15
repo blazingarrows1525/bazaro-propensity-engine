@@ -3,9 +3,10 @@
  * builds next.config.ts aliases this module to views/withheld.tsx, so the chart code it imports never
  * enters the public build (F-11).
  */
-import { CheckCircle2, CircleX } from "lucide-react";
+import { BarList } from "@/components/charts/bar-list";
 import { ChartFrame } from "@/components/charts/chart-frame";
-import { BarListChart, LineChart } from "@/components/charts/charts";
+import { LineChart } from "@/components/charts/charts";
+import { CheckList } from "@/components/dashboard/check-list";
 import { Metric, MetricGrid, PageHeader, Panel, Period, Prose, Section } from "@/components/dashboard/layout";
 import { ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { DataTable } from "@/components/tables/data-table";
@@ -26,8 +27,9 @@ export default function TargetBView() {
   const checksPassed = b.integrity_checks.filter((c) => c.passed).length;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
       <PageHeader
+        tone="b"
         eyebrow="Workspace · Target B · SYNTHETIC"
         title="Target B — membership (SYNTHETIC)"
         badges={<ProvenanceBadge kind="synthetic" />}
@@ -127,7 +129,7 @@ export default function TargetBView() {
                 columns={[{ key: "s", header: "Status", cell: (s) => s.label }, { key: "n", header: "Households", align: "right", cell: (s) => fmtCount(s.value) }]} />
             }
           >
-            <BarListChart data={status} valueFormat="count" tone="b" valueLabel="Households" />
+            <BarList data={status} valueFormat="count" tone="b" code={false} />
           </ChartFrame>
           <ChartFrame
             title="90-day signup rate by scoring day"
@@ -199,27 +201,12 @@ export default function TargetBView() {
               columns={[{ key: "f", header: "Feature", cell: (x) => <code>{x.feature}</code> }, { key: "s", header: "Gain share", align: "right", cell: (x) => fmtPct(x.share) }]} />
           }
         >
-          <BarListChart data={b.gain_share_top10.map((x) => ({ label: x.feature, value: x.share }))} valueFormat="pct" tone="b" valueLabel="Gain share" />
+          <BarList data={b.gain_share_top10.map((x) => ({ label: x.feature, value: x.share }))} valueFormat="pct" tone="b" />
         </ChartFrame>
       </Section>
 
       <Section id="checks" title={`Integrity checks: ${checksPassed} of ${b.integrity_checks.length} passed`} description="Run on every build; any violation stops the build. Each has a unit test that breaks the data on purpose.">
-        <ul className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          {b.integrity_checks.map((c) => (
-            <li key={c.check} className="flex gap-2">
-              {c.passed ? (
-                <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
-              ) : (
-                <CircleX aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
-              )}
-              <span>
-                <span className="sr-only">{c.passed ? "Passed: " : "Failed: "}</span>
-                <code>{c.check}</code>
-                {c.detail ? <span className="text-muted-foreground"> — {c.detail}</span> : null}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <CheckList checks={b.integrity_checks} />
         <p className="text-sm text-muted-foreground">
           Leakage audit: features were unchanged when every row on or after the cutoff was altered, at cutoffs{" "}
           {b.leakage_audit.map((l) => `${l.cutoff} (${l.invariant ? "invariant" : "CHANGED"})`).join(", ")}.

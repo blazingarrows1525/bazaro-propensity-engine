@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle2, CircleX } from "lucide-react";
+import { CheckList } from "@/components/dashboard/check-list";
 import { Metric, MetricGrid, PageHeader, Panel, Period, Section } from "@/components/dashboard/layout";
 import { LineageDiagram } from "@/components/diagrams/lineage";
 import { ProvenanceBadge } from "@/components/provenance/provenance";
@@ -29,7 +29,7 @@ export default function DataQualityPage() {
   const d = dataQuality;
   const totalRows = d.tables.reduce((s, t) => s + (t.rows ?? 0), 0);
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
       <PageHeader
         eyebrow="Trust & operations"
         title="Data quality and provenance"
@@ -77,18 +77,7 @@ export default function DataQualityPage() {
       </Section>
 
       <Section id="checks" title={`Integrity checks (${d.checks.filter((c) => c.passed).length} of ${d.checks.length} passed)`}>
-        <ul className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          {d.checks.map((c) => (
-            <li key={c.check} className="flex gap-2">
-              {c.passed ? <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-success" /> : <CircleX aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />}
-              <span className="min-w-0 [overflow-wrap:anywhere]">
-                <span className="sr-only">{c.passed ? "Passed: " : "Failed: "}</span>
-                {c.check}
-                {c.detail ? <span className="text-muted-foreground"> — {c.detail}</span> : null}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <CheckList checks={d.checks} />
       </Section>
 
       <Section id="cleaning" title="Cleaning decisions">
@@ -100,7 +89,7 @@ export default function DataQualityPage() {
             { key: "o", header: "Observation", cell: (o) => o.observation },
             { key: "n", header: "Rows", align: "right", cell: (o) => fmtCount(o.count) },
             { key: "p", header: "Share of lines", align: "right", cell: (o) => `${o.pct}%` },
-            { key: "d", header: "Decision", cell: (o) => o.note },
+            { key: "d", header: "Decision", className: "min-w-[18rem]", cell: (o) => o.note },
           ]}
         />
       </Section>

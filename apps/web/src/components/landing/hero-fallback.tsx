@@ -1,119 +1,199 @@
 /**
- * Static version of the Signal Observatory (docs/frontend/visual-upgrade/3D_SCENE_STORYBOARD.md):
- * basket on a plinth, validation ring, Target A scale (blue, solid, 30 ticks) and Target B scale
- * (plum, dashed, 90 ticks) that never touch, and the gold cut-off. Five numbered markers match the
- * 3D stops; their words are in the visible stop list next to it. Decorative: aria-hidden.
- * Shown while the 3D view loads, on small screens, with reduced motion, Save-Data, no WebGL, or
- * after a context loss or error.
+ * The instrument as a drawing (docs/frontend/experience-upgrade/ART_DIRECTION_V2.md): base, basket and
+ * products, glass ring, signal paths, Target A scale (blue, solid, 30 ticks), Target B scale (plum,
+ * dashed, 90 ticks) that never touch, and the gold cut-off. Whole or taken apart, or one part for a
+ * chapter. Decorative (aria-hidden): its words are in the visible stop list next to it. Shown while the
+ * 3D view loads, on small screens, with reduced motion, Save-Data, no WebGL, or after a context loss.
  */
+import { useId } from "react";
 import type { StopId } from "./observatory/stops";
 
 const INK = "#14213d";
 const A = "#2a6f97";
 const B = "#7a4f8c";
 const GOLD = "#c08a2a";
-const CERAMIC = "#f2eee6";
-const STONE = "#d9d3c7";
-const SAND = "#e6dac4";
-const CLAY = "#cbbca3";
 
-const CX = 200;
-const CY = 250;
-const R = 150;
-const DEG = Math.PI / 180;
-const pt = (deg: number, r = R) => [CX + Math.cos(deg * DEG) * r, CY - Math.sin(deg * DEG) * r] as const;
 const f = (n: number) => n.toFixed(1);
+const QUARTER = Math.PI / 2;
+const SCALE_X = 190;
+const SCALE_Y = 282;
 
-function ticks(from: number, to: number, n: number, r0: number, r1: number) {
+type Side = -1 | 1;
+const foot = (open: number) => -18 - 18 * open;
+/** A point on one scale: t from 0 (foot, low) to a quarter turn (top, high), `out` beyond its centre line. */
+const onScale = (side: Side, t: number, open: number, out = 0) =>
+  [side * (14 + 46 * open + (SCALE_X + out) * Math.cos(t)), foot(open) - (SCALE_Y + out) * Math.sin(t)] as const;
+
+function ticks(side: Side, n: number, open: number, short: number, long: number) {
   let d = "";
   for (let k = 0; k < n; k++) {
-    const ang = from + ((k + 0.5) * (to - from)) / n;
-    const [x0, y0] = pt(ang, r0);
-    const [x1, y1] = pt(ang, r1);
+    const t = ((k + 0.5) / n) * QUARTER;
+    const [x0, y0] = onScale(side, t, open, 10);
+    const [x1, y1] = onScale(side, t, open, 10 + (k % 5 === 2 ? long : short));
     d += `M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}`;
   }
   return d;
 }
 
-const [aStartX, aStartY] = pt(180);
-const [aEndX, aEndY] = pt(92);
-const [bStartX, bStartY] = pt(88);
-const [bEndX, bEndY] = pt(0);
-const CUT_Y = CY - R * Math.sin(62 * DEG);
-
-/** Illustrative marks, not data: spheres on Target A, rings on Target B. */
-const MARKS_A = [172, 164, 157, 150, 141, 128, 112];
-const MARKS_B = [8, 16, 23, 30, 39, 52, 68];
-
-/** Marker positions match the 3D anchors: basket, ring, a signal path, the A scale, the cut-off. */
-const MARKERS: [number, number][] = [
-  [252, 232],
-  [256, 172],
-  [163, 146],
-  [pt(150, R + 22)[0], pt(150, R + 22)[1]],
-  [306, CUT_Y],
-];
-
-/** Crops of the same drawing for the chapter vignettes on phones and under reduced motion. */
-export const VIGNETTE_BOX: Record<StopId, string> = {
-  observe: "130 195 140 70",
-  validate: "120 138 160 70",
-  understand: "90 95 220 105",
-  estimate: "30 80 340 150",
-  decide: "80 70 240 100",
+const scalePath = (side: Side, open: number) => {
+  const [x0, y0] = onScale(side, 0, open);
+  const [x1, y1] = onScale(side, QUARTER, open);
+  return `M${f(x0)} ${f(y0)} A${SCALE_X} ${SCALE_Y} 0 0 ${side === -1 ? 1 : 0} ${f(x1)} ${f(y1)}`;
 };
 
-export function HeroFallback({ focus }: { focus?: StopId } = {}) {
+/** Where each path leaves the basket and lands on its scale. Illustrative, not data. */
+const PATHS: readonly (readonly [number, Side, number])[] = [
+  [-38, -1, 0.35],
+  [-14, -1, 0.72],
+  [-5, -1, 1.12],
+  [5, 1, 1.12],
+  [14, 1, 0.72],
+  [38, 1, 0.35],
+];
+
+const ringY = (open: number) => -168 - 52 * open;
+const cutY = (open: number) => -262 - 102 * open;
+
+/** Numbered markers on the five parts. */
+const markers = (open: number): readonly (readonly [number, number])[] => [
+  [112, -62],
+  [104, ringY(open)],
+  [-62, ringY(open) - 56],
+  [onScale(-1, 0.52, open, 26)[0], onScale(-1, 0.52, open, 26)[1]],
+  [206, cutY(open)],
+];
+
+const WHOLE = "-290 -325 580 415";
+const APART = "-330 -410 660 500";
+/** One part, drawn for the width of a phone, with its neighbours faint behind it. */
+export const VIGNETTE_BOX: Record<StopId, string> = {
+  observe: "-215 -145 430 235",
+  validate: "-215 -262 430 190",
+  understand: "-235 -318 470 262",
+  estimate: "-250 -322 500 350",
+  decide: "-250 -322 520 212",
+};
+const IN_FOCUS: Record<StopId, readonly string[]> = {
+  observe: ["base", "basket"],
+  validate: ["ring"],
+  understand: ["paths", "ring"],
+  estimate: ["scales", "base"],
+  decide: ["cut", "scales"],
+};
+
+export function HeroFallback({ focus, open: isOpen = false }: { focus?: StopId; open?: boolean } = {}) {
+  const open = isOpen && !focus ? 1 : 0;
+  const id = useId().replace(/[^\w-]/g, "");
+  const ry = ringY(open);
+  const cy = cutY(open);
+  const part = (name: string) => ({ "data-part-group": name, opacity: !focus || IN_FOCUS[focus].includes(name) ? 1 : 0.22 });
+  const [footA, footB] = [onScale(-1, 0, open), onScale(1, 0, open)];
   return (
-    <svg viewBox={focus ? VIGNETTE_BOX[focus] : "0 0 400 320"} className="size-full" aria-hidden="true" focusable="false">
-      {/* plinth and pedestals */}
-      <ellipse cx={CX} cy={272} rx={128} ry={24} fill={STONE} />
-      <ellipse cx={CX} cy={262} rx={118} ry={20} fill={CERAMIC} stroke={INK} strokeWidth="0.8" />
-      <rect x={aStartX - 6} y={CY} width="12" height="28" rx="2" fill={STONE} />
-      <rect x={bEndX - 6} y={CY} width="12" height="28" rx="2" fill={STONE} />
+    <svg
+      viewBox={focus ? VIGNETTE_BOX[focus] : open ? APART : WHOLE}
+      preserveAspectRatio={focus ? "xMinYMid meet" : "xMidYMid meet"}
+      className="size-full"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <radialGradient id={`${id}s`}>
+          <stop offset="0" stopColor={INK} stopOpacity=".32" />
+          <stop offset="1" stopColor={INK} stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${id}c`}>
+          <stop offset="0" stopColor="#e9dfcd" />
+          <stop offset=".45" stopColor="#fbf7ef" />
+          <stop offset="1" stopColor="#e4d8c3" />
+        </linearGradient>
+        <linearGradient id={`${id}d`}>
+          <stop offset="0" stopColor="#cdbfa5" />
+          <stop offset=".45" stopColor="#f1e8d8" />
+          <stop offset="1" stopColor="#c6b799" />
+        </linearGradient>
+      </defs>
 
-      {/* Target A scale: solid blue, 30 ticks; Target B scale: dashed plum, 90 ticks; a gap at the apex */}
-      <path data-part="scale-a" d={`M${f(aStartX)} ${f(aStartY)} A${R} ${R} 0 0 1 ${f(aEndX)} ${f(aEndY)}`} fill="none" stroke={A} strokeWidth="4" strokeLinecap="round" />
-      <path d={ticks(180, 92, 30, R + 4, R + 11)} fill="none" stroke={A} strokeWidth="1.2" />
-      <path data-part="scale-b" d={`M${f(bStartX)} ${f(bStartY)} A${R} ${R} 0 0 1 ${f(bEndX)} ${f(bEndY)}`} fill="none" stroke={B} strokeWidth="4" strokeDasharray="7 5" />
-      <path d={ticks(88, 0, 90, R + 4, R + 8)} fill="none" stroke={B} strokeWidth="0.6" />
-      {MARKS_A.map((d) => (
-        <circle key={`a${d}`} cx={pt(d)[0]} cy={pt(d)[1]} r="4.5" fill={A} />
-      ))}
-      {MARKS_B.map((d) => (
-        <circle key={`b${d}`} cx={pt(d)[0]} cy={pt(d)[1]} r="4" fill="#ffffff" stroke={B} strokeWidth="2" />
-      ))}
-
-      {/* signal paths rising from the basket through the ring to each scale */}
-      <g fill="none" stroke={INK} strokeWidth="0.8" opacity="0.4">
-        <path d={`M185 215 C180 190 178 178 186 170 S ${f(pt(136)[0])} ${f(pt(136)[1] + 30)} ${f(pt(136)[0])} ${f(pt(136)[1])}`} />
-        <path d={`M196 210 C194 190 192 180 196 168 S ${f(pt(118)[0])} ${f(pt(118)[1] + 26)} ${f(pt(118)[0])} ${f(pt(118)[1])}`} />
-        <path d={`M210 212 C212 190 210 180 206 168 S ${f(pt(64)[0])} ${f(pt(64)[1] + 26)} ${f(pt(64)[0])} ${f(pt(64)[1])}`} />
-        <path d={`M222 220 C226 192 224 180 216 170 S ${f(pt(44)[0])} ${f(pt(44)[1] + 30)} ${f(pt(44)[0])} ${f(pt(44)[1])}`} />
+      <g {...part("base")}>
+        <ellipse cy="44" rx="250" ry="38" fill={`url(#${id}s)`} />
+        <path d="M-205 0v26a205 46 0 0 0 410 0v-26z" fill={`url(#${id}d)`} />
+        <ellipse rx="205" ry="46" fill="#efe6d6" />
+        <path d="M-172 -14v12a172 37 0 0 0 344 0v-12z" fill="#e2d5bf" />
+        <ellipse cy="-14" rx="172" ry="37" fill={`url(#${id}c)`} />
+        <ellipse cy="-14" rx="150" ry="31" fill="none" stroke={INK} strokeWidth="1.6" opacity=".7" />
+        <ellipse cy="-12" rx="76" ry="16" fill={INK} opacity=".16" />
       </g>
 
-      {/* validation ring */}
-      <ellipse cx={CX} cy={172} rx={50} ry={10} fill="none" stroke={INK} strokeWidth="2" />
+      {/* Target A: solid blue, 30 ticks. Target B: dashed plum, 90 ticks. They never touch. */}
+      <g {...part("scales")}>
+        {[footA, footB].map(([x, y], i) => (
+          <path key={i} d={`M${f(x - 15)} ${f(y + 6)}h30l5 34h-40z`} fill={`url(#${id}d)`} />
+        ))}
+        <path data-part="scale-a" d={scalePath(-1, open)} fill="none" stroke={A} strokeWidth="15" />
+        <path d={ticks(-1, 30, open, 10, 16)} fill="none" stroke={A} strokeWidth="1.8" />
+        <path data-part="scale-b" d={scalePath(1, open)} fill="none" stroke={B} strokeWidth="15" strokeDasharray="17 8" />
+        <path d={ticks(1, 90, open, 8, 13)} fill="none" stroke={B} strokeWidth="1" />
+      </g>
 
-      {/* basket with products */}
-      <rect x="176" y="208" width="14" height="44" rx="5" fill={CERAMIC} stroke={INK} strokeWidth="0.6" />
-      <rect x="194" y="218" width="18" height="34" rx="2" fill={SAND} stroke={INK} strokeWidth="0.6" />
-      <rect x="214" y="232" width="14" height="20" rx="2" fill={STONE} stroke={INK} strokeWidth="0.6" />
-      <rect x="203" y="240" width="16" height="12" rx="2" fill={CLAY} stroke={INK} strokeWidth="0.6" />
-      <g fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round">
-        <path d="M160 222 L240 222 L230 258 L170 258 Z" />
-        <path d="M165 240 L235 240" strokeWidth="1.2" />
-        <path d="M180 222 L183 258 M200 222 L200 258 M220 222 L217 258" strokeWidth="1" />
+      <g {...part("paths")} fill="none">
+        {PATHS.map(([x, side, t], i) => {
+          const [ex, ey] = onScale(side, t, open);
+          return (
+            <g key={x}>
+              <path d={`M${x} -70C${f(x * 0.4)} -120 ${f(x * 0.5)} ${ry + 30} ${f(x * 1.1)} ${ry}`} stroke={INK} strokeWidth="2.2" opacity=".75" />
+              <path d={`M${f(x * 1.1)} ${ry}C${f(x * 1.3)} ${ry - 50} ${f(ex * 0.55)} ${f(ey + 6)} ${f(ex)} ${f(ey)}`} stroke={side === -1 ? A : B} strokeWidth="2.4" />
+              <circle cx={f(x * 0.9)} cy={ry + [58, 40, 72, 46, 64, 36][i]!} r="4.5" fill={INK} />
+            </g>
+          );
+        })}
+      </g>
+
+      {/* illustrative marks: spheres on Target A, rings on Target B */}
+      <g {...part("scales")}>
+        {[0.35, 0.72, 1.12].map((t) => (
+          <circle key={`a${t}`} cx={f(onScale(-1, t, open)[0])} cy={f(onScale(-1, t, open)[1])} r="11" fill="#3f86ae" stroke={A} strokeWidth="2" />
+        ))}
+        {[0.35, 0.72, 1.12].map((t) => (
+          <circle key={`b${t}`} cx={f(onScale(1, t, open)[0])} cy={f(onScale(1, t, open)[1])} r="10" fill="#ffffff" stroke={B} strokeWidth="5" />
+        ))}
+      </g>
+
+      <g {...part("ring")} fill="none">
+        <ellipse cy={ry} rx="86" ry="21" stroke="#bcd3df" strokeOpacity=".75" strokeWidth="17" />
+        <ellipse cy={ry - 6} rx="93" ry="23" stroke="#ffffff" strokeWidth="2.4" />
+        <ellipse cy={ry + 7} rx="80" ry="18" stroke={INK} strokeWidth="1.8" />
+      </g>
+
+      <g {...part("basket")}>
+        <path d="M-46 -30v-64q0 -10 8 -16v-22h18v22q8 6 8 16v64z" fill={`url(#${id}c)`} stroke="#d9cdb6" />
+        <rect x="-4" y="-104" width="44" height="76" rx="7" fill="#ecdcbd" />
+        <path d="M-16 -26v-34q17 -9 34 0v34z" fill="#c9b591" />
+        <ellipse cx="1" cy="-61" rx="17" ry="5" fill={INK} />
+        <g fill="none" stroke={INK}>
+          <path
+            strokeWidth="3.4"
+            d={Array.from({ length: 16 }, (_, i) => {
+              const t = (i / 16) * Math.PI * 2;
+              return `M${f(60 * Math.cos(t))} ${f(-18 + 12 * Math.sin(t))}L${f(92 * Math.cos(t))} ${f(-88 + 21 * Math.sin(t))}`;
+            }).join("")}
+          />
+          <ellipse cy="-88" rx="92" ry="21" strokeWidth="7" />
+          <ellipse cy="-64" rx="81" ry="18" strokeWidth="3" />
+          <ellipse cy="-40" rx="70" ry="15" strokeWidth="3" />
+          <ellipse cy="-18" rx="60" ry="12" strokeWidth="5" />
+        </g>
       </g>
 
       {/* the cut-off: the only gold */}
-      <line data-part="cut-off" x1={100} y1={CUT_Y} x2={300} y2={CUT_Y} stroke={GOLD} strokeWidth="3" strokeLinecap="round" />
+      <g {...part("cut")}>
+        <path data-part="cut-off" d={`M-232 ${cy + 18}H196L250 ${cy - 16}H-168z`} fill={GOLD} fillOpacity=".26" stroke={GOLD} strokeWidth="2" />
+        <path d={`M-232 ${cy + 18}h428v7h-428z`} fill="#a87620" />
+      </g>
 
-      {/* numbered stops (the words are in the stop list beside the picture) */}
-      {(focus ? [] : MARKERS).map(([x, y], i) => (
+      {/* numbered parts (the words are in the stop list beside the picture) */}
+      {(focus ? [] : markers(open)).map(([x, y], i) => (
         <g key={i} data-marker>
-          <circle cx={x} cy={y} r="11" fill="#ffffff" stroke={INK} strokeWidth="1.5" />
-          <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="600" fill={INK} style={{ fontFamily: "var(--font-display)" }}>
+          <circle cx={f(x)} cy={f(y)} r="15" fill="#ffffff" stroke={INK} strokeWidth="1.8" />
+          <text x={f(x)} y={f(y)} textAnchor="middle" dominantBaseline="central" fontSize="16" fontWeight="600" fill={INK} style={{ fontFamily: "var(--font-display)" }}>
             {i + 1}
           </text>
         </g>

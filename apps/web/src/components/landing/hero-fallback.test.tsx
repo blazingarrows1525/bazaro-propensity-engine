@@ -1,8 +1,10 @@
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { HeroFallback } from "./hero-fallback";
+import { cleanup, render } from "@testing-library/react";
+import { afterAll, describe, expect, it } from "vitest";
+import { HeroFallback, VIGNETTE_BOX } from "./hero-fallback";
+import { STOPS } from "./observatory/stops";
 
 describe("static observatory fallback", () => {
+  afterAll(cleanup);
   const { container } = render(<HeroFallback />);
   const svg = container.querySelector("svg")!;
   const all = [...svg.querySelectorAll("*")];
@@ -31,20 +33,43 @@ describe("static observatory fallback", () => {
     const texts = [...svg.querySelectorAll("text")].map((t) => t.textContent);
     expect(texts).toEqual(["1", "2", "3", "4", "5"]);
   });
+
+  it("gives Target A 30 ticks and Target B 90, the two outcome windows", () => {
+    const count = (stroke: string) => all.filter((el) => el.getAttribute("stroke") === stroke).map((el) => (el.getAttribute("d")?.match(/M/g) ?? []).length);
+    expect(count("#2a6f97")).toContain(30);
+    expect(count("#7a4f8c")).toContain(90);
+  });
 });
 
-describe("chapter vignettes", () => {
-  it("crops the same drawing to one part and drops the numbered markers", () => {
-    const { container } = render(<HeroFallback focus="decide" />);
+describe("the opened drawing", () => {
+  const read = (open: boolean) => {
+    const { container, unmount } = render(<HeroFallback open={open} />);
     const svg = container.querySelector("svg")!;
-    expect(svg.getAttribute("viewBox")).toBe("80 70 240 100");
-    expect(svg.querySelectorAll("[data-marker]")).toHaveLength(0);
-  });
+    const d = (part: string) => svg.querySelector(`[data-part="${part}"]`)!.getAttribute("d")!;
+    const ends = (part: string) => d(part).match(/-?[\d.]+/g)!.map(Number);
+    const out = { a: ends("scale-a"), b: ends("scale-b"), cut: ends("cut-off")[1]!, markers: svg.querySelectorAll("[data-marker]").length };
+    unmount();
+    return out;
+  };
 
-  it("keeps the full view and five markers without a focus", () => {
-    const { container } = render(<HeroFallback />);
+  it("moves the two scales apart, lifts the cut-off and keeps five numbered parts", () => {
+    const [closed, open] = [read(false), read(true)];
+    const gap = ({ a, b }: typeof closed) => b.at(-2)! - a.at(-2)!; // between the two upper ends
+    expect(gap(closed)).toBeGreaterThan(0); // they never touch, closed or open
+    expect(gap(open)).toBeGreaterThan(gap(closed));
+    expect(open.cut).toBeLessThan(closed.cut);
+    expect(open.markers).toBe(5);
+  });
+});
+
+describe("chapter drawings", () => {
+  it.each(STOPS.map((s) => s.id))("%s: frames its own part, with no numbers and the rest faint", (id) => {
+    const { container } = render(<HeroFallback focus={id} />);
     const svg = container.querySelector("svg")!;
-    expect(svg.getAttribute("viewBox")).toBe("0 0 400 320");
-    expect(svg.querySelectorAll("[data-marker]")).toHaveLength(5);
+    expect(svg.getAttribute("viewBox")).toBe(VIGNETTE_BOX[id]);
+    expect(svg.querySelectorAll("[data-marker]")).toHaveLength(0);
+    const groups = [...svg.querySelectorAll("[data-part-group]")].map((g) => g.getAttribute("opacity"));
+    expect(groups).toContain("1");
+    expect(groups).toContain("0.22");
   });
 });

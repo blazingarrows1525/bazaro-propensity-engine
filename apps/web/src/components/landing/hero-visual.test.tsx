@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { HeroVisual, decideReason, heroStatus } from "./hero-visual";
 import { ObservatoryProvider, useObservatory } from "./observatory/observatory-context";
@@ -59,8 +59,29 @@ describe("HeroVisual without WebGL", () => {
     expect(frame).toHaveAttribute("data-hero-state", "fallback");
     expect(screen.getByRole("list", { name: "Signal Observatory stops" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
-    // one copy on the picture (md and up), one under it on phones (V-07); CSS shows exactly one
-    expect(screen.getAllByText("Illustrative geometry · no data values")).toHaveLength(2);
+    expect(screen.getAllByText("Illustrative geometry · no data values")).toHaveLength(1);
+  });
+});
+
+describe("the open view without WebGL", () => {
+  it("opens and closes the drawing with one button, in words too", () => {
+    const { container } = render(<ObservatoryProvider><HeroVisual /></ObservatoryProvider>);
+    const frame = container.querySelector("[data-hero-mode]")!;
+    const box = () => frame.querySelector("svg")!.getAttribute("viewBox");
+    const closed = box();
+    const press = (name: string) => {
+      const button = screen.getByRole("button", { name });
+      expect(button).not.toHaveAttribute("aria-pressed"); // its label names the action
+      fireEvent.click(button);
+    };
+    press("Open the instrument");
+    expect(frame).toHaveAttribute("data-hero-open", "true");
+    expect(box()).not.toBe(closed);
+    expect(screen.getByRole("status")).toHaveTextContent("The instrument is open. 1 Observe: Basket and products.");
+    press("Close the instrument");
+    expect(frame).toHaveAttribute("data-hero-open", "false");
+    expect(box()).toBe(closed);
+    expect(screen.getByRole("status")).toHaveTextContent("The instrument is closed.");
   });
 });
 

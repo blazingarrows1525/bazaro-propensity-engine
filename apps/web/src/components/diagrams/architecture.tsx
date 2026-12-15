@@ -1,4 +1,10 @@
-/** System architecture preview: browser → Next.js (static analytics + BFF) → FastAPI → model artifacts; all in Docker. */
+/**
+ * The system in one drawing. Ink marks the two services this project runs and grey what surrounds them:
+ * blue, plum, gold and dashes keep their meanings from the rest of the site (Target A, Target B, the
+ * cut-off, simulated data).
+ *
+ * System architecture preview: browser → Next.js (static analytics + BFF) → FastAPI → model artifacts; all in Docker.
+ */
 const INK = "#14213d";
 
 interface ArchNode {
@@ -23,11 +29,11 @@ const NODES: ArchNode[] = [
     h: 130,
     title: "Next.js web (apps/web)",
     sub: ["static analytics pages", "aggregate export, Zod-validated", "server-side BFF: /api/health,", "/api/models, /api/score/*"],
-    accent: "#2a6f97",
+    accent: INK,
     next: true,
   },
-  { x: 520, y: 40, w: 210, h: 112, title: "FastAPI (scoring)", sub: ["/health  /models  /score", "calibrated LightGBM", "TreeSHAP reasons"], accent: "#14213d", next: true },
-  { x: 770, y: 40, w: 180, h: 112, title: "Model artifacts", sub: ["read-only mount", "MANIFEST.json + SHA256", "never in the web image"], accent: "#c08a2a" },
+  { x: 520, y: 40, w: 210, h: 112, title: "FastAPI (scoring)", sub: ["/health  /models  /score", "calibrated LightGBM", "TreeSHAP reasons"], accent: INK, next: true },
+  { x: 770, y: 40, w: 180, h: 112, title: "Model artifacts", sub: ["read-only mount", "MANIFEST.json + SHA256", "never in the web image"], accent: "#7b8794" },
   { x: 520, y: 176, w: 210, h: 56, title: "Streamlit (legacy)", sub: ["kept until parity accepted"], accent: "#8a8a8a" },
 ];
 
@@ -60,7 +66,8 @@ export function ArchitectureDiagram() {
                 <p data-node-title className="font-semibold">
                   {n.title}
                 </p>
-                <p className="text-sm text-muted-foreground">{n.sub.join(" · ")}</p>
+                <p className="text-sm text-muted-foreground">{/* the drawing breaks one sentence over two lines; here it is one again (N-05) */}
+                  {n.sub.join(" · ").replaceAll(", · ", ", ")}</p>
               </div>
               {n.next ? (
                 <span aria-hidden className="block text-center text-muted-foreground">
@@ -82,7 +89,7 @@ export function ArchitectureDiagram() {
               <path d="M0,0 L10,5 L0,10 z" fill={INK} />
             </marker>
           </defs>
-          <rect x={190} y={14} width={776} height={232} rx={10} fill="none" stroke="#7b8794" strokeDasharray="6 5" />
+          <rect x={190} y={14} width={776} height={232} rx={10} fill="none" stroke="#b9c1c9" strokeWidth={1.5} />
           <text x={206} y={236} fontSize={12} fill="#4a5568">docker compose (local v1 runtime)</text>
           {NODES.map((n) => (
             <Node key={n.title} {...n} />

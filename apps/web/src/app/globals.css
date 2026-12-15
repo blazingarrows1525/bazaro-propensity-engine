@@ -9,6 +9,8 @@
   --background: #fbfbf8;
   --surface: #ffffff;
   --surface-muted: #eef1f4;
+  /* quiet notes and wells: a step below the paper, never behind a result */
+  --surface-sunken: #f4f3ee;
   --foreground: #14213d;
   --text-muted: #4a5568;
   --target-a: #2a6f97;
@@ -36,7 +38,11 @@
   --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
   --elevation-1: 0 1px 2px rgb(20 33 61 / 0.12);
   --elevation-2: 0 2px 6px rgb(20 33 61 / 0.18);
+  /* menus and the score result that stays beside the form */
+  --elevation-3: 0 12px 32px rgb(20 33 61 / 0.12);
   --ring-hover: 0 0 0 4px rgb(20 33 61 / 0.1);
+  /* the hero headline on wide screens */
+  --text-display-xl: clamp(2.75rem, 4.7vw, 4.375rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -50,6 +56,7 @@
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--text-muted);
   --color-target-a: var(--target-a);
@@ -163,6 +170,23 @@
   .prose-measure {
     max-width: 68ch;
   }
+  /* Provenance on an edge (ART_DIRECTION_V2): Target A is solid blue, Target B dashed plum. Dashed means
+     simulated everywhere on the site, and nothing else. */
+  .edge-a {
+    border-left: 4px solid var(--target-a);
+  }
+  .edge-b {
+    border-left: 4px dashed var(--target-b);
+  }
+}
+
+/* The empty plot while a chart's code arrives: the grid it will have. */
+.chart-ghost {
+  margin: 12px 16px 46px 68px;
+  height: calc(100% - 58px);
+  background: repeating-linear-gradient(to bottom, var(--border-subtle) 0 1px, transparent 1px 25%);
+  border-bottom: 1px solid var(--border-subtle);
+  opacity: 0.7;
 }
 
 /* Recharts: readable defaults, never below 12px */
@@ -174,6 +198,119 @@
 }
 .recharts-tooltip-wrapper {
   font-size: 13px;
+}
+
+/*
+ * Landing stage (docs/frontend/experience-upgrade/ART_DIRECTION_V2.md). One set of sizes shared by the
+ * instrument, the hero rows and the chapters, so the pinned scene always fits under the header.
+ * --bleed: how far the stage runs past the text grid, to the edge of the page.
+ */
+.story {
+  --stage-h: auto;
+  --bleed: 0px;
+  --chapter-mt: 6rem;
+}
+.stage-pin {
+  background: var(--background);
+}
+@media (min-width: 48rem) {
+  .story {
+    --stage-h: clamp(15rem, 42svh, 26rem);
+  }
+}
+@media (min-width: 64rem) {
+  .story {
+    --stage-h: clamp(17rem, calc(100svh - 14.75rem), 46rem);
+    --bleed: calc(max(0px, (100vw - 1280px) / 2) + 1.5rem);
+  }
+  .stage {
+    margin-right: calc(var(--bleed) * -1);
+  }
+  .stage-pin {
+    background: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* tablets: the scene stays above the text it belongs to (E-04), if the screen is tall enough for both */
+  @media (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 40rem) {
+    .story {
+      --chapter-mt: calc(var(--stage-h) + 9.5rem);
+    }
+    .stage {
+      position: sticky;
+      top: 4rem;
+      z-index: 20;
+      margin-inline: -1.5rem;
+    }
+    .stage-pin {
+      padding-inline: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+  }
+  @media (min-width: 64rem) {
+    .stage-pin {
+      position: sticky;
+      top: 4rem;
+    }
+    .chapters {
+      /* the scene stays pinned until the chapter 5 slider, which moves its gold plane, has left the screen (V-03) */
+      padding-bottom: calc(var(--stage-h) - 1rem);
+    }
+  }
+}
+.hero-light {
+  background:
+    radial-gradient(46% 50% at 64% 40%, rgb(205 226 240 / 0.95), transparent 72%),
+    radial-gradient(40% 42% at 32% 64%, rgb(234 220 241 / 0.85), transparent 72%);
+}
+/* close-up views run off softly instead of being cut at the canvas edge */
+.stage-mask {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to top, transparent, #000 9%);
+  mask-composite: intersect;
+}
+@media (min-width: 64rem) {
+  .stage-mask {
+    mask-image: linear-gradient(to right, transparent, #000 16%), linear-gradient(to top, transparent, #000 9%);
+  }
+}
+
+/* chapter drawings show one part of the instrument: the rest runs off softly */
+.vignette {
+  mask-image: linear-gradient(to top, transparent, #000 16%, #000 92%, transparent);
+}
+
+/* The cut-off slider: an ink thumb on a track filled in gold, the cut-off's own colour. */
+.cut-range {
+  appearance: none;
+  height: 2.75rem;
+  background: transparent;
+}
+.cut-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent-gold) var(--fill), var(--border-subtle) var(--fill));
+}
+.cut-range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent-gold) var(--fill), var(--border-subtle) var(--fill));
+}
+.cut-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--elevation-1);
+}
+.cut-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--surface);
 }
 
 /* Landing entrance: CSS only, so text is visible without JavaScript; disabled by reduced motion. */
@@ -245,4 +382,3 @@
 @media (prefers-reduced-motion: reduce) {
   .page-in { animation: none; }
 }
-

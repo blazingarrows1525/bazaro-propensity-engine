@@ -116,9 +116,10 @@ export default function GraphifyPage() {
         <ul className="space-y-1">
           {READ_MORE.map(([label, href]) => (
             <li key={href}>
-              <a className="inline-flex min-h-8 items-center gap-1 underline hover:no-underline" href={href} {...NEW_TAB}>
+              <a className="inline-block py-1.5 underline hover:no-underline" href={href} {...NEW_TAB}>
                 {label}
-                <ArrowUpRight aria-hidden className="size-3.5" />
+                <span aria-hidden>{"\u2060"}</span>
+                <ArrowUpRight aria-hidden className="ml-1 inline size-3.5 align-[-0.1em]" />
               </a>
             </li>
           ))}

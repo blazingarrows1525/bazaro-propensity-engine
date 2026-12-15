@@ -1,9 +1,24 @@
 /**
  * Pure helpers for the scroll story (docs/frontend/visual-upgrade/SCROLL_STORYBOARD.md).
  * A chapter is "in view" when it crosses a zero-height line 45% down the viewport. Unlike an
- * intersection ratio, a line also catches chapters taller than the viewport.
+ * intersection ratio, a line also catches chapters taller than the viewport. On tablets the scene is
+ * pinned above the text and covers the upper half, so the line sits lower there.
  */
-export const FOCUS_LINE_MARGIN = "-45% 0px -55% 0px";
+export const FOCUS_LINE = 0.45;
+export const FOCUS_LINE_STACKED = 0.72;
+/**
+ * The landing stage's media queries, the same conditions as .story in globals.css. In rem, as the utility
+ * classes have them, so layout and behaviour change together when the reader enlarges their text.
+ */
+export const STAGE_NONE = "(max-width: 47.99rem)";
+export const STAGE_WIDE = "(min-width: 48rem)";
+/** the scene is pinned above the text it belongs to */
+export const STAGE_ABOVE = "(prefers-reduced-motion: no-preference) and (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 40rem)";
+/** The focus line for the current layout: lower where the scene is pinned above the text. */
+export function focusLine(): number {
+  return typeof window !== "undefined" && window.matchMedia?.(STAGE_ABOVE).matches ? FOCUS_LINE_STACKED : FOCUS_LINE;
+}
+export const lineMargin = (line: number) => `-${Math.round(line * 100)}% 0px -${Math.round((1 - line) * 100)}% 0px`;
 
 export interface LineEntry {
   index: number;

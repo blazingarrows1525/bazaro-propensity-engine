@@ -8,7 +8,7 @@ afterEach(cleanup);
 function renderEstimate() {
   return render(
     <ObservatoryProvider initialWide={false}>
-      <Chapter index={3} id="estimate" n="04" eyebrow="Calibrated scores" title="Two targets, two scores, kept apart.">
+      <Chapter index={3} id="estimate" title="Two targets, two scores, kept apart.">
         <p>chapter body</p>
       </Chapter>
     </ObservatoryProvider>,

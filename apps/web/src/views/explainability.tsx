@@ -7,14 +7,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { ChartFrame } from "@/components/charts/chart-frame";
-import { BarListChart } from "@/components/charts/charts";
+import { BarList } from "@/components/charts/bar-list";
+import { ContributionBars } from "@/components/charts/contribution-bars";
 import { PageHeader, Panel, Period, Prose, Section } from "@/components/dashboard/layout";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { DataTable } from "@/components/tables/data-table";
 import { ScrollRegion } from "@/components/tables/scroll-region";
 import beeswarm from "@/data/generated/figures/shap_beeswarm_target_a.png";
 import { explainability } from "@/lib/data";
-import { fmtDecimal, fmtPct, fmtProbability, fmtSigned } from "@/lib/format";
+import { fmtDecimal, fmtPct, fmtProbability } from "@/lib/format";
 import { LIVE_DEPLOYMENT } from "@/lib/deployment";
 
 export default function ExplainabilityView() {
@@ -22,8 +23,9 @@ export default function ExplainabilityView() {
   const ex = e.illustrative_example;
   const top = e.global_target_a.slice(0, 15);
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
       <PageHeader
+        tone="a"
         eyebrow="Model intelligence"
         title="Explainability"
         badges={<ProvenanceBadge kind="real" detail="Target A" />}
@@ -38,7 +40,7 @@ export default function ExplainabilityView() {
             <p className="text-muted-foreground">Raises the raw (uncalibrated) model score, in log-odds, relative to the model&apos;s average.</p>
           </Panel>
           <Panel className="space-y-2 text-sm">
-            <p className="flex items-center gap-2 font-semibold"><ArrowDownRight aria-hidden className="size-4 text-warning" /> Negative contribution</p>
+            <p className="flex items-center gap-2 font-semibold"><ArrowDownRight aria-hidden className="size-4 text-muted-foreground" /> Negative contribution</p>
             <p className="text-muted-foreground">Lowers the raw model score. Base value plus all contributions equals the raw log-odds.</p>
           </Panel>
           <Panel className="space-y-2 text-sm">
@@ -62,7 +64,7 @@ export default function ExplainabilityView() {
                 columns={[{ key: "f", header: "Feature", cell: (s) => <code>{s.feature}</code> }, { key: "s", header: "Share", align: "right", cell: (s) => fmtPct(s.share) }]} />
             }
           >
-            <BarListChart data={top.map((s) => ({ label: s.feature, value: s.share }))} valueFormat="pct" tone="a" valueLabel="Share of mean |SHAP|" />
+            <BarList data={top.map((s) => ({ label: s.feature, value: s.share }))} valueFormat="pct" tone="a" />
           </ChartFrame>
           <figure className="min-w-0 space-y-3 rounded-card border border-border-subtle bg-surface p-4 sm:p-5">
             <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
@@ -73,6 +75,7 @@ export default function ExplainabilityView() {
             <p className="text-sm text-muted-foreground">
               Each dot is one sampled test offer; colour is the feature value (darker blue is higher), position is its contribution.
               An aggregate plot: no identifiers are shown.
+              <span className="sm:hidden"> Scroll the figure sideways to see the dots.</span>
             </p>
             {/* on a phone the figure keeps a readable size and scrolls sideways (V-12) */}
             <ScrollRegion label="SHAP beeswarm figure" className="border-0">
@@ -101,16 +104,11 @@ export default function ExplainabilityView() {
               {fmtDecimal(ex.raw_log_odds, 3)} = base {fmtDecimal(ex.base_log_odds, 3)} + contributions. {ex.n_missing_features} features
               were unset (categorical) and scored as missing.
             </p>
-            <DataTable
+            <ContributionBars
               caption="Largest contributions for the demo feature vector (raw log-odds)"
-              rows={ex.reasons}
-              rowKey={(r) => r.feature}
-              columns={[
-                { key: "f", header: "Feature", cell: (r) => <code>{r.feature}</code> },
-                { key: "v", header: "Input (median)", align: "right", cell: (r) => (r.input_value === null ? "missing" : String(r.input_value)) },
-                { key: "c", header: "Contribution", align: "right", cell: (r) => fmtSigned(r.contribution_log_odds) },
-                { key: "d", header: "Direction", cell: (r) => (r.direction === "raises" ? "raises the score" : "lowers the score") },
-              ]}
+              tone="a"
+              inputLabel="input (median)"
+              rows={ex.reasons.map((r) => ({ feature: r.feature, value: r.input_value, contribution: r.contribution_log_odds, direction: r.direction }))}
             />
           </Panel>
         ) : (
@@ -118,7 +116,7 @@ export default function ExplainabilityView() {
         )}
         <p className="text-sm">
           Live explanations for any feature vector are in the{" "}
-          <Link href="/app/scoring" className="font-medium text-target-a underline">scoring playground</Link>{LIVE_DEPLOYMENT ? "." : " (local Docker build)."}
+          <Link href="/app/scoring" className="font-medium underline underline-offset-4">scoring playground</Link>{LIVE_DEPLOYMENT ? "." : " (local Docker build)."}
         </p>
       </Section>
 
@@ -135,7 +133,7 @@ export default function ExplainabilityView() {
               columns={[{ key: "f", header: "Feature", cell: (r) => <code>{r.feature}</code> }, { key: "s", header: "Gain share", align: "right", cell: (r) => fmtPct(r.share) }]} />
           }
         >
-          <BarListChart data={e.target_b_gain_share.rows.map((r) => ({ label: r.feature, value: r.share }))} valueFormat="pct" tone="b" valueLabel="Gain share" />
+          <BarList data={e.target_b_gain_share.rows.map((r) => ({ label: r.feature, value: r.share }))} valueFormat="pct" tone="b" />
         </ChartFrame>
         <Prose>
           <p className="text-sm text-muted-foreground">

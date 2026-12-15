@@ -1,130 +1,222 @@
+"use client";
+
 /**
- * Data lineage as an inline SVG with real text (screen readers read the <title>/<desc> and the
- * list below it). Three separate domains: real dunnhumby → Target A; real households + synthetic
- * membership process → Target B; X5 RetailHero as an unconnected external study.
+ * Data lineage as an inline SVG with real text, and the same facts as a list below it. Three separate
+ * domains: real dunnhumby → Target A; real households + a synthetic membership process → Target B; X5
+ * RetailHero as an unconnected external study. Pointing at, focusing or tapping a part keeps what feeds
+ * it and what it feeds in full colour, and says so in words under the drawing.
  * The drawing's smallest text is 12 units of 960, inside 26 px of padding and border, so it stays at
  * 11 px or more only in a container of at least 906 px; below 57rem (912 px) the same parts are shown
  * as stacked cards instead (V-10), as the landing's architecture diagram does.
  */
-const INK = "#14213d";
-const A = "#2a6f97";
-const B = "#7a4f8c";
-const EXT = "#4a5568";
+import { useId, useState, type KeyboardEvent } from "react";
+import { cn } from "@/lib/utils";
 
-function Box({ x, y, w, h, label, sub, stroke, fill }: { x: number; y: number; w: number; h: number; label: string; sub: string; stroke: string; fill: string }) {
-  return (
-    <g>
-      <rect x={x} y={y} width={w} height={h} rx={6} fill={fill} stroke={stroke} strokeWidth={1.5} />
-      <text x={x + 12} y={y + 22} fontSize={14} fontWeight={600} fill={INK}>{label}</text>
-      <text x={x + 12} y={y + 41} fontSize={12} fill="#4a5568">{sub}</text>
-    </g>
-  );
+const INK = "#14213d";
+const MUTED = "#4a5568";
+
+type Kind = "real" | "synthetic" | "shared" | "external";
+/** Line style carries provenance: dashed means simulated, and only that. */
+const LOOK: Record<Kind, { stroke: string; fill: string; dashed: boolean }> = {
+  real: { stroke: "#2a6f97", fill: "#e3eef5", dashed: false },
+  shared: { stroke: INK, fill: "#ffffff", dashed: false },
+  synthetic: { stroke: "#7a4f8c", fill: "#f0e8f4", dashed: true },
+  external: { stroke: MUTED, fill: "#ffffff", dashed: false },
+};
+
+interface Part {
+  id: string;
+  label: string;
+  /** under the label in the drawing, one entry per line */
+  sub: string[];
+  kind: Kind;
+  box: [x: number, y: number, w: number, h: number];
+  from: string[];
+  about: string;
 }
 
-const Arrow = ({ x1, y1, x2, y2, color = INK }: { x1: number; y1: number; x2: number; y2: number; color?: string }) => (
-  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={1.5} markerEnd="url(#arrow)" />
-);
-
-/** The same parts and words as the drawing, as stacked cards: one group per domain. */
-const STACK: { name: string; color: string; dashed?: boolean; steps: { label: string; sub: string; join?: boolean }[] }[] = [
+const PARTS: Part[] = [
+  { id: "raw", label: "dunnhumby raw files", sub: ["REAL · US grocer, 711 days"], kind: "real", box: [10, 30, 210, 56], from: [], about: "Real transactions, products, campaigns and coupons from a US grocer, with relative days." },
+  { id: "canonical", label: "Canonical layer", sub: ["12 tables, 23 checks"], kind: "shared", box: [270, 30, 210, 56], from: ["raw"], about: "One cleaned layer with integrity checks; nothing is altered silently." },
+  { id: "a-labels", label: "Target A labels", sub: ["REAL · [C, C+30)"], kind: "real", box: [530, 30, 200, 56], from: ["canonical"], about: "Whether the household bought a private-label product in the promoted category within 30 days of exposure day C." },
+  { id: "a-features", label: "Target A features", sub: ["REAL · day < C only"], kind: "real", box: [760, 30, 190, 56], from: ["a-labels"], about: "For each labelled offer, behaviour from days before C only." },
+  // 244 wide: the bold "Real households + behaviour" ran past a 210-wide box (V-09)
+  { id: "households", label: "Real households + behaviour", sub: ["REAL · 2,500 households"], kind: "real", box: [270, 150, 244, 56], from: ["canonical"], about: "The same real households and their real shopping." },
+  { id: "process", label: "Membership process", sub: ["SYNTHETIC · seeded generator"], kind: "synthetic", box: [270, 226, 244, 56], from: [], about: "A generator with a fixed seed decides who would join; no real membership data exists." },
+  { id: "b-labels", label: "Target B labels", sub: ["SYNTHETIC · join in [s, s+90)"], kind: "synthetic", box: [600, 186, 250, 56], from: ["households", "process"], about: "Whether the simulated programme records a join within 90 days of scoring day s." },
   {
-    name: "Target A (REAL)",
-    color: A,
-    steps: [
-      { label: "dunnhumby raw files", sub: "REAL · US grocer, 711 days" },
-      { label: "Canonical layer", sub: "12 tables, 23 checks" },
-      { label: "Target A labels", sub: "REAL · [C, C+30)" },
-      { label: "Target A features", sub: "REAL · day < C only" },
-    ],
-  },
-  {
-    name: "Target B (SYNTHETIC)",
-    color: B,
-    steps: [
-      { label: "Real households + behaviour", sub: "REAL · 2,500 households" },
-      { label: "Membership process", sub: "SYNTHETIC · seeded generator", join: true },
-      { label: "Target B labels", sub: "SYNTHETIC · join in [s, s+90)" },
-    ],
-  },
-  {
-    name: "Separate study",
-    color: EXT,
-    dashed: true,
-    steps: [{ label: "X5 RetailHero", sub: "EXTERNAL STUDY · another retailer, randomised SMS test; never joined to dunnhumby" }],
+    id: "x5",
+    label: "X5 RetailHero",
+    sub: ["EXTERNAL STUDY", "another retailer, randomised", "SMS test; never joined to", "dunnhumby (no arrows)"],
+    kind: "external",
+    box: [10, 150, 210, 112],
+    from: [],
+    about: "A separate external uplift study; never joined to dunnhumby.",
   },
 ];
 
+const ARROWS: { from: string; to: string; line: [number, number, number, number] }[] = [
+  { from: "raw", to: "canonical", line: [220, 58, 268, 58] },
+  { from: "canonical", to: "a-labels", line: [480, 58, 528, 58] },
+  { from: "a-labels", to: "a-features", line: [730, 58, 758, 58] },
+  { from: "canonical", to: "households", line: [375, 86, 375, 148] },
+  { from: "households", to: "b-labels", line: [514, 178, 598, 206] },
+  { from: "process", to: "b-labels", line: [514, 254, 598, 224] },
+];
+
+const byId = new Map(PARTS.map((p) => [p.id, p]));
+const feeds = (id: string) => PARTS.filter((p) => p.from.includes(id)).map((p) => p.id);
+
+/** Everything upstream and downstream of a part, itself included. */
+export function relatedParts(id: string): Set<string> {
+  const walk = (start: string, next: (id: string) => string[], seen = new Set<string>()): Set<string> => {
+    for (const n of next(start)) if (!seen.has(n)) walk(n, next, seen.add(n));
+    return seen;
+  };
+  return new Set([id, ...walk(id, (x) => byId.get(x)?.from ?? []), ...walk(id, feeds)]);
+}
+
+const names = (ids: string[]) => ids.map((i) => byId.get(i)!.label).join(" and ");
+
+/** The sentence under the drawing for one part: what it is, what it is made from and what it feeds. */
+export function describePart(id: string): string {
+  const p = byId.get(id)!;
+  const to = feeds(id);
+  return [p.about, p.from.length ? `Made from: ${names(p.from)}.` : "", to.length ? `Feeds: ${names(to)}.` : ""].filter(Boolean).join(" ");
+}
+
+/** The same parts and words as the drawing, as stacked cards: one group per domain. */
+const STACK: { name: string; parts: { id: string; join?: boolean }[] }[] = [
+  { name: "Target A (REAL)", parts: [{ id: "raw" }, { id: "canonical" }, { id: "a-labels" }, { id: "a-features" }] },
+  { name: "Target B (SYNTHETIC)", parts: [{ id: "households" }, { id: "process", join: true }, { id: "b-labels" }] },
+  { name: "Separate study", parts: [{ id: "x5" }] },
+];
+
 export function LineageDiagram() {
+  const uid = useId().replace(/[^\w-]/g, "");
+  const [pinned, setPinned] = useState<string | null>(null);
+  const [near, setNear] = useState<string | null>(null);
+  const shown = near ?? pinned;
+  const related = shown ? relatedParts(shown) : null;
+  const toggle = (id: string) => setPinned((p) => (p === id ? null : id));
+  const onKey = (e: KeyboardEvent, id: string) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggle(id);
+    } else if (e.key === "Escape") setPinned(null);
+  };
+
   return (
-    <div className="@container space-y-3">
-      <ol aria-label="Data lineage" className="space-y-5 @min-[57rem]:hidden">
+    <div className="@container space-y-4">
+      <ol aria-label="Data lineage" className="space-y-6 @min-[57rem]:hidden">
         {STACK.map((g) => (
           <li key={g.name} className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.name}</p>
             <ol className="space-y-1.5">
-              {g.steps.map((s, i) => (
-                <li key={s.label} className="space-y-1.5">
-                  {i > 0 ? (
-                    <span aria-hidden className="block text-center text-muted-foreground">
-                      {s.join ? "+" : "↓"}
-                    </span>
-                  ) : null}
-                  <div
-                    className="rounded-card border border-l-4 border-border-subtle bg-surface p-3"
-                    style={{ borderLeftColor: g.color, borderStyle: g.dashed ? "dashed" : undefined, borderColor: g.dashed ? g.color : undefined }}
-                  >
-                    <p className="font-semibold">{s.label}</p>
-                    <p className="text-sm text-muted-foreground">{s.sub}</p>
-                  </div>
-                  {s.join ? (
-                    <span aria-hidden className="block text-center text-muted-foreground">
-                      ↓
-                    </span>
-                  ) : null}
-                </li>
-              ))}
+              {g.parts.map(({ id, join }, i) => {
+                const p = byId.get(id)!;
+                const look = LOOK[p.kind];
+                return (
+                  <li key={id} className="space-y-1.5">
+                    {i > 0 ? (
+                      <span aria-hidden className="block text-center text-muted-foreground">
+                        {join ? "+" : "↓"}
+                      </span>
+                    ) : null}
+                    <div
+                      data-node={id}
+                      data-line={look.dashed ? "dashed" : "solid"}
+                      className="rounded-card border border-border-subtle bg-surface p-3"
+                      style={{ borderLeft: `4px ${look.dashed ? "dashed" : "solid"} ${look.stroke}` }}
+                    >
+                      <p className="font-semibold">{p.label}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {p.kind === "external" ? "EXTERNAL STUDY · another retailer, randomised SMS test; never joined to dunnhumby" : p.sub[0]}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </li>
         ))}
       </ol>
-      <div className="hidden overflow-x-auto rounded-card border border-border-subtle bg-surface p-3 @min-[57rem]:block" role="region" aria-label="Data lineage diagram" tabIndex={0}>
-        <svg viewBox="0 0 960 340" className="h-auto w-full min-w-[640px]" role="img" aria-labelledby="lineage-title lineage-desc">
-          <title id="lineage-title">Data lineage</title>
-          <desc id="lineage-desc">
-            Real dunnhumby data flows into the canonical layer and then into REAL Target A labels and features. The same real
-            households and behaviour, combined with a synthetic membership process, produce SYNTHETIC Target B labels. X5
-            RetailHero is a separate external uplift study with no connection to the dunnhumby data.
-          </desc>
+
+      <div className="hidden rounded-card border border-border-subtle bg-surface p-3 @min-[57rem]:block" role="region" aria-label="Data lineage diagram">
+        <svg viewBox="0 0 960 320" className="h-auto w-full min-w-[640px]" role="group" aria-label="Data lineage. Each part is a button that shows what feeds it.">
           <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <marker id={`${uid}arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0,0 L10,5 L0,10 z" fill={INK} />
             </marker>
           </defs>
-          <Box x={10} y={30} w={210} h={56} label="dunnhumby raw files" sub="REAL · US grocer, 711 days" stroke={A} fill="#e3eef5" />
-          <Box x={270} y={30} w={210} h={56} label="Canonical layer" sub="12 tables, 23 checks" stroke={INK} fill="#ffffff" />
-          <Box x={530} y={30} w={200} h={56} label="Target A labels" sub="REAL · [C, C+30)" stroke={A} fill="#e3eef5" />
-          <Box x={760} y={30} w={190} h={56} label="Target A features" sub="REAL · day < C only" stroke={A} fill="#e3eef5" />
-          <Arrow x1={220} y1={58} x2={268} y2={58} />
-          <Arrow x1={480} y1={58} x2={528} y2={58} />
-          <Arrow x1={730} y1={58} x2={758} y2={58} />
-
-          {/* 244 wide: the bold "Real households + behaviour" ran past a 210-wide box (V-09) */}
-          <Box x={270} y={150} w={244} h={56} label="Real households + behaviour" sub="REAL · 2,500 households" stroke={A} fill="#e3eef5" />
-          <Box x={270} y={226} w={244} h={56} label="Membership process" sub="SYNTHETIC · seeded generator" stroke={B} fill="#f0e8f4" />
-          <Box x={600} y={186} w={250} h={56} label="Target B labels" sub="SYNTHETIC · join in [s, s+90)" stroke={B} fill="#f0e8f4" />
-          <Arrow x1={375} y1={86} x2={375} y2={148} />
-          <Arrow x1={514} y1={178} x2={598} y2={206} color={B} />
-          <Arrow x1={514} y1={254} x2={598} y2={224} color={B} />
-
-          <rect x={10} y={150} width={210} height={132} rx={6} fill="none" stroke={EXT} strokeWidth={1.5} strokeDasharray="6 4" />
-          <text x={22} y={174} fontSize={14} fontWeight={600} fill={INK}>X5 RetailHero</text>
-          <text x={22} y={194} fontSize={12} fill="#4a5568">EXTERNAL STUDY</text>
-          <text x={22} y={212} fontSize={12} fill="#4a5568">another retailer, randomised</text>
-          <text x={22} y={230} fontSize={12} fill="#4a5568">SMS test; never joined to</text>
-          <text x={22} y={248} fontSize={12} fill="#4a5568">dunnhumby (no arrows)</text>
-          <text x={10} y={320} fontSize={12} fill="#4a5568">Solid boxes: data in this project · dashed: separate study · blue: REAL · plum: SYNTHETIC</text>
+          {ARROWS.map(({ from, to, line: [x1, y1, x2, y2] }) => (
+            <line
+              key={`${from}-${to}`}
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke={INK}
+              strokeWidth={related?.has(from) && related.has(to) ? 2.5 : 1.5}
+              markerEnd={`url(#${uid}arrow)`}
+              className={cn("transition-opacity duration-[var(--motion-fast)]", related && !(related.has(from) && related.has(to)) && "opacity-20")}
+            />
+          ))}
+          {PARTS.map((p) => {
+            const [x, y, w, h] = p.box;
+            const look = LOOK[p.kind];
+            return (
+              <g
+                key={p.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={pinned === p.id}
+                aria-describedby={`${uid}${p.id}`}
+                data-node={p.id}
+                data-line={look.dashed ? "dashed" : "solid"}
+                onClick={() => toggle(p.id)}
+                onKeyDown={(e) => onKey(e, p.id)}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setNear(p.id)}
+                onPointerLeave={() => setNear(null)}
+                onFocus={() => setNear(p.id)}
+                onBlur={() => setNear(null)}
+                className={cn("cursor-pointer transition-opacity duration-[var(--motion-fast)]", related && !related.has(p.id) && "opacity-30")}
+              >
+                <rect x={x} y={y} width={w} height={h} rx={6} fill={look.fill} stroke={look.stroke} strokeWidth={shown === p.id ? 3 : 1.5} strokeDasharray={look.dashed ? "6 4" : undefined} />
+                <text x={x + 12} y={y + 22} fontSize={14} fontWeight={600} fill={INK}>
+                  {p.label}
+                </text>
+                {p.sub.map((t, i) => (
+                  <text key={t} x={x + 12} y={y + 41 + i * 18} fontSize={12} fill={MUTED}>
+                    {t}
+                  </text>
+                ))}
+              </g>
+            );
+          })}
+          <text x={10} y={306} fontSize={12} fill={MUTED}>
+            Blue: REAL · plum, dashed: SYNTHETIC · grey: a separate external study
+          </text>
         </svg>
+        <div hidden>
+          {PARTS.map((p) => (
+            <p key={p.id} id={`${uid}${p.id}`}>
+              {describePart(p.id)}
+            </p>
+          ))}
+        </div>
+        {/* each button is described by this sentence already, so it is not a live region */}
+        <p className="mt-2 min-h-[2.75rem] border-t border-border-subtle pt-3 text-sm">
+          {shown ? (
+            <>
+              <strong className="font-semibold">{byId.get(shown)!.label}.</strong> {describePart(shown)}
+            </>
+          ) : (
+            <span className="text-muted-foreground">Choose a part to see what feeds it and what it feeds.</span>
+          )}
+        </p>
       </div>
+
       <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>Real dunnhumby data → canonical layer → Target A labels and features (REAL).</li>
         <li>Real dunnhumby households and behaviour + a seeded synthetic membership process → Target B labels (SYNTHETIC).</li>

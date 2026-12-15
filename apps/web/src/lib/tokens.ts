@@ -13,6 +13,7 @@ export const COLORS = {
   baseline: "#8a8a8a",
   warning: "#8a4b00",
   grid: "#d5dbe1",
+  surface: "#ffffff",
   external: "#4a5568",
 } as const;
 
@@ -27,5 +28,6 @@ export const TOKEN_TO_CSS: Record<keyof typeof COLORS, string> = {
   baseline: "--baseline",
   warning: "--warning",
   grid: "--border-subtle",
+  surface: "--surface",
   external: "--external",
 };

@@ -57,6 +57,15 @@ test.describe("text resized to 200 %", () => {
       await page.waitForTimeout(200);
       const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
       expect(scroll, r.path).toBeLessThanOrEqual(client + 1);
+      // a clipped container hides what runs past it without any scroll, so check the controls themselves
+      const offScreen = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("main a, main button, main input, main select, main summary")]
+          .filter((el) => el.checkVisibility() && !el.closest("[role=region], .sr-only"))
+          .map((el) => ({ name: (el.getAttribute("aria-label") ?? el.innerText).trim().slice(0, 40), r: el.getBoundingClientRect() }))
+          .filter(({ r }) => r.width > 2 && (r.left < -1 || r.right > document.documentElement.clientWidth + 1))
+          .map(({ name, r }) => `${name}: ${Math.round(r.left)} to ${Math.round(r.right)}`),
+      );
+      expect(offScreen, `${r.path}: controls off the side of the page`).toEqual([]);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     });
   }

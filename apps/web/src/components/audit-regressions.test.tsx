@@ -41,6 +41,9 @@ describe("BUG-01 campaign planner number field", () => {
     return screen.getByLabelText("Share of test offers to target (top-scored first)") as HTMLInputElement;
   }
 
+  /** The tile's value (the chart's data table shows the same number, so text alone is not enough). */
+  const offersSelected = () => screen.getByText("Offers selected").closest("div")!.querySelector("[data-metric-value]")!.textContent;
+
   it("can be cleared and retyped: '' then '2' then '25' selects 25%", async () => {
     const field = await renderPlanner();
     fireEvent.change(field, { target: { value: "" } });
@@ -48,14 +51,14 @@ describe("BUG-01 campaign planner number field", () => {
     fireEvent.change(field, { target: { value: "2" } });
     fireEvent.change(field, { target: { value: "25" } });
     expect(field.value).toBe("25");
-    expect(screen.getByText("250")).toBeInTheDocument(); // offers selected at 25%
+    expect(offersSelected()).toBe("250"); // at 25%
   });
 
   it("does not apply an out-of-range value, flags it, and restores the last valid value on blur", async () => {
     const field = await renderPlanner();
     fireEvent.change(field, { target: { value: "250" } });
     expect(field).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText("100")).toBeInTheDocument(); // still 10% → 100 offers
+    expect(offersSelected()).toBe("100"); // still 10%
     fireEvent.blur(field);
     expect(field.value).toBe("10");
     expect(field).not.toHaveAttribute("aria-invalid", "true");
