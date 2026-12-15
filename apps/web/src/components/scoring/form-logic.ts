@@ -35,6 +35,8 @@ export function initialInputs(demo: Record<string, number | null>): Inputs {
   return Object.fromEntries(Object.entries(demo).map(([k, v]) => [k, v === null ? null : String(v)]));
 }
 
+export const notANumber = (feature: string) => `${feature}: enter a number, or clear the field to send it as missing`;
+
 /**
  * Turn the form into one API record. Only features the model knows are sent (the API rejects
  * others); empty fields become null (missing). Numeric fields must parse as finite numbers;
@@ -60,7 +62,7 @@ export function buildRecord(
       continue;
     }
     const n = Number(raw);
-    if (!Number.isFinite(n)) errors.push(`${f}: enter a number, or clear the field to send it as missing`);
+    if (!Number.isFinite(n)) errors.push(notANumber(f));
     else record[f] = n;
   }
   return { record, errors };

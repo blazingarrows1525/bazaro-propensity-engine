@@ -18,6 +18,17 @@ const contrast = (a: string, b: string) => {
   return (l1 + 0.05) / (l2 + 0.05);
 };
 
+describe("breakpoints", () => {
+  // the utility classes' breakpoints are in rem, so they move when a reader enlarges their text; a pixel
+  // breakpoint beside them would split the layout (found at 1440 px with 200 % text: no Pause button)
+  it("are written in rem, never in pixels", () => {
+    expect(css.match(/@media[^{]*\b\d[\d.]*px/g)).toBeNull();
+    for (const file of ["landing/hero-visual.tsx", "landing/observatory/observatory-context.tsx", "landing/observatory/chapter-sync.ts"]) {
+      expect(readFileSync(resolve(process.cwd(), "src/components", file), "utf-8")).not.toMatch(/(min|max)-width: ?[\d.]+px/);
+    }
+  });
+});
+
 describe("design tokens", () => {
   it.each(Object.entries(TOKEN_TO_CSS))("chart colour %s mirrors the CSS token", (key, cssName) => {
     expect(cssVar(cssName)).toBe(COLORS[key as keyof typeof COLORS]);

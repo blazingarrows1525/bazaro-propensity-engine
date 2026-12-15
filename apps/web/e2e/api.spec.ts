@@ -61,6 +61,22 @@ test.describe("local Docker build: live API", () => {
     await expect(page.getByRole("region", { name: "Score result" })).toHaveCount(0);
   });
 
+  test("text a number field cannot read is an error, never sent as missing, and its button empties it", async ({ page }) => {
+    await page.goto("/app/scoring");
+    const field = page.locator('input[id$="-cust_tenure_days"]');
+    await field.click();
+    await page.keyboard.press("Control+A");
+    await page.keyboard.type("--5");
+    await page.getByRole("button", { name: /Score with Target A/ }).click();
+    const problems = page.getByRole("alert").filter({ hasText: "before scoring" });
+    await expect(problems).toContainText("cust_tenure_days: enter a number");
+    await expect(problems).toBeFocused();
+    await expect(page.getByRole("region", { name: "Score result" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Clear cust_tenure_days (send as missing)" }).click();
+    await page.getByRole("button", { name: /Score with Target A/ }).click();
+    await expect(page.getByRole("region", { name: "Score result" })).toContainText("cust_tenure_days");
+  });
+
   test("the BFF enforces its allowlist, caps and no-store", async ({ request }) => {
     expect((await request.post("/api/score/target_c", { data: { records: [{}] } })).status()).toBe(404);
     expect((await request.post("/api/score/target_a", { data: { records: Array(6).fill({ a: 1 }) } })).status()).toBe(400);

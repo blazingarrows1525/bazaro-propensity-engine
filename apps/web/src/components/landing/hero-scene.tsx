@@ -26,6 +26,8 @@ export interface HeroSceneProps {
   /** taken apart into its five named parts */
   open: boolean;
   paused: boolean;
+  /** how often Reset was pressed */
+  resets: number;
   /** cut-off slider position in [0, 1] */
   cut: number;
   /** false while the hero is far off-screen: the canvas stays mounted but stops rendering */
@@ -72,7 +74,7 @@ function Precompile() {
   return null;
 }
 
-function Observatory({ active, home, open, paused, cut, onAnchors }: Pick<HeroSceneProps, "active" | "home" | "open" | "paused" | "cut" | "onAnchors">) {
+function Observatory({ active, home, open, paused, resets, cut, onAnchors }: Pick<HeroSceneProps, "active" | "home" | "open" | "paused" | "resets" | "cut" | "onAnchors">) {
   const mats = useObservatoryMaterials();
   const liveRef = useRef<Live>({ t: 0, e: STOPS.map((_, i) => (i === active ? 1 : 0)), open: open ? 1 : 0, cutY: cutHeight(cut) });
   return (
@@ -85,15 +87,15 @@ function Observatory({ active, home, open, paused, cut, onAnchors }: Pick<HeroSc
       <SignalPaths mats={mats} liveRef={liveRef} />
       <Scales mats={mats} liveRef={liveRef} />
       <CutOff mats={mats} liveRef={liveRef} />
-      <CameraRig liveRef={liveRef} active={active} home={home} open={open} paused={paused} />
+      <CameraRig liveRef={liveRef} active={active} home={home} open={open} paused={paused} resets={resets} />
       <AnchorProjector liveRef={liveRef} onAnchors={onAnchors} />
-      <Invalidate deps={[active, home, open, cut, paused]} />
+      <Invalidate deps={[active, home, open, cut, paused, resets]} />
       <Precompile />
     </>
   );
 }
 
-export default function HeroScene({ active, home, open, paused, cut, visible, onReady, onContextLost, onAnchors }: HeroSceneProps) {
+export default function HeroScene({ active, home, open, paused, resets, cut, visible, onReady, onContextLost, onAnchors }: HeroSceneProps) {
   // R3F forces a context loss when the canvas unmounts; that is not a failure to report.
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -128,7 +130,7 @@ export default function HeroScene({ active, home, open, paused, cut, visible, on
       <directionalLight position={[-4.5, 3, -3]} intensity={0.8} color="#dbe9f4" />
       <hemisphereLight args={["#f9f9fb", "#d8cfbf", 0.5]} />
       <Ticker playing={visible && !paused} />
-      <Observatory active={active} home={home} open={open} paused={paused} cut={cut} onAnchors={onAnchors} />
+      <Observatory active={active} home={home} open={open} paused={paused} resets={resets} cut={cut} onAnchors={onAnchors} />
     </Canvas>
   );
 }

@@ -207,6 +207,17 @@ test("the section links jump to their section and follow the reader", async ({ p
   await expect(links.getByRole("link", { name: "Limitations" })).toHaveAttribute("aria-current", "location");
 });
 
+test("on a short window the sidebar follows the reader down and is whole again back at the top", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/app/target-a");
+  const first = page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Overview" });
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Limitations" })).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(first).toBeInViewport({ ratio: 1 });
+});
+
 test.describe("provenance", () => {
   test("Target B shows SYNTHETIC above the first metric and in its KPIs", async ({ page }) => {
     await page.goto("/app/target-b");

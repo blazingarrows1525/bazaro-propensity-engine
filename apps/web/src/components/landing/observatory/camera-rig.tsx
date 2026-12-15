@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { MOTION } from "@/lib/motion";
 import { cutHeight, type Vec3 } from "./geometry";
 import type { Live } from "./parts";
-import { clampOrbit, rigLerp, type View } from "./rig-math";
+import { clampOrbit, rigLerp, stepBack, type View } from "./rig-math";
 import { DECIDE, HOME_VIEW, OPEN_VIEW, STOPS } from "./stops";
 
 /** What the camera frames: the whole instrument, the opened one, or one stop. */
@@ -70,7 +70,7 @@ function introRig(framing: Framing, instant: boolean): RigState {
  * Moves the camera between stop views (around the target, never through the object), adds the
  * visitor's drag within limits and a slow idle sway, and plays the intro unless paused.
  */
-export function CameraRig({ liveRef, active, home, open, paused }: Framing & { liveRef: RefObject<Live>; paused: boolean }) {
+export function CameraRig({ liveRef, active, home, open, paused, resets }: Framing & { liveRef: RefObject<Live>; paused: boolean; resets: number }) {
   const get = useThree((s) => s.get);
   const rigRef = useRef<RigState | null>(null);
   const startRef = useRef({ framing: { active, home, open }, paused });
@@ -89,7 +89,7 @@ export function CameraRig({ liveRef, active, home, open, paused }: Framing & { l
       r.pitchGoal = 0;
     }
     get().invalidate();
-  }, [active, home, open, get]);
+  }, [active, home, open, resets, get]);
 
   useEffect(() => {
     const { gl, invalidate } = get();
@@ -149,6 +149,7 @@ export function CameraRig({ liveRef, active, home, open, paused }: Framing & { l
     const { off, sph, target } = scratch;
     target.set(r.cur.target[0], r.cur.target[1], r.cur.target[2]);
     off.set(r.cur.position[0], r.cur.position[1], r.cur.position[2]).sub(target);
+    off.multiplyScalar(stepBack(r.cur.fit, state.size.width / Math.max(1, state.size.height)));
     sph.setFromVector3(off);
     sph.theta += r.yaw + MOTION.swayRad * Math.sin(l.t * MOTION.swayRate);
     sph.phi = THREE.MathUtils.clamp(sph.phi - r.pitch, 0.2, 1.53);

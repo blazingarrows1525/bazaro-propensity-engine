@@ -26,14 +26,14 @@ export function ProvenanceBadge({
     <span
       data-provenance={kind}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-control border px-2 py-0.5 text-xs font-semibold tracking-wide",
+        "inline-flex max-w-full items-center gap-1.5 rounded-control border px-2 py-0.5 text-xs font-semibold tracking-wide",
         s.className,
         className,
       )}
     >
       <s.Icon aria-hidden className="size-3.5 shrink-0" />
       <span>{s.label}</span>
-      {detail ? <span className="font-normal tracking-normal">· {detail}</span> : null}
+      {detail ? <span className="min-w-0 font-normal tracking-normal [overflow-wrap:anywhere]">· {detail}</span> : null}
     </span>
   );
 }

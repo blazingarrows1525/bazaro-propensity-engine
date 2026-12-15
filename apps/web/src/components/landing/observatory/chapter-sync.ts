@@ -6,8 +6,19 @@
  */
 export const FOCUS_LINE = 0.45;
 export const FOCUS_LINE_STACKED = 0.72;
+/**
+ * The landing stage's media queries, the same conditions as .story in globals.css. In rem, as the utility
+ * classes have them, so layout and behaviour change together when the reader enlarges their text.
+ */
+export const STAGE_NONE = "(max-width: 47.99rem)";
+export const STAGE_WIDE = "(min-width: 48rem)";
+/** the scene is pinned above the text it belongs to */
+export const STAGE_ABOVE = "(prefers-reduced-motion: no-preference) and (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 40rem)";
+/** The focus line for the current layout: lower where the scene is pinned above the text. */
+export function focusLine(): number {
+  return typeof window !== "undefined" && window.matchMedia?.(STAGE_ABOVE).matches ? FOCUS_LINE_STACKED : FOCUS_LINE;
+}
 export const lineMargin = (line: number) => `-${Math.round(line * 100)}% 0px -${Math.round((1 - line) * 100)}% 0px`;
-export const FOCUS_LINE_MARGIN = lineMargin(FOCUS_LINE);
 
 export interface LineEntry {
   index: number;

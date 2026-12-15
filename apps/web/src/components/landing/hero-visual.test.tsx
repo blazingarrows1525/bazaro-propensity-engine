@@ -64,14 +64,13 @@ describe("HeroVisual without WebGL", () => {
 });
 
 describe("the open view without WebGL", () => {
-  // one button over the picture from 768 px and one under it on phones; CSS shows only one at a time
-  it.each([["over the picture", "[data-hero-controls]"], ["on phones", "[data-phone-open]"]])("opens and closes the drawing with the button %s, in words too", (_, where) => {
+  it("opens and closes the drawing with one button, in words too", () => {
     const { container } = render(<ObservatoryProvider><HeroVisual /></ObservatoryProvider>);
     const frame = container.querySelector("[data-hero-mode]")!;
     const box = () => frame.querySelector("svg")!.getAttribute("viewBox");
     const closed = box();
     const press = (name: string) => {
-      const button = screen.getAllByRole("button", { name }).find((b) => b.closest(where))!;
+      const button = screen.getByRole("button", { name });
       expect(button).not.toHaveAttribute("aria-pressed"); // its label names the action
       fireEvent.click(button);
     };

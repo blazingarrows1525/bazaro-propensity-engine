@@ -150,9 +150,52 @@ test.describe("3D hero: Signal Observatory", () => {
     const decide = page.locator("#decide");
     const slider = decide.getByRole("slider", { name: /Contact the top \d+% of test offers/ });
     await slider.focus();
+    const shown: Record<number, string> = {};
+    for (const share of [10, 20, 50]) {
+      while ((await slider.inputValue()) !== String(share)) await page.keyboard.press("ArrowRight");
+      shown[share] = await decide.locator("[data-reached]").innerText();
+      await expect(slider).toHaveAttribute("aria-valuetext", `Top ${share}% of test offers: ${shown[share]} of purchases reached`);
+    }
     await page.keyboard.press("End");
-    await expect(slider).toHaveAttribute("aria-valuetext", "Top 100% of test offers: 100% of purchases reached");
+    await expect(slider).toHaveAttribute("aria-valuetext", "Top 100% of test offers: 100.0% of purchases reached");
     await expect(decide.getByRole("note").last()).toContainText(/propensity is not uplift/i);
+    // the campaign planner shows the same figures for the same shares
+    await page.goto("/app/campaign-planner");
+    const field = page.getByRole("spinbutton", { name: /Share of test offers to target/ });
+    const reached = page.getByText("Share of all purchases reached").locator("xpath=ancestor::div[.//*[@data-metric-value]][1]").locator("[data-metric-value]");
+    for (const [share, value] of Object.entries(shown)) {
+      await field.fill(share);
+      await expect(reached).toHaveText(value);
+    }
+  });
+
+  test("Reset undoes a drag made on the first view", async ({ page }) => {
+    await openReady(page);
+    await page.getByRole("button", { name: "Open the instrument" }).click(); // the part names show where the camera is
+    await page.waitForTimeout(2500);
+    await page.getByRole("button", { name: "Pause" }).click();
+    const tag = page.locator('[data-part-tag="observe"]');
+    const x = async () => Math.round((await tag.boundingBox())!.x);
+    const settled = async () => {
+      let last = NaN;
+      await expect.poll(async () => {
+        const now = await x();
+        const still = now === last;
+        last = now;
+        return still;
+      }, { intervals: [400], timeout: 20_000 }).toBe(true);
+      return last;
+    };
+    const before = await settled();
+    const box = (await page.locator("[data-hero-mode] canvas").boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.8);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.8, { steps: 6 });
+    await page.mouse.up();
+    expect(Math.abs((await settled()) - before)).toBeGreaterThan(8);
+    await page.getByRole("button", { name: "Reset" }).click();
+    await page.getByRole("button", { name: "Open the instrument" }).click();
+    expect(Math.abs((await settled()) - before)).toBeLessThanOrEqual(3);
   });
 
   test("a stop button opens its chapter and moves focus to the chapter heading", async ({ page }) => {

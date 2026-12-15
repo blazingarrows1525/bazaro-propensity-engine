@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FOCUS_LINE_MARGIN } from "@/components/landing/observatory/chapter-sync";
+import { FOCUS_LINE, STAGE_ABOVE, focusLine, lineMargin } from "@/components/landing/observatory/chapter-sync";
 
 export type HeaderSection = "Product" | "Model evidence";
 
@@ -22,6 +22,17 @@ export function sectionForChapter(id: string | null): HeaderSection | null {
 export function useActiveSection(): HeaderSection | null {
   const pathname = usePathname();
   const [active, setActive] = useState<HeaderSection | null>(null);
+  // the line the scene itself uses, so the header never names a section the scene has already left
+  const [line, setLine] = useState(FOCUS_LINE);
+
+  useEffect(() => {
+    const above = window.matchMedia?.(STAGE_ABOVE);
+    if (!above) return;
+    const update = () => setLine(focusLine());
+    update();
+    above.addEventListener("change", update);
+    return () => above.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     if (pathname !== "/" || typeof IntersectionObserver === "undefined") return;
@@ -37,15 +48,15 @@ export function useActiveSection(): HeaderSection | null {
         const id = [...touching][0] ?? null;
         if (id) {
           setActive(sectionForChapter(id));
-        } else if (evidence && evidence.getBoundingClientRect().top > window.innerHeight * 0.45) {
+        } else if (evidence && evidence.getBoundingClientRect().top > window.innerHeight * line) {
           setActive(null); // back in the hero
         }
       },
-      { rootMargin: FOCUS_LINE_MARGIN, threshold: 0 },
+      { rootMargin: lineMargin(line), threshold: 0 },
     );
     targets.forEach((t) => io.observe(t));
     return () => io.disconnect();
-  }, [pathname]);
+  }, [pathname, line]);
 
   // off the landing page no section is current; on return the observer's first callback resets it
   return pathname === "/" ? active : null;

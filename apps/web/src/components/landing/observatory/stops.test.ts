@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAVEAT, HOME_VIEW, ILLUSTRATIVE_NOTE, OPEN_VIEW, STOPS, type View } from "./stops";
+import { HOME_VIEW, ILLUSTRATIVE_NOTE, OPEN_VIEW, STOPS, type View } from "./stops";
 
 describe("observatory stops", () => {
   it("has the five stops in story order", () => {
@@ -36,11 +36,7 @@ describe("observatory stops", () => {
   });
 
   it("copy carries no data values", () => {
-    const texts = [...STOPS.flatMap((s) => [s.heading, s.body, s.part]), CAVEAT, ILLUSTRATIVE_NOTE];
+    const texts = [...STOPS.flatMap((s) => [s.heading, s.body, s.part]), ILLUSTRATIVE_NOTE];
     for (const t of texts) for (const m of t.match(/\d+/g) ?? []) expect(["30", "90"]).toContain(m);
-  });
-
-  it("keeps the propensity caveat verbatim", () => {
-    expect(CAVEAT).toBe("Propensity is not uplift: this ranks who is likely to act, it does not show that a coupon causes it.");
   });
 });

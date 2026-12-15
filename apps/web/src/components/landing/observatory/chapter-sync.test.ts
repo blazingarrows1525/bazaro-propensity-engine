@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FOCUS_LINE_MARGIN, FOCUS_LINE_STACKED, lineMargin, ScrollGate, chapterAtLine, isScrollTakeover, nextActive, settledScrollEnd } from "./chapter-sync";
+import { FOCUS_LINE, FOCUS_LINE_STACKED, lineMargin, ScrollGate, chapterAtLine, isScrollTakeover, nextActive, settledScrollEnd } from "./chapter-sync";
 
 describe("nextActive (which chapter crosses the focus line)", () => {
   it("activates the chapter that enters the line", () => {
@@ -33,7 +33,7 @@ describe("nextActive (which chapter crosses the focus line)", () => {
   });
 
   it("uses a zero-height line at 45% of the viewport", () => {
-    expect(FOCUS_LINE_MARGIN).toBe("-45% 0px -55% 0px");
+    expect(lineMargin(FOCUS_LINE)).toBe("-45% 0px -55% 0px");
     expect(lineMargin(FOCUS_LINE_STACKED)).toBe("-72% 0px -28% 0px"); // tablets: below the pinned scene
   });
 });

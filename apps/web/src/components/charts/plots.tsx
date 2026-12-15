@@ -72,6 +72,9 @@ const axis = { stroke: COLORS.grid, tick: { fill: COLORS.muted, fontSize: 12 }, 
 /** A level to compare with: thin and ink, so gold stays the cut-off's and dashes stay the simulation's. */
 const reference = { stroke: COLORS.ink, strokeOpacity: 0.6, strokeWidth: 1 } as const;
 
+/** A card-coloured outline behind a value, so a line it crosses never runs through the digits. */
+const halo = { stroke: COLORS.surface, strokeWidth: 4, strokeLinejoin: "round", style: { paintOrder: "stroke" } } as const;
+
 function TooltipBox({ title, rows }: { title: string; rows: [string, string][] }) {
   return (
     <div className="rounded-control border border-border-subtle bg-surface px-3 py-2 text-xs shadow-[var(--elevation-2)]">
@@ -127,7 +130,7 @@ export function ColumnPlot({
           />
           {referenceY ? <ReferenceLine y={referenceY.y} {...reference} /> : null}
           <Bar dataKey="y" fill={toneColor(tone)} isAnimationActive={false} radius={[2, 2, 0, 0]}>
-            <LabelList dataKey="y" position="top" formatter={(v: unknown) => format(yFormat, v as number)} fontSize={12} fill={COLORS.ink} />
+            <LabelList dataKey="y" position="top" formatter={(v: unknown) => format(yFormat, v as number)} fontSize={12} fill={COLORS.ink} {...halo} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -227,7 +230,7 @@ export function LinePlot({ series, xLabel, yLabel, xFormat, yFormat, xDomain, yD
           ))}
           {marker ? (
             <ReferenceDot x={marker.x} y={marker.y} r={6} fill={COLORS.gold} stroke={COLORS.ink} strokeWidth={1.5}
-              label={{ value: marker.label, position: "top", fill: COLORS.ink, fontSize: 12 }} />
+              label={{ value: marker.label, position: "top", fill: COLORS.ink, fontSize: 12, ...halo }} />
           ) : null}
         </ComposedChart>
       </ResponsiveContainer>

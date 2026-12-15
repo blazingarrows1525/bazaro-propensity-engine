@@ -10,12 +10,14 @@ export interface StageState {
   paused: boolean;
   home: boolean;
   open: boolean;
+  /** counts Resets: one pressed on the first view still has to undo a drag */
+  resets: number;
 }
 
 export type StageAction = { type: "go"; index: number } | { type: "home" } | { type: "open"; open: boolean } | { type: "reset" } | { type: "pause"; paused: boolean };
 
 export function initialStageState(paused: boolean): StageState {
-  return { active: 0, explored: [0], paused, home: true, open: false };
+  return { active: 0, explored: [0], paused, home: true, open: false, resets: 0 };
 }
 
 export function stageReducer(s: StageState, a: StageAction): StageState {
@@ -31,7 +33,7 @@ export function stageReducer(s: StageState, a: StageAction): StageState {
     case "open":
       return s.open === a.open ? s : { ...s, open: a.open };
     case "reset":
-      return { ...initialStageState(s.paused) };
+      return { ...initialStageState(s.paused), resets: s.resets + 1 };
     case "pause":
       return s.paused === a.paused ? s : { ...s, paused: a.paused };
   }

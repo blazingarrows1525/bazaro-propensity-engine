@@ -21,7 +21,7 @@ export function StopRail({ active, explored, onSelect }: { active: number; explo
   };
 
   return (
-    <div role="group" aria-label="Signal Observatory tour stops" className="flex" onKeyDown={onKeyDown}>
+    <div role="group" aria-label="Signal Observatory tour stops" className="flex flex-wrap" onKeyDown={onKeyDown}>
       {STOPS.map((s, i) => {
         const pressed = i === active;
         const visited = !pressed && explored.includes(i);

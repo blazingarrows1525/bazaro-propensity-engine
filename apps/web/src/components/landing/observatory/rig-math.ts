@@ -29,7 +29,13 @@ export function rigLerp(from: View, to: View, k: number): View {
   const target: Vec3 = [0, 1, 2].map((i) => from.target[i]! + (to.target[i]! - from.target[i]!) * e) as unknown as Vec3;
   const s = Math.sin(phi);
   const position: Vec3 = [target[0] + r * s * Math.sin(theta), target[1] + r * Math.cos(phi), target[2] + r * s * Math.cos(theta)];
-  return { position, target };
+  const fit = (from.fit ?? 0) + ((to.fit ?? 0) - (from.fit ?? 0)) * e;
+  return { position, target, fit };
+}
+
+/** How much further back the camera stands when the stage is narrower than the view was framed for. */
+export function stepBack(fit: number | undefined, aspect: number): number {
+  return Math.max(1, (fit ?? 0) / Math.max(0.1, aspect));
 }
 
 /** Keeps a visitor's drag within the allowed look-around range. */

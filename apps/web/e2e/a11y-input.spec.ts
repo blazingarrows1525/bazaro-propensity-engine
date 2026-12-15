@@ -152,18 +152,6 @@ async function withoutFocusIndicator(page: Page, stops: Stop[]) {
   );
 }
 
-test("on a phone the instrument opens with a tap, without pushing the main button off the first screen", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
-  const page = await context.newPage();
-  await page.goto("/");
-  await page.getByRole("button", { name: "Open the instrument" }).tap();
-  await expect(page.locator("[data-hero-mode]")).toHaveAttribute("data-hero-open", "true");
-  await expect(page.getByRole("link", { name: "Explore the workspace" })).toBeInViewport({ ratio: 1 });
-  await page.getByRole("button", { name: "Close the instrument" }).tap();
-  await expect(page.locator("[data-hero-mode]")).toHaveAttribute("data-hero-open", "false");
-  await context.close();
-});
-
 test.describe("keyboard walkthroughs", () => {
   for (const path of ["/", "/app/overview"]) {
     test(`${path}: every focus stop is reachable forwards and backwards, shows focus, and nothing traps it`, async ({ page }) => {
@@ -228,6 +216,21 @@ test.describe("200 % text (browser text zoom)", () => {
     }
     expect(problems).toEqual([]);
   });
+
+  for (const size of [24, 32]) {
+    test(`the landing never moves without a visible Pause, whatever the text size (${size}px text, 1440×900)`, async ({ page }) => {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Page.enable");
+      await cdp.send("Page.setFontSizes", { fontSizes: { standard: size, fixed: size } });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/");
+      const hero = page.locator("[data-hero-mode]");
+      await expect(hero).toHaveAttribute("data-hero-state", /^(ready|fallback)$/, { timeout: 30_000 });
+      await expect(hero).not.toHaveAttribute("data-hero-reason", "pending");
+      if ((await hero.getAttribute("data-hero-mode")) === "webgl") await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+      else await expect(page.locator("canvas")).toHaveCount(0);
+    });
+  }
 });
 
 test.describe("axe at the ten widths", () => {

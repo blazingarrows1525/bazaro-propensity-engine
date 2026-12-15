@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
-import { FOCUS_LINE, FOCUS_LINE_STACKED, ScrollGate, chapterAtLine, isScrollTakeover, lineMargin, nextActive, settledScrollEnd } from "./chapter-sync";
+import { FOCUS_LINE, STAGE_ABOVE, STAGE_WIDE, ScrollGate, chapterAtLine, focusLine, isScrollTakeover, lineMargin, nextActive, settledScrollEnd } from "./chapter-sync";
 import { CUT_DEFAULT } from "./geometry";
 import { STOPS } from "./stops";
 import { initialStageState, readPausePreference, stageReducer, type StageAction, type StageState } from "./stage-state";
@@ -32,14 +32,6 @@ export interface Observatory {
 }
 
 const ObservatoryContext = createContext<Observatory | null>(null);
-
-const WIDE = "(min-width: 768px)";
-const SIDE_BY_SIDE = "(min-width: 1024px)";
-
-/** The focus line for the current layout: lower where the scene is pinned above the text. */
-function focusLine(): number {
-  return typeof window === "undefined" || window.matchMedia?.(SIDE_BY_SIDE).matches !== false ? FOCUS_LINE : FOCUS_LINE_STACKED;
-}
 
 function reducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -75,18 +67,18 @@ export function ObservatoryProvider({
 
   useEffect(() => {
     if (initialWide !== undefined) return;
-    const mq = window.matchMedia(WIDE);
-    const side = window.matchMedia(SIDE_BY_SIDE);
+    const mq = window.matchMedia(STAGE_WIDE);
+    const above = window.matchMedia(STAGE_ABOVE);
     const update = () => {
       setWide(mq.matches);
       setLine(focusLine());
     };
     update();
     mq.addEventListener("change", update);
-    side.addEventListener("change", update);
+    above.addEventListener("change", update);
     return () => {
       mq.removeEventListener("change", update);
-      side.removeEventListener("change", update);
+      above.removeEventListener("change", update);
     };
   }, [initialWide]);
 

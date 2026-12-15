@@ -10,12 +10,12 @@ describe("stage state", () => {
   const start = initialStageState(false);
 
   it("starts on stop 1, whole and closed", () => {
-    expect(start).toEqual({ active: 0, explored: [0], paused: false, home: true, open: false });
+    expect(start).toEqual({ active: 0, explored: [0], paused: false, home: true, open: false, resets: 0 });
   });
 
   it("going to a stop marks it explored once", () => {
     const s = stageReducer(start, { type: "go", index: 2 });
-    expect(s).toEqual({ active: 2, explored: [0, 2], paused: false, home: false, open: false });
+    expect(s).toEqual({ active: 2, explored: [0, 2], paused: false, home: false, open: false, resets: 0 });
     expect(stageReducer(s, { type: "go", index: 2 }).explored).toEqual([0, 2]);
   });
 
@@ -26,7 +26,13 @@ describe("stage state", () => {
 
   it("reset returns to stop 1 and keeps the pause choice", () => {
     const paused = stageReducer(stageReducer(start, { type: "go", index: 4 }), { type: "pause", paused: true });
-    expect(stageReducer(paused, { type: "reset" })).toEqual({ active: 0, explored: [0], paused: true, home: true, open: false });
+    expect(stageReducer(paused, { type: "reset" })).toEqual({ active: 0, explored: [0], paused: true, home: true, open: false, resets: 1 });
+  });
+
+  it("a reset pressed on the first view still counts, so a drag there is undone (I4)", () => {
+    const once = stageReducer(start, { type: "reset" });
+    expect(once).not.toEqual(start);
+    expect(stageReducer(once, { type: "reset" }).resets).toBe(2);
   });
 
   it("opens and closes without changing the stop, and a stop closes it again", () => {

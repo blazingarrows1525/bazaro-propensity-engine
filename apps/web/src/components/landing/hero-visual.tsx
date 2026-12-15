@@ -6,7 +6,7 @@ import * as m from "motion/react-m";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroFallback } from "./hero-fallback";
 import type { AnchorSink } from "./hero-scene";
-import { Layers } from "lucide-react";
+import { STAGE_NONE } from "./observatory/chapter-sync";
 import { HeroControls, OpenButton } from "./observatory/hero-controls";
 import { useObservatory } from "./observatory/observatory-context";
 import { writePausePreference } from "./observatory/stage-state";
@@ -85,7 +85,7 @@ export function HeroVisual() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const small = window.matchMedia("(max-width: 767px)");
+    const small = window.matchMedia(STAGE_NONE);
     const decide = () => {
       const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
       setReason(decideReason({ reducedMotion: reduced.matches, smallScreen: small.matches, saveData, webgl: webglAvailable }));
@@ -198,6 +198,7 @@ export function HeroVisual() {
                     home={stage.home}
                     open={stage.open}
                     paused={stage.paused}
+                    resets={stage.resets}
                     cut={cut}
                     visible={inView}
                     onAnchors={onAnchors}
@@ -221,24 +222,7 @@ export function HeroVisual() {
           </div>
         </div>
         <div className="lg:mr-[var(--bleed)]">
-          <div className="mb-1.5 flex items-center justify-end gap-3 max-md:min-h-6">
-            {/* phones have no room over the picture, so the same control shares the caption's line; the row's
-                height is there from the start and the hit area reaches past it */}
-            {!live && mode === "fallback" && reason !== "pending" ? (
-              <button
-                type="button"
-                data-phone-open
-                onClick={toggleOpen}
-                className="relative mr-auto inline-flex min-h-6 cursor-pointer items-center gap-1.5 text-[0.8125rem] font-medium underline decoration-current/30 underline-offset-4 before:absolute before:-inset-x-2 before:-inset-y-2.5 active:opacity-70 md:hidden"
-              >
-                <Layers aria-hidden className="size-3.5" />
-                <span className="whitespace-nowrap">
-                  {stage.open ? "Close" : "Open"} <span className="max-[389px]:sr-only">the instrument</span>
-                </span>
-              </button>
-            ) : null}
-            <p className="text-right text-[11px] text-muted-foreground">{ILLUSTRATIVE_NOTE}</p>
-          </div>
+          <p className="mb-1.5 text-right text-[11px] text-muted-foreground max-md:mt-1">{ILLUSTRATIVE_NOTE}</p>
           {/* on phones the landing page shows its own copy of the list after the calls to action (V-07) */}
           {live ? (
             <>
@@ -248,7 +232,7 @@ export function HeroVisual() {
               </div>
             </>
           ) : (
-            <StopList ref={listRef} className="mt-0 max-md:hidden" />
+            <StopList ref={listRef} className="mt-0 max-md:hidden md:max-lg:pb-8" />
           )}
         </div>
       </div>

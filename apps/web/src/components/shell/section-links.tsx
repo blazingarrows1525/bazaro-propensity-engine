@@ -38,9 +38,13 @@ export function SectionLinks({ onNavigate }: { onNavigate?: (id: string) => void
 
   // keep the current link visible when the sidebar itself is scrolled (short windows)
   useEffect(() => {
+    const box = nav.current?.closest("[data-nav-scroll]");
+    if (!box) return;
     const link = nav.current?.querySelector("[aria-current]");
-    const box = link?.closest("[data-nav-scroll]");
-    if (!link || !box) return;
+    if (!link) {
+      box.scrollTop = 0; // back at the top of the page: show the page links above again
+      return;
+    }
     const [l, b] = [link.getBoundingClientRect(), box.getBoundingClientRect()];
     if (l.bottom > b.bottom) box.scrollTop += l.bottom - b.bottom + 12;
     else if (l.top < b.top) box.scrollTop -= b.top - l.top + 12;

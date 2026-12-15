@@ -7,6 +7,7 @@ import { StopRail } from "./stop-rail";
 import { STOPS } from "./stops";
 import { fmtPct } from "@/lib/format";
 import { DecideCut } from "../decide-cut";
+import { planner, targetA } from "@/lib/data";
 import { ObservatoryProvider, useObservatory } from "./observatory-context";
 
 afterEach(cleanup);
@@ -176,12 +177,20 @@ describe("DecideCut with the planner's curve", () => {
   it("shows the curve's own value for the chosen share, at every size and without the 3D view", () => {
     const { container } = setup();
     expect(slider()).toHaveValue("10");
-    for (const share of [1, 10, 50, 100]) {
+    for (const share of [10, 20, 50, 100]) {
       fireEvent.change(slider(), { target: { value: String(share) } });
-      const expected = fmtPct(reached[share - 1], 0);
+      const expected = fmtPct(reached[share - 1]);
       expect(container.querySelector("[data-reached]")).toHaveTextContent(expected);
       expect(slider()).toHaveAttribute("aria-valuetext", `Top ${share}% of test offers: ${expected} of purchases reached`);
     }
+  });
+
+  it("offers only shares whose result was measured: the tenths", () => {
+    setup();
+    expect(slider()).toHaveAttribute("min", "10");
+    expect(slider()).toHaveAttribute("max", "100");
+    expect(slider()).toHaveAttribute("step", "10");
+    for (const d of targetA.deciles) expect(planner.curve[d.decile * 10 - 1]!.share_of_purchases).toBeCloseTo(d.cum_capture, 4);
   });
 
   it("moves the illustrative plane with it", () => {
@@ -191,14 +200,24 @@ describe("DecideCut with the planner's curve", () => {
     expect(Number(screen.getByTestId("cut").textContent)).toBeGreaterThan(before);
   });
 
-  it("has step buttons, so no drag is ever needed (WCAG 2.5.7), that stop at the ends", () => {
-    setup();
-    fireEvent.click(screen.getByRole("button", { name: "One percent more" }));
-    expect(slider()).toHaveValue("11");
-    fireEvent.change(slider(), { target: { value: "1" } });
-    expect(screen.getByRole("button", { name: "One percent fewer" })).toBeDisabled();
+  it("has step buttons, so no drag is ever needed (WCAG 2.5.7), that stop at the ends without losing focus", () => {
+    const { container } = setup();
+    const spoken = container.querySelector<HTMLElement>("[data-decide-cut] [role=status]");
+    const [fewer, more] = ["Ten percent fewer", "Ten percent more"].map((name) => screen.getByRole("button", { name }));
+    fireEvent.click(more!);
+    expect(slider()).toHaveValue("20");
+    expect(spoken).toHaveTextContent("Top 20% of test offers"); // a press is spoken
+    fewer!.focus();
+    fireEvent.click(fewer!);
+    expect(slider()).toHaveValue("10");
+    expect(fewer).toHaveAttribute("aria-disabled", "true");
+    expect(fewer).toHaveFocus();
+    fireEvent.click(fewer!); // nothing below the first tenth
+    expect(slider()).toHaveValue("10");
     fireEvent.change(slider(), { target: { value: "100" } });
-    expect(screen.getByRole("button", { name: "One percent more" })).toBeDisabled();
+    expect(spoken).toBeEmptyDOMElement(); // the slider speaks for itself
+    fireEvent.click(more!);
+    expect(slider()).toHaveValue("100");
   });
 
   it("is labelled REAL and says it is not a coupon effect", () => {

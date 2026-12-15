@@ -30,9 +30,9 @@ describe("observatory geometry", () => {
 
   it("clamps the cut-off and never returns NaN", () => {
     expect(cutHeight(0)).toBe(CUT_HIGH);
-    expect(cutHeight(1)).toBe(CUT_LOW);
+    expect(cutHeight(1)).toBeCloseTo(CUT_LOW, 9);
     expect(cutHeight(-3)).toBe(CUT_HIGH);
-    expect(cutHeight(7)).toBe(CUT_LOW);
+    expect(cutHeight(7)).toBeCloseTo(CUT_LOW, 9);
     expect(cutHeight(Number.NaN)).toBe(cutHeight(CUT_DEFAULT));
     expect(Number.isFinite(cutHeight(Number.NaN))).toBe(true);
   });

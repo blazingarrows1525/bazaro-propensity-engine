@@ -10,7 +10,7 @@ import { fmtDecimal, fmtPct, fmtProbability } from "@/lib/format";
 import type { BffError, BffResult, ModelView, ScoreResponse, Target } from "@/lib/schemas/api";
 import type { FeatureRow } from "@/lib/schemas/export";
 import { cn } from "@/lib/utils";
-import { buildRecord, FAMILY_LABEL, groupFeatures, initialInputs, outsideRange, type Inputs } from "./form-logic";
+import { buildRecord, FAMILY_LABEL, groupFeatures, initialInputs, notANumber, outsideRange, type Inputs } from "./form-logic";
 
 /** One answer: what was asked, when, whether the inputs changed since, and its number (each answer is a new one). */
 type Answer = { target: Target; res: BffResult<ScoreResponse>; at: string; stale: boolean; seq: number };
@@ -127,10 +127,13 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
     setResult(null);
   };
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!model) return;
-    const { record, errors: errs } = buildRecord(model.features, model.categorical_features, values);
+    const { record, errors } = buildRecord(model.features, model.categorical_features, values);
+    // a number field holding something like "--5" reports an empty value; only the browser knows it is not empty
+    const unreadable = [...e.currentTarget.querySelectorAll<HTMLInputElement>("input[data-feature]")].filter((i) => i.validity.badInput);
+    const errs = [...errors, ...unreadable.map((i) => notANumber(i.dataset.feature!))];
     setErrors(errs);
     if (errs.length) return;
     cancelPending();
@@ -166,14 +169,14 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
 
   return (
     <div className="space-y-6">
-      <fieldset className="space-y-3">
+      <fieldset className="min-w-0 space-y-3">
         <legend className="mb-2 text-sm font-medium">Model</legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(TARGET_TEXT) as Target[]).map((t) => (
             <label
               key={t}
               className={cn(
-                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground",
+                "inline-flex min-h-11 max-w-full cursor-pointer flex-wrap items-center gap-x-2 rounded-control border px-3 py-1 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground",
                 target === t ? "border-foreground bg-foreground text-background" : "border-border-control bg-surface",
               )}
             >
@@ -240,7 +243,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
             {groups.map(([family, feats], gi) => (
               <details key={family} open={gi === 0} className="group rounded-card border border-border-subtle bg-surface">
                 {/* a flex summary drops the native triangle, so the chevron is the disclosure cue (V-16) */}
-                <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-medium">
+                <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-2 font-medium">
                   <span>{FAMILY_LABEL[family] ?? family} <span className="font-normal text-muted-foreground">({feats.length})</span></span>
                   <span className="flex shrink-0 items-center gap-3 text-xs font-normal text-muted-foreground">
                     <Completeness filled={feats.filter((f) => values[f] !== null && values[f] !== undefined && values[f] !== "").length} of={feats.length} />
@@ -273,6 +276,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                           ) : (
                             <input
                               id={fid}
+                              data-feature={f}
                               type="number"
                               step="any"
                               inputMode="decimal"
@@ -285,7 +289,12 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                           )}
                           <button
                             type="button"
-                            onClick={() => update(f, null)}
+                            onClick={(e) => {
+                              // text the field could not read never reached the form's state, so empty the field itself
+                              const field = e.currentTarget.parentElement?.querySelector("input");
+                              if (field) field.value = "";
+                              update(f, null);
+                            }}
                             className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-border-control hover:bg-surface-muted"
                             aria-label={`Clear ${f} (send as missing)`}
                           >
@@ -331,7 +340,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
       {/* one sentence for screen readers; the result itself is a labelled region to read at leisure */}
       <p role="status" className="sr-only">
         {result?.res.ok && result.res.data.results[0]
-          ? `${TARGET_TEXT[result.target].title}: ${fmtProbability(result.res.data.results[0].probability)} calibrated propensity${result.target === "target_b" ? ", from a SYNTHETIC-label model" : ""}. Details are in the score result.`
+          ? `${TARGET_TEXT[result.target].title}: ${fmtProbability(result.res.data.results[0].probability)} calibrated propensity${result.target === "target_b" ? ", from a SYNTHETIC-label model" : ""}. Scored at ${result.at}; details are in the score result.`
           : ""}
       </p>
     </div>

@@ -18,7 +18,8 @@ export const A_RANGE = [Math.PI, 92 * DEG] as const;
 export const B_RANGE = [88 * DEG, 0] as const;
 
 export const CUT_HIGH = TOP + ARCH_R * Math.sin(82 * DEG);
-export const CUT_LOW = TOP + ARCH_R * Math.sin(28 * DEG);
+/** Below the lowest mark: at 100% every mark is above the plane, so every one is contacted. */
+export const CUT_LOW = TOP + ARCH_R * Math.sin(2.5 * DEG);
 
 /** The planner's own default: the top 10% of test offers. */
 export const SHARE_DEFAULT = 10;
@@ -27,7 +28,7 @@ export const SHARE_DEFAULT = 10;
  * sit lower; the curve only spreads the small shares out enough to see. It is a drawing, not a scale.
  */
 export function cutFromShare(share: number): number {
-  return Math.pow(Math.min(100, Math.max(1, share)) / 100, 0.6);
+  return Math.pow(Math.min(100, Math.max(1, share)) / 100, 0.85);
 }
 export const CUT_DEFAULT = cutFromShare(SHARE_DEFAULT);
 

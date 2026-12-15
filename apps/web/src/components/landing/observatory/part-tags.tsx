@@ -14,7 +14,7 @@ export function PartTags({ active, open, home, register }: { active: number; ope
           ref={(el) => register(i, el)}
           data-part-tag={s.id}
           data-shown={open || (!home && i === active) ? "true" : undefined}
-          className="group/tag absolute left-[var(--x,50%)] top-[var(--y,50%)] flex items-center opacity-0 transition-opacity duration-[var(--motion-base)] data-[side=left]:-translate-x-full data-[side=left]:flex-row-reverse data-[placed=true]:data-[shown=true]:opacity-100"
+          className="group/tag absolute left-[var(--x,50%)] top-[var(--y,50%)] flex -translate-y-1/2 items-center opacity-0 transition-opacity duration-[var(--motion-base)] data-[side=left]:-translate-x-full data-[side=left]:flex-row-reverse data-[placed=true]:data-[shown=true]:opacity-100"
         >
           <span className="-ml-[3px] size-1.5 shrink-0 rounded-full bg-foreground group-data-[side=left]/tag:-mr-[3px] group-data-[side=left]/tag:ml-0" />
           <span className="h-px w-5 shrink-0 bg-foreground/60" />

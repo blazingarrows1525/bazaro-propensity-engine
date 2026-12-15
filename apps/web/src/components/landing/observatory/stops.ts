@@ -10,6 +10,8 @@ export type StopId = "observe" | "validate" | "understand" | "estimate" | "decid
 export interface View {
   position: Vec3;
   target: Vec3;
+  /** stage width over height this view was framed for; on a narrower stage the camera steps back */
+  fit?: number;
 }
 
 export interface Stop {
@@ -26,10 +28,9 @@ export interface Stop {
 }
 
 /** The hero's first view: the whole instrument. */
-export const HOME_VIEW: View = { position: [2.0, 2.75, 5.45], target: [0, 0.96, -0.2] };
+export const HOME_VIEW: View = { position: [2.0, 2.75, 5.45], target: [0, 0.96, -0.2], fit: 1.22 };
 /** The opened instrument, every part and its name in frame. */
-export const OPEN_VIEW: View = { position: [1.5, 3.7, 7.5], target: [0, 1.28, -0.2] };
-
+export const OPEN_VIEW: View = { position: [1.5, 3.7, 7.5], target: [0, 1.28, -0.2], fit: 1.22 };
 
 export const STOPS: readonly Stop[] = [
   {
@@ -68,7 +69,8 @@ export const STOPS: readonly Stop[] = [
     part: "Two separate scales",
     heading: "Two calibrated scales, kept apart.",
     body: "Target A (blue, solid) and Target B (plum, dashed) each get their own scale. Ticks count the outcome window: 30 days and 90 days. They never join.",
-    camera: { position: [-0.35, 1.05, 5.7], target: [0, 1.08, -0.38] },
+    // aimed left of the middle, so the blue scale clears the soft left edge of the stage
+    camera: { position: [-0.66, 1.05, 5.7], target: [-0.31, 1.08, -0.38], fit: 1.47 },
     anchor: archPoint((146 * Math.PI) / 180, ARCH_R + 0.1),
     lift: [-OPEN.scaleX, 0, 0],
   },
@@ -87,5 +89,4 @@ export const STOPS: readonly Stop[] = [
 export const DECIDE = 4;
 export const ESTIMATE = 3;
 
-export const CAVEAT = "Propensity is not uplift: this ranks who is likely to act, it does not show that a coupon causes it.";
 export const ILLUSTRATIVE_NOTE = "Illustrative geometry · no data values";

@@ -213,12 +213,12 @@
 .stage-pin {
   background: var(--background);
 }
-@media (min-width: 768px) {
+@media (min-width: 48rem) {
   .story {
     --stage-h: clamp(15rem, 42svh, 26rem);
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 64rem) {
   .story {
     --stage-h: clamp(17rem, calc(100svh - 14.75rem), 46rem);
     --bleed: calc(max(0px, (100vw - 1280px) / 2) + 1.5rem);
@@ -232,7 +232,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   /* tablets: the scene stays above the text it belongs to (E-04), if the screen is tall enough for both */
-  @media (min-width: 768px) and (max-width: 1023.98px) and (min-height: 40rem) {
+  @media (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 40rem) {
     .story {
       --chapter-mt: calc(var(--stage-h) + 9.5rem);
     }
@@ -247,27 +247,28 @@
       border-bottom: 1px solid var(--border-subtle);
     }
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 64rem) {
     .stage-pin {
       position: sticky;
       top: 4rem;
     }
     .chapters {
-      padding-bottom: calc(var(--stage-h) - 1rem);
+      /* just enough for the scene to stay pinned until chapter 5 (at least 72svh) has been read (V-03) */
+      padding-bottom: max(4rem, calc(28svh - 4rem));
     }
   }
 }
 .hero-light {
   background:
-    radial-gradient(46% 52% at 64% 34%, rgb(205 226 240 / 0.95), transparent 72%),
-    radial-gradient(40% 44% at 26% 72%, rgb(234 220 241 / 0.85), transparent 72%);
+    radial-gradient(46% 50% at 64% 40%, rgb(205 226 240 / 0.95), transparent 72%),
+    radial-gradient(40% 42% at 32% 64%, rgb(234 220 241 / 0.85), transparent 72%);
 }
 /* close-up views run off softly instead of being cut at the canvas edge */
 .stage-mask {
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to top, transparent, #000 9%);
   mask-composite: intersect;
 }
-@media (min-width: 1024px) {
+@media (min-width: 64rem) {
   .stage-mask {
     mask-image: linear-gradient(to right, transparent, #000 16%), linear-gradient(to top, transparent, #000 9%);
   }

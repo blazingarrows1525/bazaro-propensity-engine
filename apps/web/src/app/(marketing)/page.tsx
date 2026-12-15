@@ -92,12 +92,13 @@ export default function LandingPage() {
               </div>
             </div>
             {/* phones: the opened instrument and its words follow the calls to action, which stay on the first screen (V-07) */}
-            <div className="md:hidden max-md:order-2">
+            <figure className="md:hidden max-md:order-2">
+              <figcaption className="mb-1 text-sm font-semibold">The same instrument, opened</figcaption>
               <div aria-hidden className="mx-auto aspect-[660/500] w-full max-w-md">
                 <HeroFallback open />
               </div>
               <StopList className="mt-3" />
-            </div>
+            </figure>
 
             {/* below 768 px the order classes put the picture between the headline and its supporting text (G-16),
                 then the stop list after the calls to action (V-07); nothing in the picture is focusable there, so
