@@ -19,7 +19,8 @@ describe("Target B page", () => {
     const { default: TargetBPage } = await import("./(workspace)/app/target-b/page");
     const { container } = render(<TargetBPage />);
     const banner = screen.getByRole("note", { name: "Synthetic data notice" });
-    const firstMetric = screen.getAllByText("PR-AUC ÷ base rate")[0]!;
+    const firstMetric = container.querySelector("[data-metric-label]")!;
+    expect(firstMetric).toHaveTextContent("PR-AUC ÷ base rate");
     expect(banner.compareDocumentPosition(firstMetric) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("SYNTHETIC");
     // every KPI note carries the label too

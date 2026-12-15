@@ -14,7 +14,7 @@ export default function SystemPage() {
   if (PUBLIC_DEPLOYMENT) return <PublicSystem />;
   const docs = Object.entries(exportIndex.documents);
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
       <PageHeader
         eyebrow="Trust & operations"
         title="System health"

@@ -32,7 +32,7 @@ export default function OverviewPage() {
   const b = headlineB();
   const typeA = targetA.test_campaign_type_share.TypeA;
   return (
-    <div className="space-y-10">
+    <div className="space-y-14">
       <PageHeader
         eyebrow="Workspace"
         title="Overview"
@@ -48,27 +48,27 @@ export default function OverviewPage() {
       />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <Panel tone="a" className="space-y-5">
+        <Panel tone="a" className="flex flex-col gap-5 transition-shadow duration-[var(--motion-fast)] hover:shadow-[var(--elevation-2)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-semibold">Target A — premium trade-up</h2>
             <ProvenanceBadge kind="real" detail="dunnhumby" />
           </div>
           <p className="text-sm text-muted-foreground">{targetA.definition.question}</p>
           <MetricGrid cols={2}>
-            <Metric tone="a" label="PR-AUC ÷ base rate" value={fmtRatio(a.pr_auc_over_base_rate)} note={`target ≥ ${targetA.brief_targets.pr_auc_over_base_rate}×`} definition={DEFS.prAucRatio} />
-            <Metric tone="a" label="Top-decile lift" value={fmtRatio(a.top_decile_lift)} note={`target ≥ ${targetA.brief_targets.top_decile_lift}×`} definition={DEFS.lift} />
+            <Metric size="lg" tone="a" label="PR-AUC ÷ base rate" value={fmtRatio(a.pr_auc_over_base_rate)} note={`target ≥ ${targetA.brief_targets.pr_auc_over_base_rate}×`} definition={DEFS.prAucRatio} />
+            <Metric size="lg" tone="a" label="Top-decile lift" value={fmtRatio(a.top_decile_lift)} note={`target ≥ ${targetA.brief_targets.top_decile_lift}×`} definition={DEFS.lift} />
             <Metric tone="a" label="ECE" value={fmtDecimal(a.ece)} note={`target ≤ ${targetA.brief_targets.ece}`} definition={DEFS.ece} />
             <Metric tone="a" label="Base rate" value={fmtPct(a.base_rate)} note={`${fmtCount(a.n)} test offers`} definition={DEFS.baseRate} />
           </MetricGrid>
           <p className="text-xs text-muted-foreground">
             Calibrated LightGBM, out-of-time {targetA.meta.evaluation_period}. Outcome: {targetA.definition.outcome_proxy}.
           </p>
-          <ArrowLink href="/app/target-a" tone="a" className="text-sm">
+          <ArrowLink href="/app/target-a" tone="a" className="mt-auto self-start text-sm">
             Target A model evidence
           </ArrowLink>
         </Panel>
 
-        <Panel tone="b" className="space-y-5">
+        <Panel tone="b" className="flex flex-col gap-5 transition-shadow duration-[var(--motion-fast)] hover:shadow-[var(--elevation-2)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-semibold">Target B — Bazaro Plus membership</h2>
             <ProvenanceBadge kind="synthetic" />
@@ -77,15 +77,15 @@ export default function OverviewPage() {
             Simulated membership events on real households. These metrics show the pipeline learns the simulation, not real signup behaviour.
           </SyntheticBanner>
           <MetricGrid cols={2}>
-            <Metric tone="b" label="PR-AUC ÷ base rate" value={fmtRatio(b.test.pr_auc_over_base_rate)} note="SYNTHETIC labels" definition={DEFS.prAucRatio} />
-            <Metric tone="b" label="Top-decile lift" value={fmtRatio(b.test.top_decile_lift)} note="SYNTHETIC labels" definition={DEFS.lift} />
+            <Metric size="lg" tone="b" label="PR-AUC ÷ base rate" value={fmtRatio(b.test.pr_auc_over_base_rate)} note="SYNTHETIC labels" definition={DEFS.prAucRatio} />
+            <Metric size="lg" tone="b" label="Top-decile lift" value={fmtRatio(b.test.top_decile_lift)} note="SYNTHETIC labels" definition={DEFS.lift} />
             <Metric tone="b" label="ECE" value={fmtDecimal(b.test.ece)} note="SYNTHETIC labels" definition={DEFS.ece} />
             <Metric tone="b" label="Base rate" value={fmtPct(b.test.base_rate)} note={`${fmtCount(b.test.n)} test rows`} definition={DEFS.baseRate} />
           </MetricGrid>
           <p className="text-xs text-muted-foreground">
             Calibrated LightGBM, {targetB.meta.evaluation_period}; generator v{targetB.generator.version}, seed {targetB.generator.seed}.
           </p>
-          <ArrowLink href="/app/target-b" tone="b" className="text-sm">
+          <ArrowLink href="/app/target-b" tone="b" className="mt-auto self-start text-sm">
             Target B synthetic evidence
           </ArrowLink>
         </Panel>
@@ -98,17 +98,17 @@ export default function OverviewPage() {
       </Section>
 
       <Section id="context" title="Read these results in context">
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          <Caveat title="propensity is not uplift">
-            A high Target A score means a household is likely to buy private label in that category — often because it already does. It does not mean the coupon caused the purchase.
-          </Caveat>
-          <Caveat title="source data">
+        <Caveat title="propensity is not uplift">
+          A high Target A score means a household is likely to buy private label in that category — often because it already does. It does not mean the coupon caused the purchase.
+        </Caveat>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <Caveat level="note" title="source data">
             Target A uses a US grocer&apos;s data with relative day numbers and US dollars. The pipeline transfers to Bazaro; the numbers do not.
           </Caveat>
-          <Caveat title="one campaign type dominates the test">
+          <Caveat level="note" title="one campaign type dominates the test">
             {fmtPct(typeA ?? null, 1)} of Target A test offers come from TypeA campaigns, so the test says little about other campaign types.
           </Caveat>
-          <Caveat title="Target B is simulated">
+          <Caveat level="note" title="Target B is simulated">
             Membership, offers, signups and cancellations are generated. A model that recovers the generator&apos;s drivers says nothing about real customers.
           </Caveat>
         </div>

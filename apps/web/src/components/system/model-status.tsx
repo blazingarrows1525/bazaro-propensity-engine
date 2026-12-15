@@ -1,31 +1,96 @@
 "use client";
 
-import { CheckCircle2, CircleDashed, CircleX } from "lucide-react";
+import { CheckCircle2, CircleDashed, CircleX, RefreshCw } from "lucide-react";
 import { describeHealth, useHealth } from "@/components/shell/api-status";
 import { NotConfiguredState, Skeleton, UnreachableState } from "@/components/feedback/states";
+import { ScrollRegion } from "@/components/tables/scroll-region";
 import { Button } from "@/components/ui/button";
 import { LIVE_DEPLOYMENT, PUBLIC_DEPLOYMENT } from "@/lib/deployment";
 import { fmtTimestamp } from "@/lib/format";
 import type { ModelState } from "@/lib/schemas/api";
+import { cn } from "@/lib/utils";
 
-const TARGET_LABEL: Record<string, string> = {
-  target_a: "Target A — trade-up (REAL)",
-  target_b: "Target B — membership (SYNTHETIC)",
+const TARGET_LABEL: Record<string, { name: string; kind: string }> = {
+  target_a: { name: "Target A — trade-up", kind: "REAL" },
+  target_b: { name: "Target B — membership", kind: "SYNTHETIC" },
 };
 
-function ModelLine({ target, m }: { target: string; m: ModelState }) {
-  const Icon = m.loaded ? CheckCircle2 : CircleX;
+type Verdict = { ok: boolean; text: string };
+const loaded = (m: ModelState): Verdict => ({ ok: m.loaded, text: m.loaded ? "loaded" : "not loaded" });
+const version = (m: ModelState): Verdict => ({
+  ok: Boolean(m.version) && m.version_status === "verified",
+  text: m.version ? `model v${m.version} (${m.version_status === "verified" ? "verified against the artifact manifest" : m.version_status})` : "version not confirmed",
+});
+/** This service answered and holds the model: that is what a score needs. */
+const scoring = (m: ModelState): Verdict => ({ ok: m.loaded, text: m.loaded ? "on" : "off" });
+
+function Mark({ ok, text }: Verdict) {
+  const Icon = ok ? CheckCircle2 : CircleX;
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-      <Icon aria-hidden className={m.loaded ? "size-4 text-success" : "size-4 text-danger"} />
-      <span className="font-medium">{TARGET_LABEL[target] ?? target}</span>
-      <span className="text-muted-foreground">
-        {m.loaded ? "loaded" : "not loaded"}
-        {" · "}
-        {m.version ? `model v${m.version} (${m.version_status === "verified" ? "verified against the artifact manifest" : m.version_status})` : "version not confirmed"}
-        {m.error ? ` · ${m.error}` : ""}
-      </span>
-    </li>
+    <span className="inline-flex items-start gap-1.5 sm:gap-2">
+      <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", ok ? "text-success" : "text-danger")} />
+      <span className="min-w-0">{text}</span>
+    </span>
+  );
+}
+
+/**
+ * Four checks kept apart, because each can fail alone: the service answers, a model is loaded, its
+ * version matches the manifest, and so whether it can score. "Healthy" is never inferred from one of them.
+ */
+function Checks({ models, checkedAt }: { models: Record<string, ModelState>; checkedAt: string }) {
+  const entries = Object.entries(models);
+  const rows: [string, (m: ModelState) => Verdict][] = [
+    ["Model loaded", loaded],
+    ["Version verified", version],
+    ["Scoring enabled", scoring],
+  ];
+  const errors = entries.filter(([, m]) => m.error);
+  return (
+    <div className="space-y-3">
+      <ScrollRegion label="Scoring checks by model">
+        <table className="w-full border-collapse text-left text-sm max-sm:min-w-[19.5rem] max-sm:table-fixed max-sm:text-[0.8125rem] [&_:is(td,th)]:max-sm:px-2">
+          <caption className="sr-only">Scoring checks by model</caption>
+          <thead className="bg-surface-muted">
+            <tr>
+              <th scope="col" className="px-3 py-2 font-semibold">Check</th>
+              {entries.map(([t]) => (
+                <th key={t} scope="col" className="px-3 py-2 font-semibold">
+                  {TARGET_LABEL[t]?.name ?? t} <span className="text-xs font-medium text-muted-foreground">({TARGET_LABEL[t]?.kind ?? "unlabelled"})</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b border-border-subtle">
+              <th scope="row" className="px-3 py-2.5 align-top font-medium sm:whitespace-nowrap">Service answered</th>
+              <td colSpan={entries.length} className="px-3 py-2.5 align-top">
+                <Mark ok text={`yes, checked ${fmtTimestamp(checkedAt)}`} />
+              </td>
+            </tr>
+            {rows.map(([name, verdict]) => (
+              <tr key={name} className="border-b border-border-subtle last:border-0">
+                <th scope="row" className="px-3 py-2.5 align-top font-medium sm:whitespace-nowrap">{name}</th>
+                {entries.map(([t, m]) => (
+                  <td key={t} className="px-3 py-2.5 align-top">
+                    <Mark {...verdict(m)} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollRegion>
+      {errors.length ? (
+        <ul className="space-y-1 text-sm">
+          {errors.map(([t, m]) => (
+            <li key={t}>
+              <span className="font-medium">{TARGET_LABEL[t]?.name ?? t}:</span> {m.error}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 
@@ -46,36 +111,29 @@ function PublicModelStatus() {
   );
 }
 
-/** Live API + per-model state. "The health endpoint answered" and "all models loaded" are shown separately. */
+/** Live API and per-model state. */
 function LiveModelStatus({ detailed }: { detailed: boolean }) {
   const { loading, result, refresh } = useHealth(detailed ? 30000 : 60000);
   const d = describeHealth(result);
 
   if (!result) {
     return (
-      <div className="min-h-44 space-y-3" aria-busy="true" aria-label="Checking the API">
+      <div className="min-h-[19.5rem] space-y-3" aria-busy="true" aria-label="Checking the API">
         <Skeleton className="h-5 w-72" />
-        <Skeleton className="h-5 w-full max-w-xl" />
-        <Skeleton className="h-5 w-full max-w-lg" />
-        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-52 w-full" />
         <Skeleton className="h-9 w-32" />
       </div>
     );
   }
   return (
-    <div className="min-h-44 space-y-3">
+    <div className="min-h-[19.5rem] space-y-3">
       {result.ok ? (
         <>
-          <p className="flex items-center gap-2 text-sm">
-            <span className="font-semibold">API health endpoint responded</span>
+          <p className="text-sm">
+            <span className="font-semibold">API health endpoint responded</span>{" "}
             <span className="text-muted-foreground">· overall state: {result.data.state === "healthy" ? "all models loaded" : "degraded (at least one model not loaded)"}</span>
           </p>
-          <ul className="space-y-1.5">
-            {Object.entries(result.data.models).map(([t, m]) => (
-              <ModelLine key={t} target={t} m={m} />
-            ))}
-          </ul>
-          <p className="text-xs text-muted-foreground">Checked {fmtTimestamp(result.data.checked_at)}</p>
+          <Checks models={result.data.models} checkedAt={result.data.checked_at} />
         </>
       ) : result.code === "not_configured" ? (
         <NotConfiguredState />
@@ -92,7 +150,7 @@ function LiveModelStatus({ detailed }: { detailed: boolean }) {
         </UnreachableState>
       )}
       <Button variant="secondary" size="sm" onClick={() => void refresh()} busy={loading}>
-        {loading ? null : <CircleDashed aria-hidden className="size-4" />} {loading ? "Checking…" : "Check again"}
+        {loading ? null : <RefreshCw aria-hidden className="size-4" />} {loading ? "Checking…" : "Check again"}
       </Button>
     </div>
   );

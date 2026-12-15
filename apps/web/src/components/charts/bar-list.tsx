@@ -1,0 +1,49 @@
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
+import { format, toneColor, type Fmt, type Tone } from "./chart-format";
+
+/**
+ * Horizontal bars as server-rendered HTML. Every name is shown whole and every value is printed, so
+ * there is nothing to cut off (V-02, N-03), no axis to step unevenly (V-20) and no chart code to
+ * download (F-03). Lengths are shares of the largest value. The exact values are also in the
+ * ChartFrame's data table.
+ */
+export function BarList({
+  data,
+  valueFormat,
+  tone,
+  code = true,
+}: {
+  data: { label: string; value: number }[];
+  valueFormat: Fmt;
+  tone: Tone;
+  /** names are identifiers (features), set in the code face */
+  code?: boolean;
+}) {
+  const max = Math.max(...data.map((d) => d.value), 0) || 1;
+  return (
+    <div className="@container">
+      <ul data-bar-list className="space-y-px">
+        {data.map((d) => (
+          <li
+            key={d.label}
+            className="grid items-center gap-x-4 gap-y-1 rounded-control px-1.5 py-1.5 transition-colors duration-[var(--motion-fast)] hover:bg-surface-sunken @min-[32rem]:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @min-[32rem]:py-1"
+          >
+            <span data-bar-label className={cn("min-w-0 text-foreground [overflow-wrap:anywhere]", code ? "font-mono text-[0.8125rem]" : "text-sm")}>
+              {d.label}
+            </span>
+            <span className="flex min-w-0 items-center gap-2 border-l border-border-control">
+              <span
+                aria-hidden
+                data-bar
+                className="h-3.5 w-[calc((100%-4rem)*var(--share))] shrink-0 rounded-r-[2px]"
+                style={{ "--share": (Math.max(0, d.value) / max).toFixed(4), background: toneColor(tone) } as CSSProperties}
+              />
+              <span className="text-xs font-medium tabular">{format(valueFormat, d.value)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

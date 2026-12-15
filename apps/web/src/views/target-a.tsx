@@ -3,12 +3,14 @@
  * builds next.config.ts aliases this module to views/withheld.tsx, so the chart code it imports never
  * enters the public build (F-11).
  */
-import Link from "next/link";
+import { BarList } from "@/components/charts/bar-list";
 import { ChartFrame } from "@/components/charts/chart-frame";
-import { BarListChart, ColumnChart, LineChart } from "@/components/charts/charts";
+import { ColumnChart, LineChart } from "@/components/charts/charts";
+import { ShareBar } from "@/components/charts/share-bar";
 import { Metric, MetricGrid, PageHeader, Panel, Period, Prose, Section } from "@/components/dashboard/layout";
 import { Caveat, ProvenanceBadge } from "@/components/provenance/provenance";
 import { DataTable } from "@/components/tables/data-table";
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { targetA } from "@/lib/data";
 import { DEFS } from "@/lib/definitions";
 import { fmtCount, fmtDayRange, fmtDecimal, fmtPct, fmtRatio } from "@/lib/format";
@@ -27,8 +29,9 @@ export default function TargetAView() {
   const reliability = a.reliability.filter((r) => r.n > 0 && r.mean_predicted !== null && r.observed_rate !== null);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
       <PageHeader
+        tone="a"
         eyebrow="Workspace · Target A"
         title="Target A — premium trade-up"
         badges={<ProvenanceBadge kind="real" detail="dunnhumby" />}
@@ -65,8 +68,8 @@ export default function TargetAView() {
             </dl>
           </Panel>
           <div className="space-y-3">
-            <Caveat title="the premium definition is not decided">{a.definition.premium_status}</Caveat>
-            <Caveat title="exposure">{a.definition.exposure_note}</Caveat>
+            <Caveat level="note" title="the premium definition is not decided">{a.definition.premium_status}</Caveat>
+            <Caveat level="note" title="exposure">{a.definition.exposure_note}</Caveat>
           </div>
         </div>
       </Section>
@@ -78,6 +81,10 @@ export default function TargetAView() {
           <Metric size="lg" tone="a" label="ECE" value={fmtDecimal(head.ece)} note="target ≤ 0.02" definition={DEFS.ece} />
           <Metric size="lg" tone="a" label="Base rate" value={fmtPct(head.base_rate)} note={`${fmtCount(head.positives)} of ${fmtCount(head.n)} offers`} definition={DEFS.baseRate} />
         </MetricGrid>
+        <ShareBar
+          label="Test offers by campaign type"
+          parts={Object.entries(a.test_campaign_type_share).map(([name, share]) => ({ name, share: share ?? 0 }))}
+        />
         <Caveat title={`${fmtPct(typeA, 1)} of the test fold is TypeA`}>
           The test fold is almost entirely one TypeA campaign wave. These metrics are strong evidence for TypeA campaigns and
           weak evidence for TypeB or TypeC campaigns. The rolling-origin check below adds two earlier waves.
@@ -164,7 +171,7 @@ export default function TargetAView() {
             <LineChart
               series={[
                 { name: "Calibrated LightGBM", tone: "a", points: capture.map((p) => ({ x: p.x, y: p.y })) },
-                { name: "Random targeting", tone: "baseline", dashed: true, marker: "none", points: [{ x: 0, y: 0 }, { x: 100, y: 1 }] },
+                { name: "Random targeting", tone: "baseline", dotted: true, marker: "none", points: [{ x: 0, y: 0 }, { x: 100, y: 1 }] },
               ]}
               xLabel="Top share of offers targeted (%)"
               yLabel="Share of purchases"
@@ -179,7 +186,7 @@ export default function TargetAView() {
           {a.pr_curve ? (
             <ChartFrame
               title="Precision–recall curve"
-              description="Interpolated precision at each recall level; the dashed line is the base rate (a random ranking)."
+              description="Interpolated precision at each recall level; the thin line is the base rate (a random ranking)."
               provenance="real"
               source={SRC_EVAL}
               summary={`Precision stays far above the ${fmtPct(head.base_rate)} base rate across most recall levels; PR-AUC is ${fmtDecimal(head.pr_auc)}.`}
@@ -236,7 +243,7 @@ export default function TargetAView() {
             <LineChart
               series={[
                 { name: "Observed rate", tone: "a", marker: "square", points: reliability.map((r) => ({ x: r.mean_predicted!, y: r.observed_rate! })) },
-                { name: "Perfect calibration", tone: "baseline", dashed: true, marker: "none", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] },
+                { name: "Perfect calibration", tone: "baseline", dotted: true, marker: "none", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] },
               ]}
               xLabel="Mean predicted probability"
               yLabel="Observed rate"
@@ -256,7 +263,7 @@ export default function TargetAView() {
           rows={a.segments}
           rowKey={(r) => r.key}
           columns={[
-            { key: "s", header: "Segment", cell: (r) => r.display },
+            { key: "s", header: "Segment", className: "min-w-[9rem]", cell: (r) => r.display },
             { key: "n", header: "Offers", align: "right", cell: (r) => fmtCount(r.lightgbm?.n) },
             { key: "b", header: "Base rate", align: "right", cell: (r) => fmtPct(r.lightgbm?.base_rate) },
             { key: "lp", header: "PR-AUC (LR / LGBM)", align: "right", cell: (r) => `${fmtDecimal(r.logistic?.pr_auc)} / ${fmtDecimal(r.lightgbm?.pr_auc)}` },
@@ -304,14 +311,14 @@ export default function TargetAView() {
             <LineChart
               series={[
                 { name: "LightGBM", tone: "a", points: lgbmRolling.map((r) => ({ x: r.origin, y: r.top_decile_lift })) },
-                { name: "Logistic regression", tone: "baseline", dashed: true, marker: "square", points: lrRolling.map((r) => ({ x: r.origin, y: r.top_decile_lift })) },
+                { name: "Logistic regression", tone: "baseline", dotted: true, marker: "square", points: lrRolling.map((r) => ({ x: r.origin, y: r.top_decile_lift })) },
               ]}
               xLabel="Origin (relative day)"
               yLabel="Top-decile lift"
               xFormat="count"
               yFormat="ratio"
               xTicks={a.rolling_protocol.origins}
-              yDomain={[4, 7]}
+              yDomain={[0, 8]}
               referenceY={{ y: a.brief_targets.top_decile_lift, label: "target 3×" }}
             />
           </ChartFrame>
@@ -341,7 +348,7 @@ export default function TargetAView() {
             <LineChart
               series={[
                 { name: "LightGBM", tone: "a", points: lgbmRolling.map((r) => ({ x: r.origin, y: r.ece })) },
-                { name: "Logistic regression", tone: "baseline", dashed: true, marker: "square", points: lrRolling.map((r) => ({ x: r.origin, y: r.ece })) },
+                { name: "Logistic regression", tone: "baseline", dotted: true, marker: "square", points: lrRolling.map((r) => ({ x: r.origin, y: r.ece })) },
               ]}
               xLabel="Origin (relative day)"
               yLabel="ECE"
@@ -358,7 +365,7 @@ export default function TargetAView() {
           rows={waves}
           rowKey={(r) => `${r.origin}-${r.segment}`}
           columns={[
-            { key: "w", header: "Wave", cell: (r) => r.segment.replace("wave ", "") },
+            { key: "w", header: "Wave", className: "min-w-[8.5rem]", cell: (r) => r.segment.replace("wave ", "") },
             { key: "o", header: "Origin", align: "right", cell: (r) => r.origin },
             { key: "n", header: "Offers", align: "right", cell: (r) => fmtCount(r.n) },
             { key: "b", header: "Base rate", align: "right", cell: (r) => fmtPct(r.base_rate) },
@@ -390,11 +397,11 @@ export default function TargetAView() {
             />
           }
         >
-          <BarListChart data={a.shap_top.map((s) => ({ label: s.feature, value: s.share }))} valueFormat="pct" tone="a" valueLabel="Share" />
+          <BarList data={a.shap_top.map((s) => ({ label: s.feature, value: s.share }))} valueFormat="pct" tone="a" />
         </ChartFrame>
-        <Link href="/app/explainability" className="text-sm font-medium text-target-a underline">
+        <ArrowLink href="/app/explainability" tone="a" className="text-sm">
           Explainability: contribution semantics and an illustrative explanation
-        </Link>
+        </ArrowLink>
       </Section>
 
       <Section
@@ -402,7 +409,7 @@ export default function TargetAView() {
         title="Premium-definition sensitivity (validation fold)"
         description={a.premium.protocol}
       >
-        <Caveat title="sensitivity analysis, not test metrics">
+        <Caveat level="note" title="sensitivity analysis, not test metrics">
           These are validation-fold results; the test fold was not used. Each definition has a different label and base rate,
           so their PR-AUC ratios are not comparable with each other. Products that cannot be price-classified are UNKNOWN,
           not non-premium. Definition A stays official until the owner and mentor decide (D-23).

@@ -4,7 +4,7 @@
  * enters the public build (F-11).
  */
 import { Planner } from "@/components/dashboard/planner";
-import { PageHeader, Panel, Period, Section } from "@/components/dashboard/layout";
+import { PageHeader, Period, Section } from "@/components/dashboard/layout";
 import { Caveat, ProvenanceBadge } from "@/components/provenance/provenance";
 import { DataTable } from "@/components/tables/data-table";
 import { planner } from "@/lib/data";
@@ -12,8 +12,9 @@ import { fmtCount, fmtPct, fmtRatio } from "@/lib/format";
 
 export default function PlannerView() {
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <PageHeader
+        tone="a"
         eyebrow="Workspace · Target A"
         title="Campaign planner"
         badges={<ProvenanceBadge kind="real" detail="dunnhumby" />}
@@ -26,9 +27,9 @@ export default function PlannerView() {
         selected offers, not purchases a coupon would add.
       </Caveat>
 
-      <Panel>
+      <Section id="scenario" title="How far down the list would you go?">
         <Planner curve={planner.curve} totals={planner.totals} />
-      </Panel>
+      </Section>
 
       <Section id="method" title="How the estimate is made">
         <p className="prose-measure text-sm text-muted-foreground">{planner.method}</p>
@@ -41,7 +42,7 @@ export default function PlannerView() {
             rows={planner.waves}
             rowKey={(w) => `${w.origin}-${w.wave}`}
             columns={[
-              { key: "w", header: "Wave", cell: (w) => w.wave },
+              { key: "w", header: "Wave", className: "min-w-[8.5rem]", cell: (w) => w.wave },
               { key: "n", header: "Offers", align: "right", cell: (w) => fmtCount(w.n) },
               { key: "b", header: "Base rate", align: "right", cell: (w) => fmtPct(w.base_rate) },
               { key: "l", header: "Lift", align: "right", cell: (w) => fmtRatio(w.top_decile_lift) },
@@ -54,7 +55,7 @@ export default function PlannerView() {
             rows={planner.buyer_segments}
             rowKey={(s) => s.key}
             columns={[
-              { key: "s", header: "Segment", cell: (s) => s.display },
+              { key: "s", header: "Segment", className: "min-w-[9rem]", cell: (s) => s.display },
               { key: "n", header: "Offers", align: "right", cell: (s) => fmtCount(s.n) },
               { key: "b", header: "Base rate", align: "right", cell: (s) => fmtPct(s.base_rate) },
               { key: "l", header: "Lift", align: "right", cell: (s) => fmtRatio(s.top_decile_lift) },
@@ -63,7 +64,7 @@ export default function PlannerView() {
         </Section>
       </div>
 
-      <Caveat title="no margin estimate">
+      <Caveat level="note" title="no margin estimate">
         This planner does not estimate revenue, margin or incremental purchases. That needs a randomised treatment and
         control design and real Bazaro cost and margin inputs, which this project does not have.
       </Caveat>

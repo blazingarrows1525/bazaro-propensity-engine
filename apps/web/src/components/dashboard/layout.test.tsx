@@ -13,12 +13,12 @@ describe("KPI tiles", () => {
     expect(run).toHaveTextContent("PR-AUC ÷ base rate");
   });
 
-  it("a two-column grid lays four metrics out 2 × 2 from the small breakpoint", () => {
+  it("a two-column grid never makes more than two columns, and one only when a tile would be too narrow", () => {
     const { container } = render(
       <MetricGrid cols={2}>
         <span />
       </MetricGrid>,
     );
-    expect(container.firstElementChild).toHaveClass("sm:grid-cols-2");
+    expect(container.firstElementChild).toHaveClass("grid-cols-[repeat(auto-fit,minmax(min(100%,max(7.5rem,calc(50%-1.5rem))),1fr))]");
   });
 });

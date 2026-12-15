@@ -44,13 +44,11 @@ export default function ScoringPage() {
             : "Send one feature vector to the FastAPI model and see its calibrated probability and the model's largest contributions. This is feature-vector scoring: there is no customer search, and no real household is loaded."
         }
       />
-      <Panel>
-        <ScoringPlayground
-          featureMeta={{ target_a: features.target_a, target_b: features.target_b }}
-          demo={{ target_a: features.demo_vectors.target_a.values, target_b: features.demo_vectors.target_b.values }}
-          demoLabel={features.demo_vectors.label_text}
-        />
-      </Panel>
+      <ScoringPlayground
+        featureMeta={{ target_a: features.target_a, target_b: features.target_b }}
+        demo={{ target_a: features.demo_vectors.target_a.values, target_b: features.demo_vectors.target_b.values }}
+        demoLabel={features.demo_vectors.label_text}
+      />
     </div>
   );
 }
