@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ArchitectureDiagram } from "@/components/diagrams/architecture";
 import { Chapter } from "@/components/landing/chapter";
 import { ArrowLink } from "@/components/ui/arrow-link";
+import { HeroFallback } from "@/components/landing/hero-fallback";
 import { DecideCut } from "@/components/landing/decide-cut";
 import { Reveal } from "@/components/landing/reveal";
 import { HeroVisual } from "@/components/landing/hero-visual";
@@ -21,15 +22,12 @@ export const metadata: Metadata = {
   title: { absolute: "Bazaro Propensity Engine — turn retail signals into sharper campaign decisions" },
 };
 
-function SectionHead({ id, n, eyebrow, title, children }: { id?: string; n: string; eyebrow: string; title: string; children?: ReactNode }) {
+function SectionHead({ id, eyebrow, title, children }: { id: string; eyebrow: string; title: string; children?: ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-[5rem_1fr]">
-      <span aria-hidden className="font-display text-5xl font-semibold text-border-control">{n}</span>
-      <div className="space-y-3">
-        <p className="eyebrow text-muted-foreground">{eyebrow}</p>
-        <h2 id={id} className="max-w-3xl text-3xl font-semibold sm:text-4xl">{title}</h2>
-        {children ? <div className="max-w-2xl text-lg text-muted-foreground">{children}</div> : null}
-      </div>
+    <div className="space-y-3">
+      <p className="eyebrow text-muted-foreground">{eyebrow}</p>
+      <h2 id={id} className="max-w-3xl text-3xl font-semibold sm:text-[2.5rem] sm:leading-[1.08]">{title}</h2>
+      {children ? <div className="max-w-2xl text-lg text-muted-foreground">{children}</div> : null}
     </div>
   );
 }
@@ -55,23 +53,21 @@ export default function LandingPage() {
   return (
     <>
       <ObservatoryProvider>
-        {/* The scroll story (SCROLL_STORYBOARD.md): hero, evidence and five chapters share one grid, so on wide
-            screens the scene stays beside the chapters. overflow-x-clip keeps the full-bleed band from adding a
-            horizontal scroll without breaking position: sticky. */}
+        {/* The scroll story: hero, evidence and five chapters in one column, the instrument beside them (1024 px
+            and up) or pinned above them (768 to 1023 px). Sizes live in globals.css (.story). overflow-x-clip lets
+            the stage run off the page edge without a sideways scroll and without breaking position: sticky. */}
         <div className="overflow-x-clip">
-          <div className="mx-auto grid max-w-[1280px] grid-cols-1 px-4 sm:px-6 lg:grid-cols-12 lg:gap-x-10">
-            {/* keeps the hero rows at least as tall as the scene and its note, so the evidence band never covers it before a scroll */}
-            <div aria-hidden className="hidden lg:col-[1/7] lg:row-[1/3] lg:block lg:min-h-[calc((min(100vw,1280px)-5.5rem)/2*0.8+16rem)]" />
+          <div className="story mx-auto flex max-w-[1280px] flex-col px-4 sm:px-6 lg:grid lg:grid-cols-12 lg:gap-x-10">
             {/* Phones (V-07, owner's choice): below 390 px the headline, eyebrow, gaps and supporting text step down so the
                 calls to action reach the first screen of every phone in Playwright's device list (e2e/visual-qa.spec.ts) */}
-            <div className="space-y-6 pt-8 max-md:space-y-4 max-[359px]:pt-4 md:pt-20 lg:col-[1/7] lg:row-[1/2] lg:self-end [&>*]:animate-[rise_.3s_ease-out_both]">
+            <div className="relative z-10 flex flex-col gap-6 pt-8 max-md:gap-4 max-[359px]:pt-4 md:pt-14 lg:col-[1/8] lg:row-[1/2] lg:min-h-[calc((100svh-4rem)*0.5)] lg:justify-end lg:pt-10 [&>*]:animate-[rise_.3s_ease-out_both]">
               {/* `!`: the .eyebrow rule in globals.css comes later in the utilities layer and would otherwise win; one line, not two */}
               <p className="eyebrow text-muted-foreground max-[389px]:tracking-[0.06em]! max-[359px]:text-[0.6875rem]!">Research prototype · retail propensity</p>
-              <h1 className="text-[2.6rem] font-semibold leading-[1.05] tracking-tight max-[389px]:text-[2.25rem] max-[359px]:text-[1.875rem] sm:text-6xl">
+              <h1 className="text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.025em] max-[389px]:text-[2.25rem] max-[359px]:text-[1.875rem] sm:text-6xl lg:max-w-[9.4em] lg:text-[length:var(--text-display-xl)]">
                 Turn retail signals into sharper campaign decisions.
               </h1>
             </div>
-            <div data-hero-copy className="space-y-6 max-md:order-1 max-md:space-y-4 pb-10 pt-6 max-md:pt-0 lg:col-[1/7] lg:row-[2/3] lg:self-start [&>*]:animate-[rise_.3s_ease-out_both]">
+            <div data-hero-copy className="relative z-10 space-y-6 max-md:order-1 max-md:space-y-4 pb-10 pt-6 max-md:pt-0 lg:col-[1/6] lg:row-[2/3] lg:min-h-[calc((100svh-4rem)*0.5-3rem)] [&>*]:animate-[rise_.3s_ease-out_both]">
               <p className="max-w-xl text-lg text-muted-foreground max-[359px]:text-base">
                 An explainable propensity engine, built as a training prototype: who is likely to trade up to private-label products, tested on
                 real grocery data — and a clearly simulated membership journey.
@@ -89,43 +85,42 @@ export default function LandingPage() {
                 <ProvenanceBadge kind="synthetic" detail="Target B · membership simulation" />
               </div>
             </div>
-            {/* under reduced motion nothing is pinned: the picture stays with the hero (SCROLL_STORYBOARD, V-15) */}
-            <div className="pb-14 max-md:pb-4 lg:col-[7/13] lg:row-[1/5] lg:pt-20 lg:motion-reduce:row-[1/3]">
-              <div className="lg:sticky lg:top-[calc(4rem+24px)] lg:motion-reduce:static">
+            {/* under reduced motion nothing is pinned: the picture stays with the hero (V-15) */}
+            <div className="stage max-md:pb-4 lg:col-[7/13] lg:row-[1/5] lg:motion-reduce:row-[1/3]">
+              <div className="stage-pin">
                 <HeroVisual />
               </div>
             </div>
-            {/* phones: the list of stops follows the calls to action, so they stay on the first screen (V-07) */}
+            {/* phones: the opened instrument and its words follow the calls to action, which stay on the first screen (V-07) */}
             <div className="md:hidden max-md:order-2">
-              <StopList className="mt-0" />
+              <div aria-hidden className="mx-auto aspect-[660/500] w-full max-w-md">
+                <HeroFallback open />
+              </div>
+              <StopList className="mt-3" />
             </div>
 
             {/* below 768 px the order classes put the picture between the headline and its supporting text (G-16),
                 then the stop list after the calls to action (V-07); nothing in the picture is focusable there, so
                 focus order is unchanged */}
-            {/* evidence strip: a full-bleed band that scrolls over the pinned scene */}
-            <section
-              id="evidence"
-              aria-labelledby="evidence-title"
-              className="relative isolate z-20 scroll-mt-20 max-md:order-3 py-10 before:absolute before:inset-y-0 before:-inset-x-[100vmax] before:-z-10 before:border-y before:border-border-subtle before:bg-surface lg:col-[1/-1] lg:row-[3/4]"
-            >
+            {/* evidence: in the text column, so it never passes over the pinned scene (V-26, A-05) */}
+            <section id="evidence" aria-labelledby="evidence-title" className="relative scroll-mt-[var(--chapter-mt)] lg:z-10 border-t border-foreground py-8 max-md:order-3 max-md:mt-10 lg:col-[1/7] lg:row-[3/4] lg:max-w-[34rem]">
               {d ? (
                 <>
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                  <div className="mb-6 space-y-2">
                     <h2 id="evidence-title" className="text-lg font-semibold">Evaluation evidence — Target A, out-of-time test</h2>
                     <ProvenanceBadge kind="real" detail={`dunnhumby, ${d.period}`} />
                   </div>
-                  <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+                  <dl className="grid grid-cols-2 gap-x-6 gap-y-7">
                     {[
                       [fmtRatio(d.a.pr_auc_over_base_rate), "PR-AUC over the base rate", "brief target 4× or more"],
                       [fmtRatio(d.a.top_decile_lift), "lift in the top-scored tenth", "brief target 3× or more"],
                       [fmtDecimal(d.a.ece), "calibration error (ECE)", "brief target 0.02 or less"],
                       [fmtPct(d.top10?.share_of_purchases, 0), "of purchases in the top 10% of scores", `hit rate ${fmtPct(d.top10?.hit_rate, 0)} vs ${fmtPct(d.base)} base`],
                     ].map(([v, l, n]) => (
-                      <div key={l} className="border-l-2 border-target-a pl-4">
-                        <dt className="text-sm text-muted-foreground">{l}</dt>
-                        <dd className="font-display text-4xl font-semibold tabular">{v}</dd>
-                        <dd className="text-xs text-muted-foreground">{n}</dd>
+                      <div key={l} className="flex flex-col border-l-2 border-target-a pl-4">
+                        <dt className="order-2 text-sm text-muted-foreground">{l}</dt>
+                        <dd className="order-1 font-display text-4xl font-semibold leading-tight tabular sm:text-5xl">{v}</dd>
+                        <dd className="order-3 text-xs text-muted-foreground">{n}</dd>
                       </div>
                     ))}
                   </dl>
@@ -147,15 +142,13 @@ export default function LandingPage() {
               )}
             </section>
 
-            {/* On wide screens the room after the last chapter is about the pinned scene's height, so the scene and its
-                Pause/Reset stay pinned below the header while chapter 5 is still being read (V-03). Under reduced
-                motion the chapters take the full width, as on phones, and need no such room (V-15). */}
-            <div className="space-y-24 py-20 max-md:order-4 lg:col-[1/7] lg:row-[4/5] lg:pb-[calc((min(100vw,1280px)-5.5rem)/2*0.8+2rem)] lg:motion-reduce:col-[1/-1] lg:motion-reduce:pb-20">
+            {/* On wide screens the room after the last chapter keeps the instrument and its controls pinned below the
+                header while chapter 5 is still being read (V-03). Under reduced motion the chapters take the full
+                width, as on phones, and need no such room (V-15). */}
+            <div className="chapters relative space-y-24 lg:z-10 py-16 max-md:order-4 lg:col-[1/7] lg:row-[4/5] lg:max-w-[34rem] lg:motion-reduce:col-[1/-1] lg:motion-reduce:max-w-3xl">
               <Chapter
                 index={0}
                 id="objectives"
-                n="01"
-                eyebrow="The problem"
                 title="Blanket promotions treat every basket the same."
                 lead={
                   <>
@@ -165,7 +158,7 @@ export default function LandingPage() {
                 }
               >
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-1">
-                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] border-target-a/40">
+                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] border-border-subtle edge-a">
                     <ProvenanceBadge kind="real" detail="dunnhumby" />
                     <h3 className="text-2xl font-semibold">
                       {/* the whole card is the link's hit area (G-07, owner-approved) */}
@@ -181,7 +174,7 @@ export default function LandingPage() {
                     ) : null}
                     <p className="text-xs text-muted-foreground">Outcome: a private-label purchase, used as a proxy for premium; the premium definition is still under review.</p>
                   </article>
-                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] border-target-b/50">
+                  <article className="relative space-y-4 rounded-card border bg-surface p-6 transition-shadow duration-[var(--motion-fast)] ease-[var(--ease-standard)] hover:shadow-[var(--elevation-2)] border-border-subtle edge-b">
                     <ProvenanceBadge kind="synthetic" />
                     <h3 className="text-2xl font-semibold">
                       {/* the whole card is the link's hit area (G-07, owner-approved) */}
@@ -198,7 +191,7 @@ export default function LandingPage() {
                 </div>
               </Chapter>
 
-              <Chapter index={1} id="validate" n="02" eyebrow="Methodology integrity" title="Built so the numbers can be trusted, and their limits seen.">
+              <Chapter index={1} id="validate" title="Built so the numbers can be trusted, and their limits seen.">
                 <div className="grid gap-6 sm:grid-cols-2">
                   {[
                     ["Exact label windows", "Target A uses the 30 days [C, C+30); offers without a full window are excluded."],
@@ -215,11 +208,10 @@ export default function LandingPage() {
                 <ArrowLink href="/app/data-quality">See the data-quality checks</ArrowLink>
               </Chapter>
 
-              <Chapter index={2} id="understand" n="03" eyebrow="How it works" title="From basket to calibrated, explained score.">
-                <ol className="grid gap-4 sm:grid-cols-2">
-                  {STEPS.map(([t, body], i) => (
-                    <li key={t} className="relative space-y-2 rounded-card border border-border-subtle bg-surface p-5">
-                      <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-foreground font-display text-sm font-semibold text-background">{i + 1}</span>
+              <Chapter index={2} id="understand" title="From basket to calibrated, explained score.">
+                <ol className="border-t border-foreground">
+                  {STEPS.map(([t, body]) => (
+                    <li key={t} className="grid gap-x-6 gap-y-1 border-b border-border-subtle py-4 sm:grid-cols-[10.5rem_1fr]">
                       <h3 className="text-base font-semibold">{t}</h3>
                       <p className="text-sm text-muted-foreground">{body}</p>
                     </li>
@@ -238,8 +230,6 @@ export default function LandingPage() {
               <Chapter
                 index={3}
                 id="estimate"
-                n="04"
-                eyebrow="Calibrated scores"
                 title="Two targets, two scores, kept apart."
                 lead={
                   <>
@@ -249,21 +239,31 @@ export default function LandingPage() {
                   </>
                 }
               >
-                <div className="flex flex-wrap gap-2">
-                  <ProvenanceBadge kind="real" detail="Target A" />
-                  <ProvenanceBadge kind="synthetic" detail="Target B" />
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {(
+                    [
+                      ["Target A", "real", "30 days", "Outcome window after a coupon exposure", d ? `${fmtPct(d.base)} of test offers ended in a private-label purchase` : null, "edge-a"],
+                      ["Target B", "synthetic", "90 days", "Outcome window after a scoring day", d ? `${fmtPct(d.b.test.base_rate)} of simulated test rows ended in a signup` : null, "edge-b"],
+                    ] as const
+                  ).map(([t, kind, window, label, rate, edge]) => (
+                    <div key={t} className={`space-y-2 pl-4 ${edge}`}>
+                      <h3 className="flex flex-wrap items-center gap-2 text-base font-semibold">
+                        {t} <ProvenanceBadge kind={kind} />
+                      </h3>
+                      <p className="font-display text-4xl font-semibold leading-none tabular">{window}</p>
+                      <p className="text-sm text-muted-foreground">{label}</p>
+                      {rate ? <p className="text-sm text-muted-foreground">{rate}</p> : null}
+                    </div>
+                  ))}
                 </div>
                 <ArrowLink href="/methodology#models">How the scores are calibrated</ArrowLink>
               </Chapter>
 
-              <Chapter index={4} id="decide" n="05" eyebrow="Campaign decisions" title="Rank first, then decide how far down to go.">
-                <p className="text-muted-foreground">
-                  {d
-                    ? <>Targeting the top {d.top10?.share_pct}% of test offers would have reached {fmtPct(d.top10?.share_of_purchases, 0)} of the purchases that happened. </>
-                    : <>The planner asks how many of the purchases that actually happened fell among the top-scored offers. </>}
-                  The campaign planner lets you move that cut-off.
+              <Chapter index={4} id="decide" title="Rank first, then decide how far down to go.">
+                <p className="text-lg text-muted-foreground">
+                  Put the test offers in order, best score first. A campaign budget decides how far down the list you can go.
                 </p>
-                <DecideCut />
+                <DecideCut reached={d ? planner.curve.map((p) => p.share_of_purchases) : null} />
                 <Caveat title="propensity is not uplift">
                   Many of those households would have bought private label anyway. Measuring what a coupon adds needs a controlled experiment.
                 </Caveat>
@@ -277,7 +277,7 @@ export default function LandingPage() {
       <div className="mx-auto max-w-[1280px] space-y-24 px-4 pb-20 pt-4 sm:px-6">
         {/* architecture */}
         <section aria-labelledby="arch-heading" className="space-y-8">
-          <SectionHead id="arch-heading" n="06" eyebrow="Architecture" title="One Docker Compose stack, one model authority." >
+          <SectionHead id="arch-heading" eyebrow="Architecture" title="One Docker Compose stack, one model authority." >
             {LIVE_DEPLOYMENT ? (
               <>
                 In the Docker stack, scores and explanations come from the FastAPI service and model files stay inside it. On this public

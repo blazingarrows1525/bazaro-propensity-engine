@@ -78,10 +78,10 @@ test.describe("touch on the 3D hero", () => {
     await page.goto("/");
     await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
     await page.getByRole("button", { name: "Pause", exact: true }).tap();
-    const stop = page.getByRole("button", { name: STOP_NAMES[0] });
-    const before = await settledX(page, stop);
+    const part = page.locator('[data-part-tag="decide"]'); // a part's name is projected from the scene
+    const before = await settledX(page, part);
     await swipe(page, await sceneCentre(page), -200, 0);
-    await expect.poll(async () => Math.abs((await centreX(stop)) - before), { message: "the stops moved with the camera" }).toBeGreaterThan(20);
+    await expect.poll(async () => Math.abs((await centreX(part)) - before), { message: "the parts moved with the camera" }).toBeGreaterThan(20);
     expect(await page.evaluate(() => scrollY), "the page did not scroll").toBe(0);
   });
 

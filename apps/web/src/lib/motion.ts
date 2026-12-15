@@ -6,7 +6,11 @@ import { COLORS } from "./tokens";
  * globals.css (checked by motion.test.ts).
  */
 export const MOTION = {
-  cameraMoveS: 1.5,
+  cameraMoveS: 1.4,
+  /** taking the instrument apart or putting it back */
+  openRate: 3.4,
+  /** the scene never draws more often than this, whatever the display can do */
+  maxFps: 60,
   introS: 2.2,
   introDistance: 1.22,
   swayRad: 0.07,
@@ -14,8 +18,7 @@ export const MOTION = {
   ringTurn: 0.12,
   signalRate: 0.085,
   emphasisRate: 3.2,
-  cutSweep: 0.2,
-  cutSweepRate: 0.6,
+  cutRate: 7,
   buttonMs: 150,
   yawLimit: 0.7,
   pitchMin: -0.22,
@@ -28,9 +31,9 @@ export const SCENE_COLORS = {
   targetA: COLORS.targetA,
   targetB: COLORS.targetB,
   gold: COLORS.gold,
-  ceramic: "#f2eee6",
-  stone: "#d9d3c7",
-  sand: "#e6dac4",
-  clay: "#cbbca3",
+  ceramic: "#f6f2ea",
+  stone: "#e3dccf",
+  sand: "#e3cfa9",
+  clay: "#c2a987",
   grey: "#b9bcc2",
 } as const;

@@ -47,6 +47,54 @@ export const NAV: NavGroup[] = [
   },
 ];
 
+/**
+ * The sections of each long page, for the sidebar's "On this page" links: [section id, short name], in
+ * page order. src/app/workspace-structure.test.tsx fails when a page and its list drift apart.
+ */
+export const SECTIONS: Record<string, readonly (readonly [string, string])[]> = {
+  "/app/target-a": [
+    ["definition", "What is predicted"],
+    ["kpis", "Test-fold performance"],
+    ["models", "Model comparison"],
+    ["ranking", "Ranking and calibration"],
+    ["segments", "Habitual and new buyers"],
+    ["rolling", "Rolling-origin check"],
+    ["drivers", "What drives the score"],
+    ["premium", "Premium definitions"],
+    ["limits", "Limitations"],
+  ],
+  "/app/target-b": [
+    ["kpis", "Test-fold performance"],
+    ["why", "Why the labels are synthetic"],
+    ["generator", "Simulation design"],
+    ["data", "Simulated membership"],
+    ["models", "Model comparison"],
+    ["drivers", "Planted drivers"],
+    ["checks", "Integrity checks"],
+    ["limits", "Limitations"],
+  ],
+  "/app/campaign-planner": [
+    ["scenario", "Scenario"],
+    ["method", "How it is made"],
+    ["waves", "Campaign waves"],
+    ["buyers", "Habitual and new buyers"],
+  ],
+  "/app/explainability": [
+    ["semantics", "Reading a contribution"],
+    ["global", "Global importance"],
+    ["example", "Worked example"],
+    ["target-b", "Target B (SYNTHETIC)"],
+  ],
+  "/app/data-quality": [
+    ["source", "Source dataset"],
+    ["lineage", "Lineage"],
+    ["tables", "Canonical tables"],
+    ["checks", "Integrity checks"],
+    ["cleaning", "Cleaning decisions"],
+    ["missing", "Feature missingness"],
+  ],
+};
+
 export const NAV_ITEMS = NAV.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label })));
 
 export function findNav(pathname: string) {

@@ -25,9 +25,9 @@ export function SiteHeader() {
       <a href="#main" className="sr-only z-50 rounded-control bg-foreground px-3 py-2 text-background focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         Skip to content
       </a>
-      <div className="mx-auto flex min-h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-16 max-w-[1280px] items-center justify-between gap-x-4 px-4 sm:px-6 md:flex-wrap">
         <Wordmark />
-        <nav aria-label="Main" className="hidden items-center md:flex lg:gap-1">
+        <nav aria-label="Main" className="hidden flex-wrap items-center md:flex lg:gap-1">
           {LINKS.map((l) => (
             <Link
               key={l.href}

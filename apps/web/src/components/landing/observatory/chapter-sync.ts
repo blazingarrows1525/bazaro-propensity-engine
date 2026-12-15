@@ -1,9 +1,13 @@
 /**
  * Pure helpers for the scroll story (docs/frontend/visual-upgrade/SCROLL_STORYBOARD.md).
  * A chapter is "in view" when it crosses a zero-height line 45% down the viewport. Unlike an
- * intersection ratio, a line also catches chapters taller than the viewport.
+ * intersection ratio, a line also catches chapters taller than the viewport. On tablets the scene is
+ * pinned above the text and covers the upper half, so the line sits lower there.
  */
-export const FOCUS_LINE_MARGIN = "-45% 0px -55% 0px";
+export const FOCUS_LINE = 0.45;
+export const FOCUS_LINE_STACKED = 0.72;
+export const lineMargin = (line: number) => `-${Math.round(line * 100)}% 0px -${Math.round((1 - line) * 100)}% 0px`;
+export const FOCUS_LINE_MARGIN = lineMargin(FOCUS_LINE);
 
 export interface LineEntry {
   index: number;

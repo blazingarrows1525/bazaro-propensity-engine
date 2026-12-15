@@ -1,10 +1,8 @@
 import { MOTION } from "@/lib/motion";
 import type { Vec3 } from "./geometry";
+import type { View } from "./stops";
 
-export interface View {
-  position: Vec3;
-  target: Vec3;
-}
+export type { View };
 
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 

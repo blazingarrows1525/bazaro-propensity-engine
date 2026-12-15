@@ -38,6 +38,10 @@ describe("design tokens", () => {
     expect(contrast(cssVar(name)!, paper)).toBeGreaterThanOrEqual(min);
   });
 
+  it.each(["--foreground", "--text-muted", "--target-a", "--target-b", "--warning"])("%s stays readable on the sunken surface of quiet notes", (name) => {
+    expect(contrast(cssVar(name)!, cssVar("--surface-sunken")!)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("never uses the gold fill as text colour (it is below 4.5:1)", () => {
     expect(contrast(cssVar("--accent-gold")!, paper)).toBeLessThan(4.5);
     expect(css).not.toMatch(/text-gold(?!-text)/);

@@ -1,16 +1,21 @@
 import { STOPS } from "./stops";
 
-/** Which stop is active, which have been explored, and whether motion is paused. */
+/**
+ * Which stop is active, which have been visited, whether motion is paused, whether the hero still shows
+ * the whole instrument (`home`, before the first chapter is reached) and whether it is taken apart (`open`).
+ */
 export interface StageState {
   active: number;
   explored: number[];
   paused: boolean;
+  home: boolean;
+  open: boolean;
 }
 
-export type StageAction = { type: "go"; index: number } | { type: "reset" } | { type: "pause"; paused: boolean };
+export type StageAction = { type: "go"; index: number } | { type: "home" } | { type: "open"; open: boolean } | { type: "reset" } | { type: "pause"; paused: boolean };
 
 export function initialStageState(paused: boolean): StageState {
-  return { active: 0, explored: [0], paused };
+  return { active: 0, explored: [0], paused, home: true, open: false };
 }
 
 export function stageReducer(s: StageState, a: StageAction): StageState {
@@ -18,8 +23,13 @@ export function stageReducer(s: StageState, a: StageAction): StageState {
     case "go": {
       if (!Number.isInteger(a.index) || a.index < 0 || a.index >= STOPS.length) return s;
       const explored = s.explored.includes(a.index) ? s.explored : [...s.explored, a.index].sort((x, y) => x - y);
-      return { ...s, active: a.index, explored };
+      // reaching a stop puts the instrument back together, so the part being read is seen in place
+      return { ...s, active: a.index, explored, home: false, open: false };
     }
+    case "home":
+      return s.home && s.active === 0 ? s : { ...s, active: 0, home: true };
+    case "open":
+      return s.open === a.open ? s : { ...s, open: a.open };
     case "reset":
       return { ...initialStageState(s.paused) };
     case "pause":

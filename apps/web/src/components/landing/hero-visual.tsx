@@ -1,21 +1,25 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Component, useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { AnimatePresence, LazyMotion, MotionConfig } from "motion/react";
+import * as m from "motion/react-m";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroFallback } from "./hero-fallback";
 import type { AnchorSink } from "./hero-scene";
-import { scrollToClear } from "./observatory/band-clearance";
-import { HeroControls } from "./observatory/hero-controls";
+import { HeroControls, OpenButton } from "./observatory/hero-controls";
 import { useObservatory } from "./observatory/observatory-context";
 import { writePausePreference } from "./observatory/stage-state";
-import { StopButtons } from "./observatory/stop-buttons";
+import { PartTags } from "./observatory/part-tags";
 import { StopList, StopNote } from "./observatory/stop-note";
+import { StopRail } from "./observatory/stop-rail";
 import { ILLUSTRATIVE_NOTE } from "./observatory/stops";
 
 // Three.js and React Three Fiber are only downloaded on the landing page, after hydration, and
 // only when the hero is near the viewport. Never server-rendered.
 const HeroScene = dynamic(() => import("./hero-scene"), { ssr: false });
+
+// One fade needs Motion, so only its small core ships with the page; the animation features arrive later.
+const loadFeatures = () => import("./motion-features").then((f) => f.default);
 
 type Mode = "fallback" | "webgl";
 export type Reason = "pending" | "reduced-motion" | "no-webgl" | "small-screen" | "save-data" | "error" | "context-lost" | "ok";
@@ -63,7 +67,8 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
   }
 }
 
-const EDGE = 18;
+/** Room a part name needs beside its anchor before it flips to the other side. */
+const TAG_ROOM = { open: 184, closed: 120 };
 
 export function HeroVisual() {
   const wrap = useRef<HTMLDivElement>(null);
@@ -75,7 +80,7 @@ export function HeroVisual() {
   const [inView, setInView] = useState(false);
   const [everInView, setEverInView] = useState(false);
   const [ready, setReady] = useState(false);
-  const { stage, dispatch, cut, setLive, goToStop, reset, announcement } = useObservatory();
+  const { stage, dispatch, cut, setLive, goToStop, toggleOpen, reset, announcement } = useObservatory();
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -134,21 +139,23 @@ export function HeroVisual() {
     markersRef.current[i] = el;
   }, []);
 
-  // Called every rendered frame by the scene: position the stop buttons directly, no React state.
+  // Called every rendered frame by the scene: place the part names directly, no React state.
   const onAnchors = useCallback<AnchorSink>((points) => {
     const w = box.current?.clientWidth ?? 0;
-    const h = box.current?.clientHeight ?? 0;
-    points.forEach((p, i) => {
-      const b = markersRef.current[i];
-      if (!b || !w) return;
-      // off-screen anchors are pinned to the edge so the stop stays visible and reachable
-      const x = Math.min(w - EDGE, Math.max(EDGE, p.x));
-      const y = Math.min(h - EDGE, Math.max(EDGE, p.y));
-      b.style.setProperty("--x", `${x.toFixed(1)}px`);
-      b.style.setProperty("--y", `${y.toFixed(1)}px`);
-      b.dataset.side = x > w * 0.66 ? "left" : "right";
-      b.dataset.placed = "true";
-    });
+    if (!w) return;
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i]!;
+      const el = markersRef.current[i];
+      if (!el) continue;
+      el.style.setProperty("--x", `${p.x.toFixed(1)}px`);
+      el.style.setProperty("--y", `${p.y.toFixed(1)}px`);
+      const side = p.x < w / 2 ? "left" : "right";
+      // names point away from the instrument, and back over it only where the page edge is too close
+      const room = TAG_ROOM[box.current?.dataset.heroOpen === "true" ? "open" : "closed"];
+      const flip = side === "left" ? p.x < room : w - p.x < room;
+      el.dataset.side = flip ? (side === "left" ? "right" : "left") : side;
+      el.dataset.placed = p.visible ? "true" : "false";
+    }
   }, []);
 
   const togglePause = () => {
@@ -156,84 +163,78 @@ export function HeroVisual() {
     dispatch({ type: "pause", paused: !stage.paused });
   };
 
-  // The evidence strip scrolls over the pinned scene; a control that takes focus under it (Shift+Tab
-  // back from chapter 1) is scrolled clear of it, so the focus is never hidden (A-05, WCAG 2.4.11).
-  const revealFocus = (e: FocusEvent<HTMLDivElement>) => {
-    const band = document.getElementById("evidence");
-    if (!band) return;
-    const dy = scrollToClear(e.target.getBoundingClientRect(), band.getBoundingClientRect());
-    if (dy === 0) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollBy({ top: dy, behavior: reduced ? "instant" : "smooth" });
-  };
-
   return (
+    <LazyMotion features={loadFeatures} strict>
     <MotionConfig reducedMotion="user">
-      <div ref={wrap} onFocus={revealFocus}>
-        <div
-          ref={box}
-          // phones (V-07, owner's choice): the picture gives way so the calls to action fit the first screen;
-          // 36.5rem is the header, headline, supporting text and buttons below and above it
-          className="relative aspect-[5/4] w-full overflow-hidden rounded-card max-md:max-h-[max(5.5rem,calc(100svh-36.5rem))] lg:max-h-[max(18rem,calc(100svh-88px-12rem))]"
-          data-hero-mode={live ? "webgl" : "fallback"}
-          data-hero-reason={reason}
-          data-hero-state={state}
-        >
-          {/* restrained aurora: only behind the hero object, never behind text */}
+      <div ref={wrap}>
+        <div className="relative lg:-ml-8 xl:-ml-[7.5rem]">
           <div
-            aria-hidden
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(55% 50% at 72% 26%, rgba(227,238,245,0.95), transparent 70%), radial-gradient(50% 45% at 20% 74%, rgba(240,232,244,0.9), transparent 70%), radial-gradient(35% 30% at 56% 90%, rgba(192,138,42,0.10), transparent 70%)",
-            }}
-          />
-          <AnimatePresence initial={false}>
-            {!live ? (
-              <motion.div key="fallback" className="absolute inset-0 p-6 max-md:p-1"initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-                <HeroFallback />
-              </motion.div>
+            ref={box}
+            // Phones (V-07, owner's choice): the picture gives way so the calls to action fit the first screen;
+            // 36.5rem is the header, headline, supporting text and buttons above and below it. Wider screens
+            // use the stage height set on the landing grid.
+            className="relative h-[var(--stage-h)] w-full max-md:aspect-[5/4] max-md:h-auto max-md:max-h-[max(5.5rem,calc(100svh-36.5rem))]"
+            data-hero-mode={live ? "webgl" : "fallback"}
+            data-hero-reason={reason}
+            data-hero-state={state}
+            data-hero-open={stage.open ? "true" : "false"}
+          >
+            {/* soft light behind the object only; it fades out before any edge, so the scene has no box (V-24) */}
+            <div aria-hidden className="hero-light pointer-events-none absolute -inset-x-[6%] -inset-y-[8%]" />
+            <AnimatePresence initial={false}>
+              {!live ? (
+                <m.div key="fallback" className="absolute inset-0 md:p-4" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+                  <HeroFallback open={stage.open} />
+                </m.div>
+              ) : null}
+            </AnimatePresence>
+            {mode === "webgl" ? (
+              // the mask lets close-up views run off softly instead of being cut at the canvas edge
+              <div className="stage-mask absolute inset-0 transition-opacity duration-[400ms]" style={{ opacity: ready ? 1 : 0 }}>
+                <SceneBoundary onError={() => fallBack("error")}>
+                  <HeroScene
+                    active={stage.active}
+                    home={stage.home}
+                    open={stage.open}
+                    paused={stage.paused}
+                    cut={cut}
+                    visible={inView}
+                    onAnchors={onAnchors}
+                    onReady={() => setReady(true)}
+                    onContextLost={() => fallBack("context-lost")}
+                  />
+                </SceneBoundary>
+              </div>
             ) : null}
-          </AnimatePresence>
-          {mode === "webgl" ? (
-            <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.4 }}>
-              <SceneBoundary onError={() => fallBack("error")}>
-                <HeroScene
-                  active={stage.active}
-                  paused={stage.paused}
-                  cut={cut}
-                  visible={inView}
-                  onAnchors={onAnchors}
-                  onReady={() => setReady(true)}
-                  onContextLost={() => fallBack("context-lost")}
-                />
-              </SceneBoundary>
-            </motion.div>
-          ) : null}
+            {live ? <PartTags active={stage.active} open={stage.open} home={stage.home} register={register} /> : null}
+            <p role="status" className="sr-only">
+              {heroStatus(state, reason) || announcement}
+            </p>
+          </div>
+          <div data-hero-controls className="absolute right-0 top-2 z-20 flex flex-wrap items-center justify-end gap-1.5 max-md:hidden lg:right-[var(--bleed)]">
+            {live ? (
+              <HeroControls open={stage.open} paused={stage.paused} onToggleOpen={toggleOpen} onTogglePause={togglePause} onReset={reset} />
+            ) : mode === "fallback" && reason !== "pending" ? (
+              <OpenButton open={stage.open} onToggle={toggleOpen} />
+            ) : null}
+          </div>
+        </div>
+        <div className="lg:mr-[var(--bleed)]">
+          <p className="mb-1.5 text-right text-[11px] text-muted-foreground max-md:mt-1">{ILLUSTRATIVE_NOTE}</p>
+          {/* on phones the landing page shows its own copy of the list after the calls to action (V-07) */}
           {live ? (
             <>
-              <StopButtons active={stage.active} explored={stage.explored} onSelect={goToStop} register={register} />
-              <HeroControls
-                exploredCount={stage.explored.length}
-                paused={stage.paused}
-                onTogglePause={togglePause}
-                onReset={reset}
-              />
+              <StopRail active={stage.active} explored={stage.explored} onSelect={goToStop} />
+              <div className="max-lg:hidden">
+                <StopNote active={stage.active} open={stage.open} />
+              </div>
             </>
-          ) : null}
-          {/* a backing of its own: in close-up views and drags the object passes behind this corner (V-08) */}
-          <p className="pointer-events-none absolute bottom-2 right-3 z-10 rounded-control bg-surface/95 px-1.5 py-0.5 text-[11px] text-muted-foreground max-md:hidden">
-            {ILLUSTRATIVE_NOTE}
-          </p>
-          <p role="status" className="sr-only">
-            {heroStatus(state, reason) || (live ? announcement : "")}
-          </p>
+          ) : (
+            <StopList ref={listRef} className="mt-0 max-md:hidden" />
+          )}
         </div>
-        {/* phones: the picture is short (V-07), so its note sits under it instead of over the drawing */}
-        <p className="mt-1 text-right text-[11px] text-muted-foreground md:hidden">{ILLUSTRATIVE_NOTE}</p>
-        {/* on phones the landing page shows its own copy of the list after the calls to action (V-07) */}
-        {live ? <StopNote active={stage.active} /> : <StopList ref={listRef} className="max-md:hidden" />}
       </div>
     </MotionConfig>
+    </LazyMotion>
   );
 }

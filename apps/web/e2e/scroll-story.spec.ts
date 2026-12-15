@@ -80,19 +80,27 @@ test.describe("landing scroll story", () => {
     await expect(stopButton(page, 2)).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("crossing 1024 px turns chapter sync and the Decide slider off and on again, with one canvas", async ({ page }) => {
+  test("the scene stays in view and in step from 768 px up, with one canvas across sizes", async ({ page }) => {
     await openReady(page);
     await expect(page.locator("canvas")).toHaveCount(1);
-    await page.setViewportSize({ width: 900, height: 900 });
-    await expect(page.locator("#decide").getByRole("slider")).toHaveCount(0);
-    await bringToLine(page, "#estimate");
-    await page.waitForTimeout(600);
-    await expect(stopButton(page, 0)).toHaveAttribute("aria-pressed", "true");
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await stopButton(page, 3).click();
+    await expect(stopButton(page, 3)).toHaveAttribute("aria-pressed", "true");
+    // E-04, M-1: the scene is still on screen above the chapter, and the chapter's heading is not under it
+    // (wait for the smooth scroll itself: software rendering can take several seconds over it)
+    await expect.poll(async () => (await page.locator("#estimate-title").boundingBox())!.y, { timeout: 15_000 }).toBeLessThan(1100);
+    await page.waitForTimeout(500);
+    const scene = (await hero(page).boundingBox())!;
+    const rail = (await stops(page).boundingBox())!;
+    const heading = (await page.locator("#estimate-title").boundingBox())!;
+    expect(scene.y).toBeGreaterThanOrEqual(0);
+    expect(heading.y).toBeGreaterThanOrEqual(rail.y + rail.height);
+    expect(heading.y + heading.height).toBeLessThanOrEqual(1180);
+    await expect(stopButton(page, 3)).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("canvas")).toHaveCount(1);
     await page.setViewportSize({ width: 1440, height: 900 });
     await bringToLine(page, "#validate");
     await expect(stopButton(page, 1)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#decide").getByRole("slider", { name: "Move the cut-off" })).toHaveCount(1);
     await expect(page.locator("canvas")).toHaveCount(1);
   });
 
@@ -148,7 +156,7 @@ test.describe("landing scroll story", () => {
     await openReady(page);
     await bringToLine(page, "#understand");
     await expect(stopButton(page, 2)).toHaveAttribute("aria-pressed", "true");
-    const caption = page.getByText(/^Stop \d of 5 · \w+$/).locator("..");
+    const caption = page.locator("[data-stop-note]");
     const box = await caption.boundingBox();
     expect(box!.y + box!.height).toBeLessThanOrEqual(650);
   });
