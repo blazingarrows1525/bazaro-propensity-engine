@@ -30,7 +30,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   // HSTS and COOP only when the deployment is really served over HTTPS (set at build time):
   // browsers ignore COOP on plain-HTTP, non-localhost origins and log an error.
   ...(process.env.BAZARO_HTTPS === "true"

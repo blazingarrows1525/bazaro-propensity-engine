@@ -4,6 +4,7 @@ import { ArrowLink } from "@/components/ui/arrow-link";
 import { Metric, MetricGrid, PageHeader, Panel, Period, Section } from "@/components/dashboard/layout";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { ModelStatusPanel } from "@/components/system/model-status";
+import { LIVE_DEPLOYMENT } from "@/lib/deployment";
 import { exportIndex, headlineA, headlineB, targetA, targetB, WITHHELD } from "@/lib/data";
 import { fmtCount, fmtDecimal, fmtPct, fmtRatio, fmtTimestamp } from "@/lib/format";
 import { DEFS } from "@/lib/definitions";
@@ -90,7 +91,7 @@ export default function OverviewPage() {
         </Panel>
       </div>
 
-      <Section id="api" title="Scoring API" description="Live state of the local FastAPI service. Analytics on these pages come from the committed aggregate export and work without it.">
+      <Section id="api" title="Scoring API" description={`${LIVE_DEPLOYMENT ? "On this public site the scoring API is the web service itself, running a sealed copy of both models." : "Live state of the local FastAPI service."} Analytics on these pages come from the committed aggregate export and work without it.`}>
         <Panel>
           <ModelStatusPanel />
         </Panel>

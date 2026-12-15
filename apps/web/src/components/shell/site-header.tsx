@@ -27,18 +27,18 @@ export function SiteHeader() {
       </a>
       <div className="mx-auto flex min-h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6">
         <Wordmark />
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center md:flex lg:gap-1">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={current(l.label)}
-              className="inline-flex min-h-10 items-center rounded-control px-3 text-sm decoration-2 underline-offset-[6px] hover:bg-surface-muted active:bg-border-subtle aria-[current=true]:font-medium aria-[current=true]:underline"
+              className="inline-flex min-h-10 items-center whitespace-nowrap rounded-control px-2 text-sm lg:px-3 decoration-2 underline-offset-[6px] hover:bg-surface-muted active:bg-border-subtle aria-[current=true]:font-medium aria-[current=true]:underline"
             >
               {l.label}
             </Link>
           ))}
-          <ButtonLink href="/app/overview" size="sm" className="ml-2">
+          <ButtonLink href="/app/overview" size="sm" className="ml-1 whitespace-nowrap lg:ml-2">
             Open workspace
           </ButtonLink>
         </nav>

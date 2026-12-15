@@ -31,7 +31,7 @@ export function ProvenanceBadge({
         className,
       )}
     >
-      <s.Icon aria-hidden className="size-3.5" />
+      <s.Icon aria-hidden className="size-3.5 shrink-0" />
       <span>{s.label}</span>
       {detail ? <span className="font-normal tracking-normal">· {detail}</span> : null}
     </span>

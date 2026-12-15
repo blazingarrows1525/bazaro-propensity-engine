@@ -21,13 +21,13 @@ export const metadata: Metadata = {
   title: { absolute: "Bazaro Propensity Engine — turn retail signals into sharper campaign decisions" },
 };
 
-function SectionHead({ n, eyebrow, title, children }: { n: string; eyebrow: string; title: string; children?: ReactNode }) {
+function SectionHead({ id, n, eyebrow, title, children }: { id?: string; n: string; eyebrow: string; title: string; children?: ReactNode }) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-[5rem_1fr]">
       <span aria-hidden className="font-display text-5xl font-semibold text-border-control">{n}</span>
       <div className="space-y-3">
         <p className="eyebrow text-muted-foreground">{eyebrow}</p>
-        <h2 className="max-w-3xl text-3xl font-semibold sm:text-4xl">{title}</h2>
+        <h2 id={id} className="max-w-3xl text-3xl font-semibold sm:text-4xl">{title}</h2>
         {children ? <div className="max-w-2xl text-lg text-muted-foreground">{children}</div> : null}
       </div>
     </div>
@@ -39,7 +39,9 @@ const STEPS = [
   ["Validation", "A canonical layer of 12 tables with 23 integrity checks; nothing is altered silently."],
   ["Point-in-time features", "62 features per offer, using only days before the exposure day; audited for leakage."],
   ["Calibrated model", "LightGBM with isotonic calibration, chosen and calibrated on a validation fold, tested out of time."],
-  ["Scoring and explanation", "A FastAPI service returns calibrated probabilities with per-score contributions."],
+  ["Scoring and explanation", LIVE_DEPLOYMENT
+      ? "A sealed copy of the FastAPI service's models returns calibrated probabilities with per-score contributions."
+      : "A FastAPI service returns calibrated probabilities with per-score contributions."],
 ] as const;
 
 export default function LandingPage() {
@@ -275,7 +277,7 @@ export default function LandingPage() {
       <div className="mx-auto max-w-[1280px] space-y-24 px-4 pb-20 pt-4 sm:px-6">
         {/* architecture */}
         <section aria-labelledby="arch-heading" className="space-y-8">
-          <SectionHead n="06" eyebrow="Architecture" title="One Docker Compose stack, one model authority." >
+          <SectionHead id="arch-heading" n="06" eyebrow="Architecture" title="One Docker Compose stack, one model authority." >
             {LIVE_DEPLOYMENT ? (
               <>
                 In the Docker stack, scores and explanations come from the FastAPI service and model files stay inside it. On this public
@@ -286,7 +288,6 @@ export default function LandingPage() {
               <>The web app never re-implements the model: scores and explanations come from the FastAPI service, and model files stay inside it.</>
             )}
           </SectionHead>
-          <h2 id="arch-heading" className="sr-only">Architecture</h2>
           <Reveal>
             <ArchitectureDiagram />
           </Reveal>

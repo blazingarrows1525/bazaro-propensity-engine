@@ -19,9 +19,9 @@ export function BrandMark({ className, title }: { className?: string; title?: st
 export function Wordmark({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
   return (
     <Link href={href} className="inline-flex items-center gap-2.5 rounded-control" aria-label={compact ? "Bazaro Propensity Engine, home" : undefined}>
-      <BrandMark />
+      <BrandMark className="shrink-0" />
       {compact ? null : (
-        <span className="leading-tight">
+        <span className="whitespace-nowrap leading-tight">
           <span className="block font-display text-[0.95rem] font-semibold tracking-tight">Bazaro</span>{" "}
           <span className="block text-[0.7rem] text-muted-foreground">Propensity Engine</span>
         </span>

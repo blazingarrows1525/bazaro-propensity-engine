@@ -32,7 +32,7 @@ export function PageHeader({
 export function Period({ children }: { children: ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <CalendarRange aria-hidden className="size-4" />
+      <CalendarRange aria-hidden className="mt-0.5 size-4 shrink-0 self-start" />
       {children}
     </span>
   );
