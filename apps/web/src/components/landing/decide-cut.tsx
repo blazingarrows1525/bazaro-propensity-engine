@@ -86,7 +86,7 @@ export function DecideCut({ reached }: { reached: readonly number[] | null }) {
         </button>
       </div>
       <p id={`${id}-note`} className="text-xs text-muted-foreground">
-        A historical result on the Target A test fold, not the effect of a coupon. The gold plane follows the slider as an illustration.
+        A historical result on the Target A test fold, not the effect of a coupon.{live ? " The gold plane follows the slider as an illustration." : ""}
       </p>
     </div>
   );

@@ -64,18 +64,22 @@ describe("HeroVisual without WebGL", () => {
 });
 
 describe("the open view without WebGL", () => {
-  it("opens and closes the drawing with one button, in words too", () => {
+  // one button over the picture from 768 px and one under it on phones; CSS shows only one at a time
+  it.each([["over the picture", "[data-hero-controls]"], ["on phones", "[data-phone-open]"]])("opens and closes the drawing with the button %s, in words too", (_, where) => {
     const { container } = render(<ObservatoryProvider><HeroVisual /></ObservatoryProvider>);
     const frame = container.querySelector("[data-hero-mode]")!;
     const box = () => frame.querySelector("svg")!.getAttribute("viewBox");
     const closed = box();
-    const button = screen.getByRole("button", { name: "Open the instrument" });
-    expect(button).not.toHaveAttribute("aria-pressed"); // its label names the action
-    fireEvent.click(button);
+    const press = (name: string) => {
+      const button = screen.getAllByRole("button", { name }).find((b) => b.closest(where))!;
+      expect(button).not.toHaveAttribute("aria-pressed"); // its label names the action
+      fireEvent.click(button);
+    };
+    press("Open the instrument");
     expect(frame).toHaveAttribute("data-hero-open", "true");
     expect(box()).not.toBe(closed);
     expect(screen.getByRole("status")).toHaveTextContent("The instrument is open. 1 Observe: Basket and products.");
-    fireEvent.click(screen.getByRole("button", { name: "Close the instrument" }));
+    press("Close the instrument");
     expect(frame).toHaveAttribute("data-hero-open", "false");
     expect(box()).toBe(closed);
     expect(screen.getByRole("status")).toHaveTextContent("The instrument is closed.");

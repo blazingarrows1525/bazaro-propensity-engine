@@ -195,3 +195,17 @@ test("section reveals never fade anything under reduced motion", async ({ browse
   await ctx.close();
 });
 
+
+test("under reduced motion each chapter's drawing stands beside its text on a wide screen", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  for (const chapter of await page.locator("[data-chapter]").all()) {
+    const picture = await chapter.locator("[data-vignette]").boundingBox();
+    const heading = await chapter.locator("[data-chapter-heading]").boundingBox();
+    if (!picture || !heading) throw new Error("a chapter has no drawing or heading");
+    expect(picture.x).toBeGreaterThan(heading.x + heading.width - 1);
+    expect(picture.height).toBeGreaterThan(300);
+  }
+  await context.close();
+});

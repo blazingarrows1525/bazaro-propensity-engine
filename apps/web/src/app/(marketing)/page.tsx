@@ -145,7 +145,7 @@ export default function LandingPage() {
             {/* On wide screens the room after the last chapter keeps the instrument and its controls pinned below the
                 header while chapter 5 is still being read (V-03). Under reduced motion the chapters take the full
                 width, as on phones, and need no such room (V-15). */}
-            <div className="chapters relative space-y-24 lg:z-10 py-16 max-md:order-4 lg:col-[1/7] lg:row-[4/5] lg:max-w-[34rem] lg:motion-reduce:col-[1/-1] lg:motion-reduce:max-w-3xl">
+            <div className="chapters relative space-y-24 lg:z-10 py-16 max-md:order-4 lg:col-[1/7] lg:row-[4/5] lg:max-w-[34rem] lg:motion-reduce:col-[1/-1] lg:motion-reduce:max-w-none">
               <Chapter
                 index={0}
                 id="objectives"
