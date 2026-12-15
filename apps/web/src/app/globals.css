@@ -253,8 +253,8 @@
       top: 4rem;
     }
     .chapters {
-      /* just enough for the scene to stay pinned until chapter 5 (at least 72svh) has been read (V-03) */
-      padding-bottom: max(4rem, calc(28svh - 4rem));
+      /* the scene stays pinned until the chapter 5 slider, which moves its gold plane, has left the screen (V-03) */
+      padding-bottom: calc(var(--stage-h) - 1rem);
     }
   }
 }

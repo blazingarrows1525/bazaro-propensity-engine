@@ -192,10 +192,11 @@ test.describe("3D hero: Signal Observatory", () => {
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.8, { steps: 6 });
     await page.mouse.up();
-    expect(Math.abs((await settled()) - before)).toBeGreaterThan(8);
+    const moved = Math.abs((await settled()) - before);
+    expect(moved).toBeGreaterThan(20);
     await page.getByRole("button", { name: "Reset" }).click();
     await page.getByRole("button", { name: "Open the instrument" }).click();
-    expect(Math.abs((await settled()) - before)).toBeLessThanOrEqual(3);
+    expect(Math.abs((await settled()) - before)).toBeLessThan(moved / 4); // back where it was, give or take the idle sway
   });
 
   test("a stop button opens its chapter and moves focus to the chapter heading", async ({ page }) => {
