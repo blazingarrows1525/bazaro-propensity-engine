@@ -176,14 +176,16 @@ test.describe("3D hero: Signal Observatory", () => {
     await page.getByRole("button", { name: "Pause" }).click();
     const tag = page.locator('[data-part-tag="observe"]');
     const x = async () => Math.round((await tag.boundingBox())!.x);
+    // software rendering under load can go longer than one sample without a frame: ask for a full second of stillness
     const settled = async () => {
       let last = NaN;
+      let same = 0;
       await expect.poll(async () => {
         const now = await x();
-        const still = now === last;
+        same = now === last ? same + 1 : 0;
         last = now;
-        return still;
-      }, { intervals: [400], timeout: 20_000 }).toBe(true);
+        return same;
+      }, { intervals: [350], timeout: 30_000 }).toBeGreaterThanOrEqual(5);
       return last;
     };
     const before = await settled();
