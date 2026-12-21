@@ -124,7 +124,7 @@ We profiled the real files (`scripts/profile_dunnhumby.py`). Findings:
 
 ## PART 4 — DATA EXPLORATION (EDA: what do shoppers look like?)
 
-Script: `scripts/eda_dunnhumby.py` → 9 figures in `reports/figures/`.
+Script: `scripts/eda_dunnhumby.py` → 17 figures in `reports/figures/`.
 
 | # | Figure | What it shows | Key number |
 |---|---|---|---|
@@ -134,9 +134,17 @@ Script: `scripts/eda_dunnhumby.py` → 9 figures in `reports/figures/`.
 | 04 | `04_top_departments.png` | where sales concentrate | top ~10 of 44 depts dominate |
 | 05 | `05_private_label_share.png` | premium penetration by department | private-label = **27.8%** of revenue |
 | 06 | `06_weekly_trend.png` | sales across weeks 1–102 | clear weekly variation |
-| 07 | `07_hour_weekday.png` | time-of-day & relative weekday | daytime peak |
+| 07 | `07_hour_weekday.png` | time-of-day & weekday (inferred) | 5 pm peak; weekend = **34%** of sales |
 | 08 | `08_exposure_premium_share.png` | premium share: exposed vs not | **27.9% vs 26.9%** |
 | 09 | `09_redemption_lag.png` | days from campaign start to redemption | median **17 days** |
+| 10 | `10_sales_concentration.png` | how much the biggest households contribute | top 20% = **53%** of sales |
+| 11 | `11_growth_decomposition.png` | why sales climb early | households joining: **88 → 1,371** |
+| 12 | `12_holiday_calendar.png` | Christmas and Thanksgiving, used to infer weekdays | days 3 and 4 = Sat and Sun |
+| 13 | `13_selection_bias.png` | spend before any campaign started | **$778 vs $178** median |
+| 14 | `14_recency_vs_conversion.png` | recent own-brand buyers buy again | **1% → 57%** |
+| 15 | `15_category_conversion.png` | how much categories differ | median **5%**, milk **73%** |
+| 16 | `16_weekday_hour_heatmap.png` | busiest times | Sunday 4 pm |
+| 17 | `17_habit_category_heatmap.png` | habit and category together | **1% → 60%** |
 
 ### The two findings that shape the whole project
 1. **Private-label is ~28% of revenue but only ~15% of the catalogue** → premium items sell hard; there is
