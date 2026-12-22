@@ -108,7 +108,7 @@ test("the cut-off slider reads the planner's curve, speaks in words and shows th
   // the campaign planner shows the same figures for the same shares
   await page.goto("/app/campaign-planner");
   const field = page.getByRole("spinbutton", { name: /Share of test offers to target/ });
-  const reached = page.getByText("Share of all purchases reached").locator("xpath=ancestor::div[.//*[@data-metric-value]][1]").locator("[data-metric-value]");
+  const reached = page.locator("[data-reach] [data-metric-value]").first();
   for (const [share, value] of Object.entries(shown)) {
     await field.fill(share);
     await expect(reached).toHaveText(value);
@@ -225,6 +225,7 @@ for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1920, 108
     expect(cta.y + cta.height).toBeLessThanOrEqual(height);
     expect(second.y + second.height).toBeLessThanOrEqual(height);
     const scene = await box(slot(page, "haul"));
-    expect(h1.x + h1.width * 0.98, "the headline's own box ends where the scene starts").toBeLessThanOrEqual(scene.x + scene.width * 0.12);
+    if (width < 1280) expect(h1.y + h1.height, "the shop is below the headline").toBeLessThanOrEqual(scene.y);
+    else expect(h1.x + h1.width * 0.98, "the headline's own box ends where the scene starts").toBeLessThanOrEqual(scene.x + scene.width * 0.12);
   });
 }

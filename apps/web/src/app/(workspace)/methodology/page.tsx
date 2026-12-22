@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 /** One topic: a headline and one or two sentences; the exact rules are behind a click. */
 function Topic({ id, title, lead, badge, rules, synthetic = false, children }: { id: string; title: string; lead: ReactNode; badge?: ReactNode; rules?: ReactNode; synthetic?: boolean; children?: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20">
+    <section id={id} aria-labelledby={`${id}-title`} className="max-sm:scroll-mt-8">
       <div className={cn("panel space-y-5 p-5 sm:p-7", synthetic && "edge-b")}>
         <div className="flex flex-wrap items-start justify-between gap-x-5 gap-y-3">
           <h2 id={`${id}-title`} className="min-w-0 grow basis-64 text-balance text-[1.9rem] font-extrabold leading-[1.08] tracking-[-0.025em] sm:text-[2.6rem]">{title}</h2>
@@ -218,7 +218,7 @@ export default function MethodologyPage() {
           ].map(([letter, name, use]) => (
             <li key={letter} className="flex items-start gap-3.5 rounded-card bg-surface-sunken p-5">
               <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-xl text-xl font-extrabold", letter === "A" ? "bg-target-a text-white" : "bg-target-a-tint")}>{letter}</span>
-              <span>
+              <span className="min-w-0">
                 <span className="block text-lg font-bold leading-snug">{name}</span>
                 <span className="text-muted-foreground">{use}</span>
               </span>

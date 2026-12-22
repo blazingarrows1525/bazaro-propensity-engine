@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLive, play, SOFTWARE_GL, stage } from "./stage";
+import { openLive, play, risen, SOFTWARE_GL, stage } from "./stage";
 
 /**
  * The 3D scene over a visit: no leaked drawing contexts or canvases across client-side navigation, bounded
@@ -66,10 +66,15 @@ test("five round trips between landing and workspace leak no drawing context, ke
     const g = await gl(page);
     // the tracker saw the probes and the scene on every visit (else the check below proves nothing)
     expect(g.created, `cycle ${cycle}: ${JSON.stringify(g)}`).toBeGreaterThanOrEqual(2 * cycle);
-    await expect.poll(async () => { const n = await gl(page); return n.created - n.lost; }, { message: `cycle ${cycle}` }).toBe(0);
+    // the scene is gone with its context; the one that is open belongs to the overview's 3D charts
     await expect(page.locator(".stage-canvas")).toHaveCount(0);
+    await expect(page.locator('[data-towers="live"]').first()).toBeAttached({ timeout: 30_000 });
+    const open = async () => { const n = await gl(page); return n.created - n.lost; };
+    await expect.poll(open, { message: `cycle ${cycle}: the charts' context only` }).toBe(1);
     heaps.push(await heapMB(page));
     await toLanding(page);
+    await expect(page.locator("[data-towers]")).toHaveCount(0);
+    await expect.poll(open, { message: `cycle ${cycle}: the scene's context only` }).toBe(1);
   }
   console.log(`heap after GC, MB, cycles 1-5: ${heaps.map((h) => h.toFixed(1)).join(", ")}; contexts ${JSON.stringify(await gl(page))}`);
   expect(heaps[4]! - heaps[0]!).toBeLessThan(10);
@@ -79,25 +84,27 @@ test("the workspace keeps one scene while its pages change under it", async ({ p
   test.setTimeout(120_000);
   await page.addInitScript(TRACK_CONTEXTS);
   await openLive(page, "/app/overview");
-  const { created } = await gl(page);
   await page.evaluate(() => (document.querySelector<HTMLElement>(".stage-canvas")!.dataset.mark = "first"));
-  for (const name of [/Campaign planner/, /Explainability/, /System health/]) {
-    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  for (const [menu, name, h1] of [["Workspace", /Plan a campaign/, /Plan a campaign/], ["Workspace", /How it works/, /What drives a score/], ["How it works", /The method/, /How the evidence is built/], ["How it works", /System/, /System/]] as const) {
+    await page.getByRole("navigation", { name: menu }).getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
     await expect(page.locator('.stage-canvas[data-mark="first"]')).toHaveCount(1);
   }
-  expect((await gl(page)).created).toBe(created);
+  // the system page has no charts: the groceries' context is the only one left
+  await expect.poll(async () => { const n = await gl(page); return n.created - n.lost; }).toBe(1);
 });
 
-test("leaving the 3D city of the EDA page gives its drawing context back", async ({ page }) => {
+test("all 3D charts of a page share one drawing context, and give it back when they turn flat", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1000, height: 800 }); // too narrow for the groceries in the header: only the charts draw
   await page.addInitScript(TRACK_CONTEXTS);
   await page.goto("/app/data-exploration");
-  const city = page.getByRole("img", { name: /small city of 168 towers/ });
-  await city.scrollIntoViewIfNeeded();
-  await expect.poll(async () => { const n = await gl(page); return n.created - n.lost; }, { timeout: 30_000 }).toBeGreaterThan(0);
-  await page.getByText("Flat heatmap").click();
-  await expect(city).toHaveCount(0);
-  await expect.poll(async () => { const n = await gl(page); return n.created - n.lost; }).toBe(0);
+  const open = async () => { const n = await gl(page); return n.created - n.lost; };
+  for (const id of ["week", "years", "shoppers", "baskets", "campaigns", "signals"]) await risen(page, `#${id}`);
+  expect(await open(), "six charts, one context").toBe(1);
+  for (const id of ["week", "years", "shoppers", "baskets", "campaigns", "signals"]) await page.locator(`#${id}`).getByRole("button", { name: "Flat view" }).click();
+  await expect(page.locator("[data-towers]")).toHaveCount(0);
+  await expect.poll(open).toBe(0);
 });
 
 test("for someone who wants less motion no scene starts and no 3D code is loaded, until they ask", async ({ browser }) => {

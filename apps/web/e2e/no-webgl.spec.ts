@@ -20,12 +20,27 @@ test("the landing page keeps its pictures, and offers no scene that cannot run",
   expect(errors).toEqual([]);
 });
 
-test("the EDA page shows the week as a flat heatmap instead of the 3D city", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
-  await page.goto("/app/data-exploration");
-  await page.getByRole("heading", { name: /When they shop/ }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole("radio", { name: "Flat heatmap" })).toBeChecked({ timeout: 20_000 });
-  await expect(page.getByRole("group", { name: /by weekday and hour/ })).toBeVisible();
-  expect(errors).toEqual([]);
-});
+for (const path of ["/app/data-exploration", "/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner"]) {
+  test(`${path}: every 3D chart shows its flat view instead, with its values to read`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto(path);
+    // each 3D chart gives way to its flat view when it comes near the window; none waits for a drawing that never comes
+    const solid = page.locator("main [data-towers]");
+    const all = await solid.count();
+    expect(all).toBeGreaterThan(0);
+    for (let left = all; left > 0; left = await solid.count()) {
+      await page.evaluate(() => document.querySelector("main [data-towers]")?.scrollIntoView({ block: "center", behavior: "instant" }));
+      await expect.poll(() => solid.count(), { timeout: 20_000 }).toBeLessThan(left);
+    }
+    const charts = page.locator("main [aria-roledescription=chart]");
+    for (const chart of await charts.all()) {
+      await chart.focus();
+      await page.keyboard.press("Home");
+      const spoken = chart.locator("xpath=ancestor-or-self::*[descendant::p[@role='status']][1]").locator("p[role=status]").first();
+      await expect(spoken, "it reads out its first value").not.toBeEmpty();
+    }
+    await expect(page.getByRole("button", { name: "See it in 3D" })).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}

@@ -7,14 +7,14 @@ export const ROUTES = [
   { path: "/methodology", name: "methodology", h1: /How the evidence is built/ },
   { path: "/graphify", name: "graphify", h1: /The whole project as one interactive graph/ },
   { path: "/app/overview", name: "overview", h1: /^Overview$/ },
-  { path: "/app/target-a", name: "target-a", h1: /Target A — premium trade-up/ },
-  { path: "/app/campaign-planner", name: "campaign-planner", h1: /Campaign planner/ },
-  { path: "/app/target-b", name: "target-b", h1: /Target B — membership \(SYNTHETIC\)/ },
-  { path: "/app/explainability", name: "explainability", h1: /Explainability/ },
-  { path: "/app/scoring", name: "scoring", h1: /Scoring playground/ },
-  { path: "/app/data-exploration", name: "data-exploration", h1: /Data exploration/ },
-  { path: "/app/data-quality", name: "data-quality", h1: /Data quality and provenance/ },
-  { path: "/app/system", name: "system", h1: /System health/ },
+  { path: "/app/target-a", name: "target-a", h1: /^Own-brand model$/ },
+  { path: "/app/campaign-planner", name: "campaign-planner", h1: /^Plan a campaign$/ },
+  { path: "/app/target-b", name: "target-b", h1: /^Membership model \(SYNTHETIC\)$/ },
+  { path: "/app/explainability", name: "explainability", h1: /^What drives a score$/ },
+  { path: "/app/scoring", name: "scoring", h1: /^Try a score$/ },
+  { path: "/app/data-exploration", name: "data-exploration", h1: /^Shopping data$/ },
+  { path: "/app/data-quality", name: "data-quality", h1: /^Data checks$/ },
+  { path: "/app/system", name: "system", h1: /^System$/ },
 ] as const;
 
 export const WIDTHS = [1920, 1440, 1280, 1024, 768, 430, 390, 375, 360, 320] as const;

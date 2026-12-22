@@ -93,7 +93,7 @@ export default function LandingPage() {
               name="haul"
               eager
               // on a narrow screen: what the headline and the buttons leave of the first screen, within the picture's proportions
-              className="-mx-4 h-[clamp(max(11rem,30vw),calc(100svh-27rem),74vw)] sm:-mx-8 xl:absolute xl:inset-y-0 xl:left-1/2 xl:right-0 xl:mx-0 xl:h-auto"
+              className="-mx-4 h-[clamp(max(11rem,30vw),calc(100svh-25rem),74vw)] sm:-mx-8 xl:absolute xl:inset-y-0 xl:left-1/2 xl:right-0 xl:mx-0 xl:h-auto"
               alt="Oak shelves in a grocery shop with twelve own-brand products: milk, cheese, bread, eggs, cream, juice, potatoes, ice cream, soda, frozen peas, cling film and cereal. Illustration."
             />
             {/* the buttons come straight after the headline, so they are on the first screen of every window */}

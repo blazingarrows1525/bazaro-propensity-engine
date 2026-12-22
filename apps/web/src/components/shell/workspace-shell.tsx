@@ -167,8 +167,8 @@ export function WorkspaceShell({ children, sections: whole = true, stage = NO_DA
                     </li>
                     {current.page ? (
                       <>
-                        <li className="hidden md:block">{current.item.label}</li>
-                        <li aria-hidden className="hidden md:block">
+                        <li className="hidden whitespace-nowrap xl:block">{current.item.label}</li>
+                        <li aria-hidden className="hidden xl:block">
                           <ChevronRight className="size-3.5" />
                         </li>
                       </>

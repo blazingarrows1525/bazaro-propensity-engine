@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { watchView } from "./in-view";
 import { useReducedMotion } from "./use-motion";
 
 const W = 8.6; // how fast it swings (rad/s)
@@ -68,12 +69,10 @@ export function Wobbler({ children, className, sign, strip = true, nudge, list =
       scroll = window.scrollY;
       if (seen) push(0, clamp(moved, 60) * -1.5);
     }, { signal, passive: true });
-    const io = new IntersectionObserver(([entry]) => {
-      const now = !!entry?.isIntersecting;
+    const io = watchView(el, (now) => {
       if (now && !seen) push(46, -60);
       seen = now;
     }, { threshold: 0.25 });
-    io.observe(el);
     return () => {
       kick.current = null;
       stop.abort();

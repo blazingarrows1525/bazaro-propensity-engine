@@ -14,12 +14,13 @@ import { CHART_MARK, PUBLIC_URL } from "./routes";
 const LOCAL = process.env.BASE_URL ?? "http://localhost:3000";
 
 /**
- * 2026-12-22 baseline (redesign V3), 390 px, scrolled to the bottom, KiB. A route may grow by at most 10 % without a
- * stated reason. Lower than the 2026-11-27 baseline on the pages that carried charts or the old scene (the landing page
- * was 398, Target A 317), because recharts, Motion and React Three Fiber are gone.
+ * 2026-12-22 baseline (redesign V3, second round), 390 px, scrolled to the bottom, KiB. A route may grow by at most 10 %
+ * without a stated reason. Stated reason for this round: the owner asked for 3D charts inside the pages, so every page
+ * that has one now downloads the 3D code (146 KiB, once, when its first chart comes near); before, only the landing page
+ * and the EDA did. The landing page and the overview also fetch ahead the charts of the pages they link to.
  */
 const BASELINE_390: Record<"local" | "public", Record<string, number>> = {
-  local: { "/": 264, "/methodology": 237, "/app/overview": 250, "/app/target-a": 200, "/app/campaign-planner": 203, "/app/data-exploration": 353, "/app/scoring": 198, "/app/data-quality": 192 },
+  local: { "/": 307, "/methodology": 237, "/app/overview": 432, "/app/target-a": 360, "/app/campaign-planner": 355, "/app/data-exploration": 353, "/app/scoring": 198, "/app/data-quality": 355 },
   public: { "/": 224, "/methodology": 224, "/app/overview": 206, "/app/target-a": 202, "/app/campaign-planner": 202, "/app/data-exploration": 202, "/app/scoring": 206, "/app/data-quality": 205 },
 };
 
@@ -75,7 +76,7 @@ async function measure(browser: Browser, base: string, path: string, width: numb
   return {
     files: js.length,
     kib: js.reduce((a, b) => a + b.enc, 0) / 1024,
-    threeD: js.filter((j) => j.raw > 600_000).length,
+    huge: js.filter((j) => j.raw > 600_000).length,
     ...end,
   };
 }
@@ -86,7 +87,7 @@ test.describe("route JavaScript budgets (lab)", () => {
     ["local", LOCAL],
     ["public", PUBLIC_URL],
   ] as const) {
-    test(`${build} build at 390 px, read to the bottom: each route within 110 % of its 2026-12-22 size, and no 3D download`, async ({ browser }, info) => {
+    test(`${build} build at 390 px, read to the bottom: each route within 110 % of its 2026-12-22 size, and no single script over 600 KB unpacked`, async ({ browser }, info) => {
       const rows: string[] = ["build\twidth\troute\tfiles\tKiB\tbaselineKiB\tchange\tpageHeight"];
       const over: string[] = [];
       const cutShort: string[] = [];
@@ -97,7 +98,7 @@ test.describe("route JavaScript budgets (lab)", () => {
         const change = (m.kib / baseline - 1) * 100;
         rows.push([build, 390, path, m.files, m.kib.toFixed(0), baseline, `${change >= 0 ? "+" : ""}${change.toFixed(1)}%`, m.height].join("\t"));
         if (m.kib > baseline * 1.1) over.push(`${path}: ${m.kib.toFixed(0)} KiB (baseline ${baseline}, ${change.toFixed(1)}%)`);
-        expect(m.threeD, `${path} must not download the 3D chunk on a phone`).toBe(0);
+        expect(m.huge, `${path}: a script that keeps a phone busy for long`).toBe(0);
       }
       console.log(rows.join("\n"));
       await info.attach(`route-js-${build}-390.tsv`, { body: rows.join("\n"), contentType: "text/tab-separated-values" });

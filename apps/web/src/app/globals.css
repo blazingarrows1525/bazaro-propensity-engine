@@ -630,9 +630,13 @@
   .stage-window:is([data-picture="bars"], [data-picture="queue"], [data-picture="layers"], [data-picture^="stands"]) {
     border-radius: 1.75rem;
   }
-  /* a small shelf that comes out of the page's edge; the shadow under it fades before the picture ends */
+  /* a small shelf that comes out of the page's edge: the wall behind it melts into the page's colour at the top and
+     the side, and the shadow under it fades before the picture ends */
   .stage-window[data-picture="trio"] {
-    mask-image: linear-gradient(#000 93%, transparent);
+    mask:
+      linear-gradient(transparent 83.5%, #000 83.5% 93%, transparent) add,
+      linear-gradient(90deg, transparent, #000 7%) intersect,
+      linear-gradient(transparent, #000 16% 84.5%, transparent 84.5%);
   }
   /* real and simulated: two windows that never touch */
   .stage-window[data-picture="stands"] { right: 52%; }

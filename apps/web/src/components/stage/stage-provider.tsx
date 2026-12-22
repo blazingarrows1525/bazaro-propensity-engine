@@ -136,7 +136,7 @@ export function StageProvider({ data, children, wideOnly = false }: { data: Stag
           <button
             type="button"
             aria-label={state !== "live" ? "Play 3D scene" : paused ? "Play motion" : "Pause motion"}
-            className={`key key-plain fixed bottom-5 right-4 z-20 min-h-11 text-sm sm:right-6 ${state === "live" ? "w-11" : "px-3.5"}`}
+            className={`key key-plain fixed bottom-5 right-4 z-20 min-h-11 text-sm sm:right-6 ${state === "live" ? "w-11" : "max-sm:w-11 sm:px-3.5"}`}
             onClick={() => {
               if (state !== "live") {
                 setOffer(false);
@@ -148,7 +148,7 @@ export function StageProvider({ data, children, wideOnly = false }: { data: Stag
             }}
           >
             {state === "live" && !paused ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
-            {state === "live" ? null : "Play 3D scene"}
+            {state === "live" ? null : <span className="max-sm:hidden">Play 3D scene</span> /* on a phone the words would cover the main button */}
           </button>
         ) : null}
         {children}

@@ -30,7 +30,7 @@ test.describe("interaction states", () => {
     expect(down(c.pressed)).toBeGreaterThan(down(c.hovered));
 
     await page.goto("/app/overview");
-    const link = page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ });
+    const link = page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Plan a campaign/ });
     // hold the press without navigating: mouse.up happens off the link
     const box = (await link.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

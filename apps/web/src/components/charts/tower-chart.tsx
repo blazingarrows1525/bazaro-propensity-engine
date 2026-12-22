@@ -2,6 +2,7 @@
 
 import { RotateCcw, RotateCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { watchView } from "@/components/ui/in-view";
 import { useReducedMotion } from "@/components/ui/use-motion";
 import { cn } from "@/lib/utils";
 import { Bubble, useReader, useWidth, type Reading } from "./plot";
@@ -89,8 +90,8 @@ function Plate({ label, rows, cols, rowsTitle, colsTitle, slant, data, read, row
     const el = canvas.current;
     if (!el) return;
     // the 3D code is fetched when the chart comes near the window
-    const io = new IntersectionObserver(([e]) => {
-      if (!e?.isIntersecting) return;
+    const io = watchView(el, (near) => {
+      if (!near) return;
       io.disconnect();
       void import("./towers")
         .then(async ({ Towers: Live, prepare }) => {
@@ -104,7 +105,6 @@ function Plate({ label, rows, cols, rowsTitle, colsTitle, slant, data, read, row
         })
         .catch(() => cancelled || onFail()); // no 3D here: the flat view shows the same grid
     }, { rootMargin: "400px" });
-    io.observe(el);
     return () => {
       cancelled = true;
       io.disconnect();

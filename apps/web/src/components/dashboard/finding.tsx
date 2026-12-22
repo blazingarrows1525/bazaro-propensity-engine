@@ -30,7 +30,7 @@ export function Finding({ id, title, text, why, whyLabel = "What it means:", bad
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn("space-y-4", room ? "scroll-mt-40 sm:scroll-mt-36" : "scroll-mt-20")}>
+    <section id={id} aria-labelledby={`${id}-title`} className={cn("space-y-4", room ? "scroll-mt-26 sm:scroll-mt-14" : "max-sm:scroll-mt-8")}>
       <figure className={cn("panel flex min-w-0 flex-col gap-5 p-4 sm:p-7", synthetic && "edge-b")}>
         <figcaption className="space-y-2">
           <div className="flex flex-wrap-reverse items-end justify-between gap-x-5 gap-y-3">

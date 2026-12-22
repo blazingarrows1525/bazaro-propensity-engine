@@ -21,9 +21,11 @@ export function BarList({
   code?: boolean;
 }) {
   const max = Math.max(...data.map((d) => d.value), 0) || 1;
+  // the longest value still fits beside the longest bar
+  const room = `${Math.max(4, Math.max(0, ...data.map((d) => format(valueFormat, d.value).length)) * 0.6 + 0.6).toFixed(1)}rem`;
   return (
     <div className="@container">
-      <ul data-bar-list className="space-y-px">
+      <ul data-bar-list className="space-y-px" style={{ "--room": room } as CSSProperties}>
         {data.map((d) => (
           <li
             key={d.label}
@@ -36,7 +38,7 @@ export function BarList({
               <span
                 aria-hidden
                 data-bar
-                className={cn("h-5 w-[calc((100%-4rem)*var(--share))] shrink-0 rounded-r-md transition-[width] duration-[var(--motion-spring)] ease-[var(--ease-spring-soft)]", tone === "b" && "hatched")}
+                className={cn("h-5 w-[calc((100%-var(--room))*var(--share))] shrink-0 rounded-r-md transition-[width] duration-[var(--motion-spring)] ease-[var(--ease-spring-soft)]", tone === "b" && "hatched")}
                 style={{ "--share": (Math.max(0, d.value) / max).toFixed(4), ...(tone === "b" ? {} : { background: toneColor(tone) }) } as CSSProperties}
               />
               <span className="text-[0.9375rem] font-bold tabular">{format(valueFormat, d.value)}</span>

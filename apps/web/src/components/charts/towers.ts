@@ -5,6 +5,7 @@ import {
 } from "three";
 import { softBox } from "@/components/stage/soft-geometry";
 import { bakeStudio, studioLight } from "@/components/stage/studio";
+import { watchView } from "@/components/ui/in-view";
 import { clear } from "./clear";
 import { PLUMS, RAMP, ramp } from "./scale";
 
@@ -300,11 +301,10 @@ export class Towers {
     const resize = new ResizeObserver(() => this.fit());
     resize.observe(canvas);
     // it moves only while someone can see it: a change made further up plays when its chart comes into view
-    const look = new IntersectionObserver(([e]) => {
-      this.seen = Boolean(e?.isIntersecting);
+    const look = watchView(canvas, (inView) => {
+      this.seen = inView;
       this.wake();
     }, { threshold: 0.12 });
-    look.observe(canvas);
     this.watchers = [resize, look];
     this.fit();
     void room.ready.then(() => {
@@ -319,6 +319,7 @@ export class Towers {
     const el = document.createElement("span");
     el.textContent = text;
     el.className = `absolute left-0 top-0 whitespace-nowrap text-[0.75rem] sm:text-sm ${title ? "font-extrabold" : "font-semibold"}`;
+    el.style.visibility = "hidden"; // until the first drawing says where it belongs
     this.overlay.append(el);
     const h = el.offsetHeight * 0.75; // the letters, without the space between lines
     const w = side === "slant" ? h * 1.1 : el.offsetWidth; // side by side, slanted names take up no more than their height
@@ -372,8 +373,10 @@ export class Towers {
   }
   /** For the turn buttons. */
   turn(by: number) {
-    this.yaw.target = clamp(this.yaw.target + by, -1.35, 1.35);
-    if (this.still) this.yaw.value = this.yaw.target;
+    const to = clamp(this.yaw.target + by, -1.35, 1.35);
+    if (this.still) this.yaw.value = to;
+    else if (to === this.yaw.target) this.yaw.v += by * 5; // at the end of its turn it gives a little, and swings back
+    this.yaw.target = to;
     this.wake();
   }
   /** Marks one tower, and says where its top is. */

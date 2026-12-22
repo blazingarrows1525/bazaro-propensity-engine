@@ -21,10 +21,12 @@ export default function DataExplorationView() {
         description="Two years of real receipts. Choose a department and every chart follows."
         meta={<Period>Relative days 1–711 (102 weeks), US dollars</Period>}
       />
-      <Caveat title="patterns, not causes">No chart here shows that a campaign, or an earlier purchase, caused the next one.</Caveat>
-      <Caveat level="note" title="weekdays are inferred">
-        dunnhumby does not state dates or weekdays. They are worked out from the two holiday seasons in the data, and the year is not known.
-      </Caveat>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Caveat title="patterns, not causes">No chart here shows that a campaign, or an earlier purchase, caused the next one.</Caveat>
+        <Caveat level="note" title="weekdays are inferred">
+          dunnhumby does not state dates or weekdays. They are worked out from the two holiday seasons in the data, and the year is not known.
+        </Caveat>
+      </div>
       <EdaDashboard eda={eda} />
     </div>
   );

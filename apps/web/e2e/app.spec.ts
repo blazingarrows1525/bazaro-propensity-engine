@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ROUTES } from "./routes";
+import { openFolds } from "./stage";
 
 function trackErrors(page: Page) {
   const errors: string[] = [];
@@ -17,6 +18,7 @@ test.describe("every route renders real content", () => {
       const res = await page.goto(r.path);
       expect(res?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(r.h1);
+      await openFolds(page); // what is behind a click counts too
       // values (table cells, metric values, chart text) must never show NaN, undefined or [object Object]
       const values = await page.locator("td, dd, p.tabular, .tabular, svg text").allTextContents();
       expect(values.filter((v) => /NaN|undefined|\[object Object\]/.test(v))).toEqual([]);
@@ -89,21 +91,19 @@ test.describe("landing page", () => {
 });
 
 test.describe("workspace refinement (Loop 5)", () => {
-  test("each overview target panel lays its four metrics out 2 × 2, and nothing spills at enlarged text", async ({ page }) => {
+  test("each overview panel shows its chart and its three measures side by side where there is room, and nothing spills", async ({ page }) => {
     for (const viewport of [{ width: 1440, height: 900 }, { width: 720, height: 900 }]) {
       await page.setViewportSize(viewport);
       await page.goto("/app/overview");
-      const rows = await page.evaluate(() =>
+      const panels = await page.evaluate(() =>
         [...document.querySelectorAll("main .panel")]
-          .filter((p) => p.querySelectorAll("[data-metric-label]").length === 4)
-          .map((p) => new Set([...p.querySelectorAll("[data-metric-label]")].map((l) => Math.round(l.getBoundingClientRect().top))).size),
+          .filter((p) => p.querySelector("[data-goal]"))
+          .map((p) => {
+            const [chart, goals] = [p.querySelector("[aria-roledescription=chart]")!.getBoundingClientRect(), [...p.querySelectorAll("[data-goal]")].map((g) => g.getBoundingClientRect())];
+            return { goals: goals.length, beside: goals[0]!.left >= chart.right, spills: [...p.querySelectorAll("[data-goal]")].filter((g) => g.scrollWidth > g.clientWidth + 1).length };
+          }),
       );
-      expect(rows.length).toBe(2);
-      if (viewport.width === 1440) expect(rows).toEqual([2, 2]);
-      const spills = await page.evaluate(() =>
-        [...document.querySelectorAll("main [data-metric-label]")].map((l) => l.parentElement!).filter((tile) => tile.scrollWidth > tile.clientWidth + 1).length,
-      );
-      expect(spills).toBe(0);
+      expect(panels, `${viewport.width}px`).toEqual(Array(2).fill({ goals: 3, beside: viewport.width === 1440, spills: 0 }));
     }
   });
 });
@@ -118,7 +118,7 @@ test.describe("workspace transitions (Loop 5)", () => {
 
   test("a page change fades the new page in, and the sidebar still collapses and expands", async ({ page }) => {
     await page.goto("/app/overview");
-    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }).click();
+    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Plan a campaign/ }).click();
     await expect(page).toHaveURL(/campaign-planner/);
     expect(await page.locator("main .page-in").evaluate((el) => getComputedStyle(el).animationName)).toBe("page-in");
     const toggle = page.getByRole("button", { name: "Collapse sidebar" });
@@ -132,7 +132,7 @@ test.describe("workspace transitions (Loop 5)", () => {
     const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(process.env.BASE_URL ? `${process.env.BASE_URL}/app/overview` : "/app/overview");
-    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }).click();
+    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Plan a campaign/ }).click();
     await expect(page).toHaveURL(/campaign-planner/);
     expect(await page.locator("main .page-in").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     const aside = page.locator("#workspace-sidebar");
@@ -145,22 +145,41 @@ test.describe("workspace navigation", () => {
   test("sidebar links navigate and mark the current page", async ({ page }) => {
     await page.goto("/app/overview");
     const nav = page.getByRole("navigation", { name: "Workspace" });
-    await nav.getByRole("link", { name: /Target A — Trade-up/ }).click();
+    await nav.getByRole("link", { name: /Own-brand model/ }).click();
     await expect(page).toHaveURL(/\/app\/target-a$/);
     await expect(nav.locator('[aria-current="page"]')).toContainText("Target A");
-    await nav.getByRole("link", { name: /Target B — Membership/ }).click();
+    await nav.getByRole("link", { name: /Membership model/ }).click();
     await expect(nav.locator('[aria-current="page"]')).toContainText("SYNTHETIC");
+  });
+
+  test("the four pages about the method share one menu entry, and their tabs lead from one to the next", async ({ page }) => {
+    await page.goto("/app/overview");
+    const nav = page.getByRole("navigation", { name: "Workspace" });
+    await nav.getByRole("link", { name: "How it works" }).click();
+    const tabs = page.getByRole("navigation", { name: "How it works" });
+    for (const [name, url, h1] of [
+      ["What drives a score", /\/app\/explainability$/, "What drives a score"],
+      ["The method", /\/methodology$/, "How the evidence is built, and where it stops"],
+      ["Data checks", /\/app\/data-quality$/, "Data checks"],
+      ["System", /\/app\/system$/, "System"],
+    ] as const) {
+      await tabs.getByRole("link", { name }).click();
+      await expect(page).toHaveURL(url);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
+      await expect(tabs.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+      await expect(nav.getByRole("link", { name: "How it works" })).toHaveAttribute("aria-current", /page|true/);
+    }
   });
 
   test("deep links with query strings, back and forward work", async ({ page }) => {
     await page.goto("/app/overview?utm=%3Cscript%3Ex%3C%2Fscript%3E");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
-    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Campaign planner");
+    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Plan a campaign/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan a campaign");
     await page.goBack();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
     await page.goForward();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Campaign planner");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan a campaign");
     await page.goto("/app/");
     await expect(page).toHaveURL(/\/app\/overview$/);
   });
@@ -197,12 +216,12 @@ test("the section links jump to their section and follow the reader", async ({ p
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/app/target-a");
   const links = page.getByRole("navigation", { name: "On this page" });
-  await links.getByRole("link", { name: "Rolling-origin check" }).click();
+  await links.getByRole("link", { name: "Campaign waves" }).click();
   await expect(page).toHaveURL(/#rolling$/);
   await expect(page.locator("#rolling")).toBeInViewport();
-  await expect(links.getByRole("link", { name: "Rolling-origin check" })).toHaveAttribute("aria-current", "location");
+  await expect(links.getByRole("link", { name: "Campaign waves" })).toHaveAttribute("aria-current", "location");
   await page.locator("#limits").scrollIntoViewIfNeeded();
-  await expect(links.getByRole("link", { name: "Limitations" })).toHaveAttribute("aria-current", "location");
+  await expect(links.getByRole("link", { name: "Limits" })).toHaveAttribute("aria-current", "location");
 });
 
 test("on a short window the sidebar follows the reader down and is whole again back at the top", async ({ page }) => {
@@ -211,7 +230,7 @@ test("on a short window the sidebar follows the reader down and is whole again b
   const first = page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Overview" });
   await expect(first).toBeInViewport({ ratio: 1 });
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-  await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Limitations" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Limits" })).toBeInViewport({ ratio: 1 });
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(first).toBeInViewport({ ratio: 1 });
 });
@@ -224,13 +243,21 @@ test.describe("provenance", () => {
     const bannerBox = await banner.boundingBox();
     const metricBox = await page.getByText("PR-AUC ÷ base rate").first().boundingBox();
     expect(bannerBox!.y).toBeLessThan(metricBox!.y);
-    await expect(page.locator("main")).toContainText("SYNTHETIC · 95% CI");
+    // each measure says it again, and its interval is there
+    const measures = page.locator("#kpis [data-goal]");
+    await expect(measures).toHaveCount(3);
+    for (const m of await measures.all()) await expect(m).toContainText(/SYNTHETIC/);
+    await expect(page.locator("#kpis")).toContainText("95%");
   });
 
   test("overview keeps the targets in separate, labelled panels", async ({ page }) => {
     await page.goto("/app/overview");
-    await expect(page.getByRole("heading", { name: "Target A — premium trade-up" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Target B — Bazaro Plus membership" })).toBeVisible();
+    const [a, b] = [page.getByRole("region", { name: /buys the own brand/ }), page.getByRole("region", { name: /Simulated members/ })];
+    await expect(a).toContainText("Target A, premium trade-up");
+    await expect(a).toContainText("REAL");
+    await expect(a).not.toContainText("SYNTHETIC");
+    await expect(b).toContainText("Target B, membership signup");
+    await expect(b.getByRole("note", { name: "Synthetic data notice" })).toBeVisible();
     await expect(page.locator("main")).toContainText("propensity is not uplift");
   });
 
@@ -252,7 +279,7 @@ test.describe("provenance", () => {
   test("Target A labels the premium definition as undecided and the sensitivity as validation-only", async ({ page }) => {
     await page.goto("/app/target-a");
     await expect(page.getByText(/the premium definition is not decided/)).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Premium-definition sensitivity \(validation fold\)/ })).toBeVisible();
+    await expect(page.locator("#premium").getByRole("note").filter({ hasText: /sensitivity analysis, not test metrics/ })).toBeVisible();
   });
 
   test("charts have data tables", async ({ page }) => {
@@ -267,7 +294,7 @@ test.describe("campaign planner", () => {
   test("the slider and number field change the estimate; the caveat stays", async ({ page }) => {
     await page.goto("/app/campaign-planner");
     await expect(page.getByText(/not a causal estimate of coupon impact/).first()).toBeVisible();
-    const reached = page.getByText("Share of all purchases reached").locator("..").locator("..");
+    const reached = page.locator("[data-reach]");
     await expect(reached).toContainText("64.3%");
     const field = page.getByLabel("Share of test offers to target (top-scored first)");
     await field.fill("30");
