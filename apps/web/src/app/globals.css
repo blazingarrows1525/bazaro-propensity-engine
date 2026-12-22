@@ -600,16 +600,57 @@
     touch-action: pan-y;
     user-select: none;
   }
-  .stage-slot img {
+  /* A look into the shop. The photograph and the empty set lie exactly on top of each other: both fill the box and
+     are cut off at the sides, never at the top, because the live scene measures everything by the box's height. */
+  .stage-window {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .stage-window::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: center / cover no-repeat;
+  }
+  [data-stage="live"] .stage-window::before {
+    background-image: var(--set);
+  }
+  .stage-window img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     transition: opacity 350ms;
   }
-  [data-stage="live"] .stage-slot img {
+  [data-stage="live"] .stage-window img {
     opacity: 0;
+  }
+  .stage-window:is([data-picture="bars"], [data-picture="queue"], [data-picture="layers"], [data-picture^="stands"]) {
+    border-radius: 1.75rem;
+  }
+  /* a small shelf that comes out of the page's edge; the shadow under it fades before the picture ends */
+  .stage-window[data-picture="trio"] {
+    mask-image: linear-gradient(#000 93%, transparent);
+  }
+  /* real and simulated: two windows that never touch */
+  .stage-window[data-picture="stands"] { right: 52%; }
+  .stage-window[data-picture="stands-simulated"] { left: 52%; }
+  @media (max-width: 65.99rem) {
+    [data-stage="live"] .stage-window[data-picture="finale"]::before { background-image: var(--set-narrow); }
+  }
+  @media (max-width: 79.99rem) {
+    [data-stage="live"] .stage-window[data-picture="haul"]::before { background-image: var(--set-narrow); }
+  }
+  /* the opening: the shelf stands beside the headline, and the wall it stands against runs on behind the words */
+  @media (min-width: 80rem) {
+    .stage-window[data-picture="haul"] {
+      right: auto;
+      left: 50%;
+      aspect-ratio: 2.34;
+      transform: translateX(-64.1026%);
+    }
   }
   .stage-tag {
     position: absolute;

@@ -85,21 +85,21 @@ export default function LandingPage() {
     <StageProvider data={stage}>
       {/* ------------------------------------------------------------------ hero */}
       <Aisle ground="leaf" className="on-dark overflow-x-clip text-white">
-        <div className={`${WRAP} flex flex-col gap-4 pb-6 pt-6 lg:min-h-[calc(100svh-4rem)] lg:justify-center lg:gap-8 lg:py-10`}>
-          {/* on a narrow screen the scene takes all the room between the headline and the main button, which ends on
-              the first screen; the second button follows below it, or beside it where there is width for both */}
-          <div className="flex min-h-[calc(100svh-2rem)] flex-col gap-4 min-[32rem]:min-h-[calc(100svh-6.5rem)] lg:contents">
-            <h1 data-stage-solid className="display-xl stage-text max-lg:max-w-[13ch] lg:max-w-[7.2em]">
+        {/* never taller than 58% of its width: beside the headline there is always room for the whole shelf */}
+        <div className={`${WRAP} flex flex-col gap-5 pb-8 pt-6 xl:min-h-[min(calc(100svh-4rem),58vw)] xl:justify-center xl:gap-7 xl:py-10`}>
+          <div className="flex flex-col gap-5 xl:contents">
+            <h1 data-stage-solid className="display-xl stage-text max-sm:max-w-[13ch] xl:max-w-[42vw] xl:text-[clamp(3.6rem,5vw,6rem)]">
               Turn retail signals into sharper campaign decisions.
             </h1>
             <StageSlot
               name="haul"
               eager
-              className="min-h-44 flex-1 max-lg:-mx-2 lg:absolute lg:inset-y-0 lg:left-1/2 lg:right-0"
-              alt="Twelve soft, own-label groceries floating in a pile: milk, cheese, bread, an egg, cream, juice, a potato, an ice cream, a soda can, frozen peas, food wrap and cereal. Illustration."
+              // on a narrow screen: what the headline and the buttons leave of the first screen, within the picture's proportions
+              className="-mx-4 h-[clamp(max(11rem,30vw),calc(100svh-27rem),74vw)] sm:-mx-8 xl:absolute xl:inset-y-0 xl:left-1/2 xl:right-0 xl:mx-0 xl:h-auto"
+              alt="Oak shelves in a grocery shop with twelve own-brand products: milk, cheese, bread, eggs, cream, juice, potatoes, ice cream, soda, frozen peas, cling film and cereal. Illustration."
             />
             {/* the buttons come straight after the headline, so they are on the first screen of every window */}
-            <div data-stage-solid className="stage-text flex flex-wrap gap-4">
+            <div data-stage-solid className="stage-text flex flex-wrap gap-4 xl:w-fit">
               <ButtonLink href="/app/overview" size="lg">
                 Explore the workspace <ArrowRight aria-hidden className="nudge size-5" />
               </ButtonLink>
@@ -110,18 +110,18 @@ export default function LandingPage() {
           </div>
           <div data-stage-solid className="stage-text max-w-[34rem] space-y-4">
             <p className="lead">
-              An explainable propensity engine, built as a training prototype: who is likely to trade up to private-label products, tested on
-              real grocery data — and a clearly simulated membership journey.
+              Who is likely to trade up to private-label products? An explainable propensity engine, tested on real grocery data, next to a clearly
+              simulated membership study. A training prototype.
             </p>
             <div className="flex flex-wrap gap-2">
               <ProvenanceBadge kind="real" detail="Target A, real retail data" />
               <ProvenanceBadge kind="synthetic" detail="Target B, membership simulation" />
             </div>
+            <p className="hidden font-semibold opacity-0 transition-opacity duration-500 group-data-[stage=live]/stage:opacity-100 group-data-[touched]/stage:!opacity-0 xl:block">
+              Go on, take something off the shelf and throw it.
+            </p>
           </div>
         </div>
-        <p className="stage-text pointer-events-none absolute bottom-6 right-28 hidden text-right font-semibold opacity-0 transition-opacity duration-500 group-data-[stage=live]/stage:opacity-100 group-data-[touched]/stage:!opacity-0 lg:block lg:right-52">
-          Go on, grab one and throw it.
-        </p>
       </Aisle>
 
       {/* ------------------------------------------------------------------ evidence, on shelf wobblers */}
@@ -184,7 +184,7 @@ export default function LandingPage() {
             <figure>
               <StageSlot
                 name="bars"
-                className="h-[21rem] sm:h-[30rem] xl:h-[36rem]"
+                className="aspect-[6/5]"
                 alt={d ? "Twelve groceries, each standing on a bar. In the live scene a bar is as tall as its category's own-brand purchase rate; the values follow in a table." : "Twelve groceries standing on bars of equal height. Illustration, no result."}
               />
               {d ? (
@@ -249,7 +249,7 @@ export default function LandingPage() {
         <div className={`${WRAP} pt-20 lg:pt-28`}>
           <Heading id="validate-title" step="Step 2 of 5: validate" title="Built so the numbers can be trusted, and their limits seen." className="max-w-5xl" />
         </div>
-        <StageSlot name="belt" className="my-2 h-64 w-full sm:h-96" alt="Groceries riding a checkout belt through a scanner that reads each one. Illustration." />
+        <StageSlot name="belt" className="mb-10 mt-8 h-64 w-full sm:h-96" alt="Groceries riding a checkout belt through a scanner that reads each one. Illustration." />
         <div className={`${WRAP} stage-text pb-24`}>
           <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
             {[
@@ -272,7 +272,7 @@ export default function LandingPage() {
       <Aisle id="understand" ground="salmon" from="mint" labelledBy="understand-title" className="overflow-x-clip">
         <div className={`${WRAP} grid items-center gap-x-12 gap-y-8 pb-24 pt-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] lg:pt-28`}>
           <Heading id="understand-title" step="Step 3 of 5: understand" title="From basket to calibrated, explained score." className="lg:col-start-2 lg:self-end" />
-          <StageSlot name="layers" className="h-[26rem] sm:h-[34rem] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-[46rem]" alt="A milk carton opened into five layers, one for each step from retail data to a score with its explanation. Illustration." />
+          <StageSlot name="layers" className="aspect-[6/7] lg:col-start-1 lg:row-span-2 lg:row-start-1" alt="A milk carton opened into five layers, one for each step from retail data to a score with its explanation. Illustration." />
           <div className="stage-text space-y-10 lg:col-start-2 lg:self-start">
             <Steps steps={STEPS} />
             <div className="space-y-4">
@@ -297,7 +297,7 @@ export default function LandingPage() {
               wherever they appear. The two scores are never combined.
             </p>
           </Heading>
-          <StageSlot name="stands" className="-mx-4 h-64 sm:-mx-8 sm:h-[26rem]" alt="Two separate stands: solid groceries on a solid blue stand for the real data, hatched see-through ones on a dashed plum stand for the simulation. Illustration." />
+          <StageSlot name="stands" className="my-10 aspect-[2.2] sm:aspect-[3.3]" alt="Two separate windows: on the left real groceries on oak steps in the shop, for the real data; on the right the same steps as a dashed drawing with hatched, see-through groceries, for the simulation. Illustration." />
           <div className="stage-text grid grid-cols-2 gap-x-6 sm:gap-x-16">
             {(
               [
@@ -337,7 +337,7 @@ export default function LandingPage() {
             </div>
           </div>
           <figure>
-            <StageSlot name="queue" className="h-72 sm:h-[30rem] xl:h-[36rem]" alt={d ? "Ten bars going down, one for each tenth of the ranked test offers, best scores first. A gold gate stands at the chosen cut-off." : "Ten steps going down, with a gold gate at the chosen cut-off. Illustration, no result."} />
+            <StageSlot name="queue" className="aspect-[5/4]" alt={d ? "Ten bars going down, one for each tenth of the ranked test offers, best scores first. A gold gate stands at the chosen cut-off." : "Ten steps going down, with a gold gate at the chosen cut-off. Illustration, no result."} />
             {d ? (
               <figcaption className="stage-text mt-3 text-[0.9375rem]">
                 Each bar is one tenth of the ranked test offers. Its height is the share that ended in an own-brand purchase, from {fmtPct(tenths![0], 0)} in the first
@@ -371,8 +371,8 @@ export default function LandingPage() {
 
       {/* ------------------------------------------------------------------ call to action */}
       <Aisle ground="leaf" from="background" labelledBy="cta-title" className="on-dark overflow-x-clip text-white">
-        <div className={`${WRAP} pb-24 pt-14 lg:pb-32`}>
-          <StageSlot name="finale" className="h-52 sm:h-72" alt="The same twelve groceries in a row. Illustration." />
+        <StageSlot name="finale" className="h-60 sm:h-80" alt="The same twelve groceries side by side on one shelf of the shop. Illustration." />
+        <div className={`${WRAP} pb-24 pt-12 lg:pb-32`}>
           <div className="stage-text flex flex-wrap items-end justify-between gap-8">
             <div className="max-w-3xl space-y-4">
               <h2 id="cta-title" className="display-lg">See the evidence for yourself.</h2>

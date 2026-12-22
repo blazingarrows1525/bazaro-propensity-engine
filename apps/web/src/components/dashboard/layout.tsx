@@ -47,7 +47,7 @@ export function PageHeader({
         {description ? <div className="lead">{description}</div> : null}
         {meta ? <div className="flex flex-wrap gap-x-6 gap-y-1 pt-1 text-[0.9375rem]">{meta}</div> : null}
       </div>
-      <HeaderSlot cast={cast} ghosts={tone === "b"} className="-mb-4 mt-3 h-40 sm:h-48 sm:max-w-96 xl:absolute! xl:bottom-2 xl:right-2 xl:top-14 xl:m-0 xl:h-auto xl:w-[36%] xl:max-w-none" />
+      <HeaderSlot cast={cast} ghosts={tone === "b"} className="-mb-3 -mr-5 ml-auto mt-4 max-w-96 sm:-mr-9 xl:absolute! xl:bottom-3 xl:right-0 xl:m-0 xl:w-[34%] xl:max-w-none" />
     </header>
   );
 }
