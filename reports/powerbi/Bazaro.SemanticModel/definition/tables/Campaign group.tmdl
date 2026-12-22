@@ -1,0 +1,59 @@
+/// Households that got at least one campaign against those that never did. Spend is from before the first campaign.
+table 'Campaign group'
+	lineageTag: fd73e29c-71a6-5607-833d-6ac38c88fef3
+
+	column Group
+		dataType: string
+		lineageTag: be0d1e4e-c48a-594f-b16c-8f1f257630b0
+		summarizeBy: none
+		sourceColumn: Group
+
+	column Households
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4ca4f466-92a4-549d-8942-ed21050d009c
+		summarizeBy: none
+		sourceColumn: Households
+
+	column 'Median earlier spend'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 4196094b-f522-5039-bcb0-80839c35e139
+		summarizeBy: none
+		sourceColumn: Median earlier spend
+
+	column 'Middle half from'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 00a6d41a-c113-52cc-b8f0-09a076631924
+		summarizeBy: none
+		sourceColumn: Middle half from
+
+	column 'Middle half to'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 7747bc3d-e4db-5e87-b9f8-215bfa85caaf
+		summarizeBy: none
+		sourceColumn: Middle half to
+
+	column 'Own-brand share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 6cad76dd-a7d4-5312-bd0c-31482a05e0a2
+		summarizeBy: none
+		sourceColumn: Own-brand share
+
+	partition 'Campaign group' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Group" = text, #"Households" = Int64.Type, #"Median earlier spend" = number, #"Middle half from" = number, #"Middle half to" = number, #"Own-brand share" = number],
+				        {
+				            {"Got a campaign", 1584, 778.33, 436.68, 1379.87, 0.2789},
+				            {"Never got one", 916, 177.99, 76.81, 330.12, 0.2687}
+				        }
+				    )
+				in
+				    Source
+

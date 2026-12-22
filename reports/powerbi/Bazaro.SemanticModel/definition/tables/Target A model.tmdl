@@ -1,0 +1,91 @@
+/// Four models on the same later campaigns (test).
+table 'Target A model'
+	lineageTag: fb8fc22b-115f-5831-ad20-086c465a2bfc
+
+	column Position
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 3a8ce900-e6d5-5ba6-8af1-5b9ac07186a1
+		summarizeBy: none
+		sourceColumn: Position
+
+	column Model
+		dataType: string
+		lineageTag: 9d9b89bf-9bf8-58e8-898a-8add2474c818
+		summarizeBy: none
+		sourceColumn: Model
+		sortByColumn: Position
+
+	column Offers
+		dataType: int64
+		formatString: #,0
+		lineageTag: 721c41f7-4012-55d4-9190-5afa9054feec
+		summarizeBy: none
+		sourceColumn: Offers
+
+	column Purchases
+		dataType: int64
+		formatString: #,0
+		lineageTag: f2f0716d-086c-5c39-ae0d-e168acdba990
+		summarizeBy: none
+		sourceColumn: Purchases
+
+	column 'Purchase rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 9a174484-6fa4-555f-a0c8-ef312344f98b
+		summarizeBy: none
+		sourceColumn: Purchase rate
+
+	column PR-AUC
+		dataType: double
+		formatString: 0.000
+		lineageTag: 73bc400f-b554-5853-a077-939f29a31c7b
+		summarizeBy: none
+		sourceColumn: PR-AUC
+
+	column 'PR-AUC multiple'
+		dataType: double
+		formatString: 0.00"×"
+		lineageTag: e0bf7724-eae1-5b11-8e59-54ae3a94df6a
+		summarizeBy: none
+		sourceColumn: PR-AUC multiple
+
+	column ROC-AUC
+		dataType: double
+		formatString: 0.000
+		lineageTag: 8a1995c5-f1bd-51f2-b013-4256820c998e
+		summarizeBy: none
+		sourceColumn: ROC-AUC
+
+	column Lift
+		dataType: double
+		formatString: 0.00"×"
+		lineageTag: 8a26b8d6-92aa-5e6d-afbf-ef690cc0d389
+		summarizeBy: none
+		sourceColumn: Lift
+
+	column 'Calibration error'
+		dataType: double
+		formatString: 0.000
+		lineageTag: 37661264-dca8-5497-a44e-6ff3686c0674
+		summarizeBy: none
+		sourceColumn: Calibration error
+
+	partition 'Target A model' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Position" = Int64.Type, #"Model" = text, #"Offers" = Int64.Type, #"Purchases" = Int64.Type, #"Purchase rate" = number, #"PR-AUC" = number, #"PR-AUC multiple" = number, #"ROC-AUC" = number, #"Lift" = number, #"Calibration error" = number],
+				        {
+				            {1, "Dummy (prior rate)", 146326, 9604, 0.06563, 0.06563, 1.0, 0.5, 0.99851, 0.02514},
+				            {2, "Logistic regression (calibrated)", 146326, 9604, 0.06563, 0.53325, 8.12453, 0.90623, 6.32219, 0.01202},
+				            {3, "LightGBM (uncalibrated)", 146326, 9604, 0.06563, 0.5615, 8.55498, 0.91301, 6.45651, 0.00718},
+				            {4, "LightGBM (calibrated)", 146326, 9604, 0.06563, 0.5515, 8.40255, 0.91276, 6.4336, 0.00306}
+				        }
+				    )
+				in
+				    Source
+

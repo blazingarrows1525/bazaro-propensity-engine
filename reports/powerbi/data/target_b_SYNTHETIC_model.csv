@@ -1,0 +1,5 @@
+Position,Model,Rows,Sign-ups,Sign-up rate,PR-AUC,PR-AUC multiple,ROC-AUC,Lift,Calibration error,Lift from,Lift to
+1,Dummy (prior rate),2483,176,0.07088,0.07088,1.0,0.5,1.3598,0.03934,,
+2,Rule: rank by 90-day spend,2483,176,0.07088,0.10083,1.42249,0.61556,1.69975,,1.0169,2.4628
+3,Logistic (calibrated),2483,176,0.07088,0.10242,1.44492,0.5839,2.26634,0.02881,1.5572,3.0317
+4,LightGBM (calibrated),2483,176,0.07088,0.12608,1.77879,0.64981,2.20968,0.01045,1.668,3.0954

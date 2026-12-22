@@ -7,12 +7,14 @@ Steps (each is an existing script, run with `python -I` from the repository root
      4  baselines                   scripts/train_baselines.py
      5  LightGBM                    scripts/train_gbm.py
      6  explanations                scripts/explain_model.py
-     7  rolling-origin check        scripts/rolling_origin_target_a.py
-     8  premium sensitivity         scripts/premium_tier_sensitivity.py
-     9  Target B data (SYNTHETIC)   scripts/build_target_b.py
-    10  Target B models             scripts/train_target_b.py
-    11  EDA dashboard data          scripts/build_eda_cube.py <raw CSV folder>  (aggregates for the EDA page)
-    12  frontend data export        scripts/export_web_data.py  (allowlisted aggregates for apps/web)
+     7  one curve per offer         scripts/evaluate_offers.py
+     8  rolling-origin check        scripts/rolling_origin_target_a.py
+     9  premium sensitivity         scripts/premium_tier_sensitivity.py
+    10  Target B data (SYNTHETIC)   scripts/build_target_b.py
+    11  Target B models             scripts/train_target_b.py
+    12  EDA dashboard data          scripts/build_eda_cube.py <raw CSV folder>  (aggregates for the EDA page)
+    13  frontend data export        scripts/export_web_data.py  (allowlisted aggregates for apps/web)
+    14  Power BI tables             scripts/build_powerbi_tables.py  (the same aggregates for reports/powerbi)
 
 Writes reports/qa/pipeline_run.json (step, seconds, exit code). Logs go to reports/qa/logs/
 (gitignored). Run:  python -I scripts/run_pipeline.py [--from N]
@@ -44,12 +46,13 @@ STEPS = [
     ("Target B models", ["scripts/train_target_b.py"]),
     ("EDA dashboard data", ["scripts/build_eda_cube.py", str(RAW_CSV)]),
     ("frontend data export", ["scripts/export_web_data.py"]),
+    ("Power BI tables", ["scripts/build_powerbi_tables.py"]),
 ]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--from", dest="start", type=int, default=1, help="first step to run (1-13)")
+    ap.add_argument("--from", dest="start", type=int, default=1, help=f"first step to run (1-{len(STEPS)})")
     start = ap.parse_args().start
     (QA / "logs").mkdir(parents=True, exist_ok=True)
     if not RAW_CSV.exists():
@@ -61,7 +64,7 @@ def main():
             continue
         log = QA / "logs" / f"{i:02d}_{Path(args[0]).stem}.log"
         t0 = time.time()
-        print(f"[{i:2d}/10] {name} ...", flush=True)
+        print(f"[{i:2d}/{len(STEPS)}] {name} ...", flush=True)
         with open(log, "w", encoding="utf-8") as fh:
             code = subprocess.call([sys.executable, "-I", *args], cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT)
         secs = round(time.time() - t0, 1)

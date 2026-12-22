@@ -1,0 +1,23 @@
+/// Slider: the share of the ranked list to contact, from the top.
+table 'List length chosen'
+	lineageTag: 784e5ad1-88f0-569d-b31c-997516985793
+
+	measure 'List length chosen (set)' = SELECTEDVALUE('List length chosen'[List length chosen], 20)
+		formatString: 0"%"
+		lineageTag: a04f612c-fda4-5371-a26c-d1903f030062
+
+	column 'List length chosen'
+		formatString: 0"%"
+		lineageTag: d890ae24-968d-578d-95fc-63bd9b5115bd
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'List length chosen' = calculated
+		mode: import
+		source = GENERATESERIES(1, 100, 1)
+

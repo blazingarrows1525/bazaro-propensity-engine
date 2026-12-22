@@ -1,0 +1,53 @@
+/// Coupons used, by days since the campaign started.
+table 'Coupon use'
+	lineageTag: 39d3efd4-6e3c-5617-8d3a-00f69fd6f2f6
+
+	column 'From day'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 22ce706d-b11d-5fe6-a8cc-55d5a1c349ee
+		summarizeBy: none
+		sourceColumn: From day
+
+	column 'Days since the start'
+		dataType: string
+		lineageTag: 3db24dbe-0592-5b48-b12d-11d816177ef8
+		summarizeBy: none
+		sourceColumn: Days since the start
+		sortByColumn: 'From day'
+
+	column 'Coupons used'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 33e62a23-5b6b-5dcf-83e4-4da549660d34
+		summarizeBy: none
+		sourceColumn: Coupons used
+
+	partition 'Coupon use' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"From day" = Int64.Type, #"Days since the start" = text, #"Coupons used" = Int64.Type],
+				        {
+				            {0, "0 to 3", 195},
+				            {4, "4 to 7", 341},
+				            {8, "8 to 11", 305},
+				            {12, "12 to 15", 258},
+				            {16, "16 to 19", 264},
+				            {20, "20 to 23", 181},
+				            {24, "24 to 27", 184},
+				            {28, "28 to 31", 139},
+				            {32, "32 to 35", 126},
+				            {36, "36 to 39", 83},
+				            {40, "40 to 43", 67},
+				            {44, "44 to 47", 73},
+				            {48, "48 to 51", 52},
+				            {52, "52 to 55", 30},
+				            {56, "56 or more", 20}
+				        }
+				    )
+				in
+				    Source
+

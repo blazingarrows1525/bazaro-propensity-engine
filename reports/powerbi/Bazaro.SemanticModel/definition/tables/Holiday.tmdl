@@ -1,0 +1,40 @@
+/// The four dips that date the data: two Thanksgivings and two Christmases.
+table Holiday
+	lineageTag: d57aa930-2c64-5230-a57c-6bb68c5f2999
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 5d7e9506-5e9d-55b1-8627-631e72db1e15
+		summarizeBy: none
+		sourceColumn: Day
+
+	column Week
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ebcca92-1a12-53ac-b71e-a725c7c288c2
+		summarizeBy: none
+		sourceColumn: Week
+
+	column Holiday
+		dataType: string
+		lineageTag: ee703ad3-349e-5cc6-a879-10db4bb6ff18
+		summarizeBy: none
+		sourceColumn: Holiday
+
+	partition Holiday = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Day" = Int64.Type, #"Week" = Int64.Type, #"Holiday" = text],
+				        {
+				            {247, 36, "Thanksgiving"},
+				            {278, 40, "Christmas"},
+				            {611, 88, "Thanksgiving"},
+				            {643, 93, "Christmas"}
+				        }
+				    )
+				in
+				    Source
+

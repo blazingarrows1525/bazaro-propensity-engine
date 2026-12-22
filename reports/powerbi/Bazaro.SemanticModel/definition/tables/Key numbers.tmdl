@@ -1,0 +1,681 @@
+/// All measures, in one folder per report page.
+table 'Key numbers'
+	lineageTag: 260410f9-2ab9-58f4-8593-3ca90553326a
+
+	/// The department a page is filtered to; all of them when none or several are chosen.
+	measure 'Department key shown' = SELECTEDVALUE(Department[Department key], "ALL")
+		isHidden
+		displayFolder: 1 Sales
+		lineageTag: 30b331e8-2bfc-5607-bab1-c4ef71f813a2
+
+	measure 'Department shown' = IF([Department key shown] = "ALL", "All departments", SELECTEDVALUE(Department[Department]))
+		isHidden
+		displayFolder: 1 Sales
+		lineageTag: e6106f3f-90bc-511a-bd70-a667c4c5fa9c
+
+	/// Sales in US dollars over all 711 days.
+	measure Sales =
+			VAR k = [Department key shown]
+			RETURN CALCULATE(SUM(Department[Sales]), Department[Department key] = k)
+		formatString: \$#,0
+		displayFolder: 1 Sales
+		lineageTag: e0c51717-de38-5897-b296-dd7b204f4b3f
+
+	/// Shopping trips.
+	measure Baskets =
+			VAR k = [Department key shown]
+			RETURN CALCULATE(SUM(Department[Baskets]), Department[Department key] = k)
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: 36ba96aa-a416-586a-aaee-42ca057c23a8
+
+	/// Households that bought at least once.
+	measure Households =
+			VAR k = [Department key shown]
+			RETURN CALCULATE(SUM(Department[Households]), Department[Department key] = k)
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: 141baf01-00ed-56a2-807b-276d7b728afe
+
+	/// Own brand is the store's private label. It is not the same as premium.
+	measure 'Own-brand share of sales' =
+			VAR k = [Department key shown]
+			RETURN CALCULATE(SUM(Department[Own-brand share]), Department[Department key] = k)
+		formatString: 0.0%
+		displayFolder: 1 Sales
+		lineageTag: f26628d1-cf49-597e-ba22-f6f5728c9dc6
+
+	/// Empty when fewer than 10 households bought.
+	measure 'Sales in the week' =
+			VAR k = [Department key shown]
+			RETURN CALCULATE(SUM('Weekly sales'[Sales]), Department[Department key] = k)
+		formatString: \$#,0
+		displayFolder: 1 Sales
+		lineageTag: afe95fd2-11b1-575e-abdf-b342e99bd8f5
+
+	/// Average number of baskets in one hour of one weekday, over the full weeks.
+	measure 'Baskets in the hour' =
+			VAR k = [Department key shown]
+			RETURN CALCULATE(SUM('Shopping hour'[Baskets]), Department[Department key] = k)
+		formatString: 0.0
+		displayFolder: 1 Sales
+		lineageTag: 1c033ef8-1942-53ab-9c93-d914822729e7
+
+	/// Each day of the month against the average for its weekday.
+	measure 'Sales against an average day' = DIVIDE(SUM('Day of month'[Index]) - 100, 100)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+		lineageTag: 1f50ca0e-3ede-536f-83d3-cde5d54663a2
+
+	measure 'Holiday name' =
+			VAR w = MAX('Weekly sales'[Week])
+			RETURN MAXX(FILTER(ALL(Holiday), Holiday[Week] = w), Holiday[Holiday])
+		isHidden
+		displayFolder: 1 Sales
+		lineageTag: e0507dc8-980a-5299-8212-0517de0c71d1
+
+	/// Sales in the four weeks that hold Thanksgiving or Christmas.
+	measure 'Holiday week' = IF([Holiday name] <> "", [Sales in the week])
+		formatString: \$#,0
+		displayFolder: 1 Sales
+		lineageTag: dec6162b-f2c0-5deb-8270-c24311d2663c
+
+	measure 'Note: sales' = "US dollars in " & CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "days") & " days"
+		displayFolder: 1 Sales\Titles and notes
+		lineageTag: f8f10bc6-7473-5278-8a82-f77320e0334c
+
+	measure 'Title: weekly sales' =
+			VAR k = [Department key shown]
+			VAR best = TOPN(1, FILTER(ALL('Weekly sales'), 'Weekly sales'[Department key] = k), 'Weekly sales'[Sales], DESC)
+			RETURN [Department shown] & ": sales peak in week " & MAXX(best, 'Weekly sales'[Week]) & ", at " & FORMAT(MAXX(best, 'Weekly sales'[Sales]), "$#,0")
+		displayFolder: 1 Sales\Titles and notes
+		lineageTag: fbad6c5c-9062-5454-98da-674600350e43
+
+	measure 'Note: weekly sales' =
+			VAR joined = CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "steady_from") - 1
+			RETURN "US dollars a week. Sales climb until week " & joined & " because households were still joining, and the last week is cut short"
+		displayFolder: 1 Sales\Titles and notes
+		lineageTag: b34bf924-d715-5409-990f-31fd25eec2ea
+
+	measure 'Title: departments' =
+			VAR leader = TOPN(1, FILTER(ALL(Department), Department[Department key] <> "ALL"), Department[Sales], DESC)
+			VAR total = CALCULATE(SUM(Department[Sales]), ALL(Department), Department[Department key] = "ALL")
+			RETURN MAXX(leader, Department[Department]) & " brings " & FORMAT(DIVIDE(MAXX(leader, Department[Sales]), total), "0%") & " of all sales"
+		displayFolder: 1 Sales\Titles and notes
+		lineageTag: d1c6a3c5-3d86-58d3-8a96-5aa29f163551
+
+	measure 'Title: shopping hours' =
+			VAR k = [Department key shown]
+			VAR best = TOPN(1, FILTER(ALL('Shopping hour'), 'Shopping hour'[Department key] = k), 'Shopping hour'[Baskets], DESC)
+			VAR d = MAXX(best, 'Shopping hour'[Weekday position])
+			VAR h = MAXX(best, 'Shopping hour'[Hour])
+			VAR hour_name = SWITCH(h, 0, "midnight", 12, "noon", IF(h > 12, h - 12 & " pm", h & " am"))
+			RETURN [Department shown] & ": the busiest hour starts on " & SWITCH(d, 1, "Monday", 2, "Tuesday", 3, "Wednesday", 4, "Thursday", 5, "Friday", 6, "Saturday", 7, "Sunday") & " at " & hour_name
+		displayFolder: 1 Sales\Titles and notes
+		lineageTag: 413a705f-c90a-50fe-a3fb-26d9fea11c53
+
+	measure 'Note: shopping hours' =
+			VAR a = CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "steady_from")
+			VAR b = CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "steady_to")
+			RETURN "Average baskets an hour, weeks " & a & " to " & b & ". Darker is busier, empty is under 10 households. Saturdays and Sundays bring " & FORMAT(CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "weekend_share"), "0%") & " of all sales"
+		displayFolder: 1 Sales\Titles and notes
+		lineageTag: 3f8c8d7f-2488-5938-9bf4-680ffa43a07c
+
+	measure 'Title: day of the month' =
+			VAR up = CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "first_five") / 100 - 1
+			RETURN "Days 1 to 5 sell " & FORMAT(up, "0.0%") & " more than an average day"
+		displayFolder: 1 Sales\Titles and notes
+		lineageTag: dd3cea73-df41-5c9b-876d-47765c98aa77
+
+	measure 'Note: day of the month' =
+			VAR down = 1 - CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "last_week") / 100
+			RETURN "Days 25 to 31 sell " & FORMAT(down, "0.0%") & " less. All departments"
+		displayFolder: 1 Sales\Titles and notes
+		lineageTag: de764f1b-0be1-5a27-9b15-360a67fe694a
+
+	/// The first five days and the last seven are the dark columns.
+	measure 'Colour: day of the month' =
+			VAR d = MAX('Day of month'[Day])
+			RETURN IF(d <= 5 || d >= 25, "#1A5FD0", "#8FB3EE")
+		isHidden
+		displayFolder: 1 Sales
+		lineageTag: 3a3b9c6f-1763-570c-a987-f2503afc5bc7
+
+	measure Campaigns = COUNTROWS(Campaign)
+		formatString: #,0
+		displayFolder: 2 Campaigns
+		lineageTag: 75fcf08b-c67b-5293-906a-a4eea016cc99
+
+	measure 'Households reached by the campaign' = SUM(Campaign[Households])
+		formatString: #,0
+		displayFolder: 2 Campaigns
+		lineageTag: 948cf7fa-9075-5557-8922-8c682b59ad2d
+
+	measure 'Households with a campaign' = CALCULATE(SUM('Campaign group'[Households]), 'Campaign group'[Group] = "Got a campaign")
+		formatString: #,0
+		displayFolder: 2 Campaigns
+		lineageTag: 86fd1de4-6fab-56f8-bd20-65a9e133fdfd
+
+	measure 'Share of households with a campaign' = DIVIDE([Households with a campaign], CALCULATE(SUM('Campaign group'[Households]), ALL('Campaign group')))
+		formatString: 0%
+		displayFolder: 2 Campaigns
+		lineageTag: 0b4251c6-7042-582b-a941-76ccfed41c2b
+
+	measure 'Note: households with a campaign' = FORMAT([Households with a campaign], "#,0") & " of " & FORMAT(CALCULATE(SUM('Campaign group'[Households]), ALL('Campaign group')), "#,0") & " households"
+		displayFolder: 2 Campaigns\Titles and notes
+		lineageTag: 2e47ff57-dff2-591b-8a47-ae410b2a03d0
+
+	measure 'Median days until a coupon is used' = CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "redemption_days")
+		formatString: #,0
+		displayFolder: 2 Campaigns
+		lineageTag: 5c68f271-aac7-564a-a4bd-3b2eada33b1a
+
+	/// Share of the training offers that were followed by an own-brand purchase in the category within 30 days. Not an effect of the offer.
+	measure 'Purchase rate after an offer' = CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "train_rate")
+		formatString: 0.0%
+		displayFolder: 2 Campaigns
+		lineageTag: c09e9c2e-4c36-5e14-a1f0-b354778fd472
+
+	measure 'Note: purchase rate after an offer' = "Within 30 days, " & FORMAT(CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "train_offers"), "#,0") & " training offers"
+		displayFolder: 2 Campaigns\Titles and notes
+		lineageTag: 505c1e95-af63-5e24-918e-b4626705ed66
+
+	/// Spend per household before the first campaign (days 1 to 223).
+	measure 'Median earlier spend' = SUM('Campaign group'[Median earlier spend])
+		formatString: \$#,0
+		displayFolder: 2 Campaigns
+		lineageTag: 7a64ba5e-46e0-5209-9eba-ff1b3c4b3676
+
+	measure 'Coupons used' = SUM('Coupon use'[Coupons used])
+		formatString: #,0
+		displayFolder: 2 Campaigns
+		lineageTag: 656a2b2a-7989-5f99-bcea-679582a6d278
+
+	measure 'Rate by last purchase' = SUM('Last purchase'[Purchase rate])
+		formatString: 0.0%
+		displayFolder: 2 Campaigns
+		lineageTag: 4eac21b5-8122-5b83-81ff-46dd99912147
+
+	measure 'Rate by category' = SUM(Category[Purchase rate])
+		formatString: 0.0%
+		displayFolder: 2 Campaigns
+		lineageTag: 44d660b0-2a2b-58b7-a129-afd647fe0bb7
+
+	measure 'Campaign day' = SUM(Campaign[Start day])
+		formatString: 0
+		isHidden
+		displayFolder: 2 Campaigns
+		lineageTag: 392b2b4a-ea8e-567b-a14a-7a03addc4cd3
+
+	measure 'Title: campaigns' =
+			VAR big = CALCULATE(COUNTROWS(Campaign), ALL(Campaign), Campaign[Households] >= 1000)
+			VAR n = CALCULATE(COUNTROWS(Campaign), ALL(Campaign))
+			RETURN n & " campaigns, and " & big & " of them reached over 1,000 households"
+		displayFolder: 2 Campaigns\Titles and notes
+		lineageTag: 48094e59-08bc-5413-8f32-342446a7b153
+
+	measure 'Title: earlier spend' =
+			VAR got = CALCULATE([Median earlier spend], ALL('Campaign group'), 'Campaign group'[Group] = "Got a campaign")
+			VAR never = CALCULATE([Median earlier spend], ALL('Campaign group'), 'Campaign group'[Group] = "Never got one")
+			RETURN "Campaigns went to households that already spent " & FORMAT(DIVIDE(got, never), "0.0") & " times as much"
+		displayFolder: 2 Campaigns\Titles and notes
+		lineageTag: 88c5a686-bfa2-5136-848e-16f7c9ad44c2
+
+	measure 'Title: coupon use' = "Half of the coupons are used within " & [Median days until a coupon is used] & " days"
+		displayFolder: 2 Campaigns\Titles and notes
+		lineageTag: 628bb02d-f085-59f1-b0f1-127a19c83d9c
+
+	measure 'Title: last purchase' =
+			VAR recent = CALCULATE([Rate by last purchase], ALL('Last purchase'), 'Last purchase'[Position] = 9)
+			VAR never = CALCULATE([Rate by last purchase], ALL('Last purchase'), 'Last purchase'[Position] = 1)
+			RETURN "Bought it last week: " & FORMAT(recent, "0%") & " buy it again. Never bought the category: " & FORMAT(never, "0%")
+		displayFolder: 2 Campaigns\Titles and notes
+		lineageTag: 9f9df4be-d81a-5bab-9e45-eca6adbc6eb4
+
+	measure 'Title: categories' =
+			VAR leader = TOPN(1, ALL(Category), Category[Purchase rate], DESC)
+			RETURN MAXX(leader, Category[Category]) & " leads: " & FORMAT(MAXX(leader, Category[Purchase rate]), "0%") & " of its offers end in an own-brand purchase"
+		displayFolder: 2 Campaigns\Titles and notes
+		lineageTag: ae4b1e15-95f1-50c1-af5e-9d08ff3bcfad
+
+	/// Purchase rate in the best-scored tenth of the offers, divided by the average rate.
+	measure 'Lift of the best tenth' = CALCULATE(SUM('Target A model'[Lift]), ALL('Target A model'), 'Target A model'[Model] = "LightGBM (calibrated)")
+		formatString: 0.00"×"
+		displayFolder: 3 Target A
+		lineageTag: 59eb53d4-551b-5a9d-bb52-6ebabbd76d08
+
+	/// Area under the precision-recall curve divided by the base rate. 1 is a random order.
+	measure 'PR-AUC against the base rate' = CALCULATE(SUM('Target A model'[PR-AUC multiple]), ALL('Target A model'), 'Target A model'[Model] = "LightGBM (calibrated)")
+		formatString: 0.00"×"
+		displayFolder: 3 Target A
+		lineageTag: c07ae65c-7b12-56dd-9715-f3e474d4e018
+
+	/// Average gap between predicted and observed rate over ten bands of the score.
+	measure 'Calibration error' = CALCULATE(SUM('Target A model'[Calibration error]), ALL('Target A model'), 'Target A model'[Model] = "LightGBM (calibrated)")
+		formatString: 0.000
+		displayFolder: 3 Target A
+		lineageTag: f1b2c967-6058-558e-8f80-21d798d9db2e
+
+	/// Offers in the later campaigns that the model never saw.
+	measure 'Offers tested' = CALCULATE(SUM('Target A model'[Offers]), ALL('Target A model'), 'Target A model'[Model] = "LightGBM (calibrated)")
+		formatString: #,0
+		displayFolder: 3 Target A
+		lineageTag: 2532fd93-884e-5ad9-9d73-0f205f258f3f
+
+	measure 'Purchases tested' = CALCULATE(SUM('Target A model'[Purchases]), ALL('Target A model'), 'Target A model'[Model] = "LightGBM (calibrated)")
+		formatString: #,0
+		displayFolder: 3 Target A
+		lineageTag: 13d9467d-0116-5383-a2b3-eb2781896e5c
+
+	measure 'Average purchase rate' = CALCULATE(SUM('Target A model'[Purchase rate]), ALL('Target A model'), 'Target A model'[Model] = "LightGBM (calibrated)")
+		formatString: 0.0%
+		displayFolder: 3 Target A
+		lineageTag: 89378625-4f45-5322-aefb-d11aee24bacb
+
+	measure 'Rate of the tenth' = SUM('Target A tenth'[Purchase rate])
+		formatString: 0.0%
+		displayFolder: 3 Target A
+		lineageTag: 60638ea5-7c25-51ef-9e5c-999f6f9b369a
+
+	measure 'Observed rate' = SUM('Target A calibration'[Observed])
+		formatString: 0.0%
+		displayFolder: 3 Target A
+		lineageTag: 498e6344-96b0-5c31-b35d-843bbbc5a110
+
+	/// The line on which predicted and observed are equal.
+	measure 'Perfect calibration' = SUM('Target A calibration'[Predicted])
+		formatString: 0.0%
+		displayFolder: 3 Target A
+		lineageTag: 24e0298f-9ea1-52d4-a403-8e17d5564161
+
+	measure 'Lift over time' = SUM('Target A over time'[Lift])
+		formatString: 0.00"×"
+		displayFolder: 3 Target A
+		lineageTag: d4b8c1cf-dbcc-5aa4-99b6-15b7e542403f
+
+	measure 'Brief: lift' = CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "brief_lift")
+		formatString: 0.00"×"
+		displayFolder: 3 Target A
+		lineageTag: f42c34f4-e927-510c-8436-17c61c1fc69b
+
+	measure 'Influence of the signal' = SUM('Target A signal'[Share of influence])
+		formatString: 0.0%
+		displayFolder: 3 Target A
+		lineageTag: 624779e4-6168-59fd-a944-324febcf11d3
+
+	measure 'Note: lift' = "The brief asks for at least " & FORMAT(CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "brief_lift"), "0") & "×"
+		displayFolder: 3 Target A\Titles and notes
+		lineageTag: dc048915-985c-5f62-a000-610c638452e7
+
+	measure 'Note: PR-AUC' = "The brief asks for at least " & FORMAT(CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "brief_pr_auc"), "0") & "×"
+		displayFolder: 3 Target A\Titles and notes
+		lineageTag: 1ead40ee-00ab-56b8-a1e6-35b906a96455
+
+	measure 'Note: calibration' = "The brief allows up to " & FORMAT(CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "brief_ece"), "0.00")
+		displayFolder: 3 Target A\Titles and notes
+		lineageTag: cdf52cff-bd03-51a0-bda6-356b74af5ab3
+
+	measure 'Note: offers tested' = "Later campaigns, " & FORMAT([Purchases tested], "#,0") & " purchases"
+		displayFolder: 3 Target A\Titles and notes
+		lineageTag: 5fd4ce84-e426-5ba6-9a30-617ab23724d9
+
+	measure 'Title: tenths' =
+			VAR s = CALCULATE(SUM('Target A tenth'[Reached so far]), ALL('Target A tenth'), 'Target A tenth'[Tenth] = 1)
+			RETURN "The best-scored tenth holds " & FORMAT(s, "0%") & " of all purchases"
+		displayFolder: 3 Target A\Titles and notes
+		lineageTag: 18072747-d3ee-5014-a768-64c12771e886
+
+	measure 'Title: calibration' = "Scores can be read as chances: the average gap is " & FORMAT([Calibration error] * 100, "0.0") & " points"
+		displayFolder: 3 Target A\Titles and notes
+		lineageTag: df4bd69b-3ce6-5317-a630-b4e02fa7bfa2
+
+	measure 'Title: models' =
+			VAR simple = CALCULATE(SUM('Target A model'[Lift]), ALL('Target A model'), 'Target A model'[Position] = 2)
+			RETURN "Gradient boosting is slightly ahead of the simpler model: " & FORMAT([Lift of the best tenth], "0.00") & "× against " & FORMAT(simple, "0.00") & "×"
+		displayFolder: 3 Target A\Titles and notes
+		lineageTag: d909bbec-feb6-58e0-b5c1-346319770a96
+
+	measure 'Title: over time' =
+			VAR low = CALCULATE(MIN('Target A over time'[Lift]), ALL('Target A over time'), 'Target A over time'[Model] = "LightGBM")
+			RETURN "At three points in time the lift stays above " & FORMAT(ROUNDDOWN(low, 1), "0.0") & "×"
+		displayFolder: 3 Target A\Titles and notes
+		lineageTag: 60b58c62-a0cc-52aa-882e-c46a9b1742dc
+
+	measure 'Title: signals' =
+			VAR s = CALCULATE(SUM('Target A signal'[Share of influence]), ALL('Target A signal'), 'Target A signal'[Position] <= 3)
+			RETURN "Three signals about own-brand habit carry " & FORMAT(s, "0%") & " of the model"
+		displayFolder: 3 Target A\Titles and notes
+		lineageTag: bc27f112-5ae0-54e8-9d1e-f21357eee203
+
+	/// The offer a page is filtered to; all of them together when none or several are chosen.
+	measure 'Offer key shown' = SELECTEDVALUE(Offer[Offer key], "ALL")
+		isHidden
+		displayFolder: 4 Planner
+		lineageTag: f7dcd0b2-6435-555c-8a47-00ac030b9a44
+
+	measure 'Offer shown' = IF([Offer key shown] = "ALL", "All offers", SELECTEDVALUE(Offer[Offer]))
+		isHidden
+		displayFolder: 4 Planner
+		lineageTag: 5f728d2d-d2b0-5cb1-9f97-ea1361550258
+
+	measure 'Offers contacted' =
+			VAR k = [Offer key shown]
+			VAR s = [List length chosen (set)]
+			RETURN CALCULATE(SUM('Offer curve'[Offers contacted]), Offer[Offer key] = k, 'Offer curve'[List length] = s)
+		formatString: #,0
+		displayFolder: 4 Planner
+		lineageTag: d36354ff-0b2b-5f6d-92c9-3cfc7d3ccb04
+
+	/// Own-brand purchases that followed these offers. Some would have happened without a coupon.
+	measure 'Purchases reached' =
+			VAR k = [Offer key shown]
+			VAR s = [List length chosen (set)]
+			RETURN CALCULATE(SUM('Offer curve'[Purchases reached]), Offer[Offer key] = k, 'Offer curve'[List length] = s)
+		formatString: #,0
+		displayFolder: 4 Planner
+		lineageTag: fe7c2dd1-d5b2-50b8-92b5-f9484426070a
+
+	measure 'Purchases in the whole list' =
+			VAR k = [Offer key shown]
+			RETURN CALCULATE(SUM(Offer[Purchases]), Offer[Offer key] = k)
+		formatString: #,0
+		isHidden
+		displayFolder: 4 Planner
+		lineageTag: 129d7743-fa12-56a3-ae7e-b257318fd2b7
+
+	measure 'Share of purchases reached' = DIVIDE([Purchases reached], [Purchases in the whole list])
+		formatString: 0%
+		displayFolder: 4 Planner
+		lineageTag: 563d0b91-321a-58ff-8cb8-2d6de13a688d
+
+	/// The same number of offers sent to households picked at random.
+	measure 'Purchases a random list reaches' = [List length chosen (set)] / 100 * [Purchases in the whole list]
+		formatString: #,0
+		displayFolder: 4 Planner
+		lineageTag: be277719-31e6-5155-ac08-72ec8e7c70a4
+
+	/// Share of the purchases reached at each list length.
+	measure 'Ranked list' =
+			VAR k = [Offer key shown]
+			RETURN DIVIDE(CALCULATE(SUM('Offer curve'[Purchases reached]), Offer[Offer key] = k), [Purchases in the whole list])
+		formatString: 0%
+		displayFolder: 4 Planner
+		lineageTag: d05bdf3c-060a-5ce8-afdb-15f674d30f16
+
+	/// A list in random order reaches purchases in step with its length.
+	measure 'Random list' = MAX('Offer curve'[List length]) / 100
+		formatString: 0%
+		displayFolder: 4 Planner
+		lineageTag: 2f64c2a7-2683-5627-a0ef-bd8de3a12e1e
+
+	/// One marker, at the list length you chose.
+	measure 'Your list' = IF(MAX('Offer curve'[List length]) = [List length chosen (set)], [Ranked list])
+		formatString: 0%
+		displayFolder: 4 Planner
+		lineageTag: 414973c4-75a3-5740-aaec-850dba41689a
+
+	/// Scenario-estimated from your four values. The data holds no costs and no experiment.
+	measure 'Scenario margin' =
+			VAR k = [Offer key shown]
+			VAR purchase = [Purchases the offer adds (set)] * [Profit per extra purchase (set)] - [Coupon per purchase (set)]
+			VAR contact = [Cost of one offer (set)]
+			RETURN CALCULATE(SUMX('Offer curve', 'Offer curve'[Purchases reached] * purchase - 'Offer curve'[Offers contacted] * contact), Offer[Offer key] = k)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 4 Planner
+		lineageTag: 77de5f14-1235-59e6-a0ae-b51f530e989a
+
+	/// Scenario-estimated at the list length you chose.
+	measure 'Scenario margin of your list' =
+			VAR s = [List length chosen (set)]
+			RETURN CALCULATE([Scenario margin], 'Offer curve'[List length] = s)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 4 Planner
+		lineageTag: 7fb214c4-b97e-59b4-aeaa-f472acb86321
+
+	/// Scenario-estimated when the whole list is contacted.
+	measure 'Scenario margin, everyone' = CALCULATE([Scenario margin], 'Offer curve'[List length] = 100)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 4 Planner
+		lineageTag: 03c596f0-5d67-586e-891c-24dcfab580d0
+
+	/// The measured cut-off (10, 20 ... 100 percent) with the highest scenario margin; 0 when none earns anything.
+	measure 'Best list length' =
+			VAR cuts = ADDCOLUMNS(FILTER(ALL('Offer curve'[List length]), MOD('Offer curve'[List length], 10) = 0), "@margin", [Scenario margin])
+			VAR best = MAXX(cuts, [@margin])
+			RETURN IF(best > 0, MINX(FILTER(cuts, [@margin] = best), 'Offer curve'[List length]), 0)
+		formatString: 0"%"
+		displayFolder: 4 Planner
+		lineageTag: 33a77d90-aafd-5bf3-8b1c-3464e3e1f5aa
+
+	measure 'Best list' =
+			VAR s = [Best list length]
+			RETURN SWITCH(s, 0, "nobody", 100, "everyone", "top " & s & "%")
+		displayFolder: 4 Planner
+		lineageTag: d9bdb32e-c549-55ca-af8d-b9d0a01a9850
+
+	measure 'Best scenario margin' =
+			VAR s = [Best list length]
+			RETURN IF(s = 0, 0, CALCULATE([Scenario margin], 'Offer curve'[List length] = s))
+		formatString: \$#,0
+		displayFolder: 4 Planner
+		lineageTag: 5eaea6ac-1d12-5c6f-8905-bbe5424fded9
+
+	/// Scenario-estimated: every offer gets its own best list.
+	measure 'Planned one by one' = SUMX(FILTER(ALL(Offer), Offer[Offer key] <> "ALL"), [Best scenario margin])
+		formatString: \$#,0
+		displayFolder: 4 Planner
+		lineageTag: 62dbed55-b57e-5552-9916-efdcccd9913a
+
+	/// Scenario-estimated: the best single list length for all 27 offers.
+	measure 'One length for all' =
+			VAR cuts = ADDCOLUMNS(FILTER(ALL('Offer curve'[List length]), MOD('Offer curve'[List length], 10) = 0),
+			    "@together", SUMX(FILTER(ALL(Offer), Offer[Offer key] <> "ALL"), [Scenario margin]))
+			RETURN MAX(0, MAXX(cuts, [@together]))
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 4 Planner
+		lineageTag: 294fa0a9-d998-5d07-ba95-35e742636593
+
+	measure 'One length for all: which' =
+			VAR cuts = ADDCOLUMNS(FILTER(ALL('Offer curve'[List length]), MOD('Offer curve'[List length], 10) = 0),
+			    "@together", SUMX(FILTER(ALL(Offer), Offer[Offer key] <> "ALL"), [Scenario margin]))
+			VAR best = MAXX(cuts, [@together])
+			RETURN IF(best > 0, MINX(FILTER(cuts, [@together] = best), 'Offer curve'[List length]), 0)
+		formatString: 0"%"
+		isHidden
+		displayFolder: 4 Planner
+		lineageTag: 74246ae7-b72a-5d5c-bbd2-8cbb46bbc887
+
+	/// Scenario-estimated: every household gets every one of the 27 offers.
+	measure 'Everyone, all 27 offers' = SUMX(FILTER(ALL(Offer), Offer[Offer key] <> "ALL"), [Scenario margin, everyone])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 4 Planner
+		lineageTag: 6fcf5131-7280-5107-b325-02e8e8a366d7
+
+	measure 'Title: reach' = [Offer shown] & ": the top " & [List length chosen (set)] & "% holds " & FORMAT([Share of purchases reached], "0%") & " of the purchases"
+		displayFolder: 4 Planner\Titles and notes
+		lineageTag: a8f05542-8609-5fbe-82ce-7b15324e6081
+
+	measure 'Title: margin' =
+			VAR s = [Best list length]
+			RETURN [Offer shown] & ": " & SWITCH(s, 0, "no list earns anything", 100, "contacting everyone earns most", "the top " & s & "% earns most") & ", " & FORMAT([Best scenario margin], "$#,0")
+		displayFolder: 4 Planner\Titles and notes
+		lineageTag: 03836588-210a-5647-a606-8852d6eefbf9
+
+	measure 'Title: best lists' = "One best list per offer: " & FORMAT([Planned one by one], "$#,0") & " against " & FORMAT([One length for all], "$#,0") & " for one length"
+		displayFolder: 4 Planner\Titles and notes
+		lineageTag: 84eeda35-aeee-50ed-95bf-ba55c0756ab3
+
+	measure 'Note: best lists' = "Scenario-estimated, for the " & COUNTROWS(FILTER(ALL(Offer), Offer[Offer key] <> "ALL")) & " offers with at least " & CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "min_purchases") & " purchases. One length for all is the top " & [One length for all: which] & "%. Contacting everyone: " & FORMAT([Everyone, all 27 offers], "$#,0;-$#,0")
+		displayFolder: 4 Planner\Titles and notes
+		lineageTag: c1957fe4-eae1-5cff-b9f7-7e2b06bb0e9e
+
+	measure 'Note: offers contacted' = "The top " & [List length chosen (set)] & "% of the list"
+		displayFolder: 4 Planner\Titles and notes
+		lineageTag: 5b1925c7-79aa-5720-9fbb-f59414a54952
+
+	measure 'Note: purchases reached' = "A random list reaches " & FORMAT([Purchases a random list reaches], "#,0")
+		displayFolder: 4 Planner\Titles and notes
+		lineageTag: 32313e2e-5f6c-5ab2-ac58-05ddb3e56486
+
+	measure 'Note: scenario margin' = "Contacting everyone: " & FORMAT([Scenario margin, everyone], "$#,0;-$#,0")
+		displayFolder: 4 Planner\Titles and notes
+		lineageTag: 98402a76-eaec-5056-96e1-2ee07f8234ca
+
+	measure 'Note: best list' = "Worth " & FORMAT([Best scenario margin], "$#,0") & " under your values"
+		displayFolder: 4 Planner\Titles and notes
+		lineageTag: 5c6e63a5-3764-5af7-80c9-ef0e52d054e0
+
+	/// The best cut-off is the dark column.
+	measure 'Colour: best cut' = IF(MAX('Offer curve'[List length]) = [Best list length], "#1A5FD0", "#8FB3EE")
+		isHidden
+		displayFolder: 4 Planner
+		lineageTag: a63df5e6-e9ba-5c2b-a42c-12d44fb3d7bc
+
+	/// SYNTHETIC: measured on simulated sign-ups.
+	measure 'SYNTHETIC lift' = CALCULATE(SUM('Target B SYNTHETIC model'[Lift]), ALL('Target B SYNTHETIC model'), 'Target B SYNTHETIC model'[Model] = "LightGBM (calibrated)")
+		formatString: 0.00"×"
+		displayFolder: 5 Target B SYNTHETIC
+		lineageTag: 1f070596-b0ee-5e46-83d3-c5c0900c3f21
+
+	/// SYNTHETIC: measured on simulated sign-ups.
+	measure 'SYNTHETIC PR-AUC against the base rate' = CALCULATE(SUM('Target B SYNTHETIC model'[PR-AUC multiple]), ALL('Target B SYNTHETIC model'), 'Target B SYNTHETIC model'[Model] = "LightGBM (calibrated)")
+		formatString: 0.00"×"
+		displayFolder: 5 Target B SYNTHETIC
+		lineageTag: b1a786c2-1e95-5eaf-ad79-19bb597014ef
+
+	/// SYNTHETIC: measured on simulated sign-ups.
+	measure 'SYNTHETIC calibration error' = CALCULATE(SUM('Target B SYNTHETIC model'[Calibration error]), ALL('Target B SYNTHETIC model'), 'Target B SYNTHETIC model'[Model] = "LightGBM (calibrated)")
+		formatString: 0.000
+		displayFolder: 5 Target B SYNTHETIC
+		lineageTag: d4464616-05ce-5d78-af7f-9b9993e4933f
+
+	/// SYNTHETIC: measured on simulated sign-ups.
+	measure 'SYNTHETIC lift, low' = CALCULATE(SUM('Target B SYNTHETIC model'[Lift from]), ALL('Target B SYNTHETIC model'), 'Target B SYNTHETIC model'[Model] = "LightGBM (calibrated)")
+		formatString: 0.00"×"
+		isHidden
+		displayFolder: 5 Target B SYNTHETIC
+		lineageTag: 6ae90e0e-a9b7-5804-938c-62c543151b7f
+
+	/// SYNTHETIC: measured on simulated sign-ups.
+	measure 'SYNTHETIC lift, high' = CALCULATE(SUM('Target B SYNTHETIC model'[Lift to]), ALL('Target B SYNTHETIC model'), 'Target B SYNTHETIC model'[Model] = "LightGBM (calibrated)")
+		formatString: 0.00"×"
+		isHidden
+		displayFolder: 5 Target B SYNTHETIC
+		lineageTag: 9171bab2-b06b-5642-9d44-cd242f7304c7
+
+	/// SYNTHETIC: households that joined the simulated programme at any time.
+	measure 'SYNTHETIC share that joined' = CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "b_joined_share")
+		formatString: 0%
+		displayFolder: 5 Target B SYNTHETIC
+		lineageTag: 8fd05825-9d17-523e-bc9f-1126b44f2842
+
+	/// SYNTHETIC
+	measure 'SYNTHETIC sign-ups' = SUM('Target B SYNTHETIC sign-ups'[Sign-ups])
+		formatString: #,0
+		displayFolder: 5 Target B SYNTHETIC
+		lineageTag: 35d5684e-9b73-5ecb-9e34-aaf3d922ad20
+
+	/// SYNTHETIC: eligible non-members that sign up within 90 days.
+	measure 'SYNTHETIC sign-up rate' = SUM('Target B SYNTHETIC scoring day'[Sign-up rate])
+		formatString: 0.0%
+		displayFolder: 5 Target B SYNTHETIC
+		lineageTag: a34530e5-50e4-5f26-9e49-9e765e597d95
+
+	/// SYNTHETIC
+	measure 'SYNTHETIC joined share' = SUM('Target B SYNTHETIC group'[Joined share])
+		formatString: 0%
+		displayFolder: 5 Target B SYNTHETIC
+		lineageTag: 77150d62-28de-5f23-8bf0-5a18091a653b
+
+	measure 'SYNTHETIC note: models' = "Measured on simulated sign-ups: " & FORMAT(CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "b_signups"), "#,0") & " in " & FORMAT(CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "b_rows"), "#,0") & " rows. The interval comes from resampling"
+		displayFolder: 5 Target B SYNTHETIC\Titles and notes
+		lineageTag: 7f64a913-a0ba-5564-b0c8-934e3bc60694
+
+	measure 'SYNTHETIC note: lift' = "95% interval " & FORMAT([SYNTHETIC lift, low], "0.0") & "× to " & FORMAT([SYNTHETIC lift, high], "0.0") & "×. Brief: " & FORMAT([Brief: lift], "0") & "×"
+		displayFolder: 5 Target B SYNTHETIC\Titles and notes
+		lineageTag: e71033b2-8fb4-520d-9e7f-431d2f4e34f2
+
+	measure 'SYNTHETIC note: PR-AUC' = "Below the " & FORMAT(CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "brief_pr_auc"), "0") & "× the brief asks for"
+		displayFolder: 5 Target B SYNTHETIC\Titles and notes
+		lineageTag: 8c2e0d86-adc1-54b8-9e9a-fa2321f21adb
+
+	measure 'SYNTHETIC note: calibration' = "The brief allows up to " & FORMAT(CALCULATE(SELECTEDVALUE(Headline[Value]), Headline[Key] = "brief_ece"), "0.00")
+		displayFolder: 5 Target B SYNTHETIC\Titles and notes
+		lineageTag: d070997d-341d-53bc-9db4-fc28258e4f89
+
+	measure 'SYNTHETIC note: joined' = "Simulated on " & FORMAT(CALCULATE([Households], ALL(Department)), "#,0") & " real households"
+		displayFolder: 5 Target B SYNTHETIC\Titles and notes
+		lineageTag: d5da8ef6-169e-5b4f-8593-4819e7c3c9b1
+
+	measure 'SYNTHETIC title: sign-ups' =
+			VAR early = CALCULATE([SYNTHETIC sign-ups], ALL('Target B SYNTHETIC sign-ups'), 'Target B SYNTHETIC sign-ups'[Position] = 1)
+			RETURN "SYNTHETIC: " & FORMAT(early, "#,0") & " households join in the first 90 days"
+		displayFolder: 5 Target B SYNTHETIC\Titles and notes
+		lineageTag: 18949435-c484-5105-8a44-9e02444f28a3
+
+	measure 'SYNTHETIC title: scoring days' =
+			VAR t = ALL('Target B SYNTHETIC scoring day')
+			VAR a = MINX(t, 'Target B SYNTHETIC scoring day'[Scoring day])
+			VAR z = MAXX(t, 'Target B SYNTHETIC scoring day'[Scoring day])
+			VAR ra = CALCULATE([SYNTHETIC sign-up rate], t, 'Target B SYNTHETIC scoring day'[Scoring day] = a)
+			VAR rz = CALCULATE([SYNTHETIC sign-up rate], t, 'Target B SYNTHETIC scoring day'[Scoring day] = z)
+			RETURN "SYNTHETIC: the sign-up rate falls from " & FORMAT(ra, "0%") & " to " & FORMAT(rz, "0%")
+		displayFolder: 5 Target B SYNTHETIC\Titles and notes
+		lineageTag: 7a7550b9-d148-5123-a7cd-ceb4724f268f
+
+	measure 'SYNTHETIC title: groups' =
+			VAR lo = CALCULATE([SYNTHETIC joined share], ALL('Target B SYNTHETIC group'), 'Target B SYNTHETIC group'[Households ranked by] = "Spend", 'Target B SYNTHETIC group'[Position] = 1)
+			VAR hi = CALCULATE([SYNTHETIC joined share], ALL('Target B SYNTHETIC group'), 'Target B SYNTHETIC group'[Households ranked by] = "Spend", 'Target B SYNTHETIC group'[Position] = 4)
+			RETURN "SYNTHETIC: " & FORMAT(hi, "0%") & " of the biggest spenders join, " & FORMAT(lo, "0%") & " of the smallest"
+		displayFolder: 5 Target B SYNTHETIC\Titles and notes
+		lineageTag: 64a17a86-cc77-5b88-8c57-15c01f7b1cfe
+
+	measure 'SYNTHETIC title: models' = "SYNTHETIC: the models rank better than chance, but stay below " & FORMAT([Brief: lift], "0") & "×"
+		displayFolder: 5 Target B SYNTHETIC\Titles and notes
+		lineageTag: d29c6f68-8b73-5456-a0ad-764eb8d4afc8
+
+	/// Only the first three columns carry a number; the rest is in the tooltip.
+	measure 'Label: tenth' = IF(MAX('Target A tenth'[Tenth]) <= 3, FORMAT([Rate of the tenth], "0.0%"))
+		isHidden
+		displayFolder: 3 Target A
+		lineageTag: be2cda8d-f059-536a-90b6-98a969d9d8dc
+
+	/// The same number as text, with a comma after every three digits whatever the regional setting of the computer.
+	measure 'Sales (card)' = FORMAT([Sales], "$#,0", "en-US")
+		isHidden
+		displayFolder: 1 Sales
+		lineageTag: 7472ed64-d25e-5155-9c81-0d5a5a0ce72b
+
+	/// The same number as text, with a comma after every three digits whatever the regional setting of the computer.
+	measure 'Baskets (card)' = FORMAT([Baskets], "#,0", "en-US")
+		isHidden
+		displayFolder: 1 Sales
+		lineageTag: 4730983b-cc2d-5517-bd6d-33ee41d2acf3
+
+	/// The same number as text, with a comma after every three digits whatever the regional setting of the computer.
+	measure 'Offers tested (card)' = FORMAT([Offers tested], "#,0", "en-US")
+		isHidden
+		displayFolder: 3 Target A
+		lineageTag: 08ea8cf0-2517-5aa7-b66c-52dc3a5d64bb
+
+	/// The same number as text, with a comma after every three digits whatever the regional setting of the computer.
+	measure 'Offers contacted (card)' = FORMAT([Offers contacted], "#,0", "en-US")
+		isHidden
+		displayFolder: 4 Planner
+		lineageTag: 5d246f29-cb15-5558-8e42-58cc020493ab
+
+	column Column
+		dataType: string
+		isHidden
+		lineageTag: e6f57723-937c-58ce-ab14-2bbbf3e1c755
+		summarizeBy: none
+		sourceColumn: Column
+
+	partition 'Key numbers' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Column = text], {})
+				in
+				    Source
+

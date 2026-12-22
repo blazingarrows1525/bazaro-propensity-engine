@@ -1,0 +1,62 @@
+/// SYNTHETIC sign-ups within 90 days of each scoring day.
+table 'Target B SYNTHETIC scoring day'
+	lineageTag: b8184457-5caa-52da-8b74-36bda7bd57c9
+
+	column 'Scoring day'
+		dataType: int64
+		formatString: 0
+		lineageTag: bc66d9b6-c2e4-5e75-94bf-a79625201b2f
+		summarizeBy: none
+		sourceColumn: Scoring day
+
+	column 'Eligible non-members'
+		dataType: int64
+		formatString: #,0
+		lineageTag: a71c7224-acd0-54d4-9d4d-7c85834ddd3e
+		summarizeBy: none
+		sourceColumn: Eligible non-members
+
+	column 'Sign-ups within 90 days'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5c60cfdf-6474-5b8e-a499-fb8d1c9d8db7
+		summarizeBy: none
+		sourceColumn: Sign-ups within 90 days
+
+	column 'Sign-up rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: e74580de-1b33-5aa6-974c-f5d6e7620374
+		summarizeBy: none
+		sourceColumn: Sign-up rate
+
+	partition 'Target B SYNTHETIC scoring day' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Scoring day" = Int64.Type, #"Eligible non-members" = Int64.Type, #"Sign-ups within 90 days" = Int64.Type, #"Sign-up rate" = number],
+				        {
+				            {120, 2075, 327, 0.1576},
+				            {148, 2090, 282, 0.1349},
+				            {176, 1981, 236, 0.1191},
+				            {204, 1841, 206, 0.1119},
+				            {232, 1748, 169, 0.0967},
+				            {260, 1700, 139, 0.0818},
+				            {288, 1649, 128, 0.0776},
+				            {316, 1577, 129, 0.0818},
+				            {344, 1556, 179, 0.115},
+				            {372, 1506, 189, 0.1255},
+				            {400, 1468, 183, 0.1247},
+				            {428, 1405, 130, 0.0925},
+				            {456, 1363, 99, 0.0726},
+				            {484, 1351, 94, 0.0696},
+				            {512, 1332, 96, 0.0721},
+				            {540, 1284, 89, 0.0693},
+				            {568, 1255, 88, 0.0701},
+				            {596, 1228, 88, 0.0717}
+				        }
+				    )
+				in
+				    Source
+

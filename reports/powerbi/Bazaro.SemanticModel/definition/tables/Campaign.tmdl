@@ -1,0 +1,87 @@
+/// The 30 campaigns in order of their start. Relative days: day 1 is the first day of the data.
+table Campaign
+	lineageTag: 69b90b73-4e5a-5934-a8c8-15f16e1cda07
+
+	column Campaign
+		dataType: int64
+		formatString: 0
+		lineageTag: f03754aa-8e79-50f1-96a5-fbd4c7846e2d
+		summarizeBy: none
+		sourceColumn: Campaign
+
+	column Type
+		dataType: string
+		lineageTag: 2619d44b-1b3d-5815-9b70-2689f9e88259
+		summarizeBy: none
+		sourceColumn: Type
+
+	column 'Start day'
+		dataType: int64
+		formatString: 0
+		lineageTag: 10b4ffdb-636d-5ead-a25e-8677c5dee3b6
+		summarizeBy: none
+		sourceColumn: Start day
+
+	column 'End day'
+		dataType: int64
+		formatString: 0
+		lineageTag: 998e5cbf-50c8-5c24-94a6-83438f1bbb4a
+		summarizeBy: none
+		sourceColumn: End day
+
+	column Days
+		dataType: int64
+		formatString: #,0
+		lineageTag: e0d34c78-a582-5fe9-a382-8186d3a9c6cd
+		summarizeBy: none
+		sourceColumn: Days
+
+	column Households
+		dataType: int64
+		formatString: #,0
+		lineageTag: 179b6e27-99a3-510f-a289-e61cac305bea
+		summarizeBy: none
+		sourceColumn: Households
+
+	partition Campaign = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Campaign" = Int64.Type, #"Type" = text, #"Start day" = Int64.Type, #"End day" = Int64.Type, #"Days" = Int64.Type, #"Households" = Int64.Type],
+				        {
+				            {1, "Type A", 224, 264, 41, 332},
+				            {2, "Type C", 237, 300, 64, 12},
+				            {3, "Type B", 259, 320, 62, 17},
+				            {4, "Type B", 281, 334, 54, 118},
+				            {5, "Type A", 323, 369, 47, 361},
+				            {6, "Type B", 346, 383, 38, 13},
+				            {7, "Type B", 351, 383, 33, 48},
+				            {8, "Type C", 356, 412, 57, 12},
+				            {9, "Type B", 372, 404, 33, 81},
+				            {10, "Type B", 377, 411, 35, 166},
+				            {11, "Type C", 393, 425, 33, 65},
+				            {12, "Type B", 398, 432, 35, 198},
+				            {13, "Type A", 412, 460, 49, 1076},
+				            {14, "Type B", 435, 467, 33, 176},
+				            {15, "Type B", 463, 495, 33, 123},
+				            {16, "Type B", 477, 509, 33, 170},
+				            {17, "Type B", 477, 523, 47, 214},
+				            {18, "Type A", 504, 551, 48, 1077},
+				            {19, "Type C", 531, 596, 66, 224},
+				            {20, "Type C", 547, 708, 162, 17},
+				            {21, "Type B", 561, 593, 33, 188},
+				            {22, "Type B", 575, 607, 33, 202},
+				            {23, "Type A", 587, 642, 56, 1133},
+				            {24, "Type B", 603, 635, 33, 130},
+				            {25, "Type C", 615, 685, 71, 244},
+				            {26, "Type B", 624, 656, 33, 65},
+				            {27, "Type B", 624, 656, 33, 276},
+				            {28, "Type B", 646, 684, 39, 183},
+				            {29, "Type B", 659, 691, 33, 187},
+				            {30, "Type B", 659, 719, 61, 100}
+				        }
+				    )
+				in
+				    Source
+

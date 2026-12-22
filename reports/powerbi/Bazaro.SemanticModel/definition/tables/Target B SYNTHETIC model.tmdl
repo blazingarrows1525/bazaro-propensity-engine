@@ -1,0 +1,105 @@
+/// SYNTHETIC sign-ups: four models on the simulated test rows, with 95% intervals for the lift.
+table 'Target B SYNTHETIC model'
+	lineageTag: 0e0eb646-cb34-564d-afa5-1db511112abf
+
+	column Position
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 7231841e-b48e-5c9a-b4b1-efd11d5b9425
+		summarizeBy: none
+		sourceColumn: Position
+
+	column Model
+		dataType: string
+		lineageTag: 7f2a4b12-1b97-59f2-a581-7b06b6d351c1
+		summarizeBy: none
+		sourceColumn: Model
+		sortByColumn: Position
+
+	column Rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 145a7f06-eeb2-5f3a-997c-b632c2d057dc
+		summarizeBy: none
+		sourceColumn: Rows
+
+	column Sign-ups
+		dataType: int64
+		formatString: #,0
+		lineageTag: fc3f78b5-27ef-5d9c-8ba6-40d3153e3946
+		summarizeBy: none
+		sourceColumn: Sign-ups
+
+	column 'Sign-up rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 52f3c5fc-5e91-5e41-b26f-1b4109e17467
+		summarizeBy: none
+		sourceColumn: Sign-up rate
+
+	column PR-AUC
+		dataType: double
+		formatString: 0.000
+		lineageTag: 7418ce35-5738-5b16-b692-4b2c8f063731
+		summarizeBy: none
+		sourceColumn: PR-AUC
+
+	column 'PR-AUC multiple'
+		dataType: double
+		formatString: 0.00"×"
+		lineageTag: f8d0ea47-149d-52c0-85fa-d016cdf725a4
+		summarizeBy: none
+		sourceColumn: PR-AUC multiple
+
+	column ROC-AUC
+		dataType: double
+		formatString: 0.000
+		lineageTag: 089c80c3-dea1-500b-9b25-de48be765b70
+		summarizeBy: none
+		sourceColumn: ROC-AUC
+
+	column Lift
+		dataType: double
+		formatString: 0.00"×"
+		lineageTag: baedc5fb-bc41-5b81-a513-b58849ce0c28
+		summarizeBy: none
+		sourceColumn: Lift
+
+	column 'Calibration error'
+		dataType: double
+		formatString: 0.000
+		lineageTag: 57103f37-fbe7-589b-8e23-22a8b6ccdebc
+		summarizeBy: none
+		sourceColumn: Calibration error
+
+	column 'Lift from'
+		dataType: double
+		formatString: 0.00"×"
+		lineageTag: e4b0c60b-0be3-5f15-b4b8-5876f94ffcbc
+		summarizeBy: none
+		sourceColumn: Lift from
+
+	column 'Lift to'
+		dataType: double
+		formatString: 0.00"×"
+		lineageTag: 7c0946a2-f17a-59e5-ac5a-1295ff59213f
+		summarizeBy: none
+		sourceColumn: Lift to
+
+	partition 'Target B SYNTHETIC model' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Position" = Int64.Type, #"Model" = text, #"Rows" = Int64.Type, #"Sign-ups" = Int64.Type, #"Sign-up rate" = number, #"PR-AUC" = number, #"PR-AUC multiple" = number, #"ROC-AUC" = number, #"Lift" = number, #"Calibration error" = number, #"Lift from" = number, #"Lift to" = number],
+				        {
+				            {1, "Dummy (prior rate)", 2483, 176, 0.07088, 0.07088, 1.0, 0.5, 1.3598, 0.03934, null, null},
+				            {2, "Rule: rank by 90-day spend", 2483, 176, 0.07088, 0.10083, 1.42249, 0.61556, 1.69975, null, 1.0169, 2.4628},
+				            {3, "Logistic (calibrated)", 2483, 176, 0.07088, 0.10242, 1.44492, 0.5839, 2.26634, 0.02881, 1.5572, 3.0317},
+				            {4, "LightGBM (calibrated)", 2483, 176, 0.07088, 0.12608, 1.77879, 0.64981, 2.20968, 0.01045, 1.668, 3.0954}
+				        }
+				    )
+				in
+				    Source
+

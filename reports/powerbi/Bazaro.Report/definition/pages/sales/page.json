@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "sales",
+  "displayName": "Sales and shopping patterns",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "sales-department",
+      "target": "sales-departments",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-weekly",
+      "target": "sales-departments",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-weekly",
+      "target": "sales-hours",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-weekly",
+      "target": "sales-month-day",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-weekly",
+      "target": "sales-total",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-weekly",
+      "target": "sales-baskets",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-weekly",
+      "target": "sales-households",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-weekly",
+      "target": "sales-own-brand",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-month-day",
+      "target": "sales-weekly",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-month-day",
+      "target": "sales-departments",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-month-day",
+      "target": "sales-hours",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-hours",
+      "target": "sales-weekly",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-hours",
+      "target": "sales-departments",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sales-hours",
+      "target": "sales-month-day",
+      "type": "NoFilter"
+    }
+  ]
+}

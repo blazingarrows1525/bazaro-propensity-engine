@@ -1,0 +1,68 @@
+/// The test offers in ten equal groups, highest score first.
+table 'Target A tenth'
+	lineageTag: da39e1f1-d40c-5270-adb0-752843a23115
+
+	column Tenth
+		dataType: int64
+		formatString: 0
+		lineageTag: dc649175-8eb5-5e55-ac2f-bc116890a94a
+		summarizeBy: none
+		sourceColumn: Tenth
+
+	column Offers
+		dataType: int64
+		formatString: #,0
+		lineageTag: 24bff26d-c294-5f9a-8098-7f1cccdecc4e
+		summarizeBy: none
+		sourceColumn: Offers
+
+	column Purchases
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8017bc21-9ad1-5837-95d1-3dc0a1433af5
+		summarizeBy: none
+		sourceColumn: Purchases
+
+	column 'Purchase rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 5b463c4f-4607-5b2c-a257-8585d0c2c473
+		summarizeBy: none
+		sourceColumn: Purchase rate
+
+	column Lift
+		dataType: double
+		formatString: 0.00"×"
+		lineageTag: 5ecb5e1c-b4df-55b0-b715-1e59e069c8f6
+		summarizeBy: none
+		sourceColumn: Lift
+
+	column 'Reached so far'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 1b820cb4-b30e-5d84-91bd-38d72a490031
+		summarizeBy: none
+		sourceColumn: Reached so far
+
+	partition 'Target A tenth' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Tenth" = Int64.Type, #"Offers" = Int64.Type, #"Purchases" = Int64.Type, #"Purchase rate" = number, #"Lift" = number, #"Reached so far" = number],
+				        {
+				            {1, 14633, 6179, 0.42226, 6.4336, 0.64338},
+				            {2, 14633, 1664, 0.11372, 1.73256, 0.81664},
+				            {3, 14633, 796, 0.0544, 0.8288, 0.89952},
+				            {4, 14633, 406, 0.02775, 0.42273, 0.9418},
+				            {5, 14633, 260, 0.01777, 0.27071, 0.96887},
+				            {6, 14633, 138, 0.00943, 0.14369, 0.98324},
+				            {7, 14632, 62, 0.00424, 0.06456, 0.98969},
+				            {8, 14632, 58, 0.00396, 0.06039, 0.99573},
+				            {9, 14632, 36, 0.00246, 0.03749, 0.99948},
+				            {10, 14632, 5, 0.00034, 0.00521, 1.0}
+				        }
+				    )
+				in
+				    Source
+

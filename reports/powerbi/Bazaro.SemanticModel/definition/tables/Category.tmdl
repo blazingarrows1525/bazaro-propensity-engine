@@ -1,0 +1,135 @@
+/// Training offers by category.
+table Category
+	lineageTag: 0db45d5a-c93c-5a09-8ec6-84f091c8be96
+
+	column Category
+		dataType: string
+		lineageTag: 97550c8f-bf02-53f8-a295-86c2ba02de09
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Purchase rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 2d7d22e9-1181-54e9-87dc-546f43fa2ca2
+		summarizeBy: none
+		sourceColumn: Purchase rate
+
+	column 'Bought it before'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8a619787-073a-5c8a-83b4-148fc689329b
+		summarizeBy: none
+		sourceColumn: Bought it before
+
+	column Offers
+		dataType: int64
+		formatString: #,0
+		lineageTag: bebe5908-258d-556f-8a28-44adf22d57f2
+		summarizeBy: none
+		sourceColumn: Offers
+
+	partition Category = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Category" = text, #"Purchase rate" = number, #"Bought it before" = number, #"Offers" = Int64.Type],
+				        {
+				            {"Milk", 0.7287, 0.9751, 1408},
+				            {"Cheese", 0.5407, 0.9515, 1093},
+				            {"Bread", 0.5108, 0.9339, 1437},
+				            {"Eggs", 0.4582, 0.9507, 1076},
+				            {"Cream & cottage cheese", 0.3113, 0.8007, 1089},
+				            {"Chilled juice", 0.2296, 0.6165, 1786},
+				            {"Potatoes", 0.2156, 0.7379, 1076},
+				            {"Ice cream", 0.1993, 0.6433, 1786},
+				            {"Soft drinks", 0.1877, 0.5511, 1076},
+				            {"Frozen vegetables", 0.1871, 0.6226, 1945},
+				            {"Food wrap & bin bags", 0.1717, 0.5873, 693},
+				            {"Cereal", 0.1659, 0.5007, 693},
+				            {"Carrots", 0.1645, 0.6533, 1076},
+				            {"Tinned fruit", 0.1588, 0.5936, 1769},
+				            {"Paper towels", 0.1531, 0.5003, 1437},
+				            {"Condiments & sauces", 0.1496, 0.6738, 1076},
+				            {"Pasta & noodles", 0.1489, 0.6075, 1437},
+				            {"Ice lollies", 0.147, 0.5382, 1769},
+				            {"Tomatoes", 0.1394, 0.408, 1076},
+				            {"Sliced meat", 0.135, 0.5484, 1437},
+				            {"Other meat", 0.1339, 0.4444, 1449},
+				            {"Biscuits & cones", 0.1315, 0.5296, 1437},
+				            {"Crisps & snacks", 0.13, 0.5534, 1769},
+				            {"Soup", 0.128, 0.4232, 508},
+				            {"Chicken & poultry", 0.1143, 0.4442, 1076},
+				            {"Tinned juice", 0.1114, 0.5031, 1769},
+				            {"Beef", 0.105, 0.3866, 1076},
+				            {"Yogurt", 0.1041, 0.4377, 1076},
+				            {"Sparkling & flavoured water", 0.1004, 0.4507, 1076},
+				            {"Frozen potatoes", 0.0976, 0.3899, 1485},
+				            {"Pickles & relish", 0.0967, 0.4363, 1437},
+				            {"Chilled dough", 0.0944, 0.4421, 1769},
+				            {"Coffee", 0.093, 0.3736, 1408},
+				            {"Frozen seafood (packaged)", 0.0923, 0.4815, 1408},
+				            {"Breakfast bars & snacks", 0.0888, 0.3906, 1408},
+				            {"Dry dinner mixes", 0.0838, 0.3949, 1408},
+				            {"Tissues & napkins", 0.0824, 0.392, 1408},
+				            {"Tinned seafood", 0.0741, 0.3273, 1769},
+				            {"Frozen pizza", 0.0718, 0.3544, 1769},
+				            {"Onions", 0.0669, 0.4052, 1076},
+				            {"Porridge & hot cereal", 0.0635, 0.2367, 693},
+				            {"Tinned meat", 0.0622, 0.3228, 1769},
+				            {"Toilet paper", 0.0586, 0.3048, 1076},
+				            {"Other vegetables", 0.0567, 0.3792, 1076},
+				            {"Bacon", 0.0518, 0.4162, 1408},
+				            {"Frozen desserts", 0.0503, 0.251, 1769},
+				            {"Household cleaning", 0.0502, 0.2797, 1076},
+				            {"Snack nuts", 0.0475, 0.3064, 1769},
+				            {"Breakfast sausage & sandwiches", 0.044, 0.277, 1408},
+				            {"Laundry additives", 0.0409, 0.2519, 1076},
+				            {"Frozen breakfast", 0.0396, 0.234, 1769},
+				            {"Frozen meat", 0.0373, 0.2029, 1769},
+				            {"Bleach", 0.0372, 0.198, 1076},
+				            {"Dog food", 0.0355, 0.1719, 1437},
+				            {"Cat food", 0.0306, 0.1267, 1437},
+				            {"Frozen bread & dough", 0.0305, 0.2415, 1408},
+				            {"Dinner sausage", 0.03, 0.208, 1769},
+				            {"Frozen fruit", 0.026, 0.1571, 1076},
+				            {"Frozen juice", 0.026, 0.1329, 1076},
+				            {"Tea", 0.0241, 0.1428, 1408},
+				            {"Frozen ready meals", 0.0232, 0.1868, 1076},
+				            {"Apples", 0.0223, 0.1115, 1076},
+				            {"Hot chocolate", 0.022, 0.179, 1408},
+				            {"Heat-and-serve meals", 0.0209, 0.1057, 1769},
+				            {"Prepared food", 0.0204, 0.1329, 1076},
+				            {"Nuts", 0.0186, 0.0994, 1076},
+				            {"Salad mix", 0.0177, 0.0948, 1076},
+				            {"Dried fruit", 0.016, 0.131, 1252},
+				            {"Hot dogs", 0.0139, 0.1403, 1076},
+				            {"Organic fruit & vegetables", 0.0112, 0.135, 1252},
+				            {"Processed produce", 0.0112, 0.1403, 1076},
+				            {"Cut flowers", 0.0107, 0.0881, 1408},
+				            {"Prepared vegetables", 0.0102, 0.0418, 1076},
+				            {"Salad vegetables", 0.0102, 0.0446, 1076},
+				            {"Pork", 0.0093, 0.0502, 1076},
+				            {"Cakes & sweet snacks", 0.0093, 0.1654, 1076},
+				            {"Party trays", 0.0092, 0.0412, 1408},
+				            {"Frozen chicken", 0.0074, 0.0046, 1076},
+				            {"Miscellaneous", 0.0074, 0.1496, 1076},
+				            {"Natural snacks (packaged)", 0.0072, 0.028, 1252},
+				            {"Bulk snacks", 0.0063, 0.0369, 1437},
+				            {"Smoked meat", 0.0056, 0.0362, 1076},
+				            {"Frozen health foods", 0.0024, 0.0112, 1252},
+				            {"Roses", 0.0021, 0.0178, 1408},
+				            {"Frozen boxed food", 0.0019, 0.0214, 1076},
+				            {"Ice", 0.0009, 0.0, 1076},
+				            {"Frozen seafood", 0.0009, 0.0084, 1076},
+				            {"Citrus fruit", 0.0, 0.0065, 1076},
+				            {"Balloons", 0.0, 0.0028, 1076},
+				            {"Vases & florist goods", 0.0, 0.0, 1076},
+				            {"Garden", 0.0, 0.0009, 1076},
+				            {"Seasonal", 0.0, 0.0112, 1076}
+				        }
+				    )
+				in
+				    Source
+

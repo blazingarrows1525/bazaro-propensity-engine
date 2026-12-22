@@ -1,0 +1,45 @@
+/// SYNTHETIC sign-ups by period.
+table 'Target B SYNTHETIC sign-ups'
+	lineageTag: 4c49ccdb-92c8-5fc4-8c07-38f535654195
+
+	column Position
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: db87ce12-e8cb-5441-a9a7-b6b81e61eb24
+		summarizeBy: none
+		sourceColumn: Position
+
+	column Days
+		dataType: string
+		lineageTag: f2f5046c-112c-508e-a2f8-db8e6e2dc9f0
+		summarizeBy: none
+		sourceColumn: Days
+		sortByColumn: Position
+
+	column Sign-ups
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8b2a002d-9385-5838-a9d1-8478ad780e84
+		summarizeBy: none
+		sourceColumn: Sign-ups
+
+	partition 'Target B SYNTHETIC sign-ups' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Position" = Int64.Type, #"Days" = text, #"Sign-ups" = Int64.Type],
+				        {
+				            {1, "120 to 209", 349},
+				            {2, "210 to 299", 208},
+				            {3, "300 to 389", 139},
+				            {4, "390 to 479", 190},
+				            {5, "480 to 569", 95},
+				            {6, "570 to 659", 95},
+				            {7, "660 to 711", 53}
+				        }
+				    )
+				in
+				    Source
+
