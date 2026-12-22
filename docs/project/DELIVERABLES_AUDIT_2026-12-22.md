@@ -10,7 +10,8 @@ Every line of the brief ([PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md), tak
 |---|---:|
 | Covered before this audit | 18 |
 | Gap found and closed in this change | 5 |
-| Still open, needs work or a decision | 3 |
+| Closed after this audit | 1 |
+| Still open, needs work or a decision | 2 |
 | Optional in the brief, not done | 2 |
 
 ## Covered
@@ -46,11 +47,16 @@ Every line of the brief ([PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md), tak
 | **EDA not on the website** | 17 charts existed only as files in the repository | An interactive EDA dashboard at `/app/data-exploration`: 13 charts, one department filter, a 3D week, heatmaps, every value also in a table |
 | The **live API was not findable** | `PROJECT_PROGRESS.md` still said "no public URL", and no page named the addresses | "Call it yourself" on `/app/system`: the three addresses, a request to copy and a button that sends it. The progress file is corrected |
 
+## Closed after this audit
+
+| Item | What was done |
+|---|---|
+| **Power BI report** (internship timeline, week 7, 28 to 31 December) | Closed on 2026-12-22. Five pages in [reports/powerbi](../../reports/powerbi/README.md), saved as a text project: sales and shopping patterns, campaigns and own-brand uptake, Target A, the campaign planner with the best list for each of 27 offers, and Target B, labelled SYNTHETIC on every visual. Built from the committed aggregates only. Checked in Power BI Desktop: every visual shows data, and all 6,095 table rows and 342 headline values match the JSON files |
+
 ## Still open
 
 | Item | State | Needs |
 |---|---|---|
-| **Power BI report** (internship timeline, week 7, 28 to 31 December) | Not started. Power BI Desktop is installed on the owner's machine. The new `reports/eda/eda_dashboard.json` and the export in `apps/web/src/data/generated/` hold the aggregates it can be built from | Work: build the report from those aggregates |
 | **Official premium definition** (D-23) | Private label is the working definition; two price-based alternatives are compared | A decision by the owner or the mentor |
 | **Slides and PDFs show the old interface** | `docs/presentations/`, `BAZARO_FINAL_PROJECT_REPORT.pdf` and the frontend guide carry screenshots from November. Their numbers are still right | New screenshots once the redesign is published; the files were handed over, so only on the owner's word |
 
