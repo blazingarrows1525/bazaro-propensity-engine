@@ -80,7 +80,14 @@ Figures 14, 15 and 17 show patterns, not causes: a recent buyer may have bought 
 - **Limits:** dates are inferred from the holiday dips (section 12), and a leap day would shift the last weeks by one. Neighbouring days resemble each other, so the p-value is strong evidence rather than an exact figure.
 
 ## Interactive dashboard
-The website shows these findings as an interactive dashboard, `/app/data-exploration`: 13 charts in six parts, one department filter for the first part, the week as a 3D city or a flat heatmap, and a table under every chart. `python -I scripts/build_eda_cube.py ...` (pipeline step 12) builds its numbers. No cell rests on fewer than 10 households.
+The website shows these findings as an interactive dashboard, `/app/data-exploration`. It asks six questions. Each has its finding as the headline and one large 3D chart to turn and tap, with 13 more plots folded below them. One department filter drives every headline, chart and table, and every chart has a flat view and a table. `python -I scripts/build_eda_cube.py ...` (pipeline step 12) builds its numbers. No cell rests on fewer than 10 households.
+
+What the dashboard adds to the figures above, for the whole store:
+- **Every department has its season.** Over their usual week by the most: packaged seafood 48% in March, fuel 29% in July, health foods 26% in February. The data covers two years, so a season is seen twice at most.
+- **Frequent shoppers carry the store.** Households in five equal groups by visits: the fifth that comes most often brings 45% of sales, the fifth that comes least 4%. Of the households in the upper half of both visits and basket value, 97% got a campaign and 42% used a coupon; of those in the lower half of both, 18% and 1%.
+- **Some departments share a basket.** Fresh meat and packaged seafood are bought together 2.6 times as often as chance would have it, pasta and pasta sauce 10.8 times.
+- **Campaigns went to the bigger spenders.** Before the first campaign, households that later got one had spent a median of $778, the others $178. The two groups differed from the start, so comparing them does not show what a campaign does.
+- **Habit decides.** From never bought in a weak category to bought within 30 days in a strong one, the share that buys after an offer rises from 0.7% to 60%; the average is 9.1%.
 
 `python -I scripts/eda_dunnhumby.py ...` also writes `reports/eda_interactive.html` when plotly is installed (generated, not in git). Four charts: weekly trend by measure, weekday by hour, category explorer, and recency within each category.
 

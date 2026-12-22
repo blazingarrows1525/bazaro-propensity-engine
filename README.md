@@ -355,23 +355,23 @@ Stop everything with `docker compose down`.
 
 ### A tour of the web app
 
-![The landing page: the headline beside twelve own-brand groceries in 3D](docs/frontend/redesign-v3/landing.webp)
+![The landing page: the headline beside a shop shelf with twelve own-brand groceries in 3D](docs/frontend/redesign-v3/landing.webp)
 
 ![The campaign planner: the best list for each of 27 offers, scenario-estimated](docs/frontend/redesign-v3/planner.webp)
 
 | Route | What it shows |
 |---|---|
-| `/` | The story in five steps (observe, validate, understand, estimate, decide), acted out by twelve soft own-brand groceries in one live 3D scene that can be picked up and thrown; a still picture where the scene does not run |
-| `/methodology` | Definitions, time handling, calibration, explanations and limits |
-| `/app/overview` | Both targets side by side, in separate labelled panels, with live API status |
-| `/app/data-exploration` | Interactive EDA: sales over time, the week as a 3D city and a heatmap, month-start peaks, shoppers, products, campaigns and the signals that predict a purchase; one department filter, every value also in a table |
-| `/app/target-a` | Target A (REAL) evidence: model comparison, lift, PR curve, calibration, waves |
-| `/app/campaign-planner` | Choose one offer or all of them, move the cut-off and see how many historical purchases it would have reached (not causal); a scenario-estimated margin against contacting everyone, from values you set; and the best list for each of 27 offers |
-| `/app/target-b` | Target B (SYNTHETIC) simulation design, results and integrity checks |
-| `/app/explainability` | What drives the scores, and how to read a contribution |
-| `/app/scoring` | Score a feature vector: through the FastAPI service locally, with the website's sealed copy of the models on the live site |
-| `/app/data-quality` | Canonical tables, checks, missing values and data lineage |
-| `/app/system` | API and model state, verified model versions, and the live API's addresses with a request you can send |
+| `/` | The story in five steps (observe, validate, understand, estimate, decide), acted out by twelve own-brand groceries in a 3D shop: they stand, tip over and roll, and can be taken off the shelf and thrown; a still picture where the scene does not run |
+| `/methodology` | The method in ten short answers, each with its exact rule folded below: definitions, time handling, calibration, limits |
+| `/app/overview` | Both targets in separate labelled panels: one finding, one 3D chart and the goals of the brief for each, with live API status |
+| `/app/data-exploration` | Shopping data (EDA): six questions, each answered by a headline and a large 3D chart to turn and tap, with 13 more plots folded below them; one department filter for everything, every value also in a table |
+| `/app/target-a` | Own-brand model, Target A (REAL): the goals of the brief, the ranked list, campaign waves and the premium definitions as 3D charts; model comparison, PR curve and calibration one click below |
+| `/app/campaign-planner` | Plan a campaign: choose one offer or all of them, move the cut-off and see how many historical purchases it would have reached (not causal); a scenario-estimated margin against contacting everyone, from values you set; and the best list for each of 27 offers |
+| `/app/target-b` | Membership model, Target B (SYNTHETIC): who joins, when, and how well four models find them, as striped 3D charts; simulation design and integrity checks |
+| `/app/explainability` | What drives a score: one score taken apart, then all of them together |
+| `/app/scoring` | Try a score: send the model one set of numbers, through the FastAPI service locally, with the website's sealed copy of the models on the live site |
+| `/app/data-quality` | Data checks: where the numbers come from, 23 checks, missing values and the clean tables |
+| `/app/system` | System: API and model state, verified model versions, and the live API's addresses with a request you can send |
 
 **Public demo:** https://bazaro-propensity-engine-web.vercel.app shows the full analytics: every
 result and chart, the campaign planner, explainability and data quality. The owner published these

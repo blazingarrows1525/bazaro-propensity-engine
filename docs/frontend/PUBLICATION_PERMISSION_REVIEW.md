@@ -21,6 +21,9 @@ decision knowing the uncertainty recorded below. Scope and safeguards:
   charts, the SHAP figure, data-quality checks, the X5 uplift study, and Target B labelled SYNTHETIC).
   The same aggregates were already visible in the public repository (README headline figures and
   `apps/web/src/data/generated/`).
+- **Added on 2026-12-22**, when the owner had the redesign published: the totals behind the data page (`eda.json`).
+  Sales, baskets and households by week, weekday, hour, department, category and customer group; what shares a basket;
+  who got campaigns and spending before the first one. No total rests on fewer than 10 households.
 - **Not published:** row-level data, household IDs and the model bundles. The two 50-row samples
   keyed by real household IDs were removed from the repository the same day (R-01). Live scoring was
   added later that day by a second decision (next section).
