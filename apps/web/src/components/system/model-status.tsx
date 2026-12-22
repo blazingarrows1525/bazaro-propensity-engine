@@ -11,8 +11,8 @@ import type { ModelState } from "@/lib/schemas/api";
 import { cn } from "@/lib/utils";
 
 const TARGET_LABEL: Record<string, { name: string; kind: string }> = {
-  target_a: { name: "Target A — trade-up", kind: "REAL" },
-  target_b: { name: "Target B — membership", kind: "SYNTHETIC" },
+  target_a: { name: "Own-brand model", kind: "Target A, REAL" },
+  target_b: { name: "Membership model", kind: "Target B, SYNTHETIC" },
 };
 
 type Verdict = { ok: boolean; text: string };

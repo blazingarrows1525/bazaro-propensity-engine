@@ -4,14 +4,14 @@ import { WithheldPage } from "@/components/provenance/withheld";
 import { WITHHELD } from "@/lib/data";
 import PlannerView from "@/views/campaign-planner";
 
-export const metadata: Metadata = { title: "Campaign planner" };
+export const metadata: Metadata = { title: "Plan a campaign" };
 
 export default function PlannerPage() {
   if (WITHHELD) {
     return (
       <WithheldPage
         eyebrow="Workspace · Target A"
-        title="Campaign planner"
+        title="Plan a campaign"
         badges={<ProvenanceBadge kind="real" detail="dunnhumby" />}
         description="A historical propensity scenario — not a causal estimate of coupon impact. It asks how many of the purchases that actually happened fell among the top-scored offers."
         contents={[

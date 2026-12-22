@@ -1,19 +1,11 @@
 /** Pure helpers for the scoring form (unit-tested in form-logic.test.ts). */
+import { FAMILY_NAMES, featureName } from "@/lib/feature-names";
 import type { FeatureRow } from "@/lib/schemas/export";
 
 /** Raw text per feature; null means "send as missing". */
 export type Inputs = Record<string, string | null>;
 
-export const FAMILY_LABEL: Record<string, string> = {
-  cust: "Household behaviour (cust_)",
-  cc: "Household × category (cc_)",
-  comm: "Category context (comm_)",
-  hist: "Campaign and redemption history (hist_)",
-  camp: "Campaign offer (camp_)",
-  campaign: "Campaign type",
-  demo: "Anonymised demographics (demo_)",
-  other: "Other",
-};
+export const FAMILY_LABEL: Record<string, string> = { ...FAMILY_NAMES, other: "Other" };
 const ORDER = ["cust", "cc", "comm", "hist", "camp", "campaign", "demo", "other"];
 
 export function familyOf(feature: string): string {
@@ -35,7 +27,7 @@ export function initialInputs(demo: Record<string, number | null>): Inputs {
   return Object.fromEntries(Object.entries(demo).map(([k, v]) => [k, v === null ? null : String(v)]));
 }
 
-export const notANumber = (feature: string) => `${feature}: enter a number, or clear the field to send it as missing`;
+export const notANumber = (feature: string) => `${featureName(feature)}: enter a number, or clear the field to send it as missing`;
 
 /**
  * Turn the form into one API record. Only features the model knows are sent (the API rejects
@@ -57,7 +49,7 @@ export function buildRecord(
     }
     const levels = categorical[f];
     if (levels) {
-      if (!levels.includes(raw)) errors.push(`${f}: choose one of the listed values or unset it`);
+      if (!levels.includes(raw)) errors.push(`${featureName(f)}: choose one of the listed values or unset it`);
       else record[f] = raw;
       continue;
     }

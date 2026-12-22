@@ -4,14 +4,14 @@ import { WithheldPage } from "@/components/provenance/withheld";
 import { WITHHELD } from "@/lib/data";
 import TargetBView from "@/views/target-b";
 
-export const metadata: Metadata = { title: "Target B — membership (SYNTHETIC)" };
+export const metadata: Metadata = { title: "Membership model (SYNTHETIC)" };
 
 export default function TargetBPage() {
   if (WITHHELD) {
     return (
       <WithheldPage
         eyebrow="Workspace · Target B · SYNTHETIC"
-        title="Target B — membership (SYNTHETIC)"
+        title="Membership model (SYNTHETIC)"
         badges={<ProvenanceBadge kind="synthetic" />}
         description="Will an eligible non-member join Bazaro Plus within 90 days of a scoring day — in a simulated membership programme built on real dunnhumby households? Membership events and labels are SYNTHETIC; they are not evidence about real signups."
         extra={<SyntheticBanner />}

@@ -51,7 +51,7 @@ const PUBLISH_DATA = process.env.BAZARO_DATA_PUBLICATION === "full";
 const EXPORT_DOCS = ["data_quality", "eda", "explainability", "features", "index", "planner", "target_a", "target_b", "uplift"];
 // The full page bodies of the withheld routes (src/views). Swapping them for a stub keeps their chart code
 // out of the public build: a withheld page renders no chart, so it should not download one (F-11).
-const FULL_VIEWS = ["campaign-planner", "data-exploration", "explainability", "target-a", "target-b"];
+const FULL_VIEWS = ["campaign-planner", "data-exploration", "data-quality", "explainability", "overview", "target-a", "target-b"];
 const withheldAliases: Record<string, string> = PUBLISH_DATA
   ? {}
   : {

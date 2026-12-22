@@ -33,6 +33,7 @@ export function WithheldPage({
   description,
   contents,
   extra,
+  tabs,
 }: {
   eyebrow: string;
   title: string;
@@ -41,9 +42,12 @@ export function WithheldPage({
   /** What this page shows in the local build (plain descriptions, no values). */
   contents: string[];
   extra?: ReactNode;
+  /** the tabs of the pages it belongs to */
+  tabs?: ReactNode;
 }) {
   return (
     <div className="space-y-10">
+      {tabs}
       <PageHeader eyebrow={eyebrow} title={title} badges={badges} description={description} />
       <WithheldNotice />
       {extra}

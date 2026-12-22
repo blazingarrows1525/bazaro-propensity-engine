@@ -32,7 +32,7 @@ const PAGES = {
   "/app/explainability": () => import("./(workspace)/app/explainability/page"),
   "/app/data-exploration": () => import("./(workspace)/app/data-exploration/page"),
   "/app/data-quality": () => import("./(workspace)/app/data-quality/page"),
-  "/methodology": () => import("./(marketing)/methodology/page"),
+  "/methodology": () => import("./(workspace)/methodology/page"),
   "/": () => import("./(marketing)/page"),
 } as const;
 type Path = keyof typeof PAGES;

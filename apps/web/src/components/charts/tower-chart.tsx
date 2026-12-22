@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { useReducedMotion } from "@/components/ui/use-motion";
 import { cn } from "@/lib/utils";
 import { Bubble, useReader, useWidth, type Reading } from "./plot";
-import { onRamp, ramp } from "./scale";
+import { onRamp, PLUMS, RAMP, ramp } from "./scale";
 import type { Tower, TowerData, TowerNames, Towers } from "./towers";
 
 type Names = readonly string[];
@@ -18,6 +18,8 @@ type Props = {
   /** what the rows and the columns are */
   rowsTitle?: string;
   colsTitle?: string;
+  /** many long names in front: at an angle */
+  slant?: boolean;
   data: TowerData;
   read: (tower: Tower) => Reading;
   /** a value in a cell of the flat view */
@@ -28,11 +30,13 @@ type Props = {
   onPick?: (tower: Tower) => void;
   /** stripes: simulated data */
   striped?: boolean;
-  ground?: "mint" | "sky" | "salmon" | "lilac";
+  ground?: "mint" | "sky" | "salmon" | "lilac" | "rose";
   /** what tapping a tower does, if it does more than read it */
   hint?: string;
   /** the flat view, if it is not a heatmap */
   flat?: ReactNode;
+  /** a lower window: one or two rows on a page for reading */
+  low?: boolean;
   className?: string;
 };
 
@@ -62,7 +66,7 @@ export function TowerChart(props: Props) {
 
 const cellOf = (i: number, across: number): Tower => ({ row: Math.floor(i / across), col: i % across });
 
-function Plate({ label, rows, cols, rowsTitle, colsTitle, data, read, row = null, col = null, onPick, striped = false, ground = "sky", hint, still, onFail, other, className }: Props & { still: boolean; onFail: () => void; other: ReactNode }) {
+function Plate({ label, rows, cols, rowsTitle, colsTitle, slant, data, read, row = null, col = null, onPick, striped = false, ground = "sky", hint, still, onFail, other, low = false, className }: Props & { still: boolean; onFail: () => void; other: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const live = useRef<Towers | null>(null);
@@ -70,7 +74,7 @@ function Plate({ label, rows, cols, rowsTitle, colsTitle, data, read, row = null
   const [hover, setHover] = useState<{ tower: Tower; x: number; y: number } | null>(null);
   const [box, width] = useWidth<HTMLDivElement>();
   const latest = useRef({ data, row, col, onPick });
-  const names = JSON.stringify({ rows, cols, rowsTitle, colsTitle }); // the plate is laid again only when its names change
+  const names = JSON.stringify({ rows, cols, rowsTitle, colsTitle, slant }); // the plate is laid again only when its names change
   const { active, props, notes } = useReader({
     n: rows.length * cols.length,
     down: cols.length,
@@ -119,7 +123,7 @@ function Plate({ label, rows, cols, rowsTitle, colsTitle, data, read, row = null
   return (
     <div {...props} data-towers={ready ? "live" : "waiting"} className={cn("relative isolate rounded-2xl text-foreground", className)} style={{ background: `var(--${ground})` } as CSSProperties}>
       <div ref={box} className="relative">
-        <canvas ref={canvas} aria-hidden className="block h-96 w-full cursor-grab touch-pan-y active:cursor-grabbing sm:h-[34rem]" />
+        <canvas ref={canvas} aria-hidden className={cn("block w-full cursor-grab touch-pan-y active:cursor-grabbing", low ? "h-80 sm:h-[27rem]" : "h-96 sm:h-[34rem]")} />
         <div ref={words} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" />
         {hover ? <Bubble reading={read(hover.tower)} x={hover.x} y={hover.y} width={width} /> : null}
       </div>
@@ -140,8 +144,9 @@ function Plate({ label, rows, cols, rowsTitle, colsTitle, data, read, row = null
   );
 }
 
-function Heatmap({ label, rows, cols, rowsTitle, colsTitle, data, read, text, row = null, col = null, onPick }: Props) {
+function Heatmap({ label, rows, cols, rowsTitle, colsTitle, data, read, text, row = null, col = null, onPick, striped = false }: Props) {
   const across = cols.length;
+  const steps = striped ? PLUMS : RAMP;
   const most = data.top ?? (Math.max(...data.values.flat().map((v) => v ?? 0)) || 1);
   const { active, props, notes } = useReader({
     n: rows.length * across,
@@ -175,7 +180,7 @@ function Heatmap({ label, rows, cols, rowsTitle, colsTitle, data, read, text, ro
                   data-cell={i}
                   onClick={onPick ? () => onPick({ row: w, col: h }) : undefined}
                   className={cn("grid place-items-center rounded-md font-semibold tabular transition-[scale,opacity] duration-[var(--motion-base)] ease-[var(--ease-spring)]", dense ? "h-10 text-[0.6875rem]" : "h-14 text-[0.9375rem]")}
-                  style={{ background: v === null ? "var(--surface-sunken)" : ramp(shade), color: v === null ? undefined : onRamp(shade), opacity: out ? 0.25 : 1, scale: on ? 1.2 : 1, zIndex: on ? 1 : undefined, outline: on ? "3px solid var(--accent-gold)" : undefined }}
+                  style={{ background: v === null ? "var(--surface-sunken)" : ramp(shade, steps), color: v === null ? undefined : onRamp(shade, steps), opacity: out ? 0.25 : 1, scale: on ? 1.2 : 1, zIndex: on ? 1 : undefined, outline: on ? "3px solid var(--accent-gold)" : striped ? "2px dashed var(--target-b)" : undefined }}
                 >
                   {v === null ? "" : text(v)}
                 </span>

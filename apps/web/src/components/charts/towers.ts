@@ -6,7 +6,7 @@ import {
 import { softBox } from "@/components/stage/soft-geometry";
 import { bakeStudio, studioLight } from "@/components/stage/studio";
 import { clear } from "./clear";
-import { ramp } from "./scale";
+import { PLUMS, RAMP, ramp } from "./scale";
 
 /**
  * A grid of numbers as towers on a plate, as tall as their value. Drag turns it, a pointer or tap reads a tower,
@@ -17,7 +17,7 @@ import { ramp } from "./scale";
  */
 export type Tower = { row: number; col: number };
 /** what stands beside the plate and in front of it: one name for each row and column, and a title for each side */
-export type TowerNames = { rows: readonly string[]; cols: readonly string[]; rowsTitle?: string; colsTitle?: string };
+export type TowerNames = { rows: readonly string[]; cols: readonly string[]; rowsTitle?: string; colsTitle?: string; /** many long names in front: at an angle */ slant?: boolean };
 export type TowerData = {
   /** null = withheld: a pale tile */
   values: readonly (readonly (number | null)[])[];
@@ -29,8 +29,16 @@ export type TowerData = {
   shades?: readonly (readonly (number | null)[])[];
   /** a glass sheet at this height: what rises through it is above it */
   level?: { at: number; text: string };
+  /** a word on top of each tower: its value, where there are few enough to read */
+  marks?: readonly (readonly (string | null)[])[];
+  /** a gate across the plate after this many columns: where a list ends */
+  gate?: { at: number; text: string };
 };
 type Events = { hover: (tower: Tower | null, at: { x: number; y: number }) => void; pick: (tower: Tower) => void; lost: () => void };
+
+/** a name laid over the drawing: where it belongs, and how much room it takes */
+type Word = { el: HTMLElement; at: Vector3; w: number; h: number };
+type Side = "start" | "middle" | "end" | "slant";
 
 const TALL = 3.2;
 const [PALE, MARK] = ["#e3e8f4", "#ffb61e"];
@@ -181,7 +189,12 @@ export class Towers {
   /** the glass sheet in its marigold frame */
   private readonly sheet = new Group();
   private readonly cells: { value: number; v: number; /** its height, and where it is going: down when another row is chosen */ full: number; target: number; wave: number; waveV: number; wait: number; on: Color; to: Color; own: string }[];
-  private readonly labels: { el: HTMLElement; at: Vector3; w: number; h: number }[] = [];
+  private readonly labels: Word[] = [];
+  /** the values that ride on the towers */
+  private tops: (Word & { cell: number })[] = [];
+  /** the gate, and where it is along the plate */
+  private readonly gate = new Group();
+  private readonly door = still$(0);
   private readonly stop = new AbortController();
   private readonly watchers: { disconnect: () => void }[];
   private readonly ray = new Raycaster();
@@ -191,7 +204,10 @@ export class Towers {
   private readonly pitch: { value: number; v: number; target: number };
   private readonly across: number;
   private readonly down: number;
-  private level: { el: HTMLElement; at: Vector3; w: number; h: number } | null = null;
+  /** the room for the names in front of the plate */
+  private readonly apron: number;
+  private level: Word | null = null;
+  private sign: Word | null = null;
   /** where the camera stands: how far away, and how high it looks */
   private stand: { reach: number; rise: number } | null = null;
   private size = { w: 0, h: 0 };
@@ -210,12 +226,13 @@ export class Towers {
     names: TowerNames,
     private readonly events: Events,
     private readonly still: boolean,
-    striped = false,
+    private readonly striped = false,
   ) {
     this.room = Room.enter(this);
     const { room, group } = this;
     this.onto = canvas.getContext("2d")!;
     [this.down, this.across] = [names.rows.length, names.cols.length];
+    this.apron = names.slant ? 2.3 : 0.9;
     const x = Math.min(1.7, 11 / this.across);
     this.gap = { x, z: Math.min(1.45, 6.2 / this.down, this.down > 2 ? x * 1.45 : 1.45) };
     const [w, d] = [this.gap.x * 0.8, this.gap.z * 0.76];
@@ -244,6 +261,18 @@ export class Towers {
       this.sheet.add(long, short);
     }
     this.sheet.visible = false;
+    const [post, high] = [0.13, TALL + 0.55];
+    for (const s of [-1, 1]) {
+      const leg = new Mesh(new BoxGeometry(post, high, post), room.frame);
+      leg.position.set(0, high / 2, (s * plate[2]) / 2);
+      leg.castShadow = true;
+      this.gate.add(leg);
+    }
+    const beam = new Mesh(new BoxGeometry(post, post * 1.8, plate[2] + post), room.frame);
+    beam.position.y = high;
+    beam.castShadow = true;
+    this.gate.add(beam);
+    this.gate.visible = false;
 
     const n = this.down * this.across;
     this.cells = Array.from({ length: n }, () => ({ value: this.block.flat, v: 0, full: this.block.flat, target: this.block.flat, wave: 0, waveV: 0, wait: 0, on: new Color(PALE), to: new Color(PALE), own: PALE }));
@@ -251,10 +280,10 @@ export class Towers {
     this.tall = this.blocks.geometry.getAttribute("tall") as InstancedBufferAttribute;
     const m = new Matrix4();
     for (let i = 0; i < n; i++) this.blocks.setMatrixAt(i, m.makeTranslation(this.x(i % this.across), 0.5, this.z(Math.floor(i / this.across))));
-    group.add(floor, ground, this.blocks, this.sheet);
+    group.add(floor, ground, this.blocks, this.sheet, this.gate);
 
-    const front = (this.down * this.gap.z) / 2 + 0.6;
-    names.cols.forEach((name, c) => name && this.labels.push(this.word(name, new Vector3(this.x(c), 0, front))));
+    const front = (this.down * this.gap.z) / 2 + (names.slant ? 0.42 : 0.6);
+    names.cols.forEach((name, c) => name && this.labels.push(this.word(name, new Vector3(this.x(c), 0, front), names.slant ? "slant" : "middle")));
     const left = -(this.across * this.gap.x) / 2 - 0.5;
     names.rows.forEach((name, q) => name && this.labels.push(this.word(name, new Vector3(left, 0, this.z(q)), "end"))); // after the columns: in a small window some rows give way
     if (names.rowsTitle) this.labels.push(this.word(names.rowsTitle, new Vector3(left, 0, this.z(0) - Math.max(0.7, this.gap.z * 0.8)), "end", true));
@@ -286,25 +315,33 @@ export class Towers {
 
   private x = (col: number) => (col - (this.across - 1) / 2) * this.gap.x;
   private z = (row: number) => (row - (this.down - 1) / 2) * this.gap.z;
-  private word(text: string, at: Vector3, side: "start" | "middle" | "end" = "middle", title = false) {
+  private word(text: string, at: Vector3, side: Side = "middle", title = false): Word {
     const el = document.createElement("span");
     el.textContent = text;
     el.className = `absolute left-0 top-0 whitespace-nowrap text-[0.75rem] sm:text-sm ${title ? "font-extrabold" : "font-semibold"}`;
     this.overlay.append(el);
-    const [w, h] = [el.offsetWidth, el.offsetHeight * 0.75]; // the letters, without the space between lines
+    const h = el.offsetHeight * 0.75; // the letters, without the space between lines
+    const w = side === "slant" ? h * 1.1 : el.offsetWidth; // side by side, slanted names take up no more than their height
     el.dataset.side = side;
     return { el, at, w, h };
   }
 
+  /** A word on a small plate of its own, so it can be read in front of a tower. */
+  private plaque(text: string, at: Vector3, ground: string): Word {
+    const word = this.word(text, at);
+    word.el.className += ` rounded px-1.5 leading-6 tabular text-foreground ${ground}`;
+    return { ...word, w: word.el.offsetWidth, h: word.el.offsetHeight };
+  }
+
   /** New values. The towers spring to them in a wave that runs across the plate. */
-  set({ values, top, colors, shades, level }: TowerData) {
+  set({ values, top, colors, shades, level, marks, gate }: TowerData) {
     const most = top ?? (Math.max(...values.flat().map((v) => v ?? 0)) || 1);
     this.cells.forEach((c, i) => {
       const [row, col] = [Math.floor(i / this.across), i % this.across];
       const v = values[row]![col]!;
       const share = clamp((v ?? 0) / most, 0, 1);
       c.full = Math.max(this.block.flat, share * TALL);
-      c.own = v === null ? PALE : (colors?.[row]?.[col] ?? ramp(shades?.[row]?.[col] ?? share).replace(/ /g, ","));
+      c.own = v === null ? PALE : (colors?.[row]?.[col] ?? ramp(shades?.[row]?.[col] ?? share, this.striped ? PLUMS : RAMP).replace(/ /g, ","));
       c.wait = this.still ? 0 : 0.42 * (col / this.across) + 0.16 * (row / this.down);
     });
     this.level?.el.remove();
@@ -312,10 +349,18 @@ export class Towers {
     this.sheet.visible = Boolean(level);
     if (level) {
       this.sheet.position.y = clamp(level.at / most, 0, 1) * TALL;
-      this.level = this.word(level.text, new Vector3((this.across * this.gap.x) / 2 + 0.2, this.sheet.position.y, (this.down * this.gap.z) / 2 + 0.1));
-      this.level.el.className += " rounded bg-gold px-1.5 leading-6 text-foreground";
-      Object.assign(this.level, { w: this.level.el.offsetWidth, h: this.level.el.offsetHeight });
+      this.level = this.plaque(level.text, new Vector3((this.across * this.gap.x) / 2 + 0.2, this.sheet.position.y, (this.down * this.gap.z) / 2 + 0.1), "bg-gold");
     }
+    this.sign?.el.remove();
+    this.sign = null;
+    if (gate) {
+      this.door.target = (gate.at - this.across / 2) * this.gap.x;
+      if (this.still || !this.gate.visible) this.door.value = this.door.target;
+      this.sign = this.plaque(gate.text, new Vector3(this.door.value, TALL + 0.95, (this.down * this.gap.z) / 2), "bg-gold");
+    }
+    this.gate.visible = Boolean(gate);
+    this.tops.forEach((t) => t.el.remove());
+    this.tops = (marks ?? []).flatMap((line, q) => line.flatMap((text, c) => (text ? [{ ...this.plaque(text, new Vector3(this.x(c), 0, this.z(q)), "bg-white/85"), cell: q * this.across + c }] : [])));
     this.paint();
   }
   /** Leaves one row or column standing: the others sink to pale tiles. */
@@ -356,7 +401,7 @@ export class Towers {
     this.stop.abort();
     this.watchers.forEach((w) => w.disconnect());
     this.labels.forEach((l) => l.el.remove());
-    this.level?.el.remove();
+    for (const w of [this.level, this.sign, ...this.tops]) w?.el.remove();
     this.group.traverse((o) => o instanceof Mesh && (o.geometry as BufferGeometry).dispose());
     this.blocks.dispose();
     this.room.leave(this);
@@ -392,6 +437,10 @@ export class Towers {
     this.last = now;
     let busy = this.spin(this.yaw, dt);
     busy = this.spin(this.pitch, dt) || busy;
+    if (this.sign) {
+      busy = this.spin(this.door, dt) || busy;
+      this.gate.position.x = this.sign.at.x = this.door.value;
+    }
     busy = this.grow(dt) || busy;
     busy = this.aim(dt) || busy;
     this.name();
@@ -402,15 +451,24 @@ export class Towers {
   /** Puts the names where their rows and columns are now. Where two would touch, the later one gives way. */
   private name() {
     const p = new Vector3();
-    const all = this.level ? [this.level, ...this.labels] : this.labels;
+    const tops = this.tops.filter((t) => {
+      const c = this.cells[t.cell]!;
+      t.at.y = Math.max(this.block.flat, c.value + c.wave) + 0.26;
+      const standing = c.target === c.full;
+      if (!standing) t.el.style.visibility = "hidden";
+      return standing;
+    });
+    const all = [this.sign, this.level, ...this.labels, ...tops].filter((w) => w !== null);
     const spots = all.map(({ el, at, w, h }) => {
       p.copy(at).project(this.camera);
-      const x = (p.x * 0.5 + 0.5) * this.size.w + { start: w / 2, middle: 0, end: -w / 2 }[el.dataset.side as "start" | "middle" | "end"];
+      const x = (p.x * 0.5 + 0.5) * this.size.w + { start: w / 2, middle: 0, end: -w / 2, slant: 0 }[el.dataset.side as Side];
       return { x: clamp(x, w / 2 + 4, Math.max(w / 2 + 4, this.size.w - w / 2 - 4)), y: (0.5 - p.y * 0.5) * this.size.h, w: w + 6, h };
     });
     const free = clear(spots);
     all.forEach(({ el }, i) => {
-      el.style.transform = `translate3d(${spots[i]!.x.toFixed(1)}px, ${spots[i]!.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      const slant = el.dataset.side === "slant";
+      el.style.transform = `translate3d(${spots[i]!.x.toFixed(1)}px, ${spots[i]!.y.toFixed(1)}px, 0) ${slant ? "translate(0, -50%) rotate(56deg)" : "translate(-50%, -50%)"}`;
+      if (slant) el.style.transformOrigin = "0 50%";
       el.style.visibility = free[i] ? "visible" : "hidden";
     });
   }
@@ -438,11 +496,12 @@ export class Towers {
         low = Math.min(low, p.y);
         high = Math.max(high, p.y);
       };
-      for (const z of [-deep - 0.4, deep + 0.9]) {
+      for (const z of [-deep - 0.4, deep + this.apron]) {
         include(-half - 0.6, 0, z, 1.6 * widest * Math.max(0, Math.cos(yaw)));
         include(half + 0.4, 0, z);
       }
-      this.cells.forEach((c, k) => include(this.x(k % this.across), c.target + 0.1, this.z(Math.floor(k / this.across))));
+      this.cells.forEach((c, k) => include(this.x(k % this.across), c.target + (this.tops.length ? 0.5 : 0.1), this.z(Math.floor(k / this.across))));
+      if (this.sign) include(this.door.target, TALL + 1.1, 0);
       reach *= Math.max(wide / 0.96, (high - low) / 1.8);
       rise += ((high + low) / 2) * Math.tan((camera.fov * Math.PI) / 360) * reach * 0.9;
     }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Fold } from "@/components/dashboard/finding";
 import { PageHeader, Panel, Section } from "@/components/dashboard/layout";
+import { HowTabs } from "@/components/shell/how-tabs";
 import { ModelStatusPanel } from "@/components/system/model-status";
 import { TryApi } from "@/components/system/try-api";
 import { DataTable } from "@/components/tables/data-table";
@@ -9,28 +11,29 @@ import { LIVE_DEPLOYMENT, PUBLIC_DEPLOYMENT } from "@/lib/deployment";
 import { fmtTimestamp } from "@/lib/format";
 import pkg from "../../../../../package.json";
 
-export const metadata: Metadata = { title: "System health" };
+export const metadata: Metadata = { title: "System" };
 
 export default function SystemPage() {
   if (PUBLIC_DEPLOYMENT) return <PublicSystem />;
   const docs = Object.entries(exportIndex.documents);
   return (
     <div className="space-y-14">
+      <HowTabs here="/app/system" />
       <PageHeader
-        eyebrow="Trust & operations"
-        title="System health"
-        ground="lilac"
+        eyebrow="How it works"
+        title="System"
+        ground="sky"
         cast={["juice", "wrap", "peas"]}
-        description="What is running, which models the API has loaded, and which versions they are. Versions appear only when the API has checked the bundle against the artifact manifest."
+        description="What is running, which models it holds, and how to call them."
       />
 
       <Section
         id="api"
-        title="Scoring API (live)"
+        title="Is scoring up?"
         description={
           LIVE_DEPLOYMENT
-            ? "On this public site the scoring API is the web service itself: it runs a sealed copy of both models on the server. The browser reaches it only through the server-side routes."
-            : "Checked through the web service's server-side BFF; the browser never talks to the API directly."
+            ? "On this public site the web service itself runs a sealed copy of both models. The browser reaches it only through the server-side routes."
+            : "The state of the local FastAPI service, checked through the web service. The browser never talks to it directly."
         }
       >
         <Panel>
@@ -42,29 +45,23 @@ export default function SystemPage() {
         <TryApi />
       </Section>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <Section id="web" title="Web application">
-          <Panel className="text-sm">
-            <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[11rem_1fr]">
-              <dt className="font-medium">Frontend</dt>
-              <dd>{pkg.name} {pkg.version} · Next.js {pkg.dependencies.next}</dd>
-              <dt className="font-medium">Built</dt>
-              <dd>{fmtTimestamp(process.env.BAZARO_WEB_BUILT_AT)}</dd>
-              <dt className="font-medium">Runtime</dt>
+      <Section id="web" title="Behind the scenes">
+        <Fold label="Versions of the site and its data" big always>
+          <Panel className="mt-4 space-y-5">
+            <dl className="grid gap-x-6 gap-y-2.5 sm:grid-cols-[10rem_1fr]">
+              <dt className="font-semibold">Front end</dt>
+              <dd>{pkg.name} {pkg.version}, Next.js {pkg.dependencies.next}, built {fmtTimestamp(process.env.BAZARO_WEB_BUILT_AT)}</dd>
+              <dt className="font-semibold">Runtime</dt>
               <dd>
                 {LIVE_DEPLOYMENT
                   ? "Public deployment with live scoring. The models ship encrypted and are opened on the server with a key held only in the hosting environment; their answers were checked against the FastAPI service on real rows before release. Docker (local) remains the official v1 runtime."
                   : "Docker (local) is the official v1 runtime; the API URL is configured on the server only."}
               </dd>
+              <dt className="font-semibold">Data export</dt>
+              <dd>
+                Generated {fmtTimestamp(exportIndex.meta.generated_at)} by <code>scripts/export_web_data.py</code>. Models recorded in it: Target A v{exportIndex.models.target_a?.version ?? "—"}, Target B v{exportIndex.models.target_b?.version ?? "—"}.
+              </dd>
             </dl>
-          </Panel>
-        </Section>
-        <Section id="export" title="Aggregate report export">
-          <Panel className="space-y-3 text-sm">
-            <p>
-              Generated {fmtTimestamp(exportIndex.meta.generated_at)} by <code>scripts/export_web_data.py</code>. Model versions recorded in
-              the export: Target A v{exportIndex.models.target_a?.version ?? "—"}, Target B v{exportIndex.models.target_b?.version ?? "—"}.
-            </p>
             <DataTable
               caption="Documents in the export"
               dense
@@ -76,23 +73,22 @@ export default function SystemPage() {
               ]}
             />
           </Panel>
-        </Section>
-      </div>
-
-      <Section id="help" title="If something is not working">
-        {LIVE_DEPLOYMENT ? (
-          <ul className="list-disc space-y-1.5 pl-5 text-sm">
-            <li><strong>Degraded:</strong> the server could not open the sealed model file, usually because the model key is missing or does not match the file. No score is produced until it is fixed.</li>
-            <li><strong>Analytics-only:</strong> this build has no model key. Every analytics page still works.</li>
-            <li>The same scores come from the local Docker build, where the FastAPI service holds the models.</li>
-          </ul>
-        ) : (
-        <ul className="list-disc space-y-1.5 pl-5 text-sm">
-          <li><strong>API unreachable:</strong> run <code>docker compose ps</code> and check that <code>api</code> is healthy; <code>docker compose logs api</code> shows why a model did not load.</li>
-          <li><strong>Degraded:</strong> a model bundle is missing, or it does not match <code>artifacts/models/MANIFEST.json</code>. Rebuild it with the pipeline, or restore the matching bundle.</li>
-          <li><strong>Analytics-only build:</strong> no API is configured on purpose. Every analytics page still works; live scoring needs the local Docker build.</li>
-        </ul>
-        )}
+        </Fold>
+        <Fold label="If something is not working" big always>
+          {LIVE_DEPLOYMENT ? (
+            <ul className="mt-4 max-w-3xl list-disc space-y-1.5 pl-5">
+              <li><strong>Degraded:</strong> the server could not open the sealed model file, usually because the model key is missing or does not match the file. No score is produced until it is fixed.</li>
+              <li><strong>Analytics-only:</strong> this build has no model key. Every analytics page still works.</li>
+              <li>The same scores come from the local Docker build, where the FastAPI service holds the models.</li>
+            </ul>
+          ) : (
+            <ul className="mt-4 max-w-3xl list-disc space-y-1.5 pl-5">
+              <li><strong>API unreachable:</strong> run <code>docker compose ps</code> and check that <code>api</code> is healthy; <code>docker compose logs api</code> shows why a model did not load.</li>
+              <li><strong>Degraded:</strong> a model bundle is missing, or it does not match <code>artifacts/models/MANIFEST.json</code>. Rebuild it with the pipeline, or restore the matching bundle.</li>
+              <li><strong>Analytics-only build:</strong> no API is configured on purpose. Every analytics page still works; live scoring needs the local Docker build.</li>
+            </ul>
+          )}
+        </Fold>
       </Section>
     </div>
   );
@@ -101,9 +97,10 @@ export default function SystemPage() {
 function PublicSystem() {
   return (
     <div className="space-y-12">
+      <HowTabs here="/app/system" />
       <PageHeader
-        eyebrow="Trust & operations"
-        title="System health"
+        eyebrow="How it works"
+        title="System"
         description="Public analytics-only deployment — live model scoring is disabled."
       />
       <NotConfiguredState>

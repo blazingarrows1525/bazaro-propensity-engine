@@ -29,10 +29,13 @@ const asDeployment = (d: "local" | "live") => {
   vi.stubEnv("NEXT_PUBLIC_BAZARO_DEPLOYMENT", d);
 };
 
-describe("E-01 the Overview says where scores really come from", () => {
+describe("E-01 the site says where scores really come from", () => {
   it("does not mention a local FastAPI service on the live site", async () => {
     asDeployment("live");
-    const { default: Page } = await import("@/app/(workspace)/app/overview/page");
+    const { default: Overview } = await import("@/app/(workspace)/app/overview/page");
+    expect(render(<Overview />).container.textContent).not.toMatch(/local FastAPI/i);
+    cleanup();
+    const { default: Page } = await import("@/app/(workspace)/app/system/page");
     const { container } = render(<Page />);
     expect(container.textContent).not.toMatch(/local FastAPI/i);
     expect(container.textContent).toMatch(/web service itself/i);
@@ -40,7 +43,7 @@ describe("E-01 the Overview says where scores really come from", () => {
 
   it("still names the FastAPI service in the local build", async () => {
     asDeployment("local");
-    const { default: Page } = await import("@/app/(workspace)/app/overview/page");
+    const { default: Page } = await import("@/app/(workspace)/app/system/page");
     const { container } = render(<Page />);
     expect(container.textContent).toMatch(/local FastAPI service/i);
   });

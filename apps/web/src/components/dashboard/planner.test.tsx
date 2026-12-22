@@ -1,17 +1,19 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { planner } from "@/lib/data";
 import { Planner } from "./planner";
 
 afterEach(cleanup);
 
 beforeAll(() => {
-  // Radix Slider and Recharts measure their containers; jsdom has no ResizeObserver
-  globalThis.ResizeObserver ??= class {
+  class NoopObserver {
     observe() {}
     unobserve() {}
     disconnect() {}
-  } as unknown as typeof ResizeObserver;
+  }
+  vi.stubGlobal("ResizeObserver", NoopObserver);
+  vi.stubGlobal("IntersectionObserver", NoopObserver);
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
 });
 
 const curve = Array.from({ length: 100 }, (_, i) => ({
@@ -34,33 +36,43 @@ const offers = {
   categories: [category("MILK", "Milk", [100, 100, 95, 90, 85, 80, 70, 60, 40, 30]), category("BEEF", "Beef", [60, 20, 10, 5, 3, 2, 0, 0, 0, 0])],
 };
 
-const offersValue = () => screen.getByText("Offers selected").closest("div")!.querySelector("[data-metric-value]")!;
+/** what the reader's list achieves: its share of the purchases, and from how many offers */
+const result = () => document.querySelector<HTMLElement>("[data-reach]")!;
+const reached = () => result().querySelector("[data-metric-value]")!;
+/** opens a fold: jsdom does not do it on a click */
+const unfold = (label: string) => {
+  const d = screen.getByText(label).closest("details")!;
+  d.open = true;
+  fireEvent(d, new Event("toggle"));
+};
 
 describe("planner feedback", () => {
   it("does not flash on first render", () => {
     render(<Planner curve={curve} totals={totals} offers={offers} />);
-    expect(offersValue().querySelector(".value-flash")).toBeNull();
+    expect(result().querySelector(".value-flash")).toBeNull();
   });
 
   it("flashes the outputs once when the applied share changes, and not for an invalid draft", () => {
     render(<Planner curve={curve} totals={totals} offers={offers} />);
     const field = screen.getByRole("spinbutton");
     fireEvent.change(field, { target: { value: "25" } });
-    const flashed = offersValue().querySelector(".value-flash");
+    const flashed = result().querySelector(".value-flash");
     expect(flashed).not.toBeNull();
-    expect(flashed).toHaveTextContent("2,500");
+    expect(flashed).toHaveTextContent("25.0%");
+    expect(result()).toHaveTextContent("250 of 1,000 purchases, from 2,500 offers");
     fireEvent.change(field, { target: { value: "0" } }); // invalid: the applied share stays 25
-    expect(offersValue().querySelector(".value-flash")).toBe(flashed);
+    expect(result().querySelector(".value-flash")).toBe(flashed);
   });
 });
 
 describe("one list for each offer", () => {
   it("starts with all offers together; choosing one plans its own households", () => {
     render(<Planner curve={curve} totals={totals} offers={offers} />);
-    expect(offersValue()).toHaveTextContent("1,000"); // the top 10% of 10,000
+    expect(result()).toHaveTextContent("from 1,000 offers"); // the top 10% of 10,000
     fireEvent.change(screen.getByLabelText("Which offer?"), { target: { value: "BEEF" } });
-    expect(offersValue()).toHaveTextContent("100"); // the top 10% of beef's own 1,000
-    expect(document.querySelector("[data-metric-value]")).toHaveTextContent("60.0%"); // of beef's 100 purchases
+    expect(result()).toHaveTextContent("60 of 100 purchases, from 100 offers"); // the top 10% of beef's own 1,000
+    expect(reached()).toHaveTextContent("60.0%");
+    unfold("See it as a curve");
     expect(screen.getByRole("heading", { name: "Purchases reached as the list gets longer: beef" })).toBeInTheDocument();
     expect(screen.getByText(/1,000 test offers to 900 households; 10\.0% ended in an own-brand purchase/)).toBeInTheDocument();
   });
@@ -68,6 +80,7 @@ describe("one list for each offer", () => {
   it("gives every offer its own length, and a press on a row plans that offer with it", () => {
     render(<Planner curve={curve} totals={totals} offers={offers} />);
     const figure = screen.getByRole("heading", { name: "The best list for each offer" }).closest("figure")!;
+    fireEvent.click(within(figure).getByRole("button", { name: "Flat view" })); // the towers as a list of keys
     const [milk, beef] = within(figure).getAllByRole("button");
     expect(milk).toHaveTextContent(/^Milkeveryone\$325$/); // 750 purchases: half a dollar each, less 1,000 offers at 5 cents
     expect(beef).toHaveTextContent(/^Beeftop 20%\$30$/); // the third tenth earns exactly what it costs
@@ -91,5 +104,19 @@ describe("one list for each offer", () => {
   it("calls the money an estimate wherever it appears", () => {
     render(<Planner curve={curve} totals={totals} offers={offers} />);
     expect(screen.getByRole("heading", { name: "The best list for each offer" }).closest("figure")!).toHaveTextContent(/Scenario-estimated under the same four values/);
+  });
+});
+
+describe("the towers", () => {
+  it("end the list at the tenth that was chosen, by keyboard too", () => {
+    render(<Planner curve={curve} totals={totals} offers={offers} />);
+    const chart = document.querySelector<HTMLElement>("#scenario [aria-roledescription=chart]")!;
+    fireEvent.focus(chart);
+    fireEvent.keyDown(chart, { key: "End" });
+    fireEvent.keyDown(chart, { key: "Enter" });
+    expect(screen.getByRole("spinbutton")).toHaveValue(100);
+    fireEvent.keyDown(chart, { key: "Home" });
+    fireEvent.keyDown(chart, { key: "Enter" });
+    expect(screen.getByRole("spinbutton")).toHaveValue(10);
   });
 });

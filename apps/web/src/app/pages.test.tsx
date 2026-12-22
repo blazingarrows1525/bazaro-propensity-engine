@@ -13,6 +13,8 @@ class RO {
   disconnect() {}
 }
 globalThis.ResizeObserver = RO as unknown as typeof ResizeObserver;
+vi.stubGlobal("IntersectionObserver", RO);
+vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
 
 describe("Target B page", () => {
   it("shows the SYNTHETIC banner before the first metric", async () => {

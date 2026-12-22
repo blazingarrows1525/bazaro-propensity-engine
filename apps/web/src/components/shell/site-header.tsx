@@ -12,8 +12,8 @@ import { useActiveSection } from "./use-active-section";
 const LINKS = [
   { href: "/#objectives", label: "Product" },
   { href: "/#evidence", label: "Model evidence" },
-  { href: "/app/data-exploration", label: "Explore the data" },
-  { href: "/methodology", label: "Methodology" },
+  { href: "/app/data-exploration", label: "Shopping data" },
+  { href: "/methodology", label: "How it works" },
   { href: "/graphify", label: "Graphify" },
 ];
 

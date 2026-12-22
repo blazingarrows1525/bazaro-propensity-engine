@@ -19,8 +19,9 @@ describe("scoring form logic", () => {
   it("rejects text in numeric fields and unknown categorical levels", () => {
     const { errors } = buildRecord(features, cats, { cust_spend_90: "lots", cc_lines_ever: "1", demo_homeowner: "Castle", campaign_type: "TypeA" });
     expect(errors).toHaveLength(2);
-    expect(errors.join(" ")).toMatch(/cust_spend_90/);
-    expect(errors.join(" ")).toMatch(/demo_homeowner/);
+    // the plain names the form shows, not the code names
+    expect(errors[0]).toMatch(/^Spend, 90 days: enter a number/);
+    expect(errors[1]).toMatch(/^Homeowner group, anonymised: choose one of the listed values/);
   });
 
   it("only sends features the model knows", () => {

@@ -40,9 +40,10 @@ function subscribe(cb: () => void) {
 
 const NO_DATA: StageData = { rates: null, tenths: null, layerNames: [] };
 
-/** `sections`: show the "On this page" links. Off where the data is withheld, since those pages have no such sections. */
-export function WorkspaceShell({ children, sections = true, stage = NO_DATA }: { children: ReactNode; sections?: boolean; /** what the groceries in the page headers know */ stage?: StageData }) {
+/** `sections`: show the "On this page" links. Off where the data is withheld: of those pages only the method keeps its sections. */
+export function WorkspaceShell({ children, sections: whole = true, stage = NO_DATA }: { children: ReactNode; sections?: boolean; /** what the groceries in the page headers know */ stage?: StageData }) {
   const pathname = usePathname();
+  const sections = whole || pathname === "/methodology";
   // The first page is never faded in: an element that starts at opacity 0 is not counted as the
   // largest paint until the next main-thread paint (after hydration), which held LCP back by about
   // 2.5 s on throttled mobile. Only later client-side route changes fade.
@@ -164,18 +165,18 @@ export function WorkspaceShell({ children, sections = true, stage = NO_DATA }: {
                     <li aria-hidden className="hidden sm:block">
                       <ChevronRight className="size-3.5" />
                     </li>
-                    {current.group !== "Workspace" ? (
+                    {current.page ? (
                       <>
-                        <li className="hidden xl:block">{current.group}</li>
-                        <li aria-hidden className="hidden xl:block">
+                        <li className="hidden md:block">{current.item.label}</li>
+                        <li aria-hidden className="hidden md:block">
                           <ChevronRight className="size-3.5" />
                         </li>
                       </>
                     ) : null}
                     {/* the SYNTHETIC label stands beside the name, so a narrow bar shortens the name, never the label (V-23) */}
                     <li className="flex min-w-0 items-center gap-2 font-medium text-foreground" aria-current="page">
-                      <span className="truncate">{current.label.replace(/ \(SYNTHETIC\)$/, "")}</span>
-                      {current.provenance === "synthetic" ? (
+                      <span className="truncate">{current.page ?? current.item.label}</span>
+                      {current.item.provenance === "synthetic" ? (
                         <span className="shrink-0 rounded-control border border-dashed border-target-b bg-target-b-tint px-1.5 text-[0.75rem] font-bold leading-5 text-target-b-deep">SYNTHETIC</span>
                       ) : null}
                     </li>

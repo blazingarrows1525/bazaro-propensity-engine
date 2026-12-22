@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { OfferLists } from "@/components/dashboard/offers";
+import { useMemo } from "react";
 import { Frame } from "@/components/eda/frame";
 import { linePath, Plot } from "@/components/charts/plot";
 import { count, money, ticks, usdShort } from "@/components/charts/scale";
@@ -9,7 +8,6 @@ import { useSprings } from "@/components/charts/use-springs";
 import { DataTable } from "@/components/tables/data-table";
 import { Range } from "@/components/ui/range";
 import { Wobbler } from "@/components/ui/wobbler";
-import { bestLists, type Offer } from "@/lib/offer-curve";
 import { bestCut, EXAMPLE, scenario, type Assumptions } from "@/lib/scenario";
 import type { PlannerPoint } from "@/lib/schemas/export";
 import { cn } from "@/lib/utils";
@@ -29,21 +27,15 @@ export function MarginScenario({
   curve,
   share,
   onShare,
-  offers,
-  offer,
-  onOffer,
+  assumed: a,
+  onAssume: setA,
 }: {
   curve: readonly PlannerPoint[];
   share: number;
   onShare: (share: number) => void;
-  offers: readonly Offer[];
-  /** the offer being planned: its key, or "all" */
-  offer: string;
-  onOffer: (key: string, share: number) => void;
+  assumed: Assumptions;
+  onAssume: (a: Assumptions) => void;
 }) {
-  const [a, setA] = useState(EXAMPLE);
-  const one = useMemo(() => bestLists(offers, a), [offers, a]);
-  const planned = offers.find((o) => o.key === offer);
   const margins = useMemo(() => curve.map((p) => scenario(p, a).margin), [curve, a]);
   const best = bestCut(curve, a);
   const mine = scenario(curve[share - 1]!, a);
@@ -158,43 +150,6 @@ export function MarginScenario({
           </button>
         </div>
       </Frame>
-      {offers.length ? (
-        <Frame
-          title="The best list for each offer"
-          note={
-            <>
-              Scenario-estimated under the same four values. Planned one by one, these {offers.length} offers come to <strong>{money(one.each)}</strong>. One length for
-              all of them{one.one.share ? `, the top ${one.one.share}%,` : ""} comes to {money(one.one.margin)}, and contacting everyone to {money(one.blanket)}. Each bar is as long
-              as its offer’s best list; the amount is what that list would earn.
-            </>
-          }
-          meaning="the more households buy a product anyway, the less a ranked list gains over contacting everyone. Each length is picked and measured on the same past offers, so the total leans high. Press an offer to plan it."
-          table={
-            <DataTable
-              caption="The best list for each offer, scenario-estimated"
-              captionHidden
-              dense
-              rows={one.lists}
-              rowKey={(l) => l.key}
-              columns={[
-                { key: "n", header: "Offer", cell: (l) => l.display },
-                { key: "s", header: "Best list", align: "right", cell: (l) => (l.share ? `top ${l.share}%` : "nobody") },
-                { key: "m", header: "Its margin", align: "right", cell: (l) => money(l.margin) },
-                { key: "b", header: "Contacting everyone", align: "right", cell: (l) => money(l.blanket) },
-              ]}
-            />
-          }
-        >
-          <OfferLists lists={one.lists} chosen={offer} onChoose={(l) => onOffer(l.key, l.share || 10)} />
-          {planned ? (
-            <p>
-              <a href="#scenario" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-                See {planned.display.toLowerCase()} in the planner
-              </a>
-            </p>
-          ) : null}
-        </Frame>
-      ) : null}
     </div>
   );
 }

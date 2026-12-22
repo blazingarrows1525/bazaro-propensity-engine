@@ -14,7 +14,7 @@ export default function NotFound() {
         <div className="flex flex-wrap gap-3 text-sm">
           <Link className="font-medium text-target-a underline" href="/">Home</Link>
           <Link className="font-medium text-target-a underline" href="/app/overview">Workspace overview</Link>
-          <Link className="font-medium text-target-a underline" href="/methodology">Methodology</Link>
+          <Link className="font-medium text-target-a underline" href="/methodology">How it works</Link>
         </div>
       </div>
     </SiteShell>

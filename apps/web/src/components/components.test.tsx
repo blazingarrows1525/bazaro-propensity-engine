@@ -34,7 +34,7 @@ describe("navigation", () => {
     render(<NavLinks />);
     const current = screen.getByRole("link", { current: "page" });
     expect(current).toHaveAttribute("href", "/app/target-b");
-    expect(within(current).getByText("SYNTHETIC")).toBeInTheDocument();
+    expect(within(current).getByText(/SYNTHETIC/)).toBeInTheDocument();
     expect(screen.getAllByRole("link", { current: "page" })).toHaveLength(1);
   });
 });

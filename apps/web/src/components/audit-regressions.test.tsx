@@ -42,8 +42,8 @@ describe("BUG-01 campaign planner number field", () => {
     return screen.getByLabelText("Share of test offers to target (top-scored first)") as HTMLInputElement;
   }
 
-  /** The tile's value (the chart's data table shows the same number, so text alone is not enough). */
-  const offersSelected = () => screen.getByText("Offers selected").closest("div")!.querySelector("[data-metric-value]")!.textContent;
+  /** how many offers are on the list, as said beside the result */
+  const offersSelected = () => /from ([\d,]+) offers/.exec(document.querySelector("[data-reach]")!.textContent!)![1];
 
   it("can be cleared and retyped: '' then '2' then '25' selects 25%", async () => {
     const field = await renderPlanner();
@@ -194,7 +194,7 @@ describe("BUG-03 scoring ignores a response that arrives after the model was swi
       render(<ScoringPlayground featureMeta={{ target_a: [row], target_b: [row] }} demo={{ target_a: { cust_a: 1 }, target_b: { cust_a: 1 } }} demoLabel="Demo" />);
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Score with Target A/ }));
+      fireEvent.click(screen.getByRole("button", { name: /Score with the own-brand model/ }));
     });
     await act(async () => {
       fireEvent.click(screen.getByRole("radio", { name: /Target B/ }));
@@ -205,6 +205,6 @@ describe("BUG-03 scoring ignores a response that arrives after the model was swi
     });
     expect(screen.queryByRole("region", { name: "Score result" })).toBeNull();
     expect(screen.queryByText("42.0%")).toBeNull();
-    expect(screen.getByRole("button", { name: /Score with Target B/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Score with the membership model/ })).toBeEnabled();
   });
 });

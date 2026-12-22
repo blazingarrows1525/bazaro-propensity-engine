@@ -29,9 +29,9 @@ export function SiteFooter() {
           <h2 className="text-lg font-bold">Explore</h2>
           <ul className="space-y-1">
             <li><Link className={LINK} href="/app/overview">Analytics workspace</Link></li>
-            <li><Link className={LINK} href="/app/data-exploration">Data exploration (EDA)</Link></li>
-            <li><Link className={LINK} href="/methodology">Methodology</Link></li>
-            <li><Link className={LINK} href="/app/data-quality">Data quality and lineage</Link></li>
+            <li><Link className={LINK} href="/app/data-exploration">Shopping data (EDA)</Link></li>
+            <li><Link className={LINK} href="/methodology">How it works</Link></li>
+            <li><Link className={LINK} href="/app/data-quality">Data checks</Link></li>
             <li><Link className={LINK} href="/graphify">Project knowledge map (Graphify)</Link></li>
           </ul>
           <p className="pt-2 text-[0.9375rem] text-white/85">Propensity estimates who is likely to buy; it does not measure what a campaign causes.</p>
