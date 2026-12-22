@@ -267,7 +267,7 @@ private Docker network, and model files never leave the API container. (Diagram 
 | **[Graphify Knowledge Map](#graphify-knowledge-map)** | Interactive Mermaid knowledge graph (pan, zoom, click nodes), cluster index, and animated preview |
 | **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
 | **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
-| **[Every document, mapped](#every-document-mapped)** | All 124 hand-written documents in the repository, grouped by what they are for |
+| **[Every document, mapped](#every-document-mapped)** | All 128 hand-written documents in the repository, grouped by what they are for |
 | **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public website: every result, chart, the campaign planner, explainability, and live scoring with both models on [`/app/scoring`](https://bazaro-propensity-engine-web.vercel.app/app/scoring) |
 
 ## How the pieces connect
@@ -278,7 +278,7 @@ flowchart LR
     RAW[("dunnhumby Complete Journey<br/>REAL · raw CSVs, gitignored")]
     X5[("X5 RetailHero<br/>separate real randomised test")]
   end
-  subgraph PIPE["Pipeline (Docker tools profile, 11 steps)"]
+  subgraph PIPE["Pipeline (Docker tools profile, 13 steps)"]
     DB["Canonical database<br/>12 tables · 23 checks"]
     LA["Target A labels<br/>408,404 offers"]
     FA["62 point-in-time features<br/>leakage audit"]
@@ -288,6 +288,7 @@ flowchart LR
     MB["Target B models<br/>SYNTHETIC labels"]
     UP["Uplift study<br/>stretch goal"]
     REP["Committed aggregate reports<br/>and figures"]
+    EDA["EDA aggregates<br/>no cell under 10 households"]
     EXP["Web data export<br/>allowlisted aggregates only"]
   end
   subgraph SERVE["Serving (Docker)"]
@@ -295,7 +296,7 @@ flowchart LR
     WEB["Next.js web app :3000<br/>server-side API proxy"]
     DASH["Streamlit dashboard :8501<br/>legacy"]
   end
-  PUB["Public website on Vercel<br/>results shown · scoring off"]
+  PUB["Public website on Vercel<br/>results shown · live scoring"]
   RAW --> DB --> LA --> FA --> MA
   DB --> GEN --> LB --> MB
   X5 --> UP
@@ -303,6 +304,8 @@ flowchart LR
   MB --> REP
   UP --> REP
   REP --> EXP --> WEB
+  RAW --> EDA
+  FA --> EDA --> EXP
   MA -- model bundle --> API
   MB -- model bundle --> API
   API --> WEB
@@ -313,7 +316,7 @@ flowchart LR
   classDef synth fill:#ede9fe,stroke:#6d28d9,color:#0f172a
   classDef serve fill:#dcfce7,stroke:#15803d,color:#0f172a
   classDef pub fill:#f1f5f9,stroke:#475569,color:#0f172a
-  class RAW,X5,DB,LA,FA,MA,UP real
+  class RAW,X5,DB,LA,FA,MA,UP,EDA real
   class GEN,LB,MB synth
   class API,WEB,DASH serve
   class REP,EXP,PUB pub
@@ -352,18 +355,23 @@ Stop everything with `docker compose down`.
 
 ### A tour of the web app
 
+![The landing page: the headline beside twelve own-brand groceries in 3D](docs/frontend/redesign-v3/landing.webp)
+
+![The campaign planner: the best list for each of 27 offers, scenario-estimated](docs/frontend/redesign-v3/planner.webp)
+
 | Route | What it shows |
 |---|---|
-| `/` | The story in five chapters (observe, validate, understand, estimate, decide) with an interactive 3D tour; a static picture on phones and with reduced motion |
+| `/` | The story in five steps (observe, validate, understand, estimate, decide), acted out by twelve soft own-brand groceries in one live 3D scene that can be picked up and thrown; a still picture where the scene does not run |
 | `/methodology` | Definitions, time handling, calibration, explanations and limits |
 | `/app/overview` | Both targets side by side, in separate labelled panels, with live API status |
+| `/app/data-exploration` | Interactive EDA: sales over time, the week as a 3D city and a heatmap, month-start peaks, shoppers, products, campaigns and the signals that predict a purchase; one department filter, every value also in a table |
 | `/app/target-a` | Target A (REAL) evidence: model comparison, lift, PR curve, calibration, waves |
-| `/app/campaign-planner` | Move the cut-off and see how many historical purchases it would have reached (not causal) |
+| `/app/campaign-planner` | Choose one offer or all of them, move the cut-off and see how many historical purchases it would have reached (not causal); a scenario-estimated margin against contacting everyone, from values you set; and the best list for each of 27 offers |
 | `/app/target-b` | Target B (SYNTHETIC) simulation design, results and integrity checks |
 | `/app/explainability` | What drives the scores, and how to read a contribution |
 | `/app/scoring` | Score a feature vector: through the FastAPI service locally, with the website's sealed copy of the models on the live site |
 | `/app/data-quality` | Canonical tables, checks, missing values and data lineage |
-| `/app/system` | API and model state, verified model versions |
+| `/app/system` | API and model state, verified model versions, and the live API's addresses with a request you can send |
 
 **Public demo:** https://bazaro-propensity-engine-web.vercel.app shows the full analytics: every
 result and chart, the campaign planner, explainability and data quality. The owner published these
@@ -474,7 +482,7 @@ docker compose --profile tools run --rm pipeline
 docker compose --profile tools run --rm tests
 ```
 
-The pipeline runs eleven steps in order and stops at the first failure:
+The pipeline runs thirteen steps in order and stops at the first failure:
 
 | Step | Command | Output |
 |---|---|---|
@@ -484,11 +492,13 @@ The pipeline runs eleven steps in order and stops at the first failure:
 | 4. Baselines | `python -I scripts/train_baselines.py` | dummy and logistic models |
 | 5. LightGBM | `python -I scripts/train_gbm.py` | calibrated model bundle |
 | 6. Explanations | `python -I scripts/explain_model.py` | figures, SHAP |
-| 7. Rolling origin | `python -I scripts/rolling_origin_target_a.py` | results by campaign wave |
-| 8. Premium definitions | `python -I scripts/premium_tier_sensitivity.py` | definitions A, B and C compared (validation fold only) |
-| 9. Target B data | `python -I scripts/build_target_b.py` | synthetic membership and offers, labels, features, checks |
-| 10. Target B models | `python -I scripts/train_target_b.py` | calibrated model bundle |
-| 11. Web data export | `python -I scripts/export_web_data.py` | allowlisted aggregate JSON for the web app |
+| 7. One curve per offer | `python -I scripts/evaluate_offers.py` | the test fold ranked inside each of 27 offered categories |
+| 8. Rolling origin | `python -I scripts/rolling_origin_target_a.py` | results by campaign wave |
+| 9. Premium definitions | `python -I scripts/premium_tier_sensitivity.py` | definitions A, B and C compared (validation fold only) |
+| 10. Target B data | `python -I scripts/build_target_b.py` | synthetic membership and offers, labels, features, checks |
+| 11. Target B models | `python -I scripts/train_target_b.py` | calibrated model bundle |
+| 12. EDA dashboard data | `python -I scripts/build_eda_cube.py "<path to the dunnhumby CSV folder>"` | `reports/eda/eda_dashboard.json`: the EDA page's aggregates |
+| 13. Web data export | `python -I scripts/export_web_data.py` | allowlisted aggregate JSON for the web app |
 
 Run any single step inside the same container, for example
 `docker compose --profile tools run --rm pipeline python -I scripts/train_gbm.py`. The optional
@@ -553,15 +563,15 @@ docker compose --profile tools run --rm web-e2e     # Playwright, axe accessibil
 - **Architecture:** [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md), [canonical schema](docs/architecture/CANONICAL_SCHEMA.md), [ER diagram](docs/architecture/ER_DIAGRAM.md)
 - **Data:** [data dictionary](docs/data_dictionary/DATA_DICTIONARY.md), [feature dictionary](docs/features/FEATURE_DICTIONARY.md), [synthetic Target B assumptions](docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md)
 - **Labels:** [Target A spec](docs/features/TARGET_A_LABEL_SPEC.md), [Target B spec](docs/features/TARGET_B_LABEL_SPEC.md)
-- **Serving:** [API](docs/api/API.md), [web app architecture](docs/frontend/IMPLEMENTATION_ARCHITECTURE.md), [design system](docs/frontend/DESIGN_SYSTEM.md), [deployment runbook](docs/frontend/DEPLOYMENT_RUNBOOK.md), [legacy dashboard](docs/dashboard/DASHBOARD.md)
-- **Governance:** [DPDP note](docs/governance/DPDP_GOVERNANCE_NOTE.md), [decision log](docs/project/DECISION_LOG.md), [progress](docs/project/PROJECT_PROGRESS.md)
+- **Serving:** [API](docs/api/API.md), [web app architecture](docs/frontend/IMPLEMENTATION_ARCHITECTURE.md), [design system](docs/frontend/DESIGN_SYSTEM.md), [redesign V3 art direction](docs/frontend/redesign-v3/ART_DIRECTION_V3.md) and [audit](docs/frontend/redesign-v3/AUDIT.md), [deployment runbook](docs/frontend/DEPLOYMENT_RUNBOOK.md), [legacy dashboard](docs/dashboard/DASHBOARD.md)
+- **Governance:** [DPDP note](docs/governance/DPDP_GOVERNANCE_NOTE.md), [decision log](docs/project/DECISION_LOG.md), [progress](docs/project/PROJECT_PROGRESS.md), [deliverables audit](docs/project/DELIVERABLES_AUDIT_2026-12-22.md)
 - **Uplift:** [X5 RetailHero study](docs/uplift/UPLIFT_MODULE.md)
 - **Pitching:** [QA report](reports/qa/QA_REPORT.md), [final deck and demo script](docs/presentations/README.md)
 
 <!-- knowledge-map:start -->
 ## Every document, mapped
 
-All 124 hand-written Markdown documents in the repository, grouped by what they are for. Open a group to see its documents. The knowledge map's generated wiki pages are listed in [its own index](docs/knowledge-map/wiki/index.md).
+All 128 hand-written Markdown documents in the repository, grouped by what they are for. Open a group to see its documents. The knowledge map's generated wiki pages are listed in [its own index](docs/knowledge-map/wiki/index.md).
 
 ```mermaid
 flowchart LR
@@ -650,6 +660,7 @@ flowchart LR
 | [baseline_report.md](reports/evaluation/baseline_report.md) | Target A — Baseline Models (Day 12) |
 | [gbm_report.md](reports/evaluation/gbm_report.md) | Target A — LightGBM vs Baselines (Day 13) |
 | [model_evaluation.md](reports/evaluation/model_evaluation.md) | Target A — Model Evaluation & Explanations (Day 14) |
+| [offers_by_category.md](reports/evaluation/offers_by_category.md) | Target A — ranking inside each offered category |
 | [premium_tier_sensitivity.md](reports/evaluation/premium_tier_sensitivity.md) | Target A — premium definition comparison (real data) |
 | [rolling_origin_target_a.md](reports/evaluation/rolling_origin_target_a.md) | Target A — rolling-origin check (real data) |
 | [target_b_report.md](reports/evaluation/target_b_report.md) | Target B — model evaluation (SYNTHETIC labels) |
@@ -670,6 +681,8 @@ flowchart LR
 | [DEPLOYMENT_DECISIONS.md](docs/frontend/DEPLOYMENT_DECISIONS.md) | Deployment decisions: public website on Vercel |
 | [DEPLOYMENT_RUNBOOK.md](docs/frontend/DEPLOYMENT_RUNBOOK.md) | Deployment runbook |
 | [DESIGN_SYSTEM.md](docs/frontend/DESIGN_SYSTEM.md) | Design system |
+| [ART_DIRECTION_V3.md](docs/frontend/redesign-v3/ART_DIRECTION_V3.md) | Art direction V3: Own label |
+| [AUDIT.md](docs/frontend/redesign-v3/AUDIT.md) | Front-end audit and redesign V3 |
 | [FRONTEND_ADR.md](docs/frontend/FRONTEND_ADR.md) | Frontend architecture decision records |
 | [FRONTEND_ARCHITECTURE.md](docs/frontend/FRONTEND_ARCHITECTURE.md) | Frontend architecture (proposal for review) |
 | [FRONTEND_IMPLEMENTATION_PROGRESS.md](docs/frontend/FRONTEND_IMPLEMENTATION_PROGRESS.md) | Frontend implementation progress |
@@ -752,6 +765,7 @@ flowchart LR
 | [IMPLEMENTATION_BACKLOG.md](docs/project/IMPLEMENTATION_BACKLOG.md) | Implementation backlog (2026-11-21) |
 | [MENTOR_FEEDBACK_TRACEABILITY.md](docs/project/MENTOR_FEEDBACK_TRACEABILITY.md) | Mentor feedback traceability (2026-11-21, read-only audit) |
 | [PROJECT_PROGRESS.md](docs/project/PROJECT_PROGRESS.md) | PROJECT PROGRESS TRACKER — Bazaro Propensity Engine |
+| [DELIVERABLES_AUDIT_2026-12-22.md](docs/project/DELIVERABLES_AUDIT_2026-12-22.md) | Deliverables audit against the mentor's brief (2026-12-22) |
 | [REPOSITORY_AUDIT.md](docs/project/REPOSITORY_AUDIT.md) | Repository audit — read-only (2026-11-21) |
 | [RISK_REGISTER.md](docs/project/RISK_REGISTER.md) | RISK REGISTER |
 | [SPRINT_PLAN.md](docs/project/SPRINT_PLAN.md) | SPRINT PLAN — Bazaro Propensity Engine (21-day accelerated execution) |

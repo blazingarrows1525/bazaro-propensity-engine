@@ -96,7 +96,7 @@ Workspace (`/app`, shell with sidebar, header with breadcrumbs, demo label and A
 |---|---|---|
 | Workspace | `/app/overview` | Two target cards with separate provenance, key metrics, API/model status, data period, propensity-is-not-uplift note |
 | | `/app/target-a` | Objective, grain, test facts, KPI row, model comparison, decile lift and capture, reliability, segments, campaign waves, rolling origin, premium-definition comparison (validation only), TypeA-concentration panel |
-| | `/app/campaign-planner` | Target-share slider over the precomputed curve: offers selected, observed purchases, hit rate, lift, share of positives, random comparator; fixed caveat "Historical propensity scenario — not a causal estimate of coupon impact." No margin calculator in v1 |
+| | `/app/campaign-planner` | Target-share slider over the precomputed curve: offers selected, observed purchases, hit rate, lift, share of positives, random comparator; fixed caveat "Historical propensity scenario — not a causal estimate of coupon impact." Since 2026-12-22 also one offer at a time (27 categories: ten exported steps each, turned into a curve by the same rule as `budget_plan`, which a test holds equal) and a scenario-estimated margin under values the reader sets (D-31, D-32) |
 | | `/app/target-b` | SYNTHETIC banner first; generator assumptions, eligibility, scoring days, 90-day horizon, status distribution, signup rate by scoring day, models with bootstrap intervals, recovered drivers, 20 integrity checks, limitations |
 | Model intelligence | `/app/explainability` | Global SHAP shares, beeswarm figure, contribution semantics (raw log-odds, not probability points; not causal), one sanitised local example |
 | | `/app/scoring` | Scoring playground (§6) |
