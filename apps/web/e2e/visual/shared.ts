@@ -59,18 +59,13 @@ export async function open(browser: Browser, build: Build, path: string, width: 
   return { context, page, log };
 }
 
-/** The hero, where there is one, has finished loading (WebGL ready or paused, or its fallback), and fonts are in. */
+/** Fonts are in, and the 3D scene, where the page offers one, is running and at rest. */
 export async function settle(page: Page) {
-  await page.waitForFunction(
-    () => {
-      const h = document.querySelector("[data-hero-mode]");
-      return !h || /^(ready|paused|fallback)$/.test(h.getAttribute("data-hero-state") ?? "");
-    },
-    null,
-    { timeout: 45_000 },
-  );
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  await page.waitForTimeout(800);
+  const ask = page.getByRole("button", { name: "Play 3D scene" });
+  await ask.waitFor({ timeout: 2500 }).then(() => ask.click()).catch(() => undefined);
+  await page.waitForFunction(() => !document.querySelector(".stage-canvas") || document.querySelector('[data-stage="live"]'), null, { timeout: 45_000 });
+  await page.waitForTimeout(2500);
 }
 
 /** Scroll down in viewport steps so reveals and deferred charts render, then back to the top. */

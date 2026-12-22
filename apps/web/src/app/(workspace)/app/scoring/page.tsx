@@ -14,6 +14,8 @@ export default function ScoringPage() {
         <PageHeader
           eyebrow="Model intelligence"
           title="Scoring playground"
+          ground="salmon"
+          cast={["juice", "eggs", "soda"]}
           description="In the local Docker build this page sends one feature vector to the FastAPI model and shows its calibrated probability and largest contributions. It is feature-vector scoring: there is no customer search and no real household."
         />
         <NotConfiguredState>
@@ -38,6 +40,8 @@ export default function ScoringPage() {
       <PageHeader
         eyebrow="Model intelligence"
         title="Scoring playground"
+        ground="salmon"
+        cast={["juice", "eggs", "soda"]}
         description={
           LIVE_DEPLOYMENT
             ? "Send one feature vector to the model and see its calibrated probability and the model's largest contributions. On this public site the two models run inside the web service and give the FastAPI service's answers. This is feature-vector scoring: there is no customer search, and no real household is loaded."

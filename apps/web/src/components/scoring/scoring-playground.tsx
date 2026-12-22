@@ -6,7 +6,8 @@ import { ContributionBars } from "@/components/charts/contribution-bars";
 import { ErrorState, NotConfiguredState, Skeleton, UnreachableState } from "@/components/feedback/states";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { Button } from "@/components/ui/button";
-import { fmtDecimal, fmtPct, fmtProbability } from "@/lib/format";
+import { baseRateNote, ScoreDial } from "@/components/scoring/dial";
+import { fmtDecimal, fmtProbability } from "@/lib/format";
 import type { BffError, BffResult, ModelView, ScoreResponse, Target } from "@/lib/schemas/api";
 import type { FeatureRow } from "@/lib/schemas/export";
 import { cn } from "@/lib/utils";
@@ -170,19 +171,13 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
   return (
     <div className="space-y-6">
       <fieldset className="min-w-0 space-y-3">
-        <legend className="mb-2 text-sm font-medium">Model</legend>
-        <div className="flex flex-wrap gap-2">
+        <legend className="mb-2 font-semibold">Model</legend>
+        <div className="flex flex-wrap gap-x-3 gap-y-4 pb-2">
           {(Object.keys(TARGET_TEXT) as Target[]).map((t) => (
-            <label
-              key={t}
-              className={cn(
-                "inline-flex min-h-11 max-w-full cursor-pointer flex-wrap items-center gap-x-2 rounded-control border px-3 py-1 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground",
-                target === t ? "border-foreground bg-foreground text-background" : "border-border-control bg-surface",
-              )}
-            >
+            <label key={t} className="key key-plain min-h-12 max-w-full cursor-pointer flex-wrap px-4 py-1">
               <input type="radio" name={`${uid}-target`} value={t} checked={target === t} onChange={() => switchTarget(t)} className="sr-only" />
               {TARGET_TEXT[t].title}
-              <span className={cn("rounded-control px-1 text-[0.65rem] font-semibold tracking-wide", target === t ? "bg-background/15" : t === "target_b" ? "bg-target-b-tint text-target-b-deep" : "bg-target-a-tint text-target-a")}>
+              <span className={cn("rounded-md border-2 px-1.5 text-[0.75rem] font-bold leading-5", t === "target_b" ? "border-dashed border-target-b bg-target-b-tint text-target-b-deep" : "border-target-a bg-target-a-tint text-[#134a9f]")}>
                 {TARGET_TEXT[t].kind === "real" ? "REAL" : "SYNTHETIC"}
               </span>
             </label>
@@ -217,7 +212,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
         <div className="@container">
         <div className="grid items-start gap-x-10 gap-y-6 @min-[56rem]:grid-cols-[minmax(0,1fr)_23rem] @min-[68rem]:grid-cols-[minmax(0,1fr)_26rem]">
         <form id={`${uid}-form`} onSubmit={submit} noValidate className="@container min-w-0 space-y-5" aria-describedby={`${uid}-about`}>
-          <div id={`${uid}-about`} className="border-l-2 border-border-control bg-surface-sunken px-4 py-3 text-sm">
+          <div id={`${uid}-about`} className="rounded-card bg-surface-sunken px-5 py-4">
             <p className="font-semibold">{demoLabel}</p>
             <p className="mt-1 text-muted-foreground">
               This scores a <strong>feature vector</strong>, not a customer: the API has no customer lookup. Fields start at the median of each
@@ -241,11 +236,11 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
 
           <div className="space-y-3">
             {groups.map(([family, feats], gi) => (
-              <details key={family} open={gi === 0} className="group rounded-card border border-border-subtle bg-surface">
+              <details key={family} open={gi === 0} className="group panel">
                 {/* a flex summary drops the native triangle, so the chevron is the disclosure cue (V-16) */}
                 <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-2 font-medium">
                   <span>{FAMILY_LABEL[family] ?? family} <span className="font-normal text-muted-foreground">({feats.length})</span></span>
-                  <span className="flex shrink-0 items-center gap-3 text-xs font-normal text-muted-foreground">
+                  <span className="flex shrink-0 items-center gap-3 text-sm font-normal text-muted-foreground">
                     <Completeness filled={feats.filter((f) => values[f] !== null && values[f] !== undefined && values[f] !== "").length} of={feats.length} />
                     <ChevronDown aria-hidden className="size-4 transition-transform duration-[var(--motion-fast)] group-open:rotate-180 motion-reduce:transition-none" />
                   </span>
@@ -260,7 +255,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                     return (
                       <div key={f} className="min-w-0 space-y-1">
                         <label htmlFor={fid} className="block text-sm font-medium"><code>{f}</code></label>
-                        {m?.definition ? <p id={`${fid}-d`} className="text-xs text-muted-foreground">{m.definition}</p> : null}
+                        {m?.definition ? <p id={`${fid}-d`} className="text-sm text-muted-foreground">{m.definition}</p> : null}
                         <div className="flex gap-2">
                           {cats ? (
                             <select
@@ -268,7 +263,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                               value={v ?? ""}
                               aria-describedby={m?.definition ? `${fid}-d` : undefined}
                               onChange={(e) => update(f, e.target.value === "" ? null : e.target.value)}
-                              className="h-11 min-w-0 flex-1 rounded-control border border-border-control bg-surface px-2 text-sm"
+                              className="h-11 min-w-0 flex-1 rounded-control border-2 border-border-control bg-surface px-2"
                             >
                               <option value="">Unset (scored as unknown)</option>
                               {cats.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -284,7 +279,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                               placeholder="missing"
                               aria-describedby={[m?.definition ? `${fid}-d` : "", `${fid}-r`].filter(Boolean).join(" ")}
                               onChange={(e) => update(f, e.target.value === "" ? null : e.target.value)}
-                              className="h-11 min-w-0 flex-1 rounded-control border border-border-control bg-surface px-3 text-sm tabular"
+                              className="h-11 min-w-0 flex-1 rounded-control border-2 border-border-control bg-surface px-3 tabular"
                             />
                           )}
                           <button
@@ -295,14 +290,14 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                               if (field) field.value = "";
                               update(f, null);
                             }}
-                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-border-control hover:bg-surface-muted"
+                            className="key key-plain size-11 shrink-0"
                             aria-label={`Clear ${f} (send as missing)`}
                           >
                             <Eraser aria-hidden className="size-4" />
                           </button>
                         </div>
                         {!cats ? (
-                          <p id={`${fid}-r`} className={cn("text-xs", out ? "text-warning" : "text-muted-foreground")}>
+                          <p id={`${fid}-r`} className={cn("text-sm", out ? "text-warning" : "text-muted-foreground")}>
                             {m && m.min !== null && m.max !== null
                               ? `Observed range ${fmtDecimal(m.min, 2)} – ${fmtDecimal(m.max, 2)}; median ${fmtDecimal(m.p50, 2)}.`
                               : "No aggregate statistics for this feature."}
@@ -326,7 +321,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
             {result ? (
               <ScoreResultView result={result} baseRate={model.test_metrics.base_rate ?? null} />
             ) : (
-              <p className="border-l-2 border-border-control bg-surface-sunken px-4 py-3 text-sm text-muted-foreground">
+              <p className="rounded-card bg-surface-sunken px-5 py-4 text-muted-foreground">
                 No score yet. Press Score to send this vector. The answer appears here: a calibrated probability, the
                 contributions behind it and any warnings.
               </p>
@@ -379,15 +374,16 @@ function ScoreResultView({ result, baseRate }: { result: Answer; baseRate: numbe
   return (
     <section
       aria-label="Score result"
-      className={cn("space-y-5 rounded-card border border-border-subtle bg-surface p-5 shadow-[var(--elevation-3)]", synthetic ? "edge-b" : "edge-a")}
+      className={cn("space-y-5 panel p-5 shadow-[var(--elevation-3)]", synthetic ? "edge-b" : "edge-a")}
     >
       {synthetic ? <SyntheticBanner compact>This score comes from a model trained on simulated membership labels.</SyntheticBanner> : null}
       <div className="space-y-2">
         <ProvenanceBadge kind={synthetic ? "synthetic" : "real"} detail={`provenance: ${res.data.provenance}`} />
-        <p className="text-sm text-muted-foreground">Calibrated propensity · {TARGET_TEXT[target].title}</p>
-        <p data-score className="font-display text-6xl font-semibold leading-none tabular">{fmtProbability(r.probability)}</p>
-        <ProbabilityScale probability={r.probability} baseRate={baseRate} tone={synthetic ? "b" : "a"} />
-        <p className="text-xs text-muted-foreground">
+        <ScoreDial probability={r.probability} baseRate={baseRate} tone={synthetic ? "b" : "a"} />
+        <p data-score className="display-lg text-center tabular">{fmtProbability(r.probability)}</p>
+        <p className="text-center text-muted-foreground">Calibrated propensity, {TARGET_TEXT[target].title}</p>
+        {baseRate === null ? null : <p className="text-sm text-muted-foreground">{baseRateNote(baseRate, synthetic ? "b" : "a")}</p>}
+        <p className="text-sm text-muted-foreground">
           Model v{res.data.model_version ?? "— (unverified)"} · scored at {result.at} · raw log-odds {fmtDecimal(r.raw_log_odds, 3)} (base {fmtDecimal(r.base_log_odds, 3)})
         </p>
       </div>
@@ -397,8 +393,8 @@ function ScoreResultView({ result, baseRate }: { result: Answer; baseRate: numbe
       <p className="text-sm"><strong>Disclaimer from the API:</strong> {res.data.disclaimer}</p>
 
       <div className="space-y-2">
-        <h2 className="text-base font-semibold">Largest model contributions</h2>
-        <p className="text-xs text-muted-foreground">TreeSHAP in raw log-odds. Not percentage points of the probability, and not causes.</p>
+        <h2 className="text-lg font-bold">Largest model contributions</h2>
+        <p className="text-sm text-muted-foreground">TreeSHAP in raw log-odds. Not percentage points of the probability, and not causes.</p>
         <ContributionBars
           caption={`Base ${fmtDecimal(r.base_log_odds, 3)}, raw score ${fmtDecimal(r.raw_log_odds, 3)}`}
           tone={synthetic ? "b" : "a"}
@@ -420,22 +416,5 @@ function ScoreResultView({ result, baseRate }: { result: Answer; baseRate: numbe
         <p className="text-sm text-muted-foreground">No features were missing.</p>
       )}
     </section>
-  );
-}
-
-/** The probability on a 0 to 100% line, with the model's test-fold base rate (from the API) to read it against. */
-function ProbabilityScale({ probability, baseRate, tone }: { probability: number; baseRate: number | null; tone: "a" | "b" }) {
-  return (
-    <div className="space-y-1 pt-1">
-      <div aria-hidden className="relative h-2 rounded-full bg-border-subtle">
-        <span className={cn("absolute inset-y-0 left-0 rounded-full", tone === "a" ? "bg-target-a" : "bg-target-b")} style={{ width: `${(probability * 100).toFixed(2)}%` }} />
-        {baseRate === null ? null : <span className="absolute -inset-y-1 w-0.5 bg-foreground" style={{ left: `${(baseRate * 100).toFixed(2)}%` }} />}
-      </div>
-      {baseRate === null ? null : (
-        <p className="text-xs text-muted-foreground">
-          The mark is this model&apos;s {tone === "b" ? "SYNTHETIC " : ""}test-fold base rate, {fmtPct(baseRate)}.
-        </p>
-      )}
-    </div>
   );
 }

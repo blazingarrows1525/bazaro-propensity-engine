@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function ErrorState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div role="alert" className="flex gap-3 rounded-card border border-danger/40 bg-danger-tint px-4 py-3 text-sm">
+    <div role="alert" className="flex gap-3 rounded-card bg-danger-tint px-5 py-4">
       <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
       <div className="space-y-2">
         <p className="font-semibold text-danger">{title}</p>
@@ -18,7 +18,7 @@ export function ErrorState({ title, children, action }: { title: string; childre
 /** Used when live scoring is not configured in this build (public analytics-only mode). */
 export function NotConfiguredState({ children }: { children?: ReactNode }) {
   return (
-    <div role="status" className="flex gap-3 rounded-card border border-border-control bg-surface-muted px-4 py-4 text-sm">
+    <div role="status" className="flex gap-3 rounded-card bg-surface-sunken px-5 py-4">
       <ServerCog aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
       <div className="space-y-1">
         <p className="font-semibold">Live scoring is available in the local Docker build</p>
@@ -38,7 +38,7 @@ export function NotConfiguredState({ children }: { children?: ReactNode }) {
 
 export function UnreachableState({ children }: { children?: ReactNode }) {
   return (
-    <div role="status" className="flex gap-3 rounded-card border border-warning/40 bg-warning-tint px-4 py-3 text-sm">
+    <div role="status" className="flex gap-3 rounded-card bg-warning-tint px-5 py-4">
       <CloudOff aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />
       <div className="text-foreground">{children}</div>
     </div>

@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Anek_Latin } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no font request reaches Google at runtime.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap" });
+// Anek (Ek Type, Mumbai) is one family with a width axis: wide and heavy for headlines, normal for reading.
+const anek = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anek", display: "swap" });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
@@ -26,11 +26,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "Bazaro Propensity Engine — research prototype" },
 };
 
-export const viewport: Viewport = { themeColor: "#fbfbf8", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB" data-scroll-behavior="smooth" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    // browser extensions add their own attributes to <html> before React starts; that is not our mismatch
+    <html lang="en-GB" data-scroll-behavior="smooth" className={anek.variable} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

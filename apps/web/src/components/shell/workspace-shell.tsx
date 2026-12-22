@@ -8,6 +8,8 @@ import { ApiStatus } from "@/components/shell/api-status";
 import { BrandMark, Wordmark } from "@/components/shell/brand";
 import { NavLinks } from "@/components/shell/nav-links";
 import { SectionLinks } from "@/components/shell/section-links";
+import type { StageData } from "@/components/stage/stage";
+import { StageProvider } from "@/components/stage/stage-provider";
 import { Sheet } from "@/components/ui/sheet";
 import { findNav } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -36,8 +38,10 @@ function subscribe(cb: () => void) {
   };
 }
 
+const NO_DATA: StageData = { rates: null, tenths: null, layerNames: [] };
+
 /** `sections`: show the "On this page" links. Off where the data is withheld, since those pages have no such sections. */
-export function WorkspaceShell({ children, sections = true }: { children: ReactNode; sections?: boolean }) {
+export function WorkspaceShell({ children, sections = true, stage = NO_DATA }: { children: ReactNode; sections?: boolean; /** what the groceries in the page headers know */ stage?: StageData }) {
   const pathname = usePathname();
   // The first page is never faded in: an element that starts at opacity 0 is not counted as the
   // largest paint until the next main-thread paint (after hydration), which held LCP back by about
@@ -75,24 +79,26 @@ export function WorkspaceShell({ children, sections = true }: { children: ReactN
   };
 
   return (
+    <>
+    <a
+      href="#main"
+      className="sr-only z-50 rounded-control bg-foreground px-3 py-2 text-background focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+    >
+      Skip to content
+    </a>
+    <StageProvider data={stage} wideOnly>
     <div className="flex min-h-dvh">
-      <a
-        href="#main"
-        className="sr-only z-50 rounded-control bg-foreground px-3 py-2 text-background focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
-      >
-        Skip to content
-      </a>
 
       {/* desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-border-subtle bg-background transition-[width] duration-[var(--motion-base)] ease-[var(--ease-standard)] motion-reduce:transition-none lg:flex",
-          collapsed ? "w-16" : "w-62",
+          "on-dark sticky top-0 z-[2] hidden h-dvh shrink-0 flex-col overflow-hidden bg-foreground text-white transition-[width] duration-[var(--motion-base)] ease-[var(--ease-standard)] motion-reduce:transition-none lg:flex",
+          collapsed ? "w-18" : "w-68",
         )}
         aria-label="Sidebar"
         id="workspace-sidebar"
       >
-        <div className={cn("flex h-16 items-center border-b border-border-subtle", collapsed ? "justify-center" : "px-4")}>
+        <div className={cn("flex h-18 items-center", collapsed ? "justify-center" : "px-5")}>
           {collapsed ? (
             <Link href="/" aria-label="Bazaro Propensity Engine, home" className="rounded-control">
               <BrandMark />
@@ -105,14 +111,14 @@ export function WorkspaceShell({ children, sections = true }: { children: ReactN
           <NavLinks collapsed={collapsed} />
           {sections && !collapsed ? <SectionLinks /> : null}
         </div>
-        <div className={cn("border-t border-border-subtle p-2", collapsed ? "flex justify-center" : "")}>
+        <div className={cn("border-t border-white/20 p-2", collapsed ? "flex justify-center" : "")}>
           <button
             type="button"
             onClick={toggle}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!collapsed}
             aria-controls="workspace-sidebar"
-            className="inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-sm text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-white/85 hover:bg-white/10 hover:text-white"
           >
             {collapsed ? <PanelLeftOpen aria-hidden className="size-4" /> : <PanelLeftClose aria-hidden className="size-4" />}
             {collapsed ? null : "Collapse"}
@@ -121,24 +127,24 @@ export function WorkspaceShell({ children, sections = true }: { children: ReactN
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-border-subtle bg-background/95 backdrop-blur-sm">
+        <header className="sticky top-0 z-30 bg-surface shadow-[inset_0_-4px_0_#cdd6ea,0_10px_22px_-14px_rgb(10_16_64/0.55)]">
           {/* Phones: fixed two rows (menu + breadcrumb, then labels). Wider: one row. The breadcrumb has
               a zero flex basis and the status keeps a minimum width, so at normal text sizes the row never
               wraps and a changing API status cannot shift the page. With enlarged text (WCAG 1.4.4) the
               labels wrap onto a second line instead of pushing the page sideways. */}
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-2 sm:flex sm:min-h-16 sm:flex-wrap sm:gap-x-4 sm:px-6">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pb-3 pt-2 sm:flex sm:min-h-16 sm:flex-wrap sm:gap-x-4 sm:px-6 lg:px-8">
             <button
               ref={menuButton}
               type="button"
               onClick={openMenu}
               aria-label="Open navigation menu"
               aria-haspopup="dialog"
-              className="inline-flex size-11 items-center justify-center rounded-control border border-border-control lg:hidden"
+              className="key key-plain mb-1 size-11 lg:hidden"
             >
               <Menu aria-hidden className="size-5" />
             </button>
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1 overflow-hidden">
-              <ol className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <ol className="flex items-center gap-1.5 text-muted-foreground">
                 <li className="hidden sm:block">
                   <Link href="/app/overview" className="hover:text-foreground">
                     Workspace
@@ -161,7 +167,7 @@ export function WorkspaceShell({ children, sections = true }: { children: ReactN
                     <li className="flex min-w-0 items-center gap-2 font-medium text-foreground" aria-current="page">
                       <span className="truncate">{current.label.replace(/ \(SYNTHETIC\)$/, "")}</span>
                       {current.provenance === "synthetic" ? (
-                        <span className="shrink-0 rounded-control border border-dashed border-target-b bg-target-b-tint px-1 text-[0.65rem] font-semibold leading-4 tracking-wide text-target-b-deep">SYNTHETIC</span>
+                        <span className="shrink-0 rounded-control border border-dashed border-target-b bg-target-b-tint px-1.5 text-[0.75rem] font-bold leading-5 text-target-b-deep">SYNTHETIC</span>
                       ) : null}
                     </li>
                   </>
@@ -169,7 +175,7 @@ export function WorkspaceShell({ children, sections = true }: { children: ReactN
               </ol>
             </nav>
             <div className="col-span-2 flex max-w-full flex-wrap items-center gap-2 sm:col-span-1">
-              <span className="whitespace-nowrap rounded-control border border-border-control px-2 py-0.5 text-xs font-medium text-muted-foreground">
+              <span className="whitespace-nowrap rounded-full bg-surface-sunken px-3 py-1 text-sm font-medium">
                 Research prototype
               </span>
               <ApiStatus />
@@ -185,17 +191,20 @@ export function WorkspaceShell({ children, sections = true }: { children: ReactN
           </div>
         </Sheet>
 
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 outline-none sm:px-6 lg:px-8">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[88rem] flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
           {/* keyed by route: the fade replays on each later page change while <main> itself stays, so focus can land on it */}
-          <div key={pathname} data-page className={navigated ? "page-in" : undefined}>
+          <div key={pathname} data-page className={cn("[&_.panel]:relative [&_.panel]:z-[2]", navigated && "page-in")}>
             {children}
           </div>
         </main>
-        <footer className="border-t border-border-subtle px-4 py-4 text-xs text-muted-foreground sm:px-6">
+        <footer className="relative z-[2] px-4 pb-6 pt-4 text-sm text-muted-foreground sm:px-6 lg:px-8 xl:pr-52">
+          {/* the right-hand room is the motion button's */}
           Research prototype on the dunnhumby <i>Complete Journey</i> data (US grocer, relative days, USD). Target A is
           REAL; Target B is SYNTHETIC; propensity is not uplift. Not a Bazaro production system.
         </footer>
       </div>
     </div>
+    </StageProvider>
+    </>
   );
 }

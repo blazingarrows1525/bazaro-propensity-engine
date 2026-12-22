@@ -16,8 +16,10 @@ export default function PlannerPage() {
         description="A historical propensity scenario — not a causal estimate of coupon impact. It asks how many of the purchases that actually happened fell among the top-scored offers."
         contents={[
           "A slider over a curve precomputed in Python: offers selected, purchases among them, hit rate, share of purchases reached and lift against random targeting.",
+          "The same for one offer at a time: every category with enough purchases in the test fold, ranked on its own.",
+          "A margin scenario under four assumptions the reader sets, with the best list for each offer.",
           "Variation between campaign waves and between habitual and new buyers.",
-          "No incremental purchases, margin or customer lists: those need a randomised experiment.",
+          "No measured incremental purchases or margin, and no customer lists: those need a randomised experiment.",
         ]}
       />
     );

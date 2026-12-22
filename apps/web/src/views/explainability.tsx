@@ -28,6 +28,8 @@ export default function ExplainabilityView() {
         tone="a"
         eyebrow="Model intelligence"
         title="Explainability"
+        ground="lilac"
+        cast={["cream", "ice-cream", "peas"]}
         badges={<ProvenanceBadge kind="real" detail="Target A" />}
         description="What the Target A model relies on, and how to read a per-score explanation. Contributions explain the model's output; they are not causes of customer behaviour."
         meta={<Period>{e.meta.evaluation_period}</Period>}
@@ -66,10 +68,10 @@ export default function ExplainabilityView() {
           >
             <BarList data={top.map((s) => ({ label: s.feature, value: s.share }))} valueFormat="pct" tone="a" />
           </ChartFrame>
-          <figure className="min-w-0 space-y-3 rounded-card border border-border-subtle bg-surface p-4 sm:p-5">
+          <figure className="min-w-0 space-y-3 panel p-4 sm:p-7">
             <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
               {/* the ChartFrame header pattern: the badge sits beside the title until both cannot fit */}
-              <h3 className="min-w-0 grow basis-40 text-base font-semibold">Direction of effect (beeswarm)</h3>
+              <h3 className="min-w-0 grow basis-40 text-xl font-extrabold">Direction of effect (beeswarm)</h3>
               <ProvenanceBadge kind="real" className="ml-auto shrink-0" />
             </div>
             <p className="text-sm text-muted-foreground">
@@ -86,7 +88,7 @@ export default function ExplainabilityView() {
                 className="h-auto w-full min-w-[640px] rounded-control border border-border-subtle bg-white sm:min-w-0"
               />
             </ScrollRegion>
-            <figcaption className="text-xs text-muted-foreground">Source: reports/figures/model/04_shap_beeswarm.png ({e.meta.evaluation_period})</figcaption>
+            <figcaption className="text-sm text-muted-foreground">Source: reports/figures/model/04_shap_beeswarm.png ({e.meta.evaluation_period})</figcaption>
           </figure>
         </div>
       </Section>

@@ -30,15 +30,17 @@ async function analyticsStillWork(page: Page) {
 test.describe("scenario: healthy", () => {
   test.beforeEach(() => only("healthy"));
 
-  test("resizing from desktop to phone width swaps the 3D hero for the static fallback", async ({ page }) => {
+  test("resizing from desktop to phone width and back leaves one page that works", async ({ page }) => {
     const errors = noUncaught(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await page.setViewportSize({ width: 390, height: 844 });
-    const hero = page.locator("[data-hero-mode]");
-    await expect(hero).toHaveAttribute("data-hero-reason", "small-screen");
-    await expect(hero).toHaveAttribute("data-hero-mode", "fallback");
-    await expect(page.locator("canvas")).toHaveCount(0);
+    for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(600);
+      expect(await page.locator(".stage-canvas").count()).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      await expect(page.getByRole("link", { name: /Explore the workspace/ })).toBeVisible();
+    }
     expect(errors).toEqual([]);
   });
 
@@ -91,7 +93,8 @@ test.describe("scenario: api-down", () => {
     expect((await h.json()).code).toMatch(/^(unreachable|waking)$/);
     await analyticsStillWork(page);
     await page.goto("/app/system");
-    await expect(page.getByText(/API unreachable|API not answering/).first()).toBeVisible();
+    // the status chip also holds a short wording for narrow screens, hidden here
+    await expect(page.getByText(/API unreachable|API not answering/).filter({ visible: true }).first()).toBeVisible();
     await expect(page.locator("body")).not.toContainText("API healthy");
     await page.goto("/app/scoring");
     await expect(page.getByText("Model metadata is not available")).toBeVisible();

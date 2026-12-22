@@ -31,19 +31,19 @@ export function DataTable<T>({
 }) {
   return (
     <ScrollRegion label={caption}>
-      <table className="w-full border-collapse text-left text-sm">
-        <caption className={cn("px-3 py-2 text-left text-sm font-medium text-muted-foreground", captionHidden && "sr-only")}>
+      <table className="w-full border-collapse text-left text-base">
+        <caption className={cn("px-4 py-3 text-left font-semibold", captionHidden && "sr-only")}>
           {caption}
         </caption>
-        <thead className="bg-surface-muted">
+        <thead className="bg-surface-sunken">
           <tr>
             {columns.map((c) => (
               <th
                 key={c.key}
                 scope="col"
                 className={cn(
-                  "border-b border-border-subtle px-3 font-semibold text-foreground",
-                  dense ? "py-1.5" : "py-2",
+                  "px-4 font-semibold",
+                  dense ? "py-2" : "py-2.5",
                   c.align === "right" && "text-right",
                   c.className,
                 )}
@@ -55,7 +55,7 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={rowKey(r, i)} className="border-b border-border-subtle last:border-0">
+            <tr key={rowKey(r, i)} className="border-t border-border-subtle transition-colors duration-[var(--motion-fast)] hover:bg-surface-sunken/70">
               {columns.map((c, j) => {
                 const Cell = j === 0 ? "th" : "td";
                 return (
@@ -63,9 +63,9 @@ export function DataTable<T>({
                     key={c.key}
                     scope={j === 0 ? "row" : undefined}
                     className={cn(
-                      "px-3 align-top tabular",
-                      dense ? "py-1.5" : "py-2",
-                      j === 0 ? "font-medium" : "font-normal",
+                      "px-4 align-top tabular",
+                      dense ? "py-2" : "py-2.5",
+                      j === 0 ? "font-semibold" : "font-normal",
                       c.align === "right" && "text-right",
                       c.className,
                     )}

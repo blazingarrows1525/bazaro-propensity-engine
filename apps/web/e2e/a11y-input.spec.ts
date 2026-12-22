@@ -1,25 +1,23 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { ROUTES, WIDTHS } from "./routes";
+import { SOFTWARE_GL, openLive, play, slot, stage } from "./stage";
 
 /**
- * Loop 6 accessibility and input checks: touch on the 3D hero, whole-page keyboard walkthroughs,
- * 200 % text (Chrome's default font size, which is what browser text zoom changes), and axe at the
- * ten widths. Software WebGL (SwiftShader) so the hero's controls exist.
+ * Accessibility and input checks: touch on the 3D scene, whole-page keyboard walkthroughs, 200 % text (Chrome's
+ * default font size, which is what browser text zoom changes), and axe at the ten widths. Software WebGL, so the
+ * scene and its controls exist.
  */
 test.use({
   viewport: { width: 1280, height: 800 },
-  launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] },
+  launchOptions: SOFTWARE_GL,
 });
 
-const hero = (page: Page) => page.locator("[data-hero-mode]");
-const STOP_NAMES = ["Observe", "Validate", "Understand", "Estimate", "Decide"].map((s, i) => `Stop ${i + 1} of 5: ${s}`);
-
-/** The middle of the 3D scene, checked to be the canvas itself rather than a stop button over it. */
+/** The middle of the opening scene, checked to be the scene's own box rather than text over it. */
 async function sceneCentre(page: Page) {
-  const box = (await page.locator("[data-hero-mode] canvas").boundingBox())!;
+  const box = (await slot(page, "haul").boundingBox())!;
   const at = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
-  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, at), "the gesture starts on the canvas").toBe("CANVAS");
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("[data-stage-slot]")?.getAttribute("data-stage-slot"), at), "the gesture starts on the scene").toBe("haul");
   return at;
 }
 
@@ -39,68 +37,41 @@ async function swipe(page: Page, from: { x: number; y: number }, dx: number, dy:
   await cdp.detach();
 }
 
-const centreX = async (l: Locator) => {
-  const b = (await l.boundingBox())!;
-  return b.x + b.width / 2;
-};
-
-/** The stop buttons are placed from the camera every frame; while paused they stand still once the intro has settled. */
-async function settledX(page: Page, l: Locator) {
-  let x = await centreX(l);
-  for (let i = 0; i < 25; i++) {
-    await page.waitForTimeout(400);
-    const next = await centreX(l);
-    if (Math.abs(next - x) < 0.5) return next;
-    x = next;
-  }
-  throw new Error("the paused scene never settled");
-}
-
-test.describe("touch on the 3D hero", () => {
-  test.use({ hasTouch: true });
-
-  test("tapping a stop opens its chapter", async ({ page }) => {
-    await page.goto("/");
-    await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
-    await page.getByRole("button", { name: "Stop 3 of 5: Understand" }).tap();
-    await expect(page.locator("#understand")).toBeInViewport();
-  });
+test.describe("touch on the 3D scene", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
   test("a vertical swipe that starts on the scene scrolls the page", async ({ page }) => {
-    await page.goto("/");
-    await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
+    await openLive(page);
     const from = await sceneCentre(page);
     await swipe(page, from, 0, -Math.min(300, from.y - 20));
     await expect.poll(() => page.evaluate(() => scrollY), { message: "the page scrolled" }).toBeGreaterThan(100);
   });
 
-  test("a sideways drag on the scene turns the camera and leaves the page where it is", async ({ page }) => {
-    await page.goto("/");
-    await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
-    await page.getByRole("button", { name: "Pause", exact: true }).tap();
-    const part = page.locator('[data-part-tag="decide"]'); // a part's name is projected from the scene
-    const before = await settledX(page, part);
-    await swipe(page, await sceneCentre(page), -200, 0);
-    await expect.poll(async () => Math.abs((await centreX(part)) - before), { message: "the parts moved with the camera" }).toBeGreaterThan(20);
+  test("a sideways drag on a grocery moves it and leaves the page where it is", async ({ page }) => {
+    await openLive(page);
+    await page.waitForTimeout(2500);
+    const box = (await slot(page, "haul").boundingBox())!;
+    // the pile fills the box: try a few places until a finger lands on one of the twelve
+    for (const fx of [0.5, 0.3, 0.7, 0.4, 0.6]) {
+      await swipe(page, { x: Math.round(box.x + box.width * fx), y: Math.round(box.y + box.height * 0.55) }, -90, 0);
+      if (await stage(page).getAttribute("data-touched")) break;
+    }
+    await expect(stage(page)).toHaveAttribute("data-touched", "true");
     expect(await page.evaluate(() => scrollY), "the page did not scroll").toBe(0);
   });
 
-  // A cheap guard beside the swipe: the effective touch-action under the scene keeps vertical panning
-  // for the page and sideways drags for the camera. It cannot see a script that blocks scrolling.
+  // A cheap guard beside the swipe: the effective touch-action under the scene keeps vertical panning for the
+  // page and sideways drags for the groceries. It cannot see a script that blocks scrolling.
   test("the scene leaves vertical panning to the page (touch-action allows pan-y all the way up)", async ({ page }) => {
-    await page.goto("/");
-    await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
-    const chain = await page.evaluate(() => {
-      const c = document.querySelector("[data-hero-mode] canvas")!;
-      const r = c.getBoundingClientRect();
-      const out: { tag: string; touchAction: string }[] = [];
-      for (let e: Element | null = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); e; e = e.parentElement)
-        out.push({ tag: e.tagName.toLowerCase(), touchAction: getComputedStyle(e).touchAction });
+    await openLive(page);
+    const at = await sceneCentre(page);
+    const chain = await page.evaluate(({ x, y }) => {
+      const out: string[] = [];
+      for (let e: Element | null = document.elementFromPoint(x, y); e; e = e.parentElement) out.push(getComputedStyle(e).touchAction);
       return out;
-    });
-    expect(chain[0]!.tag).toBe("canvas");
-    for (const { tag, touchAction } of chain) expect(["auto", "pan-y", "manipulation"], `${tag} touch-action`).toContain(touchAction);
-    expect(chain[0]!.touchAction, "the scene keeps sideways drags for its camera").toBe("pan-y");
+    }, at);
+    for (const action of chain) expect(["auto", "pan-y", "manipulation"]).toContain(action);
+    expect(chain).toContain("pan-y");
   });
 });
 
@@ -135,6 +106,14 @@ async function walk(page: Page, key: "Tab" | "Shift+Tab", max = 200) {
   throw new Error(`focus neither left the page nor wrapped round within ${max} presses`);
 }
 
+/** Tab starts at the top of the page again, as it does right after loading; pressing Play had moved it to that button. */
+const fromTheTop = (page: Page) =>
+  page.evaluate(() => {
+    document.body.tabIndex = -1;
+    document.body.focus({ preventScroll: true });
+    document.body.removeAttribute("tabindex");
+  });
+
 /** Stops that look the same focused and at rest (a resting shadow is not a focus indicator). */
 async function withoutFocusIndicator(page: Page, stops: Stop[]) {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -156,12 +135,18 @@ test.describe("keyboard walkthroughs", () => {
   for (const path of ["/", "/app/overview"]) {
     test(`${path}: every focus stop is reachable forwards and backwards, shows focus, and nothing traps it`, async ({ page }) => {
       await page.goto(path);
-      if (path === "/") await expect(hero(page)).toHaveAttribute("data-hero-state", /ready|paused/, { timeout: 30_000 });
+      if (path === "/") await play(page);
+      else {
+        // the walk compares two directions, so every control has to be there before the first one starts
+        await expect(page.getByRole("button", { name: "Refresh API status" })).toBeEnabled({ timeout: 20_000 });
+        await expect(page.getByRole("button", { name: /^(Play 3D scene|Pause motion)$/ })).toBeVisible({ timeout: 30_000 });
+      }
+      await fromTheTop(page);
       const forward = await walk(page, "Tab");
       expect(forward.length).toBeGreaterThan(10);
       expect.soft(await withoutFocusIndicator(page, forward), "stops whose look does not change on focus").toEqual([]);
       if (path === "/") {
-        for (const name of [...STOP_NAMES, "Pause", "Reset"]) expect.soft(forward.some((s) => s.label.includes(name)), `${name} is reachable`).toBe(true);
+        expect.soft(forward.some((s) => s.label.includes("Pause motion")), "Pause is reachable").toBe(true);
       }
       const backward = await walk(page, "Shift+Tab");
       const label = new Map([...forward, ...backward].map((s) => [s.id, s.label]));
@@ -223,12 +208,11 @@ test.describe("200 % text (browser text zoom)", () => {
       await cdp.send("Page.enable");
       await cdp.send("Page.setFontSizes", { fontSizes: { standard: size, fixed: size } });
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto("/");
-      const hero = page.locator("[data-hero-mode]");
-      await expect(hero).toHaveAttribute("data-hero-state", /^(ready|fallback)$/, { timeout: 30_000 });
-      await expect(hero).not.toHaveAttribute("data-hero-reason", "pending");
-      if ((await hero.getAttribute("data-hero-mode")) === "webgl") await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-      else await expect(page.locator("canvas")).toHaveCount(0);
+      await openLive(page);
+      const pause = page.getByRole("button", { name: "Pause motion" });
+      await expect(pause).toBeInViewport({ ratio: 1 });
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" }));
+      await expect(pause, "and it stays while the page scrolls").toBeInViewport({ ratio: 1 });
     });
   }
 });

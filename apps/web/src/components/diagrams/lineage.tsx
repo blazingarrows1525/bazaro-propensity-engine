@@ -10,17 +10,17 @@
  * as stacked cards instead (V-10), as the landing's architecture diagram does.
  */
 import { useId, useState, type KeyboardEvent } from "react";
+import { COLORS } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
-const INK = "#14213d";
-const MUTED = "#4a5568";
+const [INK, MUTED] = [COLORS.ink, COLORS.muted];
 
 type Kind = "real" | "synthetic" | "shared" | "external";
 /** Line style carries provenance: dashed means simulated, and only that. */
 const LOOK: Record<Kind, { stroke: string; fill: string; dashed: boolean }> = {
-  real: { stroke: "#2a6f97", fill: "#e3eef5", dashed: false },
+  real: { stroke: COLORS.targetA, fill: COLORS.targetATint, dashed: false },
   shared: { stroke: INK, fill: "#ffffff", dashed: false },
-  synthetic: { stroke: "#7a4f8c", fill: "#f0e8f4", dashed: true },
+  synthetic: { stroke: COLORS.targetB, fill: COLORS.targetBTint, dashed: true },
   external: { stroke: MUTED, fill: "#ffffff", dashed: false },
 };
 
@@ -111,7 +111,7 @@ export function LineageDiagram() {
       <ol aria-label="Data lineage" className="space-y-6 @min-[57rem]:hidden">
         {STACK.map((g) => (
           <li key={g.name} className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.name}</p>
+            <p className="font-bold">{g.name}</p>
             <ol className="space-y-1.5">
               {g.parts.map(({ id, join }, i) => {
                 const p = byId.get(id)!;
@@ -126,7 +126,7 @@ export function LineageDiagram() {
                     <div
                       data-node={id}
                       data-line={look.dashed ? "dashed" : "solid"}
-                      className="rounded-card border border-border-subtle bg-surface p-3"
+                      className="panel p-3"
                       style={{ borderLeft: `4px ${look.dashed ? "dashed" : "solid"} ${look.stroke}` }}
                     >
                       <p className="font-semibold">{p.label}</p>
@@ -142,7 +142,7 @@ export function LineageDiagram() {
         ))}
       </ol>
 
-      <div className="hidden rounded-card border border-border-subtle bg-surface p-3 @min-[57rem]:block" role="region" aria-label="Data lineage diagram">
+      <div className="hidden panel p-3 @min-[57rem]:block" role="region" aria-label="Data lineage diagram">
         <svg viewBox="0 0 960 320" className="h-auto w-full min-w-[640px]" role="group" aria-label="Data lineage. Each part is a button that shows what feeds it.">
           <defs>
             <marker id={`${uid}arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -182,8 +182,8 @@ export function LineageDiagram() {
                 onBlur={() => setNear(null)}
                 className={cn("cursor-pointer transition-opacity duration-[var(--motion-fast)]", related && !related.has(p.id) && "opacity-30")}
               >
-                <rect x={x} y={y} width={w} height={h} rx={6} fill={look.fill} stroke={look.stroke} strokeWidth={shown === p.id ? 3 : 1.5} strokeDasharray={look.dashed ? "6 4" : undefined} />
-                <text x={x + 12} y={y + 22} fontSize={14} fontWeight={600} fill={INK}>
+                <rect x={x} y={y} width={w} height={h} rx={12} fill={look.fill} stroke={look.stroke} strokeWidth={shown === p.id ? 4 : 2} strokeDasharray={look.dashed ? "7 5" : undefined} />
+                <text x={x + 12} y={y + 22} fontSize={14.5} fontWeight={800} fill={INK}>
                   {p.label}
                 </text>
                 {p.sub.map((t, i) => (

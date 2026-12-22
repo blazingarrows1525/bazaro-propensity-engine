@@ -23,8 +23,11 @@ test.describe("interaction states", () => {
   test("the primary CTA and a sidebar link look different when pressed", async ({ page }) => {
     await page.goto("/");
     const cta = page.getByRole("link", { name: /Explore the workspace/ });
-    const c = await pressAndRead(page, cta, bg);
+    // a raised key: under the mouse it lifts, pressed it goes down onto its edge
+    const c = await pressAndRead(page, cta, transformOf);
     expect(c.pressed).not.toBe(c.hovered);
+    const down = (m: string) => Number(m.match(/[-\d.]+(?=\)$)/)?.[0] ?? 0);
+    expect(down(c.pressed)).toBeGreaterThan(down(c.hovered));
 
     await page.goto("/app/overview");
     const link = page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ });

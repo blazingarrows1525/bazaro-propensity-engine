@@ -1,3 +1,5 @@
+import { COLORS } from "@/lib/tokens";
+
 /**
  * The system in one drawing. Ink marks the two services this project runs and grey what surrounds them:
  * blue, plum, gold and dashes keep their meanings from the rest of the site (Target A, Target B, the
@@ -5,7 +7,7 @@
  *
  * System architecture preview: browser → Next.js (static analytics + BFF) → FastAPI → model artifacts; all in Docker.
  */
-const INK = "#14213d";
+const [INK, MUTED, QUIET] = [COLORS.ink, COLORS.muted, COLORS.baseline];
 
 interface ArchNode {
   x: number;
@@ -21,7 +23,7 @@ interface ArchNode {
 
 /** One list of parts for both layouts: the SVG on wider screens and the stacked list on phones. */
 const NODES: ArchNode[] = [
-  { x: 10, y: 84, w: 160, h: 84, title: "Browser", sub: ["landing + workspace", "no API URL, no secrets"], accent: "#8a8a8a", next: true },
+  { x: 10, y: 84, w: 160, h: 84, title: "Browser", sub: ["landing + workspace", "no API URL, no secrets"], accent: QUIET, next: true },
   {
     x: 220,
     y: 40,
@@ -33,8 +35,8 @@ const NODES: ArchNode[] = [
     next: true,
   },
   { x: 520, y: 40, w: 210, h: 112, title: "FastAPI (scoring)", sub: ["/health  /models  /score", "calibrated LightGBM", "TreeSHAP reasons"], accent: INK, next: true },
-  { x: 770, y: 40, w: 180, h: 112, title: "Model artifacts", sub: ["read-only mount", "MANIFEST.json + SHA256", "never in the web image"], accent: "#7b8794" },
-  { x: 520, y: 176, w: 210, h: 56, title: "Streamlit (legacy)", sub: ["kept until parity accepted"], accent: "#8a8a8a" },
+  { x: 770, y: 40, w: 180, h: 112, title: "Model artifacts", sub: ["read-only mount", "MANIFEST.json + SHA256", "never in the web image"], accent: QUIET },
+  { x: 520, y: 176, w: 210, h: 56, title: "Streamlit (legacy)", sub: ["kept until parity accepted"], accent: QUIET },
 ];
 
 const DESC =
@@ -43,11 +45,11 @@ const DESC =
 function Node({ x, y, w, h, title, sub, accent }: ArchNode) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={6} fill="#ffffff" stroke={INK} strokeWidth={1.5} />
-      <rect x={x} y={y} width={6} height={h} rx={2} fill={accent} />
-      <text x={x + 18} y={y + 26} fontSize={15} fontWeight={600} fill={INK}>{title}</text>
+      <rect x={x} y={y} width={w} height={h} rx={12} fill="#ffffff" stroke={INK} strokeWidth={2} />
+      <rect x={x + 7} y={y + 12} width={5} height={h - 24} rx={2.5} fill={accent} />
+      <text x={x + 18} y={y + 26} fontSize={15.5} fontWeight={800} fill={INK}>{title}</text>
       {sub.map((s, i) => (
-        <text key={s} x={x + 18} y={y + 47 + i * 18} fontSize={12} fill="#4a5568">{s}</text>
+        <text key={s} x={x + 18} y={y + 47 + i * 18} fontSize={12} fill={MUTED}>{s}</text>
       ))}
     </g>
   );
@@ -80,7 +82,7 @@ export function ArchitectureDiagram() {
         <p className="text-sm text-muted-foreground">{DESC}</p>
       </div>
 
-      <div className="hidden overflow-x-auto rounded-card border border-border-subtle bg-surface p-3 lg:block" role="region" aria-label="Architecture diagram" tabIndex={0}>
+      <div className="hidden overflow-x-auto panel p-3 lg:block" role="region" aria-label="Architecture diagram" tabIndex={0}>
         <svg viewBox="0 0 980 260" className="h-auto w-full min-w-[640px]" role="img" aria-labelledby="arch-title arch-desc">
           <title id="arch-title">System architecture</title>
           <desc id="arch-desc">{DESC}</desc>
@@ -89,8 +91,8 @@ export function ArchitectureDiagram() {
               <path d="M0,0 L10,5 L0,10 z" fill={INK} />
             </marker>
           </defs>
-          <rect x={190} y={14} width={776} height={232} rx={10} fill="none" stroke="#b9c1c9" strokeWidth={1.5} />
-          <text x={206} y={236} fontSize={12} fill="#4a5568">docker compose (local v1 runtime)</text>
+          <rect x={190} y={14} width={776} height={232} rx={10} fill="none" stroke={QUIET} strokeWidth={2} />
+          <text x={206} y={236} fontSize={12} fill={MUTED}>docker compose (local v1 runtime)</text>
           {NODES.map((n) => (
             <Node key={n.title} {...n} />
           ))}
@@ -98,8 +100,8 @@ export function ArchitectureDiagram() {
           <line x1={470} y1={96} x2={518} y2={96} stroke={INK} strokeWidth={1.5} markerEnd="url(#arch-arrow)" />
           <line x1={730} y1={96} x2={768} y2={96} stroke={INK} strokeWidth={1.5} markerEnd="url(#arch-arrow)" />
           {/* G-01: two short lines centred in the 48-unit gap, below the arrow, so the label no longer runs into the FastAPI box */}
-          <text x={495} y={114} fontSize={11} fill="#4a5568" textAnchor="middle">private</text>
-          <text x={495} y={127} fontSize={11} fill="#4a5568" textAnchor="middle">network</text>
+          <text x={495} y={114} fontSize={11} fill={MUTED} textAnchor="middle">private</text>
+          <text x={495} y={127} fontSize={11} fill={MUTED} textAnchor="middle">network</text>
         </svg>
       </div>
     </>

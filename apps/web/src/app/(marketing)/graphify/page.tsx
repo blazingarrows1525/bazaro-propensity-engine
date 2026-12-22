@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { PageStage, PageTop } from "@/components/shell/page-top";
 import { ButtonLink } from "@/components/ui/button";
+import { Slab } from "@/components/ui/tilt";
+import { Wobbler } from "@/components/ui/wobbler";
 import summary from "@/data/graphify.json";
 
 /**
@@ -35,17 +38,14 @@ const READ_MORE: [string, string][] = [
 
 export default function GraphifyPage() {
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6">
-      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <header className="space-y-5">
-          <p className="eyebrow text-muted-foreground">Project map · built with graphify</p>
-          <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">The whole project as one interactive graph</h1>
-          <p className="max-w-2xl text-lg text-muted-foreground">
-            Every source file, document, design decision and audit finding of this project, joined by the links between them.
-            In the graph you can drag, zoom and search, and a click on any node shows its neighbours and opens its source on
-            GitHub.
-          </p>
-          <div className="flex flex-wrap gap-3">
+    <PageStage>
+      <PageTop
+        ground="mint"
+        cast={["peas", "wrap", "soda"]}
+        title="The whole project as one interactive graph"
+        lead="Every source file, document, design decision and audit finding of this project, joined by the links between them. Built with graphify. Drag, zoom and search it; a click on any node shows its neighbours and opens its source on GitHub."
+      >
+          <div className="flex flex-wrap gap-x-3 gap-y-4 pb-2">
             <ButtonLink href={`${summary.pagesUrl}graph.html`} {...NEW_TAB}>
               Open the interactive graph
               <ArrowUpRight aria-hidden className="size-4" />
@@ -55,29 +55,30 @@ export default function GraphifyPage() {
               <ArrowUpRight aria-hidden className="size-4" />
             </ButtonLink>
           </div>
-          <dl className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
+      </PageTop>
+      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6">
+      <div className="grid grid-cols-1 items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div>
+          <div aria-hidden className="rail" />
+          <div className="grid gap-x-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             {STATS.map(([value, label]) => (
-              <div key={label} className="rounded-card border border-border-subtle bg-surface px-4 py-3">
-                <dt className="sr-only">{label}</dt>
-                <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
-                <dd className="text-sm text-muted-foreground">{label}</dd>
-              </div>
+              <Wobbler key={label} list sign="flex h-full flex-col px-5 pb-6 pt-4">
+                <dt className="order-2">{label}</dt>
+                <dd className="order-1 text-[2.6rem] font-extrabold leading-none tracking-[-0.035em] [font-stretch:115%]">{value}</dd>
+              </Wobbler>
             ))}
-          </dl>
-          <p className="text-sm text-muted-foreground">
+          </div>
+          <p className="mt-8 text-muted-foreground">
             Built at commit{" "}
             <a className="font-mono underline hover:no-underline" href={`${summary.repo}/commit/${summary.builtAt}`} {...NEW_TAB}>
               {summary.builtAt}
             </a>{" "}
             from <code>docs/knowledge-map/</code>. The graph is graphify&apos;s own viewer; only its links to GitHub were added.
           </p>
-        </header>
+        </div>
 
-        <a
-          href={`${summary.pagesUrl}graph.html`}
-          {...NEW_TAB}
-          className="block overflow-hidden rounded-card border border-border-subtle bg-surface hover:border-border-control"
-        >
+        <Slab lean={4} className="overflow-hidden">
+        <a href={`${summary.pagesUrl}graph.html`} {...NEW_TAB} className="block">
           <Image
             src="/graphify/knowledge-map.svg"
             alt="The 36 largest of the 94 communities on a ring, sized by their number of nodes and joined by the links between them. Opens the interactive graph."
@@ -87,32 +88,33 @@ export default function GraphifyPage() {
             className="h-auto w-full"
           />
         </a>
+        </Slab>
       </div>
 
-      <section aria-labelledby="communities" className="mt-14 space-y-4">
-        <h2 id="communities" className="text-2xl font-semibold">Largest communities</h2>
+      <section aria-labelledby="communities" className="mt-20 space-y-5">
+        <h2 id="communities" className="text-[1.75rem] font-extrabold tracking-[-0.022em] sm:text-4xl">Largest communities</h2>
         <p className="max-w-3xl text-muted-foreground">
           Graphify groups the graph into communities from its links alone. Each one has a wiki page in the repository listing
           its members, their sources and how it connects to the rest.
         </p>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-x-4 gap-y-5 pt-2 sm:grid-cols-2 lg:grid-cols-3">
           {summary.topCommunities.map((c) => (
             <li key={c.name}>
               <a
                 href={blob(c.wiki)}
                 {...NEW_TAB}
-                className="flex min-h-12 items-center justify-between gap-3 rounded-control border border-border-subtle bg-surface px-4 py-2 hover:bg-surface-muted active:bg-border-subtle"
+                className="key key-plain min-h-13 w-full justify-between! px-5 py-2 text-left"
               >
                 <span>{c.name}</span>
-                <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{c.nodes} nodes</span>
+                <span className="shrink-0 font-normal tabular">{c.nodes} nodes</span>
               </a>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="read-more" className="mt-12 space-y-3">
-        <h2 id="read-more" className="text-2xl font-semibold">Read more on GitHub</h2>
+      <section aria-labelledby="read-more" className="mt-20 space-y-4">
+        <h2 id="read-more" className="text-[1.75rem] font-extrabold tracking-[-0.022em] sm:text-4xl">Read more on GitHub</h2>
         <ul className="space-y-1">
           {READ_MORE.map(([label, href]) => (
             <li key={href}>
@@ -125,6 +127,7 @@ export default function GraphifyPage() {
           ))}
         </ul>
       </section>
-    </div>
+      </div>
+    </PageStage>
   );
 }

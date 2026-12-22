@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FOCUS_LINE, STAGE_ABOVE, focusLine, lineMargin } from "@/components/landing/observatory/chapter-sync";
 
 export type HeaderSection = "Product" | "Model evidence";
 
@@ -15,29 +14,13 @@ export function sectionForChapter(id: string | null): HeaderSection | null {
   return null;
 }
 
-/**
- * The header link for the landing section crossing the focus line, or null in the hero. Between two
- * chapters (nothing on the line) the last section is kept, so the indicator does not flicker.
- */
+/** The header link for the landing section in the middle of the window, or null in the hero and off the landing. */
 export function useActiveSection(): HeaderSection | null {
   const pathname = usePathname();
   const [active, setActive] = useState<HeaderSection | null>(null);
-  // the line the scene itself uses, so the header never names a section the scene has already left
-  const [line, setLine] = useState(FOCUS_LINE);
-
-  useEffect(() => {
-    const above = window.matchMedia?.(STAGE_ABOVE);
-    if (!above) return;
-    const update = () => setLine(focusLine());
-    update();
-    above.addEventListener("change", update);
-    return () => above.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     if (pathname !== "/" || typeof IntersectionObserver === "undefined") return;
-    const targets = [...document.querySelectorAll<HTMLElement>("#evidence, [data-chapter]")];
-    const evidence = document.getElementById("evidence");
     const touching = new Set<string>();
     const io = new IntersectionObserver(
       (entries) => {
@@ -45,19 +28,13 @@ export function useActiveSection(): HeaderSection | null {
           if (e.isIntersecting) touching.add(e.target.id);
           else touching.delete(e.target.id);
         }
-        const id = [...touching][0] ?? null;
-        if (id) {
-          setActive(sectionForChapter(id));
-        } else if (evidence && evidence.getBoundingClientRect().top > window.innerHeight * line) {
-          setActive(null); // back in the hero
-        }
+        setActive(sectionForChapter([...touching].at(-1) ?? null));
       },
-      { rootMargin: lineMargin(line), threshold: 0 },
+      { rootMargin: "-50% 0px -50% 0px" }, // a line across the middle: at most one section, or two at a border
     );
-    targets.forEach((t) => io.observe(t));
+    document.querySelectorAll("main section[id]").forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [pathname, line]);
+  }, [pathname]);
 
-  // off the landing page no section is current; on return the observer's first callback resets it
   return pathname === "/" ? active : null;
 }

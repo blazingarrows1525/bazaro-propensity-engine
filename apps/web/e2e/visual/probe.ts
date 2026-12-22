@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { worstContrast, type RGB } from "./contrast";
+import { contrastRatio, worstContrast, type RGB } from "./contrast";
 import { clipOf, OUT, type Box } from "./shared";
 
 /**
@@ -9,7 +9,7 @@ import { clipOf, OUT, type Box } from "./shared";
 export type Hit = { where: string; text: string; detail: string };
 export type PageMeasure = {
   finalUrl: string;
-  heroMode: string | null;
+  stage: string | null;
   overflowX: boolean;
   offscreen: Hit[];
   clippedText: Hit[];
@@ -74,7 +74,7 @@ export async function measurePage(page: Page): Promise<PageMeasure> {
     };
 
     const out = {
-      heroMode: document.querySelector("[data-hero-mode]")?.getAttribute("data-hero-mode") ?? null,
+      stage: document.querySelector("[data-stage]")?.getAttribute("data-stage") ?? null,
       overflowX: document.documentElement.scrollWidth > vw,
       offscreen: [] as { where: string; text: string; detail: string }[],
       clippedText: [] as { where: string; text: string; detail: string }[],
@@ -342,28 +342,37 @@ function pixelsIn(raw: Buffer, width: number, height: number, r: Box): Uint8Clam
  * the CSSOM, which the app's CSP allows; the layout does not move), the viewport is captured once, and
  * each text's lowest contrast with any pixel under its line boxes is kept. Text below its WCAG threshold
  * is cropped as it looks, to contrast-<evidence>-<n>.png.
- * `region` is a CSS selector, or ":hero" for the block that holds the hero headline and scene.
+ * `region` is a CSS selector.
  * `scratch` is a blank page (no app CSP) used to decode the capture and the colours.
  */
 export async function sceneText(page: Page, scratch: Page, region: string, evidence: string): Promise<SceneText[]> {
   const items: TextItem[] = await page.evaluate((sel) => {
-    let root: Element | null;
-    if (sel === ":hero") {
-      root = document.querySelector("[data-hero-mode]");
-      while (root && !root.querySelector("h1")) root = root.parentElement;
-    } else root = document.querySelector(sel);
+    const root = document.querySelector(sel);
     if (!root) return [];
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const shown = (e: Element) => {
       if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
-      for (let n: Element | null = e, depth = 0; n && depth < 4; n = n.parentElement, depth++) {
+      for (let n: Element | null = e; n; n = n.parentElement) {
         const s = getComputedStyle(n);
-        if (s.clipPath === "inset(50%)" || s.clip === "rect(0px, 0px, 0px, 0px)") return false; // sr-only
+        if (s.clipPath === "inset(50%)" || s.clip === "rect(0px, 0px, 0px, 0px)") return false; // sr-only, also a cell deep inside a hidden table
       }
       return true;
     };
     const ownText = (e: Element) => [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "");
+    // nor can the end of a line that has scrolled under a button in the corner of the window
+    const corner = [...document.querySelectorAll("button")].filter((b) => getComputedStyle(b).position === "fixed").map((b) => b.getBoundingClientRect());
+    const uncovered = (r: { x: number; y: number; width: number; height: number }) => {
+      const b = corner.find((q) => r.x < q.right && r.x + r.width > q.left && r.y < q.bottom && r.y + r.height > q.top);
+      return b ? { ...r, width: b.left - r.x } : r;
+    };
+    // text scrolled under the sticky header cannot be seen: measuring it against the header itself means nothing
+    let covered = 0;
+    for (const h of document.querySelectorAll("header, [role=banner]")) {
+      const s = getComputedStyle(h);
+      const q = h.getBoundingClientRect();
+      if ((s.position === "fixed" || s.position === "sticky") && q.top <= 0) covered = Math.max(covered, q.bottom);
+    }
     const label = (x: Element) => `${x.tagName.toLowerCase()}${x.id ? `#${x.id}` : ""} "${(x.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40)}"`;
     // overlays: positioned elements that paint something (text, a fill, or a control), smaller than a
     // whole layer; full-size wrappers are not objects that can cross text
@@ -380,12 +389,20 @@ export async function sceneText(page: Page, scratch: Page, region: string, evide
     let id = 0;
     for (const e of root.querySelectorAll("*")) {
       if (found.length >= 32) break;
-      if (!ownText(e) || e.closest("svg") || !shown(e)) continue;
-      const range = document.createRange();
-      range.selectNodeContents(e);
-      const rects = [...range.getClientRects()]
-        .filter((r) => r.width > 2 && r.height > 2 && r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh)
-        .map((r) => ({ x: r.x, y: r.y, width: r.width, height: r.height }));
+      // the scene's own labels ride on moving products, so they would move between reading their place and the
+      // screenshot; each carries a solid chip, checked exactly by chipContrast instead
+      if (!ownText(e) || e.closest("svg") || e.closest(".stage-words") || !shown(e)) continue;
+      // only the element's own text: a child's text (a badge, a screen-reader table) has its own colour and place
+      const rects = [...e.childNodes]
+        .filter((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "")
+        .flatMap((n) => {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          return [...range.getClientRects()];
+        })
+        .filter((r) => r.width > 2 && r.height > 2 && r.right > 0 && r.left < vw && r.bottom > covered + 2 && r.top < vh)
+        .map((r) => uncovered({ x: r.x, y: Math.max(r.y, covered), width: r.width, height: r.bottom - Math.max(r.y, covered) }))
+        .filter((r) => r.width > 2);
       if (!rects.length) continue;
       const cs = getComputedStyle(e);
       let alpha = 1;
@@ -489,4 +506,22 @@ export async function sceneText(page: Page, scratch: Page, region: string, evide
   }
   await page.evaluate(() => document.querySelectorAll("[data-v8-text]").forEach((e) => e.removeAttribute("data-v8-text")));
   return results;
+}
+
+/** The scene's labels on screen: each one's text against its own solid chip, from the computed colours. */
+export async function chipContrast(page: Page): Promise<{ name: string; ratio: number }[]> {
+  const chips = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".stage-words .stage-tag")]
+      .filter((t) => t.dataset.seen === "1" && t.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+      .map((t) => ({ name: (t.textContent ?? "").trim().slice(0, 40), color: getComputedStyle(t).color, background: getComputedStyle(t).backgroundColor })),
+  );
+  const rgb = (c: string): RGB | null => {
+    const m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
+    return m && (m[4] === undefined || Number(m[4]) === 1) ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  };
+  return chips.map((c) => {
+    const [text, chip] = [rgb(c.color), rgb(c.background)];
+    // a chip without a solid colour cannot be read reliably over a moving scene: it counts as failing
+    return { name: c.name, ratio: text && chip ? Math.round(contrastRatio(text, chip) * 100) / 100 : 0 };
+  });
 }

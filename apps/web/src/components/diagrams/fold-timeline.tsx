@@ -18,27 +18,27 @@ export function FoldTimeline({ days, rows }: { days: number; rows: { name: strin
   const at = (d: number) => `${((d / days) * 100).toFixed(2)}%`;
   const summary = rows.map((r) => `${r.name}: ${r.folds.map((f) => `${f.name} days ${f.from} to ${f.to}`).join(", ")}`).join(". ");
   return (
-    <figure className="space-y-3 rounded-card border border-border-subtle bg-surface p-4 sm:p-5">
-      <figcaption className="text-sm font-medium">When each fold happens (relative days)</figcaption>
+    <figure className="space-y-3 panel p-4 sm:p-5">
+      <figcaption className="text-lg font-bold">When each fold happens (relative days)</figcaption>
       <div role="img" aria-label={`${summary}.`} className="space-y-5">
         {rows.map((r) => (
           <div key={r.name} className="space-y-1.5">
             <p className="text-sm text-muted-foreground">{r.name}</p>
-            <div className="relative h-5 border-b border-border-control">
+            <div className="relative h-9 border-b-2 border-border-control">
               {r.folds.map((f) => (
                 <span key={f.name}>
                   <span
-                    className={cn("absolute inset-y-0.5 rounded-[2px]", r.tone === "a" ? "bg-target-a-tint" : "bg-target-b-tint")}
+                    className={cn("absolute inset-y-1 rounded-md", r.tone === "a" ? "bg-target-a-tint" : "bg-target-b-tint")}
                     style={{ left: at(f.from), width: at(f.until - f.from) }}
                   />
                   <span
-                    className={cn("absolute inset-y-0.5 rounded-[2px]", r.tone === "a" ? "bg-target-a" : "border border-dashed border-target-b bg-target-b/55")}
+                    className={cn("absolute inset-y-1 rounded-md", r.tone === "a" ? "bg-target-a" : "hatched")}
                     style={{ left: at(f.from), width: `max(3px, ${at(f.to - f.from)})` }}
                   />
                 </span>
               ))}
             </div>
-            <ul className="flex flex-wrap gap-x-5 gap-y-0.5 text-xs text-muted-foreground">
+            <ul className="flex flex-wrap gap-x-5 gap-y-0.5 text-sm text-muted-foreground">
               {r.folds.map((f) => (
                 <li key={f.name}>
                   <span className="font-medium text-foreground">{f.name}</span> <span className="tabular">{f.from}–{f.to}</span>
@@ -47,12 +47,12 @@ export function FoldTimeline({ days, rows }: { days: number; rows: { name: strin
             </ul>
           </div>
         ))}
-        <p className="flex justify-between text-xs text-muted-foreground tabular">
+        <p className="flex justify-between text-sm text-muted-foreground tabular">
           <span>day 1</span>
           <span>day {days}</span>
         </p>
       </div>
-      <p className="text-xs text-muted-foreground">Full bars are exposure or scoring days; pale tails are outcome windows still open.</p>
+      <p className="text-sm text-muted-foreground">Full bars are exposure or scoring days; pale tails are outcome windows still open.</p>
     </figure>
   );
 }

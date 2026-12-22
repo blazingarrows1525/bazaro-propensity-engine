@@ -7,7 +7,7 @@ const isDev = process.env.NODE_ENV !== "production";
  * - script-src allows 'unsafe-inline' because every analytics page is prerendered at build time and
  *   Next.js inlines its bootstrap scripts; a nonce-based policy would force every page to render on
  *   each request. No 'unsafe-eval' in production (development needs it for React refresh).
- * - style-src 'unsafe-inline' is required by inline style attributes from Recharts and Motion.
+ * - style-src 'unsafe-inline' is required by inline style attributes (chart geometry, CSS variables).
  * - WebGL needs no CSP exception; no external origins are allowed at all.
  * See docs/frontend/FRONTEND_ADR.md (ADR-08).
  */
@@ -48,10 +48,10 @@ const securityHeaders = [
  * "full"; the public (Vercel) build does not. scripts/scan-public-build.mjs verifies the output.
  */
 const PUBLISH_DATA = process.env.BAZARO_DATA_PUBLICATION === "full";
-const EXPORT_DOCS = ["data_quality", "explainability", "features", "index", "planner", "target_a", "target_b", "uplift"];
+const EXPORT_DOCS = ["data_quality", "eda", "explainability", "features", "index", "planner", "target_a", "target_b", "uplift"];
 // The full page bodies of the withheld routes (src/views). Swapping them for a stub keeps their chart code
 // out of the public build: a withheld page renders no chart, so it should not download one (F-11).
-const FULL_VIEWS = ["campaign-planner", "explainability", "target-a", "target-b"];
+const FULL_VIEWS = ["campaign-planner", "data-exploration", "explainability", "target-a", "target-b"];
 const withheldAliases: Record<string, string> = PUBLISH_DATA
   ? {}
   : {

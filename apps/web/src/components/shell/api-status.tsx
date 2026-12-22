@@ -135,8 +135,8 @@ export function ApiStatus() {
 
 function PublicStatus() {
   return (
-    <span className="inline-flex min-w-[8.5rem] items-center gap-1.5 whitespace-nowrap rounded-control border border-border-control px-2 py-1 text-xs">
-      <span aria-hidden className="size-2 shrink-0 rounded-full bg-baseline" />
+    <span className="inline-flex min-w-[8.5rem] items-center gap-2 whitespace-nowrap rounded-full bg-surface-sunken px-3 py-1 text-sm">
+      <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-baseline" />
       <span className="xl:hidden">Scoring off</span>
       <span className="hidden xl:inline">Public demo · live scoring disabled</span>
     </span>
@@ -148,9 +148,9 @@ function LiveApiStatus() {
   const refreshRef = useKeepFocusWhileBusy<HTMLButtonElement>(loading);
   const d = describeHealth(result);
   return (
-    <div className="inline-flex items-center gap-1 rounded-control border border-border-control pl-2 text-xs">
-      <span className="inline-flex min-w-[8.5rem] items-center gap-1.5 whitespace-nowrap" role="status" aria-live="polite">
-        <span aria-hidden className={cn("size-2 shrink-0 rounded-full", dot[d.tone])} />
+    <div className="inline-flex items-center gap-1 rounded-full bg-surface-sunken pl-3 text-sm">
+      <span className="inline-flex min-w-[8.5rem] items-center gap-2 whitespace-nowrap" role="status" aria-live="polite">
+        <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", dot[d.tone])} />
         <span className="xl:hidden" title={d.label}>{d.short}</span>
         <span className="hidden xl:inline">{d.label}</span>
       </span>
@@ -161,7 +161,7 @@ function LiveApiStatus() {
         disabled={loading}
         aria-busy={loading || undefined}
         aria-label="Refresh API status"
-        className="inline-flex size-8 items-center justify-center rounded-control text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+        className="inline-flex size-9 items-center justify-center rounded-full hover:bg-border-subtle active:bg-border-control/40"
       >
         <RefreshCw aria-hidden className={cn("size-3.5", loading && "animate-spin")} />
       </button>

@@ -23,7 +23,7 @@ describe("breakpoints", () => {
   // breakpoint beside them would split the layout (found at 1440 px with 200 % text: no Pause button)
   it("are written in rem, never in pixels", () => {
     expect(css.match(/@media[^{]*\b\d[\d.]*px/g)).toBeNull();
-    for (const file of ["landing/hero-visual.tsx", "landing/observatory/observatory-context.tsx", "landing/observatory/chapter-sync.ts"]) {
+    for (const file of ["stage/stage-provider.tsx", "stage/stage.ts", "stage/slot.tsx"]) {
       expect(readFileSync(resolve(process.cwd(), "src/components", file), "utf-8")).not.toMatch(/(min|max)-width: ?[\d.]+px/);
     }
   });
@@ -34,7 +34,7 @@ describe("design tokens", () => {
     expect(cssVar(cssName)).toBe(COLORS[key as keyof typeof COLORS]);
   });
 
-  const paper = "#fbfbf8";
+  const paper = cssVar("--background")!;
   it.each([
     ["--foreground", 4.5],
     ["--text-muted", 4.5],

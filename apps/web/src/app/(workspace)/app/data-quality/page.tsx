@@ -33,6 +33,8 @@ export default function DataQualityPage() {
       <PageHeader
         eyebrow="Trust & operations"
         title="Data quality and provenance"
+        ground="mint"
+        cast={["peas", "cereal", "potatoes"]}
         badges={<ProvenanceBadge kind="real" detail="aggregates only" />}
         description="Aggregate evidence about the source data and the canonical layer. No raw rows or household records are shown or shipped with this site."
         meta={<Period>{d.dataset.days}</Period>}

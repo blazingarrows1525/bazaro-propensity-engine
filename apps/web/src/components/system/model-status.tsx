@@ -56,7 +56,7 @@ function Checks({ models, checkedAt }: { models: Record<string, ModelState>; che
               <th scope="col" className="px-3 py-2 font-semibold">Check</th>
               {entries.map(([t]) => (
                 <th key={t} scope="col" className="px-3 py-2 font-semibold">
-                  {TARGET_LABEL[t]?.name ?? t} <span className="text-xs font-medium text-muted-foreground">({TARGET_LABEL[t]?.kind ?? "unlabelled"})</span>
+                  {TARGET_LABEL[t]?.name ?? t} <span className="text-sm font-medium text-muted-foreground">({TARGET_LABEL[t]?.kind ?? "unlabelled"})</span>
                 </th>
               ))}
             </tr>

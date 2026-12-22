@@ -33,7 +33,7 @@ export function ContributionBars({
   return (
     <div className="@container space-y-1">
       <p className="text-sm font-medium">{caption}</p>
-      <div aria-hidden className={`${grid} border-b border-foreground pb-1.5 text-xs text-muted-foreground`}>
+      <div aria-hidden className={`${grid} border-b border-foreground pb-1.5 text-sm text-muted-foreground`}>
         <span>Feature{inputLabel ? ` = ${inputLabel}` : ""}</span>
         <span className={`${bar} flex justify-between`}>
           <span>← lowers</span>
@@ -48,21 +48,21 @@ export function ContributionBars({
             <li key={r.feature} data-contribution={r.direction} className={`${grid} border-b border-border-subtle py-2 text-sm`}>
               <span className="min-w-0">
                 <code className="block font-medium [overflow-wrap:anywhere]">{r.feature}</code>
-                <span className="text-xs text-muted-foreground tabular">= {r.value === null ? "missing" : String(r.value)}</span>
+                <span className="text-sm text-muted-foreground tabular">= {r.value === null ? "missing" : String(r.value)}</span>
               </span>
               <span className="text-right">
                 <span className="inline-flex items-center gap-1 font-medium tabular">
                   {up ? <ArrowUpRight aria-hidden className="size-3.5" /> : <ArrowDownRight aria-hidden className="size-3.5 text-muted-foreground" />}
                   {fmtSigned(r.contribution)}
                 </span>{" "}
-                <span className="block whitespace-nowrap text-xs text-muted-foreground">{r.direction} the score</span>
+                <span className="block whitespace-nowrap text-sm text-muted-foreground">{r.direction} the score</span>
               </span>
-              <span aria-hidden className={`${bar} relative block h-3`}>
+              <span aria-hidden className={`${bar} relative block h-4`}>
                 <span className="absolute -inset-y-1 left-1/2 w-px bg-border-control" />
                 <span
                   data-bar
-                  className={up ? "absolute inset-y-0 left-1/2 rounded-r-[2px]" : "absolute inset-y-0 right-1/2 rounded-l-[2px]"}
-                  style={{ width: `${((Math.abs(r.contribution) / max) * 50).toFixed(2)}%`, background: toneColor(up ? tone : "neutral") }}
+                  className={`absolute inset-y-0 transition-[width] duration-[var(--motion-spring)] ease-[var(--ease-spring)] ${up ? "left-1/2 rounded-r-[4px]" : "right-1/2 rounded-l-[4px]"} ${up && tone === "b" ? "hatched" : ""}`}
+                  style={{ width: `${((Math.abs(r.contribution) / max) * 50).toFixed(2)}%`, ...(up && tone === "b" ? {} : { background: toneColor(up ? tone : "neutral") }) }}
                 />
               </span>
             </li>

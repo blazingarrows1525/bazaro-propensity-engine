@@ -1,3 +1,5 @@
+/** A sentence in the chart kit's own code: a script that carries it carries the charts. */
+export const CHART_MARK = "Use the arrow keys to read the values";
 export const PUBLIC_URL = process.env.PUBLIC_URL ?? "http://localhost:3001";
 
 export const ROUTES = [
@@ -10,6 +12,7 @@ export const ROUTES = [
   { path: "/app/target-b", name: "target-b", h1: /Target B — membership \(SYNTHETIC\)/ },
   { path: "/app/explainability", name: "explainability", h1: /Explainability/ },
   { path: "/app/scoring", name: "scoring", h1: /Scoring playground/ },
+  { path: "/app/data-exploration", name: "data-exploration", h1: /Data exploration/ },
   { path: "/app/data-quality", name: "data-quality", h1: /Data quality and provenance/ },
   { path: "/app/system", name: "system", h1: /System health/ },
 ] as const;

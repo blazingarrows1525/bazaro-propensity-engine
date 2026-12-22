@@ -72,7 +72,6 @@ test.describe("landing page", () => {
       await expect(card).toHaveCount(1);
       // the whole card is the hit area: click near its bottom edge, away from the title
       await card.scrollIntoViewIfNeeded();
-      await expect(card.locator("xpath=ancestor::*[@data-reveal][1]")).toHaveAttribute("data-reveal", "shown");
       const box = (await card.boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, box.y + box.height - 12);
       await expect(page).toHaveURL(url);
@@ -81,10 +80,9 @@ test.describe("landing page", () => {
     await expect(page.locator("#objectives").getByText("SYNTHETIC").first()).toBeVisible();
   });
 
-  test("the hero visual never hides the text and has a fallback", async ({ page }) => {
+  test("the opening scene never hides the text", async ({ page }) => {
     await page.goto("/");
-    const hero = page.locator("[data-hero-mode]");
-    await expect(hero).toBeVisible();
+    await expect(page.locator('[data-stage-slot="haul"]')).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /Explore the workspace/ })).toBeVisible();
   });
@@ -96,7 +94,7 @@ test.describe("workspace refinement (Loop 5)", () => {
       await page.setViewportSize(viewport);
       await page.goto("/app/overview");
       const rows = await page.evaluate(() =>
-        [...document.querySelectorAll("main .rounded-card")]
+        [...document.querySelectorAll("main .panel")]
           .filter((p) => p.querySelectorAll("[data-metric-label]").length === 4)
           .map((p) => new Set([...p.querySelectorAll("[data-metric-label]")].map((l) => Math.round(l.getBoundingClientRect().top))).size),
       );
@@ -293,7 +291,7 @@ test.describe("campaign planner", () => {
     await expect(field).toHaveValue("");
     await page.keyboard.type("25");
     await expect(field).toHaveValue("25");
-    await expect(page.getByRole("slider", { name: /Share of offers to target/ })).toHaveAttribute("aria-valuenow", "25");
+    await expect(page.getByRole("slider", { name: /Share of offers to target/ })).toHaveValue("25");
     await field.fill("250");
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByText("Enter a whole number from 1 to 100. Still showing 25%.")).toBeVisible();

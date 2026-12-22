@@ -10,10 +10,10 @@ import { PageHeader, Panel, Section } from "@/components/dashboard/layout";
  */
 export function WithheldNotice({ children }: { children?: ReactNode }) {
   return (
-    <div role="note" aria-label="Results withheld" className="flex gap-3 rounded-card border-2 border-border-control bg-surface-muted px-4 py-4">
+    <div role="note" aria-label="Results withheld" className="flex gap-4 rounded-card bg-surface px-5 py-5 text-foreground">
       <FileLock2 aria-hidden className="mt-0.5 size-5 shrink-0 text-foreground" />
-      <div className="space-y-2 text-sm">
-        <p className="font-semibold">Dataset-derived results are not published on this public site</p>
+      <div className="space-y-2">
+        <p className="text-lg font-bold">Dataset-derived results are not published on this public site</p>
         <p className="text-muted-foreground">
           The analysis is built on dunnhumby&apos;s <i>The Complete Journey</i>, provided for research and non-commercial use. Its
           terms do not clearly cover publishing results derived from it, so this public build contains no numbers, charts or
@@ -49,14 +49,14 @@ export function WithheldPage({
       {extra}
       <Section id="contents" title="What this page shows in the local build">
         <Panel>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm">
+          <ul className="list-disc space-y-1.5 pl-5">
             {contents.map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
         </Panel>
       </Section>
-      <p className="text-sm">
+      <p>
         How the evidence is built and where it stops is explained in the{" "}
         <Link href="/methodology" className="font-medium text-target-a underline">methodology</Link>.
       </p>

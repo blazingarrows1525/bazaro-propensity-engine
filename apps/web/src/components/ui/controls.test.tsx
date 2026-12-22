@@ -22,8 +22,8 @@ describe("navigation and small-control states (G-19)", () => {
     const current = screen.getByRole("link", { name: /^Overview/ });
     const other = screen.getByRole("link", { name: /Campaign planner/ });
     expect(current).toHaveAttribute("aria-current", "page");
-    expect(current.className).toContain("active:opacity-90");
-    expect(other.className).toContain("active:bg-border-subtle");
+    expect(current.classList).toContain("key"); // the raised key of the page you are on, pressed state in globals.css
+    expect(other.className).toContain("active:bg-current/20");
   });
 
   it("the definition button shows that its popover is open", () => {
