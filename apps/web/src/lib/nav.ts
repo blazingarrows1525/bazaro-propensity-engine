@@ -1,52 +1,30 @@
-import {
-  Activity,
-  BookOpen,
-  ChartNoAxesCombined,
-  Calculator,
-  ChartScatter,
-  FlaskConical,
-  Gauge,
-  LayoutDashboard,
-  ShieldCheck,
-  SlidersHorizontal,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpen, Calculator, ChartNoAxesCombined, ChartScatter, FlaskConical, LayoutDashboard, SlidersHorizontal, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   href: string;
   label: string;
-  short: string;
   icon: LucideIcon;
+  /** which target of the brief it is about */
+  target?: "Target A" | "Target B";
   provenance?: "real" | "synthetic";
 };
-export type NavGroup = { label: string; items: NavItem[] };
 
-export const NAV: NavGroup[] = [
-  {
-    label: "Workspace",
-    items: [
-      { href: "/app/overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
-      { href: "/app/data-exploration", label: "Data exploration (EDA)", short: "EDA", icon: ChartScatter },
-      { href: "/app/target-a", label: "Target A — Trade-up", short: "Target A", icon: ChartNoAxesCombined, provenance: "real" },
-      { href: "/app/campaign-planner", label: "Campaign planner", short: "Planner", icon: SlidersHorizontal, provenance: "real" },
-      { href: "/app/target-b", label: "Target B — Membership (SYNTHETIC)", short: "Target B", icon: FlaskConical, provenance: "synthetic" },
-    ],
-  },
-  {
-    label: "Model intelligence",
-    items: [
-      { href: "/app/explainability", label: "Explainability", short: "Explain", icon: Gauge },
-      { href: "/app/scoring", label: "Scoring playground", short: "Scoring", icon: Calculator },
-    ],
-  },
-  {
-    label: "Trust & operations",
-    items: [
-      { href: "/app/data-quality", label: "Data quality", short: "Data", icon: ShieldCheck },
-      { href: "/app/system", label: "System health", short: "System", icon: Activity },
-      { href: "/methodology", label: "Methodology", short: "Method", icon: BookOpen },
-    ],
-  },
+/** The four pages behind "How it works": one entry in the menu, tabs on the pages themselves. */
+export const HOW = [
+  { href: "/app/explainability", label: "What drives a score" },
+  { href: "/methodology", label: "The method" },
+  { href: "/app/data-quality", label: "Data checks" },
+  { href: "/app/system", label: "System" },
+] as const;
+
+export const NAV: readonly NavItem[] = [
+  { href: "/app/overview", label: "Overview", icon: LayoutDashboard },
+  { href: "/app/data-exploration", label: "Shopping data (EDA)", icon: ChartScatter },
+  { href: "/app/target-a", label: "Own-brand model", icon: ChartNoAxesCombined, target: "Target A", provenance: "real" },
+  { href: "/app/campaign-planner", label: "Plan a campaign", icon: SlidersHorizontal, provenance: "real" },
+  { href: "/app/scoring", label: "Try a score", icon: Calculator },
+  { href: "/app/target-b", label: "Membership model", icon: FlaskConical, target: "Target B", provenance: "synthetic" },
+  { href: HOW[0].href, label: "How it works", icon: BookOpen },
 ];
 
 /**
@@ -55,59 +33,68 @@ export const NAV: NavGroup[] = [
  */
 export const SECTIONS: Record<string, readonly (readonly [string, string])[]> = {
   "/app/target-a": [
-    ["definition", "What is predicted"],
-    ["kpis", "Test-fold performance"],
-    ["models", "Model comparison"],
-    ["ranking", "Ranking and calibration"],
-    ["segments", "Habitual and new buyers"],
-    ["rolling", "Rolling-origin check"],
-    ["drivers", "What drives the score"],
-    ["premium", "Premium definitions"],
-    ["limits", "Limitations"],
+    ["kpis", "Goals of the brief"],
+    ["ranking", "The ranked list"],
+    ["rolling", "Campaign waves"],
+    ["segments", "Habit or new"],
+    ["drivers", "What it listens to"],
+    ["premium", "What is premium"],
+    ["limits", "Limits"],
   ],
   "/app/target-b": [
-    ["kpis", "Test-fold performance"],
-    ["why", "Why the labels are synthetic"],
-    ["generator", "Simulation design"],
-    ["data", "Simulated membership"],
-    ["models", "Model comparison"],
-    ["drivers", "Planted drivers"],
+    ["kpis", "How well it does"],
+    ["data", "Who joins"],
+    ["signups", "When they join"],
+    ["models", "Four models"],
+    ["drivers", "Planted and found"],
+    ["why", "Real or made up"],
     ["checks", "Integrity checks"],
-    ["limits", "Limitations"],
+    ["limits", "Limits"],
   ],
   "/app/campaign-planner": [
-    ["scenario", "Choose a cut-off"],
-    ["margin", "What it could be worth"],
-    ["method", "How it is made"],
-    ["waves", "Campaign waves"],
-    ["buyers", "Habitual and new buyers"],
+    ["scenario", "Your list"],
+    ["margin", "What it is worth"],
+    ["offers", "Every offer"],
+    ["method", "How sure is this"],
   ],
   "/app/explainability": [
-    ["semantics", "Reading a contribution"],
-    ["global", "Global importance"],
-    ["example", "Worked example"],
+    ["example", "One score"],
+    ["global", "All scores"],
     ["target-b", "Target B (SYNTHETIC)"],
   ],
   "/app/data-exploration": [
-    ["time", "Sales over time"],
-    ["calendar", "Days that stand out"],
+    ["week", "An average week"],
+    ["years", "Two years"],
     ["shoppers", "Who shops"],
-    ["products", "What they buy"],
-    ["campaigns", "Campaigns and coupons"],
+    ["baskets", "What shares a basket"],
+    ["campaigns", "Who got campaigns"],
     ["signals", "What predicts a purchase"],
   ],
+  "/methodology": [
+    ["problem", "Two questions"],
+    ["target-a", "Target A"],
+    ["target-b", "Target B (SYNTHETIC)"],
+    ["splits", "Past and future"],
+    ["premium", "What is premium"],
+    ["models", "Models and calibration"],
+    ["metrics", "Three measures"],
+    ["explanations", "Explanations"],
+    ["uplift", "Not uplift"],
+    ["transfer", "What carries over"],
+  ],
   "/app/data-quality": [
-    ["source", "Source dataset"],
-    ["lineage", "Lineage"],
-    ["tables", "Canonical tables"],
+    ["lineage", "Where numbers come from"],
     ["checks", "Integrity checks"],
-    ["cleaning", "Cleaning decisions"],
-    ["missing", "Feature missingness"],
+    ["missing", "Gaps in the data"],
+    ["tables", "Tables and source"],
   ],
 };
 
-export const NAV_ITEMS = NAV.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label })));
+const under = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-export function findNav(pathname: string) {
-  return NAV_ITEMS.find((i) => pathname === i.href || pathname.startsWith(`${i.href}/`));
+/** The menu entry a page belongs to, and the page's own name where that differs. */
+export function findNav(pathname: string): { item: NavItem; page: string | null } | null {
+  const how = HOW.find((h) => under(pathname, h.href));
+  const item = how ? NAV.find((i) => i.href === HOW[0].href) : NAV.find((i) => under(pathname, i.href));
+  return item ? { item, page: how?.label ?? null } : null;
 }

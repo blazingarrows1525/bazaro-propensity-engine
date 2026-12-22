@@ -4,14 +4,14 @@ import { WithheldPage } from "@/components/provenance/withheld";
 import { WITHHELD } from "@/lib/data";
 import TargetAView from "@/views/target-a";
 
-export const metadata: Metadata = { title: "Target A — premium trade-up" };
+export const metadata: Metadata = { title: "Own-brand model (Target A)" };
 
 export default function TargetAPage() {
   if (WITHHELD) {
     return (
       <WithheldPage
-        eyebrow="Workspace · Target A"
-        title="Target A — premium trade-up"
+        eyebrow="Target A, premium trade-up"
+        title="Own-brand model"
         badges={<ProvenanceBadge kind="real" detail="dunnhumby" />}
         description="Will a household buy a private-label product in the promoted category in the 30 days [C, C+30) after coupon exposure? Private label is a proxy for premium; the official premium definition is still an open decision (D-23)."
         contents={[

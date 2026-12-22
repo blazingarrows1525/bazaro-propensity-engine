@@ -2,18 +2,22 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { ROUTES, WIDTHS } from "./routes";
+import { openFolds } from "./stage";
 
 const SHOT_DIR = "screenshots";
 const SHOT_WIDTHS = new Set([1440, 390]);
 
 test.describe("accessibility (axe, WCAG 2.2 A/AA rules)", () => {
   for (const r of ROUTES) {
-    test(`${r.path} has no serious or critical violations`, async ({ page }) => {
+    test(`${r.path} has no serious or critical violations, with its folds closed or open`, async ({ page }) => {
       await page.goto(r.path);
       await page.waitForLoadState("networkidle");
-      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-      const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
+      for (const state of ["closed", "open"]) {
+        if (state === "open") await openFolds(page);
+        const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+        const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+        expect(bad.map((v) => `folds ${state}: ${v.id}: ${v.help} (${v.nodes.length}) ${v.nodes[0]?.target}`)).toEqual([]);
+      }
     });
   }
 });
@@ -26,6 +30,8 @@ test.describe("responsive: no page-level horizontal overflow", () => {
       for (const r of ROUTES) {
         await page.goto(r.path);
         await page.waitForLoadState("networkidle");
+        if (SHOT_WIDTHS.has(w)) await page.screenshot({ path: `${SHOT_DIR}/${r.name}-${w}.png` });
+        await openFolds(page);
         const { scroll, client, culprits } = await page.evaluate(() => {
           const W = document.documentElement.clientWidth;
           const clipped = (el: Element) => {
@@ -41,7 +47,6 @@ test.describe("responsive: no page-level horizontal overflow", () => {
           return { scroll: document.documentElement.scrollWidth, client: W, culprits };
         });
         expect(scroll, `${r.path} overflows at ${w}px: ${culprits.join("; ")}`).toBeLessThanOrEqual(client + 1);
-        if (SHOT_WIDTHS.has(w)) await page.screenshot({ path: `${SHOT_DIR}/${r.name}-${w}.png` });
       }
     });
   }
@@ -90,7 +95,7 @@ test.describe("mobile navigation", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/app/overview");
     await page.getByRole("button", { name: "Open navigation menu" }).click();
-    await page.getByRole("dialog").getByRole("link", { name: /Campaign planner/ }).click();
+    await page.getByRole("dialog").getByRole("link", { name: /Plan a campaign/ }).click();
     await expect(page).toHaveURL(/campaign-planner/);
     await expect(page.getByRole("dialog")).toBeHidden();
   });
@@ -140,12 +145,12 @@ test.describe("phones", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     const picture = (await page.locator('[data-stage-slot="haul"]').boundingBox())!;
-    const copy = (await page.getByText(/An explainable propensity engine/).boundingBox())!;
+    const copy = (await page.getByText(/Which households will pick/).boundingBox())!;
     expect(picture.y).toBeLessThan(copy.y);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
-  test("the workspace never downloads 3D code on a phone: its header shows a still picture", async ({ browser }) => {
+  test("on a phone the workspace opens with a still picture, and 3D code comes only when a chart comes near", async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     const loaded: string[] = [];
@@ -156,10 +161,13 @@ test.describe("phones", () => {
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(2200);
     expect(loaded).toEqual([]);
-    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.locator(".stage-canvas")).toHaveCount(0);
     const picture = page.locator('[data-stage-slot="trio"] img');
     await expect(picture).toBeVisible();
     expect(await picture.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+    await page.locator("#ranking [aria-roledescription=chart]").scrollIntoViewIfNeeded();
+    await expect.poll(() => loaded.length, { message: "the chart asks for it" }).toBeGreaterThan(0);
+    await expect(page.locator(".stage-canvas"), "the groceries in the header stay a picture").toHaveCount(0);
     await ctx.close();
   });
 });

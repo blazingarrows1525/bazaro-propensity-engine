@@ -4,7 +4,7 @@ import { SKINS } from "./soft-geometry";
 /**
  * What the groceries are made of. Every part names its material (`skin`), and this code gives that material its
  * grain, wear and sheen: printed board with rubbed edges, a painted can with cold drops on it, crust, shell, skin,
- * wax, ice, waffle, crinkled film and foil. It is all computed from the point's place on the resting shape, so no
+ * wax, pulp, brown paper, crinkled film, foil and the oak of a shelf. It is all computed from the point's place on the resting shape, so no
  * picture files are needed and nothing slides when a product bends.
  *
  * Detail is chosen for the size a product is seen at (about 90 pixels per unit): any layer finer than a pixel
@@ -67,7 +67,7 @@ void surface(inout vec3 c) {
   vec3 p = vSoft, n = normalize(vRest);
   sPix = max(length(dFdx(p)), length(dFdy(p)));
   sSlope = sCoatSlope = vec3(0.0); sTint = vec3(1.0); sRough = roughness; sMetal = 0.0; sGlow = 0.0; sRim = 0.0; sDeep = 0.0;
-  sCoat = 1.0; sCoatRough = 0.22; // plastic: the material's own clear coat, moulded not quite flat
+  sCoat = 1.0; sCoatRough = 0.24; // plastic: the material's own clear coat, moulded not quite flat
   if (k == PLASTIC_) {
     sCoatSlope = grain(p, 2.6).xyz * 0.03;
     sSlope = sCoatSlope * 0.6;
@@ -109,7 +109,7 @@ void surface(inout vec3 c) {
     c *= mix(1.0, 0.86 + 0.28 * wall.w, 0.7); // cloudy juice
     float air = smoothstep(0.62, 0.66, p.y);
     c = mix(c, vec3(1.0, 0.86, 0.68), air * 0.62);
-    sRough = 0.2; sCoat = 1.0; sCoatRough = 0.03; sGlow = 0.16; sRim = 0.8;
+    sRough = 0.2; sCoat = 1.0; sCoatRough = 0.03; sGlow = 0.1; sRim = 0.8;
     #ifdef FINE
     float a = atan(p.x, p.z);
     vec3 d = drops(vec2(a * 0.66, p.y), 0.21, 0.26);
@@ -127,11 +127,9 @@ void surface(inout vec3 c) {
     sRough = 0.82; sCoat = 0.0; sGlow = 0.05 * crumb; sDeep = 0.7;
   } else if (k == SHELL_) {
     vec4 pores = grain(p, 24.0), body = layers(p, 3.0);
-    float ink = smoothstep(0.12, 0.4, c.r - c.g * 1.25);
-    c = mix(c, vec3(0.93, 0.74, 0.57), ink * (0.12 + 0.55 * smoothstep(0.42, 0.7, layers(p, 13.0).w))); // a stamp never prints evenly
     sSlope = pores.xyz * 0.1 + grain(p, 9.0).xyz * 0.025 + body.xyz * 0.03;
     c *= mix(vec3(1.0), vec3(0.86, 0.72, 0.6), 0.22 * spots(p, 0.12, 0.4, 0.3) + 0.12 * smoothstep(0.4, 0.8, body.w));
-    sRough = 0.56; sCoat = 0.12; sCoatRough = 0.5; sGlow = 0.09; sRim = 0.25;
+    sRough = 0.58; sCoat = 0.1; sCoatRough = 0.5; sGlow = 0.04; sRim = 0.2;
   } else if (k == TUBER_) {
     // russet skin: a fine net, pale and dark specks, a little of the field still on it
     vec4 net = layers(p, 11.0), low = layers(p + 5.0, 2.1);
@@ -145,21 +143,20 @@ void surface(inout vec3 c) {
     vec4 wax = layers(p, 3.4);
     sSlope = wax.xyz * 0.06 + grain(p * vec3(0.5, 3.0, 0.5), 7.0).xyz * 0.035; // the wire that cut it
     c *= 0.93 + 0.14 * wax.w;
-    sRough = 0.44; sCoat = 0.25; sCoatRough = 0.3; sGlow = 0.13; sRim = 0.35; sDeep = 0.55;
-  } else if (k == ICE_) {
-    // dragged by the scoop, with frost in the hollows
-    vec3 drag = p + 0.16 * (layers(p, 2.2).xyz);
-    vec4 rough = layers(drag * vec3(1.0, 1.9, 1.0), 4.6), frost = layers(p, 19.0);
-    float hollow = smoothstep(0.52, 0.3, rough.w);
-    sSlope = rough.xyz * 0.75 + frost.xyz * 0.4;
-    c = mix(c * (0.9 + 0.2 * rough.w), vec3(1.0, 0.93, 0.95), 0.3 * hollow * frost.w);
-    c = mix(c, c * vec3(0.92, 0.6, 0.68), 0.35 * hollow);
-    sRough = 0.6; sCoat = 0.3; sCoatRough = 0.4; sGlow = 0.12; sRim = 0.3;
-  } else if (k == WAFFLE_) {
-    vec4 toast = layers(p, 3.6);
-    sSlope = layers(p, 21.0).xyz * 0.22;
-    c *= 0.74 + 0.46 * toast.w;
-    sRough = 0.72; sCoat = 0.0; sDeep = 1.0;
+    sRough = 0.46; sCoat = 0.22; sCoatRough = 0.32; sGlow = 0.06; sRim = 0.3; sDeep = 0.6;
+  } else if (k == PULP_) {
+    // pressed from old paper: matt, felted, with flecks of what it was
+    vec4 felt = layers(p, 13.0), broad = grain(p, 2.4);
+    sSlope = felt.xyz * 0.34 + grain(p, 34.0).xyz * 0.2 + broad.xyz * 0.04;
+    c *= 0.86 + 0.2 * felt.w + 0.08 * broad.w;
+    c = mix(c, c * vec3(0.6, 0.58, 0.56), 0.6 * spots(p, 0.1, 0.35, 0.2));
+    sRough = 0.96; sCoat = 0.0; sDeep = 0.4;
+  } else if (k == KRAFT_) {
+    // brown paper: long fibres, and the creases of a sack that has been carried
+    vec4 fold = layers(p * vec3(1.0, 0.8, 1.0) + 0.35 * grain(p, 1.6).xyz, 2.7), fibre = grain(vec3(p.x, p.y * 0.12, p.z), 30.0);
+    sSlope = fold.xyz * 0.42 + fibre.xyz * 0.12;
+    c *= 0.84 + 0.2 * fold.w + 0.12 * fibre.w;
+    sRough = 0.86; sCoat = 0.0; sDeep = 0.4;
   } else if (k == FILM_) {
     // a thin bag: pulled into creases towards both seams
     float pull = smoothstep(0.35, 0.95, abs(p.y));
@@ -168,14 +165,26 @@ void surface(inout vec3 c) {
     sSlope = sCoatSlope * 0.55;
     sRough = 0.4; sCoat = 1.0; sCoatRough = 0.07; sGlow = 0.03; sDeep = 0.35;
   } else if (k == WOOD_) {
-    // painted timber: the grain runs up and shows through, and the paint is knocked off the edges
+    // painted timber: a little of the grain shows through, and the paint is thin on the edges
     vec4 vein = grain(vec3(p.x, p.y * 0.08, p.z) + 0.03 * grain(p, 1.4).xyz, 13.0), hair = grain(vec3(p.x, p.y * 0.05, p.z), 37.0);
     float worn = smoothstep(0.05, 0.2, vMade.y) * smoothstep(0.46, 0.6, layers(p * vec3(1.0, 0.45, 1.0), 6.5).w);
-    sSlope = vein.xyz * 0.2 + hair.xyz * 0.12;
-    sCoatSlope = vein.xyz * 0.09;
-    c *= 0.86 + 0.26 * vein.w;
-    c = mix(c, mix(vec3(0.7, 0.48, 0.28), vec3(0.46, 0.28, 0.15), hair.w), worn * 0.85);
+    sSlope = vein.xyz * 0.09 + hair.xyz * 0.05;
+    sCoatSlope = vein.xyz * 0.05;
+    c *= 0.95 + 0.09 * vein.w;
+    c = mix(c, mix(vec3(0.7, 0.48, 0.28), vec3(0.46, 0.28, 0.15), hair.w), worn * 0.22);
     sRough = mix(0.46, 0.85, worn); sCoat = 0.4 * (1.0 - worn); sCoatRough = 0.26;
+  } else if (k == OAK_) {
+    // a shelf board: the grain runs along it (x). Growth rings cut lengthways, fine open pores, an oiled face
+    vec3 q = p + vec3(floor(p.y * 0.37 + 0.5) * 3.7, 0.0, 0.0);
+    float drift = grain(vec3(q.x * 0.16, 0.3, q.z * 0.25), 1.3).w - 0.5;
+    float ring = length(vec2(q.y * 0.6 + 0.9, q.z + drift * 1.3 + 0.35)) * 11.0 + (layers(q * vec3(0.12, 1.0, 1.0), 2.6).w - 0.5) * 2.2;
+    float step1 = fwidth(ring), phase = fract(ring);
+    float late = mix(smoothstep(0.35, 0.92, phase) * (1.0 - smoothstep(0.93, 1.0, phase)), 0.3, smoothstep(0.25, 0.9, step1));
+    vec4 pore = grain(vec3(q.x * 0.07, q.y, q.z), 46.0), hair = grain(vec3(q.x * 0.05, q.y, q.z), 21.0);
+    float open = smoothstep(0.6, 0.82, pore.w);
+    c = mix(vec3(0.62, 0.42, 0.24), vec3(0.36, 0.205, 0.1), clamp(0.12 + 0.5 * late + 0.34 * open + 0.4 * (hair.w - 0.5), 0.0, 1.0));
+    sSlope = pore.xyz * 0.12 + hair.xyz * 0.08;
+    sRough = 0.52 + 0.12 * late + 0.16 * open; sCoat = 0.22; sCoatRough = 0.42; sCoatSlope = hair.xyz * 0.05;
   } else if (k == BRASS_) {
     // polished, with the odd fingermark
     vec4 hand = layers(p * vec3(6.0, 1.0, 1.0), 2.4);

@@ -1,5 +1,5 @@
 import { devices, expect, test, type Page } from "@playwright/test";
-import { centre, openLive, slot, SOFTWARE_GL } from "./stage";
+import { centre, openFolds, openLive, slot, SOFTWARE_GL } from "./stage";
 
 /**
  * Loop 8 visual QA (docs/frontend/audit/VISUAL_QA_AUDIT.md): one test per finding the fix pass closed,
@@ -57,10 +57,13 @@ test.describe("hero and 3D", () => {
     await page.goto("/");
     await expect(page.locator("canvas")).toHaveCount(0);
     for (const name of ["haul", "bars", "belt", "layers", "stands", "queue", "finale"]) {
-      const picture = slot(page, name).locator("img");
-      await picture.scrollIntoViewIfNeeded();
-      await expect.poll(() => picture.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0), name).toBe(true);
-      await expect(picture).toHaveCSS("opacity", "1");
+      const pictures = slot(page, name).locator("img");
+      await expect(pictures).toHaveCount(name === "stands" ? 2 : 1); // real and simulated never share a picture
+      for (const picture of await pictures.all()) {
+        await picture.scrollIntoViewIfNeeded();
+        await expect.poll(() => picture.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0), name).toBe(true);
+        await expect(picture).toHaveCSS("opacity", "1");
+      }
     }
     await context.close();
   });
@@ -75,7 +78,7 @@ test.describe("hero and 3D", () => {
     await page.goto("/");
     const cta = (await page.getByRole("link", { name: /Explore the workspace/ }).boundingBox())!;
     const picture = (await slot(page, "haul").boundingBox())!;
-    const copy = (await page.getByText(/An explainable propensity engine/).boundingBox())!;
+    const copy = (await page.getByText(/Which households will pick/).boundingBox())!;
     expect(picture.y).toBeLessThan(cta.y);
     expect(cta.y).toBeLessThan(copy.y);
     await context.close();
@@ -91,7 +94,11 @@ test.describe("hero and 3D", () => {
       const cta = await page.getByRole("link", { name: /Explore the workspace/ }).boundingBox();
       expect(cta && cta.y + cta.height).toBeLessThanOrEqual(height);
       const picture = (await slot(page, "haul").boundingBox())!;
-      expect(picture.height, "and the picture takes all the room above it").toBeGreaterThan(250);
+      // (at 320 px it is already as tall as its proportions allow)
+      expect(picture.height, "and the picture takes all the room above it").toBeGreaterThan(Math.min(250, width * 0.73));
+      // the button that starts or stops the motion is always there, and never on the main one
+      const play = (await page.getByRole("button", { name: /^(Play 3D scene|Pause motion)$/ }).boundingBox({ timeout: 30_000 }))!;
+      if (width >= 360) expect(play.x, "Play is beside the main button").toBeGreaterThanOrEqual(cta!.x + cta!.width);
       await context.close();
     });
   }
@@ -123,11 +130,12 @@ test.describe("hero and 3D", () => {
   });
 });
 
-/** Open a workspace page at a size and scroll through it, so every deferred chart has rendered. */
+/** Open a workspace page at a size with every fold open, and scroll through it, so every deferred chart has rendered. */
 async function openCharts(browser: import("@playwright/test").Browser, path: string, width: number, height: number, touch = false) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
   const page = await context.newPage();
   await page.goto(path);
+  await openFolds(page);
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
       window.scrollTo({ top: y, behavior: "instant" });
@@ -138,12 +146,19 @@ async function openCharts(browser: import("@playwright/test").Browser, path: str
   return { context, page };
 }
 const chartFigure = (page: Page, title: RegExp) => page.locator("figure").filter({ has: page.getByRole("heading", { name: title }) });
+/** the bars of the ranked list on Target A: the 3D chart in its flat view, showing the lift */
+async function liftBars(page: Page) {
+  const fig = page.locator("#ranking > figure");
+  await fig.getByText("Times the average", { exact: true }).click();
+  await fig.getByRole("button", { name: "Flat view" }).click();
+  return fig;
+}
 
 test.describe("charts", () => {
   for (const [width, height, touch] of [[1440, 900, false], [390, 844, true]] as const) {
-    test(`V-01: the labels of "Lift by score decile" never overlap at ${width}`, async ({ browser }) => {
+    test(`V-01: the labels of the lift by tenths never overlap at ${width}`, async ({ browser }) => {
       const { context, page } = await openCharts(browser, "/app/target-a", width, height, touch);
-      const svg = chartFigure(page, /^Lift by score decile$/).locator('[aria-roledescription="chart"] svg');
+      const svg = (await liftBars(page)).locator('[aria-roledescription="chart"] svg');
       await svg.scrollIntoViewIfNeeded();
       const overlaps = await svg.evaluate((s) => {
         const boxes = [...s.querySelectorAll("text")]
@@ -184,19 +199,24 @@ test.describe("charts", () => {
     }
   }
 
-  test("V-05: each chart is one Tab stop, not many (Target A, 1440)", async ({ browser }) => {
+  test("V-05: each chart is one Tab stop, not many; a 3D one has its three keys beside that (Target A, 1440)", async ({ browser }) => {
     const { context, page } = await openCharts(browser, "/app/target-a", 1440, 900);
     const stops = await page.evaluate(() =>
-      [...document.querySelectorAll('[aria-roledescription="chart"]')].map((c) => [c, ...c.querySelectorAll('[tabindex]:not([tabindex="-1"]), a[href], button')].filter((e) => (e as HTMLElement).tabIndex >= 0).length),
+      [...document.querySelectorAll<HTMLElement>('[aria-roledescription="chart"]')].map((c) => {
+        const keys = [...c.querySelectorAll("button")].map((b) => b.getAttribute("aria-label") ?? b.textContent);
+        const other = [c, ...c.querySelectorAll<HTMLElement>('[tabindex]:not([tabindex="-1"]), a[href]')].filter((e) => e.tabIndex >= 0 && e.tagName !== "BUTTON").length;
+        return { other, keys: keys.join(", "), solid: "towers" in c.dataset };
+      }),
     );
-    expect(stops.length).toBeGreaterThan(4);
-    expect(new Set(stops)).toEqual(new Set([1]));
+    expect(stops.filter((s) => s.solid).length).toBeGreaterThan(2);
+    expect(stops.filter((s) => !s.solid).length).toBeGreaterThan(4);
+    for (const s of stops) expect(s).toEqual({ other: 1, keys: s.solid ? "Turn left, Turn right, Flat view" : "", solid: s.solid });
     await context.close();
   });
 
   test("V-04, N-01: on touch a tap opens a chart's value without a focus frame; a second tap, a tap elsewhere, a scroll and Escape close it (390)", async ({ browser }) => {
     const { context, page } = await openCharts(browser, "/app/target-a", 390, 844, true);
-    const fig = chartFigure(page, /^Lift by score decile$/);
+    const fig = await liftBars(page);
     const chart = fig.locator('[aria-roledescription="chart"]');
     const tip = fig.locator(".bubble");
     const tapBar = async () => {
@@ -206,13 +226,13 @@ test.describe("charts", () => {
     await chart.scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     await tapBar();
-    await expect(tip).toContainText(/Score decile \d/);
+    await expect(tip).toContainText(/Tenth of the list.*\d/);
     expect(await chart.evaluate((e) => (document.activeElement === e ? getComputedStyle(e).outlineStyle : "none")), "no frame round the plot").toBe("none");
     await tapBar();
     await expect(tip, "a second tap on the same bar").toBeHidden();
     await tapBar();
     await expect(tip).toBeVisible();
-    const title = (await fig.getByRole("heading").boundingBox())!;
+    const title = (await fig.getByRole("heading", { level: 2 }).boundingBox())!;
     await page.touchscreen.tap(title.x + 8, title.y + title.height / 2);
     await expect(tip, "a tap outside the chart").toBeHidden();
     await tapBar();
@@ -228,7 +248,7 @@ test.describe("charts", () => {
 
   test("N-01: with a mouse the value follows hover, and leaves with it (1440)", async ({ browser }) => {
     const { context, page } = await openCharts(browser, "/app/target-a", 1440, 900);
-    const fig = chartFigure(page, /^Lift by score decile$/);
+    const fig = await liftBars(page);
     const chart = fig.locator('[aria-roledescription="chart"]');
     await chart.scrollIntoViewIfNeeded();
     const b = (await chart.boundingBox())!;
@@ -245,7 +265,7 @@ test.describe("charts", () => {
       const off: string[] = [];
       let checked = 0;
       for (const f of document.querySelectorAll("main figure")) {
-        const h = f.querySelector("h3");
+        const h = f.querySelector("h2, h3");
         const badge = f.querySelector("[data-provenance]") ?? f.querySelector(":scope > div > span");
         if (!h || !badge) continue;
         checked++;
@@ -341,6 +361,7 @@ test.describe("narrow widths", () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await context.newPage();
     await page.goto("/app/data-quality");
+    await openFolds(page);
     // broken = its boxes sit on more than one line (several boxes on one line are just several text nodes)
     const broken = await page.evaluate(() =>
       [...document.querySelectorAll("main td code, main th code")]
@@ -365,6 +386,7 @@ test.describe("narrow widths", () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await context.newPage();
     await page.goto("/app/explainability");
+    await openFolds(page);
     const img = page.getByRole("img", { name: /SHAP beeswarm/ });
     await img.scrollIntoViewIfNeeded();
     const box = await img.boundingBox();
@@ -389,7 +411,7 @@ test.describe("details", () => {
 
   test("V-16: each scoring feature group shows a disclosure chevron that turns when the group opens", async ({ page }) => {
     await page.goto("/app/scoring");
-    const groups = page.locator("details").filter({ has: page.locator("summary", { hasText: /\((cust|cc|comm|hist|camp|demo)_\)|Campaign type/ }) });
+    const groups = page.locator("details").filter({ has: page.locator("summary", { hasText: /^(All its shopping|This household, here|Everyone, here|Coupon history|The campaign|Campaign type|Household profile) \(/ }) });
     await expect(groups.first()).toBeVisible(); // the form renders once the model's features have loaded
     expect(await groups.count()).toBeGreaterThan(1);
     for (const g of await groups.all()) await expect(g.locator("summary svg")).toBeVisible();

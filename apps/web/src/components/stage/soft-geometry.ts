@@ -11,7 +11,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 export type Region = readonly [number, number, number, number];
 export type Shape = (p: Vector3) => void;
 /** What a part is made of. surfaces.ts says how each of them answers to light, in this order. */
-export const SKINS = ["plastic", "card", "metal", "can", "bottle", "crust", "shell", "tuber", "cheese", "ice", "waffle", "film", "foil", "wood", "brass"] as const;
+export const SKINS = ["plastic", "card", "metal", "can", "bottle", "crust", "shell", "tuber", "cheese", "pulp", "kraft", "film", "foil", "wood", "oak", "brass"] as const;
 export type Skin = (typeof SKINS)[number];
 export type Finish = { skin?: Skin };
 

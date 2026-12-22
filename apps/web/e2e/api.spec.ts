@@ -11,7 +11,7 @@ test.describe("local Docker build: live API", () => {
   test("Target A scoring returns a calibrated probability with provenance and reasons", async ({ page }) => {
     await page.goto("/app/scoring");
     await expect(page.getByText("Demo feature vector — aggregate medians, not a real household")).toBeVisible();
-    await page.getByRole("button", { name: /Score with Target A/ }).click();
+    await page.getByRole("button", { name: /Score with the own-brand model/ }).click();
     const result = page.getByRole("region", { name: "Score result" });
     await expect(result).toContainText("Calibrated propensity");
     await expect(result).toContainText("provenance: real");
@@ -21,9 +21,9 @@ test.describe("local Docker build: live API", () => {
 
   test("Target B scoring keeps SYNTHETIC inside the result", async ({ page }) => {
     await page.goto("/app/scoring");
-    await page.locator("label", { hasText: "Target B — membership" }).click();
-    await expect(page.getByRole("radio", { name: /Target B — membership/ })).toBeChecked();
-    await page.getByRole("button", { name: /Score with Target B/ }).click();
+    await page.locator("label", { hasText: "Membership model" }).click();
+    await expect(page.getByRole("radio", { name: /Membership model/ })).toBeChecked();
+    await page.getByRole("button", { name: /Score with the membership model/ }).click();
     const result = page.getByRole("region", { name: "Score result" });
     await expect(result.getByRole("note", { name: "Synthetic data notice" })).toBeVisible();
     await expect(result).toContainText("provenance: SYNTHETIC");
@@ -34,7 +34,7 @@ test.describe("local Docker build: live API", () => {
       const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
       const page = await context.newPage();
       await page.goto("/app/scoring");
-      const button = page.getByRole("button", { name: /^Score with Target A/ });
+      const button = page.getByRole("button", { name: /^Score with the own-brand model/ });
       await button.click();
       await expect(page.getByRole("region", { name: "Score result" }).getByText(/^\d+(\.\d+)?%$/).first()).toBeInViewport({ ratio: 1 });
       // beside the form the button stays with the answer, so it can be pressed again
@@ -55,9 +55,9 @@ test.describe("local Docker build: live API", () => {
       el.type = "text";
     });
     await field.fill("lots");
-    await page.getByRole("button", { name: /Score with Target A/ }).click();
+    await page.getByRole("button", { name: /Score with the own-brand model/ }).click();
     // (Next.js's route announcer also has role="alert"; target the form's own error summary)
-    await expect(page.getByRole("alert").filter({ hasText: "before scoring" })).toContainText("cust_tenure_days");
+    await expect(page.getByRole("alert").filter({ hasText: "before scoring" })).toContainText("Days since the first purchase");
     await expect(page.getByRole("region", { name: "Score result" })).toHaveCount(0);
   });
 
@@ -67,14 +67,26 @@ test.describe("local Docker build: live API", () => {
     await field.click();
     await page.keyboard.press("Control+A");
     await page.keyboard.type("--5");
-    await page.getByRole("button", { name: /Score with Target A/ }).click();
+    await page.getByRole("button", { name: /Score with the own-brand model/ }).click();
     const problems = page.getByRole("alert").filter({ hasText: "before scoring" });
-    await expect(problems).toContainText("cust_tenure_days: enter a number");
+    await expect(problems).toContainText("Days since the first purchase: enter a number");
     await expect(problems).toBeFocused();
     await expect(page.getByRole("region", { name: "Score result" })).toHaveCount(0);
-    await page.getByRole("button", { name: "Clear cust_tenure_days (send as missing)" }).click();
-    await page.getByRole("button", { name: /Score with Target A/ }).click();
-    await expect(page.getByRole("region", { name: "Score result" })).toContainText("cust_tenure_days");
+    await page.getByRole("button", { name: "Clear Days since the first purchase (send as missing)" }).click();
+    await page.getByRole("button", { name: /Score with the own-brand model/ }).click();
+    const result = page.getByRole("region", { name: "Score result" });
+    await result.getByText(/features were missing/).click();
+    await expect(result).toContainText("Days since the first purchase");
+  });
+
+  test("the exact definition and the code name of an input are one key away", async ({ page }) => {
+    await page.goto("/app/scoring");
+    const field = page.getByLabel("Days since the first purchase", { exact: true });
+    await expect(field).toBeVisible();
+    await expect(page.locator("form")).not.toContainText("cust_tenure_days");
+    await page.getByRole("button", { name: "Exact definitions" }).click();
+    await expect(page.locator("form")).toContainText("cust_tenure_days: cutoff − first purchase day");
+    await expect(field).toHaveAccessibleDescription(/cust_tenure_days/);
   });
 
   test("the BFF enforces its allowlist, caps and no-store", async ({ request }) => {
@@ -130,11 +142,11 @@ test.describe("local Docker build: audit regressions (2026-11-26)", () => {
       await route.continue().catch(() => undefined); // the page aborted the request
     });
     await page.goto("/app/scoring");
-    await page.getByRole("button", { name: /Score with Target A/ }).click();
-    await page.locator("label", { hasText: "Target B — membership" }).click();
+    await page.getByRole("button", { name: /Score with the own-brand model/ }).click();
+    await page.locator("label", { hasText: "Membership model" }).click();
     await page.waitForTimeout(3000);
     await expect(page.getByRole("region", { name: "Score result" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Score with Target B/ })).toBeEnabled();
+    await expect(page.getByRole("button", { name: /Score with the membership model/ })).toBeEnabled();
   });
 
   // BUG-04: an offline browser is not reported as an unreachable API

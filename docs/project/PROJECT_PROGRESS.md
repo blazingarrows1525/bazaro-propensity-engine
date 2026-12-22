@@ -121,6 +121,14 @@
 - ✅ Checked on the production builds (2026-12-22): 214 browser tests, 362 web unit tests, 300 Python tests; every page also opened in Firefox and WebKit (`docs/frontend/redesign-v3/AUDIT.md`). Not run: the Docker verification, Lighthouse, a real phone
 - ⏳ Publishing (owner's word), Power BI report, official premium definition (D-23), new screenshots for the slides and report
 
+### Phase H — Redesign, second round (2026-12-22, branch `feature/real-shop`)
+- ✅ The groceries stand in a real shop: pictures path traced in Blender from our own models, live groceries with weight in the same light (`docs/frontend/redesign-v3/shop-pictures/`)
+- ✅ Data page: six questions, each with its finding and a large 3D chart, 13 more plots folded below, one department filter for everything; new totals for seasons, customer groups and shared baskets (`src/bazaro/eda_cube.py`), none on fewer than 10 households
+- ✅ Overview, both models, the planner, the explanation and the data checks open with findings as 3D charts; tables and rules one click below; plain names for every model input
+- ✅ Seven menu entries instead of ten; every address unchanged
+- ✅ Checked on the production builds: 234 browser tests, 409 web unit tests, 309 Python tests; 59 to 60 frames a second (`docs/frontend/redesign-v3/AUDIT.md`, section 8). No model, label or published metric changed
+- ⏳ The slides, the report and the guides show the first round's pages (owner's word)
+
 ## Blockers
 | ID | Blocker | Impact | Needs |
 |---|---|---|---|

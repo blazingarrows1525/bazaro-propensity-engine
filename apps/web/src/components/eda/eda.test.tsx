@@ -1,10 +1,14 @@
-/** The interactive EDA page: what its filters, sliders and keys do, and that every chart can be read without a mouse. */
+/** The interactive EDA page: one filter that everything follows, and every chart readable without a mouse or 3D. */
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import eda from "@/data/generated/eda.json";
+import raw from "@/data/generated/eda.json";
+import type { EdaDoc } from "@/lib/schemas/export";
 import DataExplorationView from "@/views/data-exploration";
 import { count, pct, usd, usdShort } from "@/components/charts/scale";
+import { seasons } from "./seasons";
 
+const eda = raw as unknown as EdaDoc;
+let calm = false;
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/data-exploration" }));
 beforeAll(() => {
   class NoopObserver {
@@ -14,80 +18,173 @@ beforeAll(() => {
   }
   vi.stubGlobal("ResizeObserver", NoopObserver);
   vi.stubGlobal("IntersectionObserver", NoopObserver);
-  // reduced motion: charts show their new values at once
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: calm, media: query, addEventListener() {}, removeEventListener() {} }));
   HTMLElement.prototype.scrollTo = vi.fn();
 });
-afterEach(cleanup);
-beforeEach(() => {
-  render(<DataExplorationView />);
+afterEach(() => {
+  cleanup();
+  calm = false;
 });
 
+const TOPICS = ["week", "years", "shoppers", "baskets", "campaigns", "signals"] as const;
+const topic = (id: (typeof TOPICS)[number]) => document.getElementById(id)!;
+const title = (id: (typeof TOPICS)[number]) => within(topic(id)).getByRole("heading", { level: 2 }).textContent!;
+const chart = (id: (typeof TOPICS)[number]) => topic(id).querySelector<HTMLElement>(':scope > figure [aria-roledescription="chart"]')!;
+const choose = (key: string) => fireEvent.change(screen.getByRole("combobox", { name: /Department/ }), { target: { value: key } });
+/** opens a fold: jsdom does not do it on a click */
+const open = (el: Element) => {
+  const d = el as HTMLDetailsElement;
+  d.open = true;
+  fireEvent(d, new Event("toggle"));
+};
+const unfold = (id: (typeof TOPICS)[number]) => open(topic(id).querySelector(":scope > details")!);
+const numbers = (id: (typeof TOPICS)[number]) => {
+  const d = topic(id).querySelector(":scope > figure > details")!;
+  open(d);
+  return within(d as HTMLElement);
+};
 const figure = (name: RegExp) => screen.getByRole("heading", { level: 3, name }).closest("figure")!;
-const chart = (name: RegExp) => screen.getByRole("group", { name });
 
-describe("every chart", () => {
-  it("has a title, a finding, and all its values in a table", () => {
-    const figures = [...document.querySelectorAll("figure")];
-    expect(figures).toHaveLength(13);
-    for (const f of figures) {
-      expect(within(f).getByRole("heading", { level: 3 })).toBeInTheDocument();
-      expect(within(f).getByText("What it means:")).toBeInTheDocument();
-      expect(f.querySelectorAll("tbody tr").length, f.querySelector("h3")!.textContent!).toBeGreaterThan(1);
+describe("the page", () => {
+  beforeEach(() => void render(<DataExplorationView />));
+
+  it("answers six questions, each with a finding, one large chart, its numbers and what it meant for the model", () => {
+    for (const id of TOPICS) {
+      expect(title(id).length, id).toBeGreaterThan(20);
+      expect(topic(id).querySelectorAll(':scope > figure [aria-roledescription="chart"]')).toHaveLength(1);
+      expect(topic(id)).toHaveTextContent("For the model:");
+      expect(numbers(id).getAllByRole("row").length, id).toBeGreaterThan(3);
     }
   });
 
-  it("can be read with the arrow keys, and says the value aloud", () => {
-    const charts = screen.getAllByRole("group").filter((g) => g.getAttribute("aria-roledescription") === "chart");
-    expect(charts.length).toBeGreaterThanOrEqual(9);
+  it("folds ten more charts away, each with a finding and all its values in a table", () => {
+    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
+    TOPICS.forEach(unfold);
+    const more = screen.getAllByRole("heading", { level: 3 }).map((h) => h.closest("figure")!);
+    expect(more.length).toBeGreaterThanOrEqual(12);
+    for (const f of more) expect(f.querySelectorAll("tbody tr").length, f.querySelector("h3")!.textContent!).toBeGreaterThan(1);
+  });
+
+  it("reads every chart with the arrow keys and says the value aloud, 3D or not", () => {
+    TOPICS.forEach(unfold);
+    const charts = [...document.querySelectorAll<HTMLElement>('[aria-roledescription="chart"]')];
+    expect(charts.length).toBeGreaterThanOrEqual(13);
     for (const c of charts) {
       expect(c).toHaveAttribute("tabindex", "0");
       fireEvent.keyDown(c, { key: "End" });
-      const spoken = c.parentElement!.parentElement!.querySelector('[role="status"]:not(:empty)');
+      const spoken = (c.querySelector('[role="status"]:not(:empty)') ?? c.parentElement!.parentElement!.querySelector('[role="status"]:not(:empty)'));
       expect(spoken, c.getAttribute("aria-label")!).not.toBeNull();
     }
+  });
+
+  it("moves through a grid by rows and columns", () => {
+    const week = chart("week");
+    fireEvent.keyDown(week, { key: "Home" });
+    fireEvent.keyDown(week, { key: "ArrowDown" });
+    fireEvent.keyDown(week, { key: "ArrowRight" });
+    expect(within(week).getByRole("status")).toHaveTextContent(/^Tuesday 1 am: /);
   });
 });
 
 describe("the department filter", () => {
-  it("changes the figures, the trend and the clock together", () => {
+  beforeEach(() => void render(<DataExplorationView />));
+
+  it("changes the figures, all six headlines and every table", () => {
+    const facts = document.querySelector<HTMLElement>("[data-figures]")!;
+    expect(facts).toHaveTextContent(`Whole store: ${usdShort(eda.totals.sales)} in ${count(eda.totals.baskets)} baskets`);
+    const before = TOPICS.map(title);
     const deli = eda.departments.find((d) => d.key === "DELI")!;
-    expect(screen.getByText(usdShort(eda.totals.sales), { selector: "dd" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("radio", { name: /Deli/ }));
-    for (const v of [usdShort(deli.sales), count(deli.baskets), count(deli.households), pct(deli.own_brand_share, 1)]) expect(screen.getByText(v, { selector: "dd" })).toBeInTheDocument();
-    expect(figure(/Week by week: deli/)).toBeInTheDocument();
-    expect(figure(/When they shop: deli/)).toBeInTheDocument();
-    const week50 = within(figure(/Week by week/)).getAllByRole("row", { hidden: true })[50]!;
-    expect(week50).toHaveTextContent(usd(eda.weekly.by_department.DELI.sales[49]!));
+    choose("DELI");
+    expect(facts).toHaveTextContent(`Deli: ${usdShort(deli.sales)} in ${count(deli.baskets)} baskets from ${count(deli.households)} households. ${pct(deli.own_brand_share, 1)} of it is own brand.`);
+    TOPICS.forEach((id, i) => expect(title(id), id).not.toBe(before[i]));
+    expect(numbers("week").getByRole("row", { name: /^Sunday/ })).toHaveTextContent(usd(eda.clock.by_department.DELI!.sales[6]![12]!));
+    const lift = eda.together.lift[eda.together.departments.indexOf("DELI")]!;
+    expect(topic("baskets")).toHaveTextContent(`${Math.max(...lift.map((v) => v ?? 0)).toFixed(1)} times as often as chance`);
+    unfold("years");
+    expect(within(figure(/Week by week/)).getAllByRole("row", { hidden: true })[50]!).toHaveTextContent(usd(eda.weekly.by_department.DELI!.sales[49]!));
   });
 
-  it("never shows a value that rests on too few households", () => {
-    // fuel opened later: its first weeks are withheld in the data
-    const hidden = Object.entries(eda.weekly.by_department).find(([, s]) => s.sales.includes(null as never));
-    if (!hidden) return;
-    const name = eda.departments.find((d) => d.key === hidden[0])!.name;
-    fireEvent.click(screen.getByRole("radio", { name: new RegExp(name.replace(/[&]/g, ".")) }));
-    const at = hidden[1].sales.indexOf(null as never);
-    expect(within(figure(/Week by week/)).getAllByRole("row", { hidden: true })[at + 1]!).toHaveTextContent("withheld");
+  it("steps from one department to the next, and round to the whole store", () => {
+    const select = screen.getByRole<HTMLSelectElement>("combobox", { name: /Department/ });
+    fireEvent.click(screen.getByRole("button", { name: "Next department" }));
+    expect(select.value).toBe(eda.filters[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Previous department" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous department" }));
+    expect(select.value).toBe(eda.filters.at(-1));
+  });
+
+  it("is also set by choosing a tower of a department, and again takes it back", () => {
+    const select = screen.getByRole<HTMLSelectElement>("combobox", { name: /Department/ });
+    for (const expected of [eda.filters[0], "ALL"]) {
+      fireEvent.keyDown(chart("years"), { key: "Home" });
+      fireEvent.keyDown(chart("years"), { key: "Enter" });
+      expect(select.value).toBe(expected);
+    }
+  });
+
+  it("says so where a department has too little of its own", () => {
+    choose("KIOSK-GAS");
+    expect(topic("signals")).toHaveTextContent("Fuel has no offers in the training data, so this is the whole store.");
+    expect(title("baskets")).toBe("Fuel: bought on its own");
+    unfold("campaigns");
+    expect(topic("campaigns")).toHaveTextContent("Too few coupons for fuel were used to show when.");
+    choose("SEAFOOD-PCKGD");
+    unfold("years");
+    const hidden = eda.weekly.by_department["SEAFOOD-PCKGD"]!.sales.indexOf(null);
+    if (hidden >= 0) expect(within(figure(/Week by week/)).getAllByRole("row", { hidden: true })[hidden + 1]!).toHaveTextContent("withheld");
+  });
+
+  it("writes a sentence that is true for every department", () => {
+    for (const key of eda.filters) {
+      choose(key);
+      const s = eda.by_department[key]!;
+      expect(title("shoppers"), key).toContain(pct(s.groups.by_trips[4]!));
+      const [got, not] = [s.exposure.exposed, s.exposure.never];
+      expect(got.spend.median >= not.spend.median && got.bought > not.bought, `${key}: campaigns went to those who bought more`).toBe(true);
+      expect(document.body.textContent).not.toMatch(/NaN|undefined|Infinity|null/);
+    }
   });
 });
 
-describe("the clock", () => {
-  it("offers the same grid flat, and one day at a time", () => {
-    const f = figure(/When they shop/);
-    fireEvent.click(within(f).getByRole("radio", { name: "Flat heatmap" }));
-    const grid = chart(/by weekday and hour\. The highest is Sunday 4 pm/);
-    fireEvent.keyDown(grid, { key: "Home" });
-    expect(grid.parentElement!.parentElement!).toHaveTextContent("Monday midnight");
-    fireEvent.keyDown(chart(/by weekday\. Choosing a day/), { key: "End" });
-    fireEvent.keyDown(chart(/by weekday\. Choosing a day/), { key: "Enter" });
-    expect(screen.getByRole("heading", { level: 4, name: "Sunday, hour by hour" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Every day" }));
-    expect(screen.getByRole("heading", { level: 4, name: "An average day, hour by hour" })).toBeInTheDocument();
+describe("the findings of the whole store", () => {
+  beforeEach(() => void render(<DataExplorationView />));
+
+  it("are the published ones", () => {
+    expect(TOPICS.map(title)).toEqual([
+      "The store sells most on Sunday at 4 pm",
+      "Every department has its season",
+      "The fifth who come most often bring in 45% of sales",
+      "Fresh meat and packaged seafood share a basket",
+      "Campaigns went to the bigger spenders",
+      "Habit decides: from 0.7% to 60%",
+    ]);
+    expect(topic("years")).toHaveTextContent("packaged seafood 48% in March, fuel 29% in July and health foods 26% in February");
+  });
+
+  it("compare each department with its own usual week, after households stopped joining", () => {
+    const { rows, starts } = seasons(eda);
+    expect(starts).toHaveLength(25);
+    for (const r of rows) {
+      const known = r.index.slice(4).filter((v) => v !== null);
+      const mean = known.reduce((s, v) => s + v, 0) / known.length;
+      expect(Math.abs(mean - 1), r.key).toBeLessThan(0.02);
+    }
+  });
+
+  it("show who got a campaign and who used its coupons", () => {
+    fireEvent.click(within(topic("shoppers")).getByRole("radio", { name: "Got a campaign" }));
+    expect(topic("shoppers")).toHaveTextContent("97% of frequent shoppers with big baskets got a campaign, and 18% of rare shoppers with small baskets.");
+    fireEvent.click(within(topic("shoppers")).getByRole("radio", { name: "Used a coupon" }));
+    expect(topic("shoppers")).toHaveTextContent("42% of frequent shoppers with big baskets used at least one coupon, and 1% of rare shoppers with small baskets.");
   });
 });
 
-describe("the other controls", () => {
+describe("the folded charts", () => {
+  beforeEach(() => {
+    render(<DataExplorationView />);
+    TOPICS.forEach(unfold);
+  });
+
   it("jump to the days that dated the calendar", () => {
     const f = figure(/Two years, day by day/);
     fireEvent.click(within(f).getByRole("button", { name: "a Christmas" }));
@@ -98,7 +195,7 @@ describe("the other controls", () => {
   });
 
   it("answer how much the biggest spenders bring in", () => {
-    const f = figure(/A fifth of households/);
+    const f = figure(/The top fifth bring in 53% of sales/);
     expect(f).toHaveTextContent("The top 20% of households, 500 of them, bring in 53% of all sales.");
     fireEvent.change(within(f).getByRole("slider"), { target: { value: "10" } });
     expect(f).toHaveTextContent("The top 10% of households, 250 of them, bring in 34% of all sales.");
@@ -106,7 +203,6 @@ describe("the other controls", () => {
 
   it("find a category by name and show its own shoppers", () => {
     const f = figure(/92 categories/);
-    expect(within(f).getAllByRole("listitem").length).toBeGreaterThan(92);
     fireEvent.change(within(f).getByRole("searchbox"), { target: { value: "egg" } });
     const eggs = within(f).getByRole("button", { name: /^Eggs/ });
     fireEvent.click(eggs);
@@ -115,13 +211,8 @@ describe("the other controls", () => {
     expect(f).toHaveTextContent(`Eggs: ${pct(data.rate, 1)} of ${count(data.n)} offers`);
     fireEvent.change(within(f).getByRole("searchbox"), { target: { value: "zzz" } });
     expect(f).toHaveTextContent("No category has “zzz” in its name");
-  });
-
-  it("put any habit and category into a sentence", () => {
-    const f = figure(/Habit first/);
-    expect(f).toHaveTextContent("59.6% of the time: 6.6 times the average");
-    fireEvent.click(within(f).getByRole("button", { name: /^Never, own brand under 10%/ }));
-    expect(f).toHaveTextContent("0.7% of the time: 0.1 times the average, over 22,044 offers");
+    choose("DELI");
+    expect(within(figure(/3 categories of deli/)).getAllByRole("listitem").length).toBeGreaterThanOrEqual(3);
   });
 
   it("order the departments by the measure asked for", () => {
@@ -132,11 +223,24 @@ describe("the other controls", () => {
     expect(first()).toMatch(/^Grocery/);
   });
 
-  it("isolate one campaign type", () => {
+  it("isolate one campaign type, and count the coupons of the chosen department", () => {
     const f = figure(/Thirty campaigns/);
     const a = within(f).getByRole("button", { name: /Type A, 5/ });
     fireEvent.click(a);
     expect(a).toHaveAttribute("aria-pressed", "true");
     expect(f.querySelectorAll('svg rect[opacity="0.22"]')).toHaveLength(25);
+    choose("GROCERY");
+    expect(within(figure(/Thirty campaigns/)).getByRole("columnheader", { name: "Used a coupon for grocery", hidden: true })).toBeInTheDocument();
+  });
+});
+
+describe("for someone who wants less motion", () => {
+  it("starts with the flat grids, and offers 3D", () => {
+    calm = true;
+    render(<DataExplorationView />);
+    expect(document.querySelectorAll("[data-towers]")).toHaveLength(0);
+    expect(document.querySelectorAll("[data-cell]").length).toBeGreaterThan(500);
+    fireEvent.click(within(topic("week")).getByRole("button", { name: "See it in 3D" }));
+    expect(document.querySelectorAll("[data-towers]")).toHaveLength(1);
   });
 });

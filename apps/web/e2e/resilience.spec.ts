@@ -20,7 +20,7 @@ function noUncaught(page: Page) {
 }
 
 async function analyticsStillWork(page: Page) {
-  for (const [path, h1] of [["/app/overview", "Overview"], ["/app/target-a", "Target A — premium trade-up"], ["/app/campaign-planner", "Campaign planner"]] as const) {
+  for (const [path, h1] of [["/app/overview", "Overview"], ["/app/target-a", "Own-brand model"], ["/app/campaign-planner", "Plan a campaign"]] as const) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
@@ -47,10 +47,10 @@ test.describe("scenario: healthy", () => {
   test("rapid repeated scoring and refresh clicks leave one consistent result and no spinner", async ({ page }) => {
     const errors = noUncaught(page);
     await page.goto("/app/scoring");
-    const submit = page.getByRole("button", { name: /Score with Target A|Scoring…/ });
+    const submit = page.getByRole("button", { name: /Score with the own-brand model|Scoring…/ });
     for (let i = 0; i < 5; i++) await submit.click({ force: true });
     await expect(page.getByRole("region", { name: "Score result" })).toHaveCount(1);
-    await expect(page.getByRole("button", { name: /Score with Target A/ })).toBeEnabled();
+    await expect(page.getByRole("button", { name: /Score with the own-brand model/ })).toBeEnabled();
     const refresh = page.getByRole("button", { name: "Refresh API status" });
     for (let i = 0; i < 5; i++) await refresh.click({ force: true });
     await expect(refresh).toBeEnabled();
@@ -64,7 +64,7 @@ test.describe("scenario: healthy", () => {
       await route.continue().catch(() => undefined);
     });
     await page.goto("/app/scoring");
-    await page.getByRole("button", { name: /Score with Target A/ }).click();
+    await page.getByRole("button", { name: /Score with the own-brand model/ }).click();
     await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Overview" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
     await page.waitForTimeout(3000);

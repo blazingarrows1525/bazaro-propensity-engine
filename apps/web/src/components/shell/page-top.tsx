@@ -16,7 +16,7 @@ export function PageTop({ title, lead, ground, cast, children }: { title: string
           <div className="lead">{lead}</div>
           {children}
         </div>
-        <HeaderSlot cast={cast} className="-mb-6 mt-4 h-44 sm:h-52 sm:max-w-md xl:absolute! xl:bottom-3 xl:right-0 xl:top-12 xl:m-0 xl:h-auto xl:w-[34%] xl:max-w-none" />
+        <HeaderSlot cast={cast} className="-mb-6 -mr-4 ml-auto mt-4 max-w-md sm:-mr-6 xl:absolute! xl:bottom-4 xl:right-[calc(50%-50vw)] xl:m-0 xl:w-[34%] xl:max-w-none" />
       </div>
     </header>
   );

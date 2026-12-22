@@ -1,8 +1,7 @@
 import { CalendarRange } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { ProductId } from "@/components/stage/cast";
 import { HeaderSlot } from "@/components/stage/slot";
-import { Definition } from "@/components/ui/definition";
 import { cn } from "@/lib/utils";
 
 const GROUNDS = { leaf: "bg-leaf on-dark text-white", sky: "bg-sky", mint: "bg-mint", salmon: "bg-salmon", lilac: "bg-lilac", rose: "bg-rose" } as const;
@@ -47,7 +46,7 @@ export function PageHeader({
         {description ? <div className="lead">{description}</div> : null}
         {meta ? <div className="flex flex-wrap gap-x-6 gap-y-1 pt-1 text-[0.9375rem]">{meta}</div> : null}
       </div>
-      <HeaderSlot cast={cast} ghosts={tone === "b"} className="-mb-4 mt-3 h-40 sm:h-48 sm:max-w-96 xl:absolute! xl:bottom-2 xl:right-2 xl:top-14 xl:m-0 xl:h-auto xl:w-[36%] xl:max-w-none" />
+      <HeaderSlot cast={cast} ghosts={tone === "b"} className="-mb-3 -mr-5 ml-auto mt-4 max-w-96 sm:-mr-9 xl:absolute! xl:bottom-3 xl:right-0 xl:m-0 xl:w-[34%] xl:max-w-none" />
     </header>
   );
 }
@@ -84,88 +83,6 @@ export function Section({
       </div>
       {children}
     </section>
-  );
-}
-
-export function Metric({
-  label,
-  value,
-  note,
-  definition,
-  tone = "neutral",
-  size = "md",
-  flashKey,
-}: {
-  label: string;
-  value: string;
-  /** when this changes, the value replays a brief highlight (planner feedback; none under reduced motion) */
-  flashKey?: string | number;
-  note?: ReactNode;
-  definition?: ReactNode;
-  tone?: "neutral" | "a" | "b";
-  size?: "md" | "lg";
-}) {
-  // the last word and its ⓘ wrap together, so the button never sits alone on a line (V-30)
-  const lastWord = label.lastIndexOf(" ") + 1;
-  return (
-    <div
-      className={cn(
-        "@container flex min-w-0 flex-col gap-1 border-l-4 pl-4",
-        tone === "a" ? "border-target-a" : tone === "b" ? "border-dashed border-target-b" : "border-border-subtle",
-      )}
-    >
-      <span data-metric-label className="font-medium leading-snug">
-        {definition ? (
-          <>
-            {label.slice(0, lastWord)}
-            <span className="whitespace-nowrap">
-              {label.slice(lastWord)}
-              <span className="ml-0.5 inline-block align-middle">
-                <Definition term={label}>{definition}</Definition>
-              </span>
-            </span>
-          </>
-        ) : (
-          label
-        )}
-      </span>
-      {/* never wider than its own tile: a character of this cut is at most 0.68 em wide */}
-      <p
-        data-metric-value
-        style={{ "--chars": value.length } as CSSProperties}
-        className={cn(
-          "whitespace-nowrap text-[length:min(var(--figure),calc(100cqi/(var(--chars)*0.68)))] font-extrabold leading-none tracking-[-0.035em] max-sm:[font-stretch:104%] sm:[font-stretch:125%]",
-          size === "lg" ? "[--figure:2.3rem] sm:[--figure:3rem] xl:[--figure:3.5rem]" : "[--figure:1.9rem] sm:[--figure:2.1rem]",
-        )}
-      >
-        {flashKey === undefined ? (
-          value
-        ) : (
-          <span key={flashKey} className="value-flash -mx-1 rounded-md px-1">
-            {value}
-          </span>
-        )}
-      </p>
-      {note ? <p className="text-[0.9375rem] text-muted-foreground">{note}</p> : null}
-    </div>
-  );
-}
-
-/**
- * KPI grid. The default (4-up) packs as many columns as fit, each at least 9rem wide. Because the
- * minimum is in rem, enlarged text (WCAG 1.4.4) gives fewer, wider columns instead of numbers
- * spilling out of their cells.
- */
-export function MetricGrid({ children, cols = 4 }: { children: ReactNode; cols?: 2 | 3 | 4 }) {
-  return (
-    <div
-      className={cn(
-        "grid gap-x-7 gap-y-7",
-        cols === 2 ? "grid-cols-[repeat(auto-fit,minmax(min(100%,max(7.5rem,calc(50%-1.5rem))),1fr))]" : cols === 3 ? "grid-cols-[repeat(auto-fit,minmax(min(100%,max(10.5rem,calc(33%-1.75rem))),1fr))]" : "grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]",
-      )}
-    >
-      {children}
-    </div>
   );
 }
 

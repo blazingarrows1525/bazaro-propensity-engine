@@ -26,8 +26,7 @@ export function DepartmentRanking({ departments }: { departments: EdaDoc["depart
   return (
     <Frame
       title="Own brand depends on the department"
-      note="The store's own brand is 27.8% of sales overall, but about 5% of fresh meat and over half of the bakery. Grocery sells about four times as much as the next department."
-      meaning="Target A asks about own brand within one category, not in the store as a whole."
+      note="27.8% of all sales, but about 5% of fresh meat and over half of the bakery."
       controls={<Choice label="Order by" value={measure} onChange={setMeasure} options={(Object.keys(MEASURES) as Measure[]).map((k) => ({ value: k, label: MEASURES[k].label }))} />}
       table={
         <DataTable
@@ -54,7 +53,7 @@ const BOX = { left: 52, right: 18, top: 18, bottom: 46 };
 const DIRECT = ["Milk", "Cheese", "Eggs", "Bread", "Cream & cottage cheese"];
 
 /** All 92 categories: find one in the list or on the map, and see how its shoppers' past changes the rate. */
-export function CategoryExplorer({ categories, history }: { categories: EdaDoc["categories"]; history: EdaDoc["history"] }) {
+export function CategoryExplorer({ categories, history, name }: { categories: EdaDoc["categories"]; history: EdaDoc["history"]; /** the department they are from, unless they are all */ name: string | null }) {
   const [key, setKey] = useState(categories[0]!.key);
   const [query, setQuery] = useState("");
   const chosen = categories.find((c) => c.key === key)!;
@@ -62,9 +61,8 @@ export function CategoryExplorer({ categories, history }: { categories: EdaDoc["
   const found = words ? categories.filter((c) => c.name.toLowerCase().includes(words)) : categories;
   return (
     <Frame
-      title="92 categories, each its own market"
-      note="Each dot is a category. The further right, the more households had bought its own brand before; the higher, the more did so again within 30 days of an offer. Milk reaches 73%, but half of all categories stay under 5%."
-      meaning="habit carries the prediction, and it differs by category. So the model scores a household and a category together."
+      title={name ? `${categories.length} ${categories.length === 1 ? "category" : "categories"} of ${name}` : `${categories.length} categories, each its own market`}
+      note="Each dot is a category. Right: more households had bought its own brand before. Up: more did so again within 30 days of an offer."
       table={
         <DataTable
           caption="Own-brand purchase rate by category"

@@ -58,14 +58,3 @@ export function SectionLinks({ onNavigate }: { onNavigate?: (id: string) => void
     </nav>
   );
 }
-
-/** The contents of a long reading page: beside the text on wide screens, in two columns above it below that. */
-export function Contents({ items }: { items: Items }) {
-  const current = useSectionOnLine(items.map(([id]) => id));
-  return (
-    <nav aria-label="On this page" className="sm:max-lg:[&_ul]:columns-2 sm:max-lg:[&_ul]:gap-8 lg:sticky lg:top-24 lg:self-start">
-      <p className="mb-2 font-semibold">On this page</p>
-      <AnchorList items={items} current={current} />
-    </nav>
-  );
-}

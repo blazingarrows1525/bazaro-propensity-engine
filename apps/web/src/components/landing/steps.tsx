@@ -18,7 +18,7 @@ export function Steps({ steps }: { steps: readonly (readonly [title: string, bod
         <li
           key={title}
           onPointerEnter={() => show(i)}
-          className={cn("grid gap-x-6 gap-y-1 rounded-card p-4 transition-colors duration-[var(--motion-fast)] sm:grid-cols-[13rem_1fr] sm:items-center", chosen === i ? "bg-white" : "bg-white/45 hover:bg-white/75")}
+          className={cn("grid gap-x-6 gap-y-1 rounded-card p-4 transition-colors duration-[var(--motion-fast)] sm:grid-cols-[15rem_1fr] sm:items-center", chosen === i ? "bg-white" : "bg-white/45 hover:bg-white/75")}
         >
           <h3 className="text-lg font-bold">
             {live ? (

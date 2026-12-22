@@ -1,13 +1,14 @@
 "use client";
 
-import { ChevronDown, Eraser, RotateCcw } from "lucide-react";
+import { BookOpen, ChevronDown, Eraser, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ContributionBars } from "@/components/charts/contribution-bars";
 import { ErrorState, NotConfiguredState, Skeleton, UnreachableState } from "@/components/feedback/states";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { Button } from "@/components/ui/button";
 import { baseRateNote, ScoreDial } from "@/components/scoring/dial";
-import { fmtDecimal, fmtProbability } from "@/lib/format";
+import { featureName } from "@/lib/feature-names";
+import { fmtCount, fmtDecimal, fmtProbability } from "@/lib/format";
 import type { BffError, BffResult, ModelView, ScoreResponse, Target } from "@/lib/schemas/api";
 import type { FeatureRow } from "@/lib/schemas/export";
 import { cn } from "@/lib/utils";
@@ -22,18 +23,23 @@ type Props = {
   demoLabel: string;
 };
 
-const TARGET_TEXT: Record<Target, { title: string; kind: "real" | "synthetic"; note: string }> = {
+const TARGET_TEXT: Record<Target, { title: string; name: string; chip: string; note: string }> = {
   target_a: {
-    title: "Target A — premium trade-up",
-    kind: "real",
-    note: "REAL-data model. A score is a propensity to buy private label in the promoted category within 30 days of exposure, not the effect of a coupon.",
+    title: "Own-brand model",
+    name: "own-brand model",
+    chip: "Target A, REAL",
+    note: "A score is the chance that a household buys the own brand in the category within 30 days of the offer. It is not the effect of a coupon.",
   },
   target_b: {
-    title: "Target B — membership",
-    kind: "synthetic",
-    note: "SYNTHETIC-label model. Its scores describe a simulated membership programme and are not predictions of real signups.",
+    title: "Membership model",
+    name: "membership model",
+    chip: "Target B, SYNTHETIC",
+    note: "Trained on simulated labels. Its scores describe a simulated programme and are not predictions of real signups.",
   },
 };
+
+/** 0.0377 as 0.04, 1234.5 as 1,235 */
+const short = (n: number) => (Number.isInteger(n) || Math.abs(n) >= 100 ? fmtCount(Math.round(n)) : fmtDecimal(n, 2));
 
 const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 const OFFLINE_TEXT = "This browser is offline. Nothing was sent, and no score is shown.";
@@ -59,6 +65,8 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
     target_b: initialInputs(demo.target_b),
   });
   const [errors, setErrors] = useState<string[]>([]);
+  /** show each input's code name and exact definition */
+  const [exact, setExact] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Answer | null>(null);
   const seq = useRef(0);
@@ -178,7 +186,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
               <input type="radio" name={`${uid}-target`} value={t} checked={target === t} onChange={() => switchTarget(t)} className="sr-only" />
               {TARGET_TEXT[t].title}
               <span className={cn("rounded-md border-2 px-1.5 text-[0.75rem] font-bold leading-5", t === "target_b" ? "border-dashed border-target-b bg-target-b-tint text-target-b-deep" : "border-target-a bg-target-a-tint text-[#134a9f]")}>
-                {TARGET_TEXT[t].kind === "real" ? "REAL" : "SYNTHETIC"}
+                {TARGET_TEXT[t].chip}
               </span>
             </label>
           ))}
@@ -204,8 +212,8 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
           </UnreachableState>
         )
       ) : !model ? (
-        <ErrorState title={`${info.title} is not loaded in the API`}>
-          The API answered, but this model is not loaded (see System health). No score can be produced, and none is shown.
+        <ErrorState title={`The ${info.name} is not loaded in the API`}>
+          The API answered, but this model is not loaded (see System, under How it works). No score can be produced, and none is shown.
         </ErrorState>
       ) : (
         // the form and its answer side by side where there is room; the answer stays in view while fields change
@@ -215,15 +223,19 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
           <div id={`${uid}-about`} className="rounded-card bg-surface-sunken px-5 py-4">
             <p className="font-semibold">{demoLabel}</p>
             <p className="mt-1 text-muted-foreground">
-              This scores a <strong>feature vector</strong>, not a customer: the API has no customer lookup. Fields start at the median of each
-              feature over all Target A observations; categorical fields start unset. Cleared fields are sent as missing, and the API lists them.
-              Model v{model.version ?? "—"} ({model.version_status}) · {model.features.length} features.
+              Every number starts at the middle value over all offers. Empty a field, and it is sent as missing. &ldquo;Here&rdquo; is the category of
+              the offer. Model v{model.version ?? "—"} ({model.version_status}), {model.features.length} inputs.
             </p>
           </div>
           {/* with the fields it resets, and away from Score: a quick second press must never clear the answer */}
-          <Button type="button" variant="secondary" size="sm" onClick={reset}>
-            <RotateCcw aria-hidden className="size-4" /> Reset to demo vector
-          </Button>
+          <div className="flex flex-wrap gap-x-3 gap-y-4">
+            <Button type="button" variant="secondary" size="sm" onClick={reset}>
+              <RotateCcw aria-hidden className="size-4" /> Reset to demo vector
+            </Button>
+            <Button type="button" variant="secondary" size="sm" aria-pressed={exact} onClick={() => setExact((e) => !e)}>
+              <BookOpen aria-hidden className="size-4" /> Exact definitions
+            </Button>
+          </div>
 
           {errors.length ? (
             <div ref={summary} tabIndex={-1} role="alert" className="scroll-mt-24 rounded-card border border-danger/40 bg-danger-tint px-4 py-3 text-sm">
@@ -254,14 +266,18 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                     const out = !cats && v !== null && v !== "" ? outsideRange(Number(v), m) : null;
                     return (
                       <div key={f} className="min-w-0 space-y-1">
-                        <label htmlFor={fid} className="block text-sm font-medium"><code>{f}</code></label>
-                        {m?.definition ? <p id={`${fid}-d`} className="text-sm text-muted-foreground">{m.definition}</p> : null}
+                        <label htmlFor={fid} className="block font-medium leading-snug">{featureName(f)}</label>
+                        {exact ? (
+                          <p id={`${fid}-d`} className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                            <code>{f}</code>{m?.definition ? `: ${m.definition}` : ""}
+                          </p>
+                        ) : null}
                         <div className="flex gap-2">
                           {cats ? (
                             <select
                               id={fid}
                               value={v ?? ""}
-                              aria-describedby={m?.definition ? `${fid}-d` : undefined}
+                              aria-describedby={exact ? `${fid}-d` : undefined}
                               onChange={(e) => update(f, e.target.value === "" ? null : e.target.value)}
                               className="h-11 min-w-0 flex-1 rounded-control border-2 border-border-control bg-surface px-2"
                             >
@@ -277,7 +293,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                               inputMode="decimal"
                               value={v ?? ""}
                               placeholder="missing"
-                              aria-describedby={[m?.definition ? `${fid}-d` : "", `${fid}-r`].filter(Boolean).join(" ")}
+                              aria-describedby={exact ? `${fid}-d ${fid}-r` : `${fid}-r`}
                               onChange={(e) => update(f, e.target.value === "" ? null : e.target.value)}
                               className="h-11 min-w-0 flex-1 rounded-control border-2 border-border-control bg-surface px-3 tabular"
                             />
@@ -291,7 +307,7 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                               update(f, null);
                             }}
                             className="key key-plain size-11 shrink-0"
-                            aria-label={`Clear ${f} (send as missing)`}
+                            aria-label={`Clear ${featureName(f)} (send as missing)`}
                           >
                             <Eraser aria-hidden className="size-4" />
                           </button>
@@ -299,8 +315,8 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
                         {!cats ? (
                           <p id={`${fid}-r`} className={cn("text-sm", out ? "text-warning" : "text-muted-foreground")}>
                             {m && m.min !== null && m.max !== null
-                              ? `Observed range ${fmtDecimal(m.min, 2)} – ${fmtDecimal(m.max, 2)}; median ${fmtDecimal(m.p50, 2)}.`
-                              : "No aggregate statistics for this feature."}
+                              ? `From ${short(m.min)} to ${short(m.max)} in the data${m.p50 === null ? "" : `, middle ${short(m.p50)}`}.`
+                              : "No statistics for this input."}
                             {out ? ` Outside the observed range (${out}); it is sent as entered, not clamped.` : ""}
                           </p>
                         ) : null}
@@ -315,15 +331,14 @@ export function ScoringPlayground({ featureMeta, demo, demoLabel }: Props) {
 
         <div ref={panel} className="min-w-0 space-y-5 @min-[56rem]:sticky @min-[56rem]:top-20 @min-[56rem]:max-h-[calc(100dvh-6rem)] @min-[56rem]:overflow-y-auto @min-[56rem]:p-1">
           <Button type="submit" form={`${uid}-form`} size="lg" busy={busy} className="w-full">
-            {busy ? "Scoring…" : `Score with ${info.title}`}
+            {busy ? "Scoring…" : `Score with the ${info.name}`}
           </Button>
           <div ref={answer}>
             {result ? (
               <ScoreResultView result={result} baseRate={model.test_metrics.base_rate ?? null} />
             ) : (
               <p className="rounded-card bg-surface-sunken px-5 py-4 text-muted-foreground">
-                No score yet. Press Score to send this vector. The answer appears here: a calibrated probability, the
-                contributions behind it and any warnings.
+                No score yet. Press the button, and the answer appears here.
               </p>
             )}
           </div>
@@ -381,7 +396,7 @@ function ScoreResultView({ result, baseRate }: { result: Answer; baseRate: numbe
         <ProvenanceBadge kind={synthetic ? "synthetic" : "real"} detail={`provenance: ${res.data.provenance}`} />
         <ScoreDial probability={r.probability} baseRate={baseRate} tone={synthetic ? "b" : "a"} />
         <p data-score className="display-lg text-center tabular">{fmtProbability(r.probability)}</p>
-        <p className="text-center text-muted-foreground">Calibrated propensity, {TARGET_TEXT[target].title}</p>
+        <p className="text-center text-muted-foreground">Calibrated propensity, {TARGET_TEXT[target].name}</p>
         {baseRate === null ? null : <p className="text-sm text-muted-foreground">{baseRateNote(baseRate, synthetic ? "b" : "a")}</p>}
         <p className="text-sm text-muted-foreground">
           Model v{res.data.model_version ?? "— (unverified)"} · scored at {result.at} · raw log-odds {fmtDecimal(r.raw_log_odds, 3)} (base {fmtDecimal(r.base_log_odds, 3)})
@@ -393,8 +408,8 @@ function ScoreResultView({ result, baseRate }: { result: Answer; baseRate: numbe
       <p className="text-sm"><strong>Disclaimer from the API:</strong> {res.data.disclaimer}</p>
 
       <div className="space-y-2">
-        <h2 className="text-lg font-bold">Largest model contributions</h2>
-        <p className="text-sm text-muted-foreground">TreeSHAP in raw log-odds. Not percentage points of the probability, and not causes.</p>
+        <h2 className="text-lg font-bold">What pushed it</h2>
+        <p className="text-sm text-muted-foreground">The largest TreeSHAP contributions, in raw log-odds. Not percentage points, and not causes.</p>
         <ContributionBars
           caption={`Base ${fmtDecimal(r.base_log_odds, 3)}, raw score ${fmtDecimal(r.raw_log_odds, 3)}`}
           tone={synthetic ? "b" : "a"}
@@ -410,7 +425,7 @@ function ScoreResultView({ result, baseRate }: { result: Answer; baseRate: numbe
       {r.missing_features.length ? (
         <details className="text-sm">
           <summary className="min-h-9 font-medium">{r.missing_features.length} features were missing and scored as missing</summary>
-          <p className="mt-1 text-muted-foreground [overflow-wrap:anywhere]">{r.missing_features.join(", ")}</p>
+          <p className="mt-1 text-muted-foreground">{r.missing_features.map(featureName).join("; ")}</p>
         </details>
       ) : (
         <p className="text-sm text-muted-foreground">No features were missing.</p>

@@ -104,7 +104,7 @@ test.describe("public build: results withheld, live scoring disabled", () => {
       scanned[at] = (scanned[at] ?? 0) + 1;
       if (body.includes(CHART_MARK)) loads.push(`${at}: ${new URL(res.url()).pathname}`);
     });
-    const pages = ["/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability", "/app/data-exploration"];
+    const pages = ["/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability", "/app/data-exploration", "/app/data-quality", "/methodology"];
     for (const p of pages) {
       path = p;
       await page.goto(p);

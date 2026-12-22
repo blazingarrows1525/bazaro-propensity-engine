@@ -4,14 +4,14 @@ import { WithheldPage } from "@/components/provenance/withheld";
 import { WITHHELD } from "@/lib/data";
 import DataExplorationView from "@/views/data-exploration";
 
-export const metadata: Metadata = { title: "Data exploration (EDA)" };
+export const metadata: Metadata = { title: "Shopping data (EDA)" };
 
 export default function DataExplorationPage() {
   if (WITHHELD) {
     return (
       <WithheldPage
         eyebrow="Workspace"
-        title="Data exploration"
+        title="Shopping data"
         badges={<ProvenanceBadge kind="real" detail="aggregates only" />}
         description="The exploratory analysis (EDA) behind the modelling choices: who shops, what they buy, when, how campaigns were targeted and what predicts the next purchase."
         contents={[

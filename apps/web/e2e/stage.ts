@@ -20,6 +20,29 @@ export async function openLive(page: Page, path = "/") {
   await play(page);
 }
 
+/** Opens every fold of the page and the ones inside them; a folded chart is made when it is opened. */
+export async function openFolds(page: Page) {
+  for (let round = 0; round < 4; round++) {
+    const closed = await page.evaluate(() => {
+      const folds = [...document.querySelectorAll<HTMLDetailsElement>("main details:not([open])")];
+      folds.forEach((d) => d.querySelector("summary")!.click());
+      return folds.length;
+    });
+    if (!closed) return;
+    await page.waitForTimeout(250);
+  }
+}
+
+/** Waits until the 3D chart of a section is drawn and its towers stand. */
+export async function risen(page: Page, section: string) {
+  const chart = page.locator(`${section} [data-towers]`).first();
+  await chart.scrollIntoViewIfNeeded();
+  await expect(chart).toHaveAttribute("data-towers", "live", { timeout: 45_000 });
+  await expect(chart.locator("span[data-side]:visible").first()).toBeVisible({ timeout: 45_000 }); // its names come with the first drawing
+  await page.waitForTimeout(2500);
+  return chart;
+}
+
 /** Scroll without the page's smooth scrolling, so the element's middle is in the middle of the window. */
 export const centre = (page: Page, selector: string) =>
   page.evaluate((s) => {

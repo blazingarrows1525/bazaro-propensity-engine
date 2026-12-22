@@ -287,7 +287,34 @@ const Histogram = z.object({ edges: z.array(z.number()), counts: z.array(int), m
 const Spread = z.object({ p10: z.number(), p25: z.number(), median: z.number(), p75: z.number(), p90: z.number() });
 const WeekSeries = z.object({ sales: cells.length(102), baskets: cells.length(102), households: cells.length(102), own_brand_share: cells.length(102) });
 const WeekGrid = z.array(cells.length(24)).length(7);
-const ExposureGroup = z.object({ households: z.number().int(), spend: Spread, own_brand_share: z.number() });
+const ExposureGroup = z.object({ households: z.number().int(), bought: z.number(), spend: Spread, own_brand_share: z.number(), bands: cells.length(11) });
+const Exposure = z.object({ never: ExposureGroup, exposed: ExposureGroup, band_edges: z.array(z.number()).length(10) });
+const Distributions = z.object({ household_spend: Histogram, household_baskets: Histogram, basket_value: Histogram, basket_lines: Histogram });
+const Concentration = z.array(z.number()).length(101);
+const MonthDays = z.object({ index: z.array(z.number()).length(31), low: z.array(z.number()).length(31), high: z.array(z.number()).length(31), days: z.array(z.number().int()).length(31),
+  first_five: z.number(), rest: z.number(), middle: z.number(), last_week: z.number(), p_value: num });
+const Redemption = z.object({ edges: z.array(z.number()), counts: z.array(int), median: z.number(), mean: z.number(), median_days: z.number(), households: z.number().int().min(10) });
+const Fifths = z.array(cells.length(5)).length(5);
+/** Households in five equal groups by how often they come (rows) and by what a trip is worth (columns). */
+const Groups = z.object({
+  trips: z.array(z.number()).length(5), basket: z.array(z.number()).length(5), households: z.array(z.array(z.number().int().min(10).nullable()).length(5)).length(5),
+  sales_share: Fifths, own_brand_share: Fifths, exposed_share: Fifths, redeemed_share: Fifths, by_trips: z.array(z.number()).length(5), by_basket: z.array(z.number()).length(5),
+  segments: z.array(z.object({ key: z.enum(["often_big", "often_small", "rare_big", "rare_small"]), households: z.number().int().min(10), sales_share: z.number(), own_brand_share: z.number(), exposed_share: z.number(), redeemed_share: z.number() })),
+});
+const Matrix = z.array(cells.length(10)).length(10);
+const Pair = z.object({ a: z.string(), b: z.string(), baskets: z.number().int().min(500), share: z.number(), usual: z.number(), lift: z.number() });
+const Habit = z.object({ rate: z.array(cells.length(4)).length(4), n: z.array(z.array(z.number().int()).length(4)).length(4) });
+/** One department, for every chart of the page. Its weeks and hours are in `weekly` and `clock`. */
+const Slice = z.object({
+  calendar: z.array(cells.length(7)), month: MonthDays, distributions: Distributions, concentration: Concentration, groups: Groups,
+  shelf: z.array(z.object({ name: z.string(), sales: z.number(), baskets: z.number().int(), households: z.number().int().min(10), own_brand_share: z.number() })).min(1),
+  exposure: Exposure, redemption: Redemption.nullable(),
+  signals: z.object({
+    training: z.object({ rows: z.number().int().min(200), base_rate: z.number(), categories: z.number().int() }),
+    history: z.array(z.object({ rate: num, n: z.number().int() })).length(9),
+    habit: Habit,
+  }).nullable(),
+});
 
 /** The cube behind the interactive EDA (src/bazaro/eda_cube.py). null = withheld: too few households. */
 export const EdaDoc = z.object({
@@ -302,19 +329,24 @@ export const EdaDoc = z.object({
   clock: z.object({ weekdays: z.array(z.string()).length(7), weeks: z.tuple([z.number(), z.number()]), by_department: z.record(z.string(), z.object({ sales: WeekGrid, baskets: WeekGrid })) }),
   calendar: z.object({ first_day: z.object({ month: z.number().int(), day: z.number().int() }), offset: z.number().int(), days: z.number().int(),
     sales: z.array(cells.length(7)), withheld_days: z.array(z.number().int()), holidays: z.array(z.object({ day: z.number().int(), name: z.string() })) }),
-  month_days: z.object({ index: z.array(z.number()).length(31), low: z.array(z.number()).length(31), high: z.array(z.number()).length(31), days: z.array(z.number().int()).length(31),
-    first_five: z.number(), rest: z.number(), middle: z.number(), last_week: z.number(), p_value: num }),
-  campaigns: z.array(z.object({ type: z.string(), start: z.number().int(), end: z.number().int(), households: z.number().int().min(10) })),
-  distributions: z.object({ household_spend: Histogram, household_baskets: Histogram, basket_value: Histogram, basket_lines: Histogram }),
-  concentration: z.array(z.number()).length(101),
-  exposure: z.object({ never: ExposureGroup, exposed: ExposureGroup }),
-  redemption: z.object({ edges: z.array(z.number()), counts: z.array(int), median: z.number(), mean: z.number(), median_days: z.number() }),
+  month_days: MonthDays,
+  campaigns: z.array(z.object({ type: z.string(), start: z.number().int(), end: z.number().int(), households: z.number().int().min(10), redeemed: z.record(z.string(), int) })),
+  distributions: Distributions,
+  concentration: Concentration,
+  exposure: Exposure,
+  redemption: Redemption,
   training: z.object({ rows: z.number().int(), base_rate: z.number() }),
   history: z.array(z.object({ key: z.string(), name: z.string(), rate: z.number(), n: z.number().int() })).length(9),
-  categories: z.array(z.object({ key: z.string(), name: z.string(), n: z.number().int().min(500), rate: z.number(), habit: z.number(), by_history: cells.length(9), n_by_history: z.array(z.number().int()).length(9) })),
-  habit_grid: z.object({ rows: z.array(z.string()).length(4), columns: z.array(z.string()).length(4), rate: z.array(z.array(z.number()).length(4)).length(4), n: z.array(z.array(z.number().int()).length(4)).length(4) }),
+  categories: z.array(z.object({ key: z.string(), name: z.string(), department: z.string(), n: z.number().int().min(500), rate: z.number(), habit: z.number(), by_history: cells.length(9), n_by_history: z.array(z.number().int()).length(9) })),
+  habit_grid: Habit.extend({ rows: z.array(z.string()).length(4), columns: z.array(z.string()).length(4) }),
+  groups: Groups,
+  together: z.object({ departments: z.array(z.string()).length(10), share: Matrix, lift: Matrix }),
+  pairs: z.record(z.string(), z.array(Pair)),
+  full_weeks: z.tuple([z.number().int(), z.number().int()]),
+  by_department: z.record(z.string(), Slice),
 });
 export type EdaDoc = z.infer<typeof EdaDoc>;
+export type EdaSlice = z.infer<typeof Slice>;
 
 export const IndexDoc = z.object({
   meta: Meta,

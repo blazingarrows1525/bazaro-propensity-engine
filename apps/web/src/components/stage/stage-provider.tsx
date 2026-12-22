@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "@/components/ui/use-motion";
 import { drawsInSoftware, fit } from "./fit";
+import { NARROW, type Formation } from "./formations";
 import type { Stage, StageData } from "./stage";
 
 type Controls = {
@@ -14,6 +15,26 @@ type Controls = {
   poke: (index: number) => void;
 };
 const WIDE = "(min-width: 64rem) and (pointer: fine)";
+/** The pictures of the empty sets, fetched before the scene takes over, so no shelf is ever missing under the groceries. */
+function emptySets() {
+  const seen = new Set<string>();
+  const load = (el: HTMLElement) => {
+    const style = getComputedStyle(el);
+    const slot = el.closest<HTMLElement>("[data-stage-slot]")!.dataset.stageSlot as Formation;
+    const narrow = NARROW[slot] && window.matchMedia(NARROW[slot]).matches && style.getPropertyValue("--set-narrow");
+    const url = /url\(["']?([^"')]+)/.exec(narrow || style.getPropertyValue("--set"))?.[1];
+    if (!url || seen.has(url)) return null;
+    seen.add(url);
+    const image = new Image();
+    image.src = url;
+    return image.decode().catch(() => {});
+  };
+  const windows = [...document.querySelectorAll<HTMLElement>(".stage-window")];
+  const near = windows.filter((el) => el.getBoundingClientRect().top < window.innerHeight * 2);
+  const first = Promise.all(near.map(load));
+  void first.then(() => windows.forEach(load));
+  return Promise.race([first, new Promise((done) => window.setTimeout(done, 5000))]);
+}
 const Context = createContext<Controls>({ live: false, setShare: () => {}, setLayer: () => {}, poke: () => {} });
 export const useStage = () => useContext(Context);
 
@@ -71,7 +92,7 @@ export function StageProvider({ data, children, wideOnly = false }: { data: Stag
         canvas.setAttribute("aria-hidden", "true");
         host.current.append(canvas);
         const events = { ready: () => setState("live"), lost: giveUp, touched: () => setTouched(true) };
-        stage.current = new Live(canvas, gl, words.current, data, events, phone, parts, soft);
+        stage.current = new Live(canvas, gl, words.current, data, events, phone, parts, emptySets(), soft);
         stage.current.setShare(share.current);
       } catch {
         giveUp(); // the pictures are still there
@@ -115,7 +136,7 @@ export function StageProvider({ data, children, wideOnly = false }: { data: Stag
           <button
             type="button"
             aria-label={state !== "live" ? "Play 3D scene" : paused ? "Play motion" : "Pause motion"}
-            className={`key key-plain fixed bottom-5 right-4 z-20 min-h-11 text-sm sm:right-6 ${state === "live" ? "w-11" : "px-3.5"}`}
+            className={`key key-plain fixed bottom-5 right-4 z-20 min-h-11 text-sm sm:right-6 ${state === "live" ? "w-11" : "max-sm:w-11 sm:px-3.5"}`}
             onClick={() => {
               if (state !== "live") {
                 setOffer(false);
@@ -127,7 +148,7 @@ export function StageProvider({ data, children, wideOnly = false }: { data: Stag
             }}
           >
             {state === "live" && !paused ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
-            {state === "live" ? null : "Play 3D scene"}
+            {state === "live" ? null : <span className="max-sm:hidden">Play 3D scene</span> /* on a phone the words would cover the main button */}
           </button>
         ) : null}
         {children}

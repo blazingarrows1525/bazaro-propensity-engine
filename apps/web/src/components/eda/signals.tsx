@@ -1,109 +1,124 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo } from "react";
+import type { Reading } from "@/components/charts/plot";
+import { count, pct } from "@/components/charts/scale";
+import { TowerChart } from "@/components/charts/tower-chart";
+import type { Tower } from "@/components/charts/towers";
 import { DataTable } from "@/components/tables/data-table";
 import type { EdaDoc } from "@/lib/schemas/export";
-import { cn } from "@/lib/utils";
 import { Frame } from "./frame";
+import { CategoryExplorer } from "./products";
 import { Ranked } from "./ranked";
-import { count, onRamp, pct, ramp } from "@/components/charts/scale";
+import { Topic } from "./topic";
+import type { View } from "./view";
 
-const LAST = { never: "never bought its own brand", "91+": "last bought its own brand over 90 days ago", "31-90": "last bought its own brand 31 to 90 days ago", "1-30": "bought its own brand in the last 30 days" } as Record<string, string>;
 const ROW_NAMES = { never: "Never", "91+": "Over 90 days ago", "31-90": "31 to 90 days ago", "1-30": "Last 30 days" } as Record<string, string>;
 const STRENGTH = { "0-10": "under 10%", "10-25": "10 to 25%", "25-50": "25 to 50%", "50+": "over half" } as Record<string, string>;
 
 /** The strongest single signal: how recently the household last bought the category's own brand. */
-export function HistoryBands({ history, training }: { history: EdaDoc["history"]; training: EdaDoc["training"] }) {
+function HistoryBands({ history, training }: { history: { key: string; name: string; rate: number | null; n: number }[]; training: EdaDoc["training"] }) {
+  const known = history.filter((h) => h.rate !== null);
+  const [first, last] = [known[0]!, known.at(-1)!];
+  const say = (v: number) => pct(v, v < 0.1 ? 1 : 0);
   return (
     <Frame
       title="The more recent the last purchase, the likelier the next"
       note={
         <>
-          The rate climbs from 1% for households that never bought the category to <strong>57%</strong> for those that bought its own brand in the last week. The average is {pct(training.base_rate, 1)}, over {count(training.rows)} training offers.
+          From {say(first.rate!)} ({first.name.toLowerCase()}) to <strong>{say(last.rate!)}</strong> ({last.name.toLowerCase()}). The dark tick is the average, {pct(training.base_rate, 1)}, over {count(training.rows)} training offers.
         </>
       }
-      meaning="recency features are among the model's strongest."
       table={
         <DataTable
           caption="Own-brand purchase rate by when the household last bought it"
           captionHidden
           dense
-          rows={[...history]}
+          rows={history}
           rowKey={(h) => h.key}
           columns={[
             { key: "n", header: "Last own-brand purchase", cell: (h) => h.name },
-            { key: "r", header: "Bought within 30 days", align: "right", cell: (h) => pct(h.rate, 1) },
+            { key: "r", header: "Bought within 30 days", align: "right", cell: (h) => (h.rate === null ? "too few offers" : pct(h.rate, 1)) },
             { key: "o", header: "Offers", align: "right", cell: (h) => count(h.n) },
           ]}
         />
       }
     >
-      <Ranked rows={history.map((h) => ({ key: h.key, name: h.name, value: h.rate, beside: training.base_rate }))} max={0.6} text={(v) => pct(v, v < 0.1 ? 1 : 0)} />
-      <p className="text-muted-foreground">The dark tick is the average, {pct(training.base_rate, 1)}.</p>
+      <Ranked rows={history.map((h) => ({ key: h.key, name: h.name, value: h.rate, beside: training.base_rate }))} max={Math.max(...known.map((h) => h.rate!)) * 1.05} text={say} narrow="too few" />
     </Frame>
   );
 }
 
-/** Habit and category together. Each tile can be pressed to read what it says in a sentence. */
-export function HabitGrid({ grid, base }: { grid: EdaDoc["habit_grid"]; base: number }) {
-  const [at, setAt] = useState({ r: 3, c: 3 });
-  const rate = grid.rate[at.r]![at.c]!;
-  const most = Math.max(...grid.rate.flat());
+const BACK = [3, 2, 1, 0]; // the most recent buyers at the back, where their tall towers hide nobody
+
+/** Habit and category together: the rate of Target A by both. */
+export function Signals({ view, eda }: { view: View; eda: EdaDoc }) {
+  // a department without offers in the training data has no pattern of its own: the whole store's is shown, and said so
+  const own = view.signals;
+  const { rows, columns } = eda.habit_grid;
+  const { training, history, habit } = own ?? { training: { ...eda.training, categories: eda.categories.length }, history: eda.history, habit: eda.habit_grid };
+  const known = habit.rate.flat().filter((v) => v !== null);
+  const [low, high] = [Math.min(...known), Math.max(...known)];
+  const digits = (v: number) => (v < 0.1 ? 1 : 0);
+  const read = (t: Tower): Reading => {
+    const [r, c] = [BACK[t.row]!, t.col];
+    const v = habit.rate[r]![c]!;
+    const note = `${ROW_NAMES[rows[r]!]}, own brand ${STRENGTH[columns[c]!]} of the category`;
+    return v === null ? { value: `Fewer than ${eda.privacy.min_offers} offers`, note } : { value: `${pct(v, 1)} bought it`, note, more: `${count(habit.n[r]![c]!)} offers, ${(v / training.base_rate).toFixed(1)} times the average` };
+  };
+  const data = useMemo(() => ({ values: BACK.map((r) => habit.rate[r]!), level: { at: training.base_rate, text: `average ${pct(training.base_rate, 1)}` } }), [habit, training.base_rate]);
   return (
-    <Frame
-      title="Habit first, then the category"
-      note={
-        <>
-          Press a tile. A household that <strong>{LAST[grid.rows[at.r]!]}</strong>, offered a category where own brand makes <strong>{STRENGTH[grid.columns[at.c]!]}</strong> of sales, bought it within 30 days <strong>{pct(rate, 1)}</strong> of the time: {(rate / base).toFixed(1)} times the average, over {count(grid.n[at.r]![at.c]!)} offers.
-        </>
+    <Topic
+      id="signals"
+      title={`Habit decides: from ${pct(low, digits(low))} to ${pct(high, digits(high))}`}
+      text={
+        own ? (
+          <>
+            How many bought the category&apos;s own brand within 30 days of an offer{view.all ? "" : ` in ${view.low}`}. The average is <strong>{pct(training.base_rate, 1)}</strong>; the towers show who is above it.
+          </>
+        ) : (
+          <>
+            <strong>{view.name} has no offers in the training data</strong>, so this is the whole store. The average is {pct(training.base_rate, 1)}.
+          </>
+        )
       }
-      meaning="habit is the stronger signal and the category adds to it, so the model uses both."
+      why="this is what Target A predicts, and habit is its strongest signal. The category adds to it, so the model uses both."
       table={
         <DataTable
           caption="Own-brand purchase rate by habit and category"
           captionHidden
           dense
-          rows={grid.rows.map((r, i) => ({ r, i }))}
-          rowKey={(r) => r.r}
+          rows={BACK.map((i) => ({ i }))}
+          rowKey={(r) => String(r.i)}
           columns={[
-            { key: "r", header: "Last own-brand purchase", cell: (r) => ROW_NAMES[r.r] },
-            ...grid.columns.map((c, k) => ({ key: c, header: `Own brand ${STRENGTH[c]} of category sales`, align: "right" as const, cell: (r: { i: number }) => `${pct(grid.rate[r.i]![k]!, 1)} (${count(grid.n[r.i]![k]!)})` })),
+            { key: "r", header: "Last bought own brand", cell: (r) => ROW_NAMES[rows[r.i]!] },
+            ...columns.map((c, k) => ({ key: c, header: `Own brand ${STRENGTH[c]} of category sales`, align: "right" as const, cell: (r: { i: number }) => (habit.rate[r.i]![k] == null ? "too few" : `${pct(habit.rate[r.i]![k]!, 1)} (${count(habit.n[r.i]![k]!)} offers)`) })),
           ]}
         />
       }
+      moreLabel="The last purchase in more detail, and every category"
+      more={
+        <>
+          <div className="wide min-w-0">
+            <HistoryBands history={eda.history.map((h, i) => ({ ...h, rate: history[i]!.rate, n: history[i]!.n }))} training={training} />
+          </div>
+          <div className="wide min-w-0">
+            <CategoryExplorer key={own ? view.key : "ALL"} categories={own && !view.all ? eda.categories.filter((c) => c.department === view.key) : eda.categories} history={eda.history} name={own && !view.all ? view.low : null} />
+          </div>
+        </>
+      }
     >
-      <div className="grid grid-cols-[4.4rem_repeat(4,minmax(0,1fr))] items-center gap-x-2 gap-y-3 max-sm:text-[0.9375rem] sm:grid-cols-[10rem_repeat(4,minmax(0,1fr))] sm:gap-x-3">
-        <span />
-        <span className="col-span-4 text-center font-semibold leading-tight">Own brand&apos;s share of the category&apos;s sales</span>
-        <span className="self-end pb-1 font-semibold leading-tight">Last bought own brand</span>
-        {grid.columns.map((c) => (
-          <span key={c} className="self-end pb-1 text-center leading-tight">
-            {STRENGTH[c]}
-          </span>
-        ))}
-        {grid.rows.map((name, r) => [
-          <span key={name} className="leading-tight">
-            {ROW_NAMES[name]}
-          </span>,
-          ...grid.columns.map((c, k) => {
-            const v = grid.rate[r]![k]!;
-            const on = at.r === r && at.c === k;
-            return (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={on}
-                aria-label={`${ROW_NAMES[name]}, own brand ${STRENGTH[c]} of category sales: ${pct(v, v < 0.1 ? 1 : 0)}`}
-                onClick={() => setAt({ r, c: k })}
-                className={cn("tile h-16 whitespace-nowrap text-base font-extrabold tabular max-sm:[font-stretch:92%] sm:h-20 sm:text-2xl", on && "tile-on")}
-                style={{ "--tile": ramp(v / most), color: onRamp(v / most) } as React.CSSProperties}
-              >
-                {pct(v, v < 0.1 ? 1 : 0)}
-              </button>
-            );
-          }),
-        ])}
-      </div>
-    </Frame>
+      <TowerChart
+        ground="mint"
+        label={`Share of offers that ended in an own-brand purchase, by when the household last bought the own brand and by how strong it is in the category. From ${pct(low, 1)} to ${pct(high, 1)}, on average ${pct(training.base_rate, 1)}.`}
+        rows={BACK.map((r) => ROW_NAMES[rows[r]!]!)}
+        cols={columns.map((c) => STRENGTH[c]!)}
+        rowsTitle="Last bought own brand"
+        colsTitle="Own brand's share of the category"
+        data={data}
+        read={read}
+        text={(v) => pct(v, digits(v))}
+      />
+    </Topic>
   );
 }

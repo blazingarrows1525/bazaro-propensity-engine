@@ -171,8 +171,8 @@ test("states: landing controls", async ({ browser }) => {
     await states(page, page.getByRole("main").getByRole("link", { name: "Explore the data" }).first(), "secondary-cta");
     const cardLink = page.getByRole("link", { name: /^Target A — premium trade-up/ }).first();
     await states(page, cardLink, "card", { frame: page.locator("article", { has: cardLink }) });
-    await states(page, page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Methodology" }), "header-link");
-    await states(page, page.locator("footer").first().getByRole("link", { name: "Methodology" }), "footer-link");
+    await states(page, page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "How it works" }), "header-link");
+    await states(page, page.locator("footer").first().getByRole("link", { name: "How it works" }), "footer-link");
     await context.close();
   }
   {
@@ -188,7 +188,7 @@ test("states: workspace controls", async ({ browser }) => {
   test.setTimeout(600_000);
   {
     const { context, page } = await open(browser, "local", "/app/overview", 1440, { touch: false });
-    await states(page, page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Campaign planner/ }), "sidebar-link");
+    await states(page, page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /Plan a campaign/ }), "sidebar-link");
     const definition = page.getByRole("button", { name: /^Definition of / }).first();
     await states(page, definition, "definition-button");
     await definition.click();

@@ -31,7 +31,10 @@ COPIED = ["GRAPH_TREE.html", "graph.json", "knowledge-map-live.gif", "knowledge-
 # are git-ignored since 2026-11-29 (R-01). The graph shows their path without a link to a missing file.
 LOCAL_ONLY = ["reports/features/target_a_features_sample.csv", "reports/synthetic/target_b_membership_sample_SYNTHETIC.csv"]
 # Sources the redesign of 2026-12-22 removed. The map records the November audit, so these link to its own commit.
-REMOVED_SINCE = [f"apps/web/src/components/landing/{name}.tsx" for name in ("hero-visual", "hero-fallback", "hero-scene")]
+REMOVED_SINCE = [
+    *(f"apps/web/src/components/landing/{name}.tsx" for name in ("hero-visual", "hero-fallback", "hero-scene")),
+    "apps/web/src/app/(marketing)/methodology/page.tsx",  # the page moved into the workspace's menu; its address is the same
+]
 
 
 def patch_once(text: str, old: str, new: str) -> str:

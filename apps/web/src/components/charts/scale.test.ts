@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import eda from "@/data/generated/eda.json";
-import { dateOf, onRamp, ramp, ticks, usdShort } from "./scale";
+import { dateOf, onRamp, PLUMS, RAMP, ramp, ticks, usdShort } from "./scale";
 
 const lum = (rgb: string) => {
   const c = rgb.match(/\d+/g)!.map((v) => Number(v) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
@@ -27,9 +27,9 @@ describe("EDA chart helpers", () => {
     expect(usdShort(1_500_000)).toBe("$1.5M");
   });
 
-  it("numbers printed on the heat colours stay readable everywhere on the scale", () => {
+  it.each([["blue, for real data", RAMP], ["plum, for simulated data", PLUMS]])("numbers printed on the heat colours stay readable everywhere on the scale (%s)", (_, steps) => {
     for (let t = 0; t <= 1.0001; t += 0.02) {
-      const [bg, fg] = [lum(ramp(t)), lum(onRamp(t) === "#ffffff" ? "255 255 255" : "3 4 15")];
+      const [bg, fg] = [lum(ramp(t, steps)), lum(onRamp(t, steps) === "#ffffff" ? "255 255 255" : "3 4 15")];
       const ratio = (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
       expect(ratio, `t=${t.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
     }

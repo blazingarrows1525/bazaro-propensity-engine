@@ -4,6 +4,9 @@ What was wrong with the front end, what was learned from current 3D sites, what 
 The design rules are in [ART_DIRECTION_V3.md](ART_DIRECTION_V3.md); the decisions are D-30 to D-32 in the
 [decision log](../../project/DECISION_LOG.md).
 
+Sections 1 to 7 describe the first round, which went live in the afternoon. Section 8 describes the second round, made
+the same day after the owner had seen the first. The pictures show the site after both.
+
 ![The landing page: twelve own-brand groceries that can be picked up and thrown](landing.webp)
 
 ## 1. What was wrong
@@ -131,3 +134,63 @@ BASE_URL=http://127.0.0.1:3000 PUBLIC_URL=http://127.0.0.1:3001 npx playwright t
 
 The browser tests need both builds running (see the [deployment runbook](../DEPLOYMENT_RUNBOOK.md)). The 3D tests draw in
 software on every processor core, so run `stage.spec.ts` and `stage-lifecycle.spec.ts` on their own.
+
+## 8. The second round
+
+The owner looked at the live site and asked for changes to everything: the 3D groceries, the layout, the data page and
+the other pages.
+
+| Asked for | What it became |
+|---|---|
+| Groceries like real photos, in a real shop | Every scene is a photo-like picture of our own shop, path traced from our own models; no photo was used. When the live scene is ready, its groceries stand in the empty version of the same picture: same camera, same light, shadows on the same boards |
+| Bigger and livelier, but also smaller and calmer | The landing page is large, and its groceries have weight: they stand, tip over, roll, and can be taken off the shelf, put back and thrown. Pages for reading keep one small shelf in the header |
+| Fewer and bigger charts, more of them in 3D, more plots | The data page asks six questions. Each opens with its finding and one large 3D chart; 13 more plots are folded below |
+| One filter for all charts | One department bar drives every headline, chart and table of the data page and stays in view |
+| 3D inside the pages, charts instead of tables | 18 3D charts on seven pages. Tables are one click below the chart they belong to |
+| Much less text | Headlines say the finding, rules and definitions are folded, and every model input has a plain name |
+| A simpler menu | Seven entries instead of ten. The method, what drives a score, the data checks and the system page share "How it works". No address changed |
+
+No model, label, metric or published number changed. The data page's new totals (seasons, customer groups, shared baskets,
+spend before the first campaign) come from the same raw files, and none rests on fewer than 10 households.
+
+**Problems found by testing, and fixed**
+
+| Problem | Fix |
+|---|---|
+| Browsers allow only a few drawing contexts, and one page has six 3D charts | all charts of a page share one context and copy their picture to their own canvas |
+| A chart that scrolled into view while the page was still starting could stay an empty box. A busy browser reports several changes in one go, and the code looked at the oldest | the last report counts, in all four places that watch the window |
+| Until its first drawing, a 3D chart showed all its names in one heap in the corner | names stay hidden until the drawing says where they belong |
+| A jump to a topic left its headline a third of the window down, or under the filter | it lands right below the filter, at every size |
+| On small phones the hero picture was a strip and the Play button lay on the main button | a taller picture and a smaller button |
+| At 200% text size the method page ran out of the window by 30 pixels | the list may break its lines |
+| A turned chart stopped dead at the end of its turn | it gives a little and swings back |
+
+**Measured** on the same computer, production build:
+
+| | Result | Limit |
+|---|---|---|
+| Frame rate, every landing scene, 1440 × 900 and 390 × 844 | 59 to 60 a second | |
+| Draw calls a frame, landing scenes | 23 to 53 | 70 |
+| Frame rate while scrolling through the data page and the planner in six seconds | 59 to 60 a second | |
+| Drawing while nothing moves on those pages | none | |
+| Scripts at 390 px, read to the bottom: landing page | 307 KiB | 110% of this |
+| The same: data page, own-brand model, planner, data checks | 349, 360, 355 and 355 KiB | 110% of this |
+| The same: overview | 432 KiB | 110% of this |
+
+The pages with 3D charts load about 146 KiB more than before, once the first chart is near. That is the price of 3D inside
+the pages. A visitor who prefers less motion gets the flat charts and does not pay it.
+
+| Tests | Result |
+|---|---|
+| Browser tests on the production builds (Chromium) | 234 of 234 pass, the three failures of the API among them, which ran against servers of their own |
+| Every page in Firefox and in WebKit 27.2 (Safari's engine), desktop and phone size, read to the bottom | no errors, no sideways scroll; both run the live scene and all 18 3D charts |
+| Unit tests of the web app | 409 pass, 2 skipped |
+| Python tests | 309 pass |
+| Scan of the public build | 963 private or data-derived markers, none found |
+
+The 3D charts draw in software in these tests, like the scene. `eda.spec.ts` and `a11y-input.spec.ts` therefore also need the
+computer to themselves (section 7); beside other work they run into their time limits.
+
+**Not done.** No real phone and no Mac was used: Safari's engine ran here on Windows. The Docker run, Lighthouse and the
+HawkScan scan were not run on this computer. The slides, the report, the guides and the demo script show the pages and the
+page names of the first round.

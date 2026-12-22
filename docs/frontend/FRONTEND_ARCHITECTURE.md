@@ -83,32 +83,36 @@ Design:
 
 ## 5. Routes and information architecture
 
+Updated on 2026-12-22 for the second round of the redesign: seven menu entries instead of ten, findings as headlines
+with one large 3D chart each, tables and rules folded below. No address changed.
+
 Public (marketing layout):
 
 | Route | Purpose |
 |---|---|
-| `/` | Landing page: hero with 3D, problem, the two objectives with provenance, how it works, evidence (real report numbers), explainability, methodology and integrity, architecture preview, CTA, footer |
-| `/methodology` | One methodology page shared by the landing page and the workspace: definitions, windows, censoring, purged split, calibration, metrics, explainability, propensity vs uplift, US-data transfer limits, Target B provenance, and the X5 study in its own "external study" section |
+| `/` | Landing page: hero with a 3D shop, the two targets with provenance, the story in five steps (observe, validate, understand, estimate, decide) with real report numbers, architecture preview, CTA, footer |
+| `/methodology` | "The method", one page for the landing page and the workspace, shown inside the workspace's menu. Ten short answers, each with its exact rule folded below: definitions, windows, censoring, purged split, calibration, metrics, explainability, propensity vs uplift, US-data transfer limits, Target B provenance, and the X5 study in its own "external study" section |
 
 Workspace (`/app`, shell with sidebar, header with breadcrumbs, demo label and API status):
 
-| Group | Route | Main content |
+| Menu entry | Route | Main content |
 |---|---|---|
-| Workspace | `/app/overview` | Two target cards with separate provenance, key metrics, API/model status, data period, propensity-is-not-uplift note |
-| | `/app/target-a` | Objective, grain, test facts, KPI row, model comparison, decile lift and capture, reliability, segments, campaign waves, rolling origin, premium-definition comparison (validation only), TypeA-concentration panel |
-| | `/app/campaign-planner` | Target-share slider over the precomputed curve: offers selected, observed purchases, hit rate, lift, share of positives, random comparator; fixed caveat "Historical propensity scenario — not a causal estimate of coupon impact." Since 2026-12-22 also one offer at a time (27 categories: ten exported steps each, turned into a curve by the same rule as `budget_plan`, which a test holds equal) and a scenario-estimated margin under values the reader sets (D-31, D-32) |
-| | `/app/target-b` | SYNTHETIC banner first; generator assumptions, eligibility, scoring days, 90-day horizon, status distribution, signup rate by scoring day, models with bootstrap intervals, recovered drivers, 20 integrity checks, limitations |
-| Model intelligence | `/app/explainability` | Global SHAP shares, beeswarm figure, contribution semantics (raw log-odds, not probability points; not causal), one sanitised local example |
-| | `/app/scoring` | Scoring playground (§6) |
-| Trust and operations | `/app/data-quality` | Source identity, table counts, 23 checks, missingness, lineage diagram (real → canonical → Target A; real households → SYNTHETIC Target B; X5 separate) |
-| | `/app/system` | Environment, API health, per-target loaded/degraded state, model versions, report build time, retry guidance |
-| | `/methodology` | Linked, not duplicated |
+| Overview | `/app/overview` | One panel per target with separate provenance: a finding, a 3D chart and the goals of the brief; API/model status, data period, propensity-is-not-uplift note |
+| Shopping data (EDA) | `/app/data-exploration` | Six questions of the data, each a finding with a large 3D chart; 13 more plots folded below; one department filter for all of them |
+| Own-brand model | `/app/target-a` | Goals of the brief, the ranked list, campaign waves, habit or new, what it listens to, premium definitions. Folded: objective, grain, test facts, KPI row, model comparison, decile lift and capture, reliability, segments, campaign waves, rolling origin, premium-definition comparison (validation only), TypeA-concentration panel |
+| Plan a campaign | `/app/campaign-planner` | Target-share slider over the precomputed curve: offers selected, observed purchases, hit rate, lift, share of positives, random comparator; fixed caveat "Historical propensity scenario — not a causal estimate of coupon impact." Since 2026-12-22 also one offer at a time (27 categories: ten exported steps each, turned into a curve by the same rule as `budget_plan`, which a test holds equal) and a scenario-estimated margin under values the reader sets (D-31, D-32) |
+| Try a score | `/app/scoring` | Scoring playground (§6) |
+| Membership model | `/app/target-b` | SYNTHETIC banner first; who joins, when they join and four models as striped 3D charts; generator assumptions, eligibility, scoring days, 90-day horizon, status distribution, signup rate by scoring day, models with bootstrap intervals, recovered drivers, 20 integrity checks, limitations |
+| How it works: What drives a score | `/app/explainability` | Global SHAP shares, beeswarm figure, contribution semantics (raw log-odds, not probability points; not causal), one sanitised local example |
+| How it works: Data checks | `/app/data-quality` | Source identity, table counts, 23 checks, missingness, lineage diagram (real → canonical → Target A; real households → SYNTHETIC Target B; X5 separate) |
+| How it works: System | `/app/system` | Environment, API health, per-target loaded/degraded state, model versions, report build time, retry guidance |
+| How it works: The method | `/methodology` | The same page as above |
 
 Not built, on purpose: a separate cross-target "model performance" page. Target A and Target B already
 carry full model comparisons on their own pages; a combined page invites ranking a real model against a
 simulated one. The overview shows both side by side in separate, labelled panels instead.
 
-## 6. Scoring playground
+## 6. Scoring playground ("Try a score")
 
 - Target switch with provenance text. Loads `/api/models`; builds the form from the model's actual
   feature list and categorical levels, grouped by family prefix (`cust_`, `cc_`, `comm_`, `camp_`,
