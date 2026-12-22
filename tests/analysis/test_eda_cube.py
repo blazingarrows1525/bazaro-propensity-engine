@@ -83,6 +83,76 @@ def test_the_month_day_index_finds_a_month_start_peak():
     assert out["first_five"] > 112 and out["rest"] < 100
 
 
+# ---------------------------------------------------------------- customer groups
+def _shoppers(plan):
+    """plan: (households, trips each, dollars a trip)"""
+    rows, basket, who = [], 0, 0
+    for households, trips, dollars in plan:
+        for _ in range(households):
+            who += 1
+            for t in range(trips):
+                basket += 1
+                rows.append((who, basket, 1 + t, 10, "GROCERY", dollars, False))
+    return _lines(rows)
+
+
+def test_customer_groups_are_five_equal_fifths_each_way_and_hold_everybody():
+    tx = _shoppers([(50, 2, 10.0), (50, 4, 20.0), (50, 8, 30.0), (50, 16, 40.0), (50, 32, 50.0)])
+    g = ec.groups(tx, exposed=set(range(1, 51)), redeemed=set())
+    assert g["trips"] == [2, 4, 8, 16, 32] and g["basket"] == [10, 20, 30, 40, 50]
+    assert [g["households"][k][k] for k in range(5)] == [50] * 5            # who comes often also spends more per trip here
+    assert abs(sum(g["by_trips"]) - 1) < 1e-3 and abs(sum(g["by_basket"]) - 1) < 1e-3
+    assert sum(s["households"] for s in g["segments"]) == 250
+    assert abs(sum(s["sales_share"] for s in g["segments"]) - 1) < 1e-3
+    assert {s["key"]: s["exposed_share"] for s in g["segments"]}["often_big"] == 0
+
+
+def test_a_customer_group_with_too_few_households_is_withheld():
+    tx = _shoppers([(50, 2, 10.0), (50, 4, 20.0), (50, 8, 30.0), (50, 16, 40.0), (50, 32, 50.0), (1, 32, 9.0)])
+    g = ec.groups(tx, set(), set())
+    small = [(r, c) for r in range(5) for c in range(5) if g["households"][r][c] is None]
+    assert small and all(g[k][r][c] is None for r, c in small for k in ("sales_share", "own_brand_share", "exposed_share", "redeemed_share"))
+    assert min(v for row in g["households"] for v in row if v is not None) >= ec.MIN_HOUSEHOLDS
+
+
+# ---------------------------------------------------------------- what shares a basket
+def _trips(contents):
+    """contents: (number of trips, household count, [(department, category), ...])"""
+    rows, basket = [], 0
+    for n, people, things in contents:
+        for t in range(n):
+            basket += 1
+            rows += [(basket % people, basket, 1, 10, d, 1.0, False, c) for d, c in things]
+    return pd.DataFrame(rows, columns=["household", "basket", "day", "hour", "department", "sales", "own_brand", "category"]).assign(week=1)
+
+
+def test_lift_compares_with_chance():
+    # half of all trips have milk; of those with bread, all have it: twice as many as chance would give
+    milk, bread, beef = ("GROCERY", "FLUID MILK PRODUCTS"), ("PASTRY", "BREAD"), ("MEAT", "BEEF")
+    tx = _trips([(1000, 40, [milk, bread]), (1000, 40, [beef])])
+    t = ec.together(tx, ["GROCERY", "PASTRY", "MEAT"])
+    assert t["share"][1][0] == 1 and t["lift"][1][0] == 2 and t["lift"][0][1] == 2
+    assert t["share"][0][0] is None and t["lift"][0][2] is None            # itself; and never together
+    assert ec.pairs(tx, ["PASTRY"])["PASTRY"] == [{"a": "Fresh bread", "b": "Milk", "baskets": 1000, "share": 1.0, "usual": 0.5, "lift": 2.0}]
+
+
+@pytest.mark.parametrize("trips, people, shown", [(ec.MIN_BASKETS_TOGETHER - 1, 40, False), (ec.MIN_BASKETS_TOGETHER, 40, True), (ec.MIN_BASKETS_TOGETHER, ec.MIN_HOUSEHOLDS - 1, False)])
+def test_a_pair_from_too_few_trips_or_households_is_left_out(trips, people, shown):
+    tx = _trips([(trips, people, [("GROCERY", "FLUID MILK PRODUCTS"), ("MEAT", "BEEF")]), (900, 40, [("GROCERY", "EGGS")])])
+    assert bool(ec.pairs(tx, ["MEAT"])["MEAT"]) is shown
+
+
+# ---------------------------------------------------------------- one department
+def test_a_department_without_enough_offers_or_coupons_says_so():
+    train = pd.DataFrame({"customer_id": range(50), "target_commodity": "BEEF", "label": 1, "cc_recency_days": 5.0, "cc_premium_recency_days": 5.0, "comm_premium_spend_share_365": 0.6})
+    assert ec.signals_by_department(train, {"BEEF": "MEAT"}, ["MEAT", "DELI"]) == {"MEAT": None, "DELI": None}
+    enough = ec.signals_by_department(pd.concat([train] * 6), {"BEEF": "MEAT"}, ["MEAT"])["MEAT"]
+    assert enough["training"]["rows"] == 300 and enough["history"][-1] == {"rate": 1.0, "n": 300} and enough["history"][0] == {"rate": None, "n": 0}
+    assert enough["habit"]["rate"][3][3] == 1.0 and enough["habit"]["rate"][0][0] is None
+    used = pd.DataFrame({"household": range(9), "day": 10, "start": 1, "department": "DELI"})
+    assert ec.redemption(used) is None and ec.redeemers(used, ["DELI", "MEAT"]) == {"ALL": None, "DELI": None, "MEAT": 0}
+
+
 # ---------------------------------------------------------------- the committed cube
 @pytest.fixture(scope="module")
 def cube():
@@ -132,6 +202,45 @@ def test_the_cube_holds_no_small_group(cube):
     for c in cube["categories"]:
         assert all(r is None for r, n in zip(c["by_history"], c["n_by_history"]) if n < ec.MIN_CELL_ROWS)
     assert set(cube["calendar"]["withheld_days"]) == {278, 643}      # the two Christmas Days: one basket each
+
+
+def test_every_department_has_every_chart_and_no_small_group(cube):
+    assert set(cube["by_department"]) == set(cube["filters"]) == set(cube["pairs"]) - {"ALL"}
+    names = {d["key"]: d for d in cube["departments"]}
+    for key, d in cube["by_department"].items():
+        assert [len(w) for w in d["calendar"]] == [len(w) for w in cube["calendar"]["sales"]] and len(d["concentration"]) == 101
+        # the days add up to the department's sales, less those with too few households: many in the smallest departments
+        assert 0.8 < sum(v or 0 for w in d["calendar"] for v in w) / names[key]["sales"] <= 1.001
+        for g in (d["groups"], cube["groups"]):
+            assert min(v for r in g["households"] for v in r if v is not None) >= ec.MIN_HOUSEHOLDS
+            assert sum(s["households"] for s in g["segments"]) >= sum(v or 0 for r in g["households"] for v in r)
+        for h in d["distributions"].values():
+            assert min(c for c in h["counts"] if c) >= ec.MIN_HOUSEHOLDS
+        assert d["exposure"]["exposed"]["households"] + d["exposure"]["never"]["households"] == 2500
+        for g in ("exposed", "never"):
+            bands = d["exposure"][g]["bands"]
+            assert len(bands) == len(d["exposure"]["band_edges"]) + 1 and 0.9 < sum(v or 0 for v in bands) <= 1.001
+            assert min(v * d["exposure"][g]["households"] for v in bands if v is not None) >= ec.MIN_HOUSEHOLDS - 0.1
+        assert min(s["households"] for s in d["shelf"]) >= ec.MIN_HOUSEHOLDS
+        if d["signals"]:
+            assert all(h["rate"] is None for h in d["signals"]["history"] if h["n"] < ec.MIN_CELL_ROWS)
+            assert all(v is None for r, n in zip(d["signals"]["habit"]["rate"], d["signals"]["habit"]["n"]) for v, k in zip(r, n) if k < ec.MIN_CELL_ROWS)
+    # the departments' offers are the training offers, each counted once
+    assert sum(d["signals"]["training"]["rows"] for d in cube["by_department"].values() if d["signals"]) <= cube["training"]["rows"]
+    for c in cube["campaigns"]:
+        assert all(v is None or v == 0 or v >= ec.MIN_HOUSEHOLDS for v in c["redeemed"].values()) and (c["redeemed"]["ALL"] or 0) <= c["households"]
+
+
+def test_the_new_findings_on_the_page(cube):
+    """The sentences the page prints about customer groups and shared baskets."""
+    g, t = cube["groups"], cube["together"]
+    assert round(g["by_trips"][-1], 2) == 0.45                                  # the most frequent fifth makes 45% of sales
+    best = {s["key"]: s for s in g["segments"]}
+    assert (round(best["often_big"]["sales_share"], 2), round(best["often_big"]["redeemed_share"], 2), round(best["rare_small"]["redeemed_share"], 2)) == (0.52, 0.42, 0.01)
+    lift = {(a, b): t["lift"][i][j] for i, a in enumerate(t["departments"]) for j, b in enumerate(t["departments"])}
+    assert max((v, k) for k, v in lift.items() if v)[1] in {("MEAT", "SEAFOOD-PCKGD"), ("SEAFOOD-PCKGD", "MEAT")}
+    assert all(lift[a, b] == lift[b, a] for a, b in lift)
+    assert any(p["a"] == "Pasta & noodles" and p["b"] == "Pasta sauce" and round(p["lift"]) == 11 for p in cube["pairs"]["ALL"])
 
 
 def test_the_cube_answers_the_brief_about_month_start_and_festive_peaks(cube):

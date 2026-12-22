@@ -12,9 +12,9 @@ const [LEFT, TOP] = [38, 24];
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 /** Every day of the two years as one square. The four holidays are what gave the calendar its dates. */
-export function CalendarGrid({ calendar }: { calendar: EdaDoc["calendar"] }) {
+export function CalendarGrid({ calendar, sales, all }: { calendar: EdaDoc["calendar"]; /** of the chosen department, or the whole store */ sales: EdaDoc["calendar"]["sales"]; all: boolean }) {
   const { offset, days } = calendar;
-  const cells = useMemo(() => calendar.sales.flat(), [calendar.sales]);
+  const cells = useMemo(() => sales.flat(), [sales]);
   const { max, mean, busiest, quietest } = useMemo(() => {
     const known = cells.flatMap((v, i) => (v === null ? [] : [{ v, i }]));
     const steady = known.filter((c) => c.i > 17 * 7);
@@ -35,7 +35,7 @@ export function CalendarGrid({ calendar }: { calendar: EdaDoc["calendar"] }) {
     const v = cells[i] ?? null;
     const holiday = holidays.get(d);
     const note = `${dateOf(d).text}, day ${d}${holiday ? `, ${holiday}` : ""}`;
-    return v === null ? { value: "Almost no shoppers", note } : { value: usd(v), note, more: `${(v / mean).toFixed(1)} times an average day` };
+    return v === null ? { value: all ? "Almost no shoppers" : "Too few shoppers to show", note } : { value: usd(v), note, more: `${(v / mean).toFixed(1)} times an average day` };
   };
   const [box, full] = useWidth<HTMLDivElement>();
   const scroller = useRef<HTMLDivElement>(null);
@@ -59,7 +59,7 @@ export function CalendarGrid({ calendar }: { calendar: EdaDoc["calendar"] }) {
     setActive(i);
     scroller.current?.scrollTo({ left: at(i).x - full / 2, behavior: "smooth" });
   };
-  const months = calendar.sales.flatMap((_, w) => {
+  const months = sales.flatMap((_, w) => {
     const { month } = dateOf(Math.max(1, day(w * 7) + 3));
     return w > 0 && dateOf(Math.max(1, day((w - 1) * 7) + 3)).month !== month ? [{ w, text: monthName(month) }] : [];
   });
@@ -69,8 +69,8 @@ export function CalendarGrid({ calendar }: { calendar: EdaDoc["calendar"] }) {
   return (
     <Frame
       title="Two years, day by day"
-      note="The data has day numbers, not dates. Shoppers almost vanish on days 278 and 643, exactly 365 days apart, which fits Christmas. The dips on days 247 and 611 fit Thanksgiving, always a Thursday. Together they give every day its weekday."
-      meaning="the dates here are worked out, not supplied, so they stay in this exploration. No model uses them."
+      note="The data has day numbers, not dates. The stores are almost empty on days 278 and 643, exactly a year apart: Christmas. Days 247 and 611 fit Thanksgiving. Together they give every day its weekday."
+      className="xl:col-span-2"
       controls={
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
           <span className="mr-1 font-semibold">Show me</span>
@@ -91,7 +91,7 @@ export function CalendarGrid({ calendar }: { calendar: EdaDoc["calendar"] }) {
           caption="Sales by day"
           captionHidden
           dense
-          rows={calendar.sales.map((week, w) => ({ w, week }))}
+          rows={sales.map((week, w) => ({ w, week }))}
           rowKey={(row) => String(row.w)}
           columns={[
             { key: "w", header: "Week from", className: "whitespace-nowrap", cell: (row) => dateOf(Math.max(1, day(row.w * 7))).text },
@@ -185,18 +185,21 @@ export function CalendarGrid({ calendar }: { calendar: EdaDoc["calendar"] }) {
 }
 
 /** Sales by day of the month, against an average day of the same weekday. */
-export function MonthStart({ month }: { month: EdaDoc["month_days"] }) {
+export function MonthStart({ month, name }: { month: EdaDoc["month_days"]; /** the department, unless it is the whole store */ name: string | null }) {
   const gap = (v: number) => `${v >= 100 ? "+" : "−"}${Math.abs(v - 100).toFixed(1)}%`;
   const [first, last] = [gap(month.first_five), gap(month.last_week)];
+  const against = (v: number) => `${Math.abs(v - 100).toFixed(1)}% ${v >= 100 ? "more" : "less"}`;
+  const wide = Math.max(...month.high) > 125 || Math.min(...month.low) < 80;
+  const clear = month.p_value !== null && month.p_value < 0.01 && month.first_five > 100;
   return (
     <Frame
-      title="The start of the month is busiest"
+      title={clear ? "The start of the month is busiest" : "No clear pattern in the month"}
       note={
         <>
-          Days 1 to 5 sell <strong>{Math.abs(month.first_five - 100).toFixed(1)}% more</strong> than an average day, and days 25 to 31 <strong>{Math.abs(month.last_week - 100).toFixed(1)}% less</strong>. Each day is compared with its own weekday, so weekends do not distort it.
+          Against an average day{name ? ` of ${name}` : ""}, days 1 to 5 sell <strong>{against(month.first_five)}</strong> and days 25 to 31 <strong>{against(month.last_week)}</strong>. It fits with pay days, though the data cannot show why.
         </>
       }
-      meaning="it fits with pay days, though the data cannot show why. A campaign that starts early in a month meets busier stores."
+      className="xl:col-span-2"
       table={
         <DataTable
           caption="Sales by day of the month"
@@ -217,9 +220,9 @@ export function MonthStart({ month }: { month: EdaDoc["month_days"] }) {
         label={`Sales by day of the month against an average day. Days 1 to 5 are ${first}, days 25 to 31 are ${last}.`}
         height={300}
         n={31}
-        yMin={80}
-        yMax={125}
-        yTicks={[80, 90, 100, 110, 120]}
+        yMin={wide ? 60 : 80}
+        yMax={wide ? 145 : 125}
+        yTicks={wide ? [60, 80, 100, 120, 140] : [80, 90, 100, 110, 120]}
         yText={(v) => (v === 100 ? "average" : `${v > 100 ? "+" : "−"}${Math.abs(v - 100)}%`)}
         left={66}
         xTicks={[1, 5, 10, 15, 20, 25, 31].map((d) => ({ i: d - 1, text: String(d) }))}

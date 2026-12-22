@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ApiStatus } from "@/components/shell/api-status";
 import { BrandMark, Wordmark } from "@/components/shell/brand";
 import { NavLinks } from "@/components/shell/nav-links";
@@ -55,6 +55,15 @@ export function WorkspaceShell({ children, sections = true, stage = NO_DATA }: {
   // where focus goes when the drawer closes: the menu button, or the heading a section link jumped to
   const afterMenu = useRef<HTMLElement>(null);
   const current = findNav(pathname);
+  // what sticks below the bar on top needs its real height: it grows with a reader's larger text
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty("--header", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const toggle = () => {
     try {
@@ -127,7 +136,7 @@ export function WorkspaceShell({ children, sections = true, stage = NO_DATA }: {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 bg-surface shadow-[inset_0_-4px_0_#cdd6ea,0_10px_22px_-14px_rgb(10_16_64/0.55)]">
+        <header ref={bar} className="sticky top-0 z-30 bg-surface shadow-[inset_0_-4px_0_#cdd6ea,0_10px_22px_-14px_rgb(10_16_64/0.55)]">
           {/* Phones: fixed two rows (menu + breadcrumb, then labels). Wider: one row. The breadcrumb has
               a zero flex basis and the status keeps a minimum width, so at normal text sizes the row never
               wraps and a changing API status cannot shift the page. With enlarged text (WCAG 1.4.4) the

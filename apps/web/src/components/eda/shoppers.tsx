@@ -11,35 +11,12 @@ import { count, pct, ticks, usd, usdShort } from "@/components/charts/scale";
 import { useSprings } from "@/components/charts/use-springs";
 
 type What = keyof EdaDoc["distributions"];
-const VIEWS: Record<What, { label: string; of: string; text: (v: number) => string; finding: string; meaning: string }> = {
-  household_spend: {
-    label: "Spend per household",
-    of: "households",
-    text: (v) => usdShort(v),
-    finding: "Half of all households spent less than $2,158 in two years. The average is $3,223, pulled up by a few heavy spenders.",
-    meaning: "medians and quantiles describe this data better than averages.",
-  },
-  household_baskets: {
-    label: "Trips per household",
-    of: "households",
-    text: count,
-    finding: "Half of all households made 79 trips or more in about 102 weeks.",
-    meaning: "there is enough history per household to build features from its past alone.",
-  },
-  basket_value: {
-    label: "Basket value",
-    of: "baskets",
-    text: usdShort,
-    finding: "Most baskets are small: half are worth less than $17.07.",
-    meaning: "one basket says little. The model needs patterns across many.",
-  },
-  basket_lines: {
-    label: "Lines per basket",
-    of: "baskets",
-    text: count,
-    finding: "Half of all baskets have 5 lines or fewer on the receipt.",
-    meaning: "one basket says little. The model needs patterns across many.",
-  },
+type Shape = EdaDoc["distributions"][What];
+const VIEWS: Record<What, { label: string; of: string; text: (v: number) => string; finding: (d: Shape) => string }> = {
+  household_spend: { label: "Spend per household", of: "households", text: usdShort, finding: (d) => `Half of the households spent less than ${usd(d.median)} in two years. The average is ${usd(d.mean)}, pulled up by a few heavy spenders.` },
+  household_baskets: { label: "Trips per household", of: "households", text: count, finding: (d) => `Half of the households came ${count(d.median)} times or more in two years.` },
+  basket_value: { label: "Basket value", of: "baskets", text: usdShort, finding: (d) => `Half of the baskets are worth less than ${usd(d.median)}.` },
+  basket_lines: { label: "Lines per basket", of: "baskets", text: count, finding: (d) => `Half of the baskets have ${count(d.median)} ${d.median === 1 ? "line" : "lines or fewer"} on the receipt.` },
 };
 
 /** How households and baskets differ, one measure at a time. */
@@ -58,8 +35,7 @@ export function Spread({ distributions, minimum }: { distributions: EdaDoc["dist
   return (
     <Frame
       title="Most are small, a few are very big"
-      note={v.finding}
-      meaning={v.meaning}
+      note={v.finding(d)}
       controls={<Choice label="Measure" value={what} onChange={setWhat} options={(Object.keys(VIEWS) as What[]).map((k) => ({ value: k, label: VIEWS[k].label }))} />}
       table={
         <DataTable
@@ -76,7 +52,7 @@ export function Spread({ distributions, minimum }: { distributions: EdaDoc["dist
       }
     >
       <Plot
-        label={`${v.label}: ${v.finding}`}
+        label={`${v.label}: ${v.finding(d)}`}
         height={320}
         n={n}
         yTicks={axis}
@@ -114,13 +90,12 @@ export function Concentration({ curve, households }: { curve: EdaDoc["concentrat
   const got = curve[share]!;
   return (
     <Frame
-      title="A fifth of households bring in half of sales"
+      title={`The top fifth bring in ${pct(curve[20]!)} of sales`}
       note={
         <>
           The top <strong>{share}%</strong> of households, {count((households * share) / 100)} of them, bring in <strong>{pct(got)}</strong> of all sales.
         </>
       }
-      meaning="losing one heavy shopper matters more than losing several light ones, so a campaign list should not treat all households alike."
       controls={
         <label className="block w-full max-w-md font-semibold">
           Biggest spenders
@@ -142,7 +117,7 @@ export function Concentration({ curve, households }: { curve: EdaDoc["concentrat
       }
     >
       <Plot
-        label="Share of all sales made by the biggest spenders. The top 10 percent make 34 percent, the top 20 percent 53 percent and the top half 84 percent."
+        label={`Share of all sales made by the biggest spenders. The top 10 percent make ${pct(curve[10]!)}, the top 20 percent ${pct(curve[20]!)} and the top half ${pct(curve[50]!)}.`}
         line
         height={320}
         n={101}

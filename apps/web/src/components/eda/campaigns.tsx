@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type PointerEvent } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
+import { TowerChart } from "@/components/charts/tower-chart";
+import type { Tower } from "@/components/charts/towers";
 import { DataTable } from "@/components/tables/data-table";
 import type { EdaDoc } from "@/lib/schemas/export";
-import { cn } from "@/lib/utils";
 import { Frame } from "./frame";
+import { Topic } from "./topic";
+import type { View } from "./view";
 import { Bubble, Column, Plot, useReader, useWidth, type Reading } from "@/components/charts/plot";
 import { count, dateOf, monthName, pct, ticks, usd } from "@/components/charts/scale";
 
@@ -19,13 +22,18 @@ const ROW = 17;
 const [FROM, TO] = [215, 725];
 
 /** All thirty campaigns on one time line. */
-export function CampaignTimeline({ campaigns }: { campaigns: EdaDoc["campaigns"] }) {
+export function CampaignTimeline({ campaigns, view }: { campaigns: EdaDoc["campaigns"]; view: View }) {
   const [shown, setShown] = useState<Type | null>(null);
   const [ref, width] = useWidth<HTMLDivElement>();
   const x = (day: number) => ((day - FROM) / (TO - FROM)) * width;
+  const what = view.all ? "a coupon" : `a coupon for ${view.low}`;
+  const used = (c: EdaDoc["campaigns"][number]) => {
+    const n = c.redeemed[view.key];
+    return n == null ? `a few used ${what}` : n === 0 ? `none used ${what}` : `${count(n)} used ${what}`;
+  };
   const read = (i: number): Reading => {
     const c = campaigns[i]!;
-    return { value: `${count(c.households)} households`, note: `${TYPES[c.type as Type].name}, ${dateOf(c.start).text} to ${dateOf(c.end).text}`, more: `${c.end - c.start + 1} days` };
+    return { value: `${count(c.households)} households`, note: `${TYPES[c.type as Type].name}, ${dateOf(c.start).text} to ${dateOf(c.end).text}`, more: used(c) };
   };
   const row = (e: PointerEvent<HTMLDivElement>) => Math.min(campaigns.length - 1, Math.max(0, Math.floor((e.clientY - e.currentTarget.getBoundingClientRect().top) / ROW)));
   const { active, props, notes } = useReader({ n: campaigns.length, read, at: row, label: "Thirty campaigns over time. The five Type A campaigns reach the most households, up to 1,133." });
@@ -39,8 +47,7 @@ export function CampaignTimeline({ campaigns }: { campaigns: EdaDoc["campaigns"]
   return (
     <Frame
       title="Thirty campaigns, often at the same time"
-      note="No campaign ran in the first 32 weeks. After that they overlap, and three big Type A campaigns reached over 1,000 households each. The thicker the bar, the more households."
-      meaning="a household can be in several campaigns at once, so a purchase cannot be credited to one of them."
+      note="None ran in the first 32 weeks. After that they overlap, so a purchase cannot be credited to one of them. The thicker the bar, the more households."
       controls={
         <div role="group" aria-label="Campaign types" className="flex flex-wrap gap-2.5">
           {(Object.keys(TYPES) as Type[]).map((t) => (
@@ -63,6 +70,7 @@ export function CampaignTimeline({ campaigns }: { campaigns: EdaDoc["campaigns"]
             { key: "s", header: "From", cell: (c) => `day ${c.start} (${dateOf(c.start).text})` },
             { key: "e", header: "To", cell: (c) => `day ${c.end} (${dateOf(c.end).text})` },
             { key: "h", header: "Households", align: "right", cell: (c) => count(c.households) },
+            { key: "u", header: `Used ${what}`, align: "right", cell: (c) => (c.redeemed[view.key] == null ? "under 10" : count(c.redeemed[view.key]!)) },
           ]}
         />
       }
@@ -93,61 +101,76 @@ export function CampaignTimeline({ campaigns }: { campaigns: EdaDoc["campaigns"]
   );
 }
 
-/** Spend before any campaign, for households that later got one and those that never did. */
-export function SelectionBias({ exposure }: { exposure: EdaDoc["exposure"] }) {
-  const groups = [
-    { key: "exposed", name: "Later got a campaign", ...exposure.exposed },
-    { key: "never", name: "Never got one", ...exposure.never },
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+
+/** What households had spent before any campaign began: those that later got one, and those that never did. */
+export function Campaigns({ view, eda }: { view: View; eda: EdaDoc }) {
+  const { exposed, never, band_edges: edges } = view.exposure;
+  const rows = [
+    { name: "Never got a campaign", short: "No campaign", ...never },
+    { name: "Later got a campaign", short: "Campaign", ...exposed },
   ];
-  const at = (v: number) => `${(v / 2400) * 100}%`;
+  const what = view.all ? "" : ` on ${view.low}`;
+  const bands = ["$0", ...edges.map((e, i) => (i === edges.length - 1 ? `${usd(e).replace(/\.\d+$/, "")} or more` : `$${e === 0 ? 1 : count(e)} to $${count(edges[i + 1]!)}`))];
+  const read = (t: Tower): Reading => {
+    const g = rows[t.row]!;
+    const v = g.bands[t.col]!;
+    return { value: v === null ? `Fewer than ${eda.privacy.min_households} households` : `${pct(v, 1)} of them`, note: `${g.name}, had spent ${bands[t.col]!}${what}` };
+  };
+  const data = useMemo(() => ({ values: [never.bands, exposed.bands], colors: [never.bands.map(() => "#8fb4ec"), exposed.bands.map(() => "#1a55bd")] }), [never, exposed]);
+  const money = never.spend.median > 0;
   return (
-    <Frame
-      title="Campaigns went to the bigger spenders"
-      note={
-        <>
-          Before any campaign had started, households that later got one had already spent a median of <strong>{usd(exposure.exposed.spend.median)}</strong>, against <strong>{usd(exposure.never.spend.median)}</strong> for the rest.
-        </>
+    <Topic
+      id="campaigns"
+      title={view.all ? "Campaigns went to the bigger spenders" : `Campaigns went to those who already bought more ${view.low}`}
+      text={
+        money ? (
+          <>
+            Before the first campaign, households that later got one had spent a median of <strong>{usd(exposed.spend.median)}</strong>{what}, the others <strong>{usd(never.spend.median)}</strong>.
+          </>
+        ) : (
+          <>
+            Before the first campaign, <strong>{pct(exposed.bought)}</strong> of the households that later got one had bought it, and <strong>{pct(never.bought)}</strong> of the others.
+          </>
+        )
       }
-      meaning="the two groups differed from the start, so comparing them does not measure what a campaign does."
+      why="the two groups differed from the start, so comparing them does not show what a campaign does. The scores here are propensity, not uplift."
       table={
         <DataTable
-          caption="Spend per household before the first campaign"
+          caption={`What households had spent${what} before the first campaign`}
           captionHidden
           dense
-          rows={groups}
-          rowKey={(g) => g.key}
-          columns={[
-            { key: "g", header: "Households that", cell: (g) => `${g.name} (${count(g.households)})` },
-            ...(["p10", "p25", "median", "p75", "p90"] as const).map((q) => ({ key: q, header: q === "median" ? "Median" : `${q.slice(1)}% spent under`, align: "right" as const, cell: (g: (typeof groups)[number]) => usd(g.spend[q]) })),
-            { key: "o", header: "Own-brand share", align: "right", cell: (g) => pct(g.own_brand_share, 1) },
-          ]}
+          rows={bands.map((name, i) => ({ name, i }))}
+          rowKey={(r) => r.name}
+          columns={[{ key: "b", header: "Had spent", cell: (r) => r.name }, ...rows.map((g, k) => ({ key: String(k), header: `${g.name} (${count(g.households)} households)`, align: "right" as const, cell: (r: { i: number }) => (g.bands[r.i] == null ? "withheld" : pct(g.bands[r.i]!, 1)) }))]}
         />
       }
-    >
-      <div className="space-y-6">
-        {groups.map((g) => (
-          <div key={g.key}>
-            <p className="font-semibold">
-              {g.name}: median {usd(g.spend.median)} <span className="font-normal text-muted-foreground">({count(g.households)} households)</span>
-            </p>
-            <div aria-hidden className="relative mt-2 h-14">
-              <span className="absolute top-1/2 h-1 -translate-y-1/2 rounded bg-baseline" style={{ left: at(g.spend.p10), width: at(g.spend.p90 - g.spend.p10) }} />
-              <span className={cn("absolute inset-y-1 rounded-lg", g.key === "exposed" ? "bg-target-a" : "bg-[#8fb4ec]")} style={{ left: at(g.spend.p25), width: at(g.spend.p75 - g.spend.p25) }} />
-              <span className="absolute -inset-y-0.5 w-1.5 -translate-x-1/2 rounded bg-foreground ring-2 ring-surface" style={{ left: at(g.spend.median) }} />
-            </div>
+      moreLabel="All thirty campaigns, and when coupons are used"
+      more={
+        <>
+          <div className="wide min-w-0">
+            <CampaignTimeline campaigns={eda.campaigns} view={view} />
           </div>
-        ))}
-        <p className="text-muted-foreground">The dark mark is the median, the wide bar the middle half of households, and the thin line the middle 80%.</p>
-        <p className="rounded-xl bg-surface-sunken px-4 py-3">
-          Their own-brand share is almost the same: {pct(exposure.exposed.own_brand_share, 1)} with campaigns and {pct(exposure.never.own_brand_share, 1)} without. Even that gap cannot be credited to campaigns.
-        </p>
-      </div>
-    </Frame>
+          {view.redemption ? <RedemptionLag redemption={view.redemption} name={view.all ? null : view.low} /> : <p className="panel p-5 text-lg">Too few coupons for {view.low} were used to show when.</p>}
+        </>
+      }
+    >
+      <TowerChart
+        ground="sky"
+        label={`How much households had spent${what} before the first campaign, as shares of two groups. ${cap(rows[1]!.name)}: median ${usd(exposed.spend.median)}. ${cap(rows[0]!.name)}: median ${usd(never.spend.median)}.`}
+        rows={rows.map((r) => r.short)}
+        cols={bands.map((name, i) => (i === 0 ? "$0" : i === bands.length - 1 ? name.replace(" or more", "+") : `to $${count(edges[i]!)}`))}
+        colsTitle={`Had spent${what} before the first campaign`}
+        data={data}
+        read={read}
+        text={(v) => pct(v)}
+      />
+    </Topic>
   );
 }
 
 /** How long after a campaign starts its coupons are used. */
-export function RedemptionLag({ redemption }: { redemption: EdaDoc["redemption"] }) {
+export function RedemptionLag({ redemption, name }: { redemption: EdaDoc["redemption"]; name: string | null }) {
   const { edges, counts, median_days } = redemption;
   const total = counts.reduce<number>((s, c) => s + (c ?? 0), 0);
   const axis = ticks(Math.max(...counts.map((c) => c ?? 0)), 4);
@@ -157,13 +180,12 @@ export function RedemptionLag({ redemption }: { redemption: EdaDoc["redemption"]
   const month = counts.slice(0, 7).reduce<number>((s, c) => s + (c ?? 0), 0) / total;
   return (
     <Frame
-      title="Most coupons are used within a month"
+      title={`Most coupons${name ? ` for ${name}` : ""} are used within a month`}
       note={
         <>
-          Half of all redemptions come within <strong>{median_days} days</strong> of the campaign&apos;s start, and {pct(month)} within four weeks.
+          Half of all redemptions come within <strong>{median_days} days</strong> of the campaign&apos;s start, and {pct(month)} within four weeks. Target A looks at the same 30 days.
         </>
       }
-      meaning="this supports the 30-day outcome window of Target A."
       table={
         <DataTable
           caption="Coupon redemptions by days since the campaign started"
