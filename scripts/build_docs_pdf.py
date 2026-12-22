@@ -23,11 +23,12 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAYWRIGHT_IMAGE = "mcr.microsoft.com/playwright:v1.65.1-noble"
 QA_DIR = ROOT / "docs/frontend/pdf-qa"
 
+# the site's logo, apps/web/src/app/icon.svg
 BRAND = (
-    '<svg viewBox="0 0 32 32" width="56" height="56" aria-hidden="true">'
-    '<rect x="3" y="9" width="20" height="20" fill="none" stroke="#14213d" stroke-width="2.5"/>'
-    '<path d="M13 29 A16 16 0 0 1 29 13" fill="none" stroke="#c08a2a" stroke-width="3" stroke-linecap="square"/>'
-    '<circle cx="25" cy="7" r="3.5" fill="#2a6f97"/></svg>'
+    '<svg viewBox="0 0 32 32" width="56" height="56" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="#00694a"/>'
+    '<path d="M0 7.5A7.5 7.5 0 0 1 7.5 0h17A7.5 7.5 0 0 1 32 7.5V8a4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0Z" fill="#ffb61e"/>'
+    '<path d="M10 13.5v7" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/>'
+    '<circle cx="17" cy="21.4" r="4.9" fill="none" stroke="#fff" stroke-width="4.2"/></svg>'
 )
 
 CSS = """
