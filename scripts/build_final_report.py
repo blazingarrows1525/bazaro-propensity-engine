@@ -57,8 +57,9 @@ STEPS: list[tuple[str, str, str, list[str]]] = [
      "How the system fits together, the scoring API's contract and the original dashboard.",
      ["docs/architecture/ARCHITECTURE.md", "docs/api/API.md", "docs/dashboard/DASHBOARD.md"]),
     ("6", "The web application",
-     "The web application: its guide and the audit after implementation.",
-     ["docs/frontend/BAZARO_FRONTEND_GUIDE.md", "docs/frontend/visual-upgrade/POST_IMPLEMENTATION_AUDIT.md"]),
+     "The web application: its guide, the audit of the December 2026 redesign and the audit of the interface before it.",
+     ["docs/frontend/BAZARO_FRONTEND_GUIDE.md", "docs/frontend/redesign-v3/AUDIT.md",
+      "docs/frontend/visual-upgrade/POST_IMPLEMENTATION_AUDIT.md"]),
     ("7", "Deployment, publication and governance",
      "How the site is deployed, what was published and on whose decision, the production checks, and the DPDP "
      "governance note.",
@@ -83,6 +84,7 @@ EXTRA_CSS = """
 pre.mermaid { background: none; border: 0; text-align: center; white-space: pre; }
 pre.mermaid svg { max-width: 100%; height: auto; }
 a { color: #1f5f99; }
+h4 { break-after: avoid; }
 """
 
 # Prints every job in jobs.json: [{"src": html path, "out": pdf path, "footer": left footer text}].

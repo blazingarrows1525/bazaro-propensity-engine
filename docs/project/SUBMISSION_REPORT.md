@@ -3,7 +3,7 @@ title: "Bazaro Propensity Engine — Final Project Report"
 subtitle: "Propel internship: what was built, the evidence for each step, and the documentation behind it"
 label: "FINAL REPORT · 2026-11-30"
 build: "master, Vercel production with full results"
-date: "2026-11-30"
+date: "2026-11-30, interface updated 2026-12-22"
 ---
 
 # How to read this report
@@ -81,7 +81,7 @@ Each step lists what was done, what it produced, and where its documents are in 
 
 - Profiling of all eight dunnhumby tables with real counts: 2,500 households, 2.6 million
   transaction lines, 582 stores, two years.
-- Exploratory analysis with nine figures and findings.
+- Exploratory analysis with 18 figures and findings.
 - *Documents:* the data collection and exploration study guide.
 
 ## Step 3. Data model and data quality
@@ -122,15 +122,21 @@ Each step lists what was done, what it produced, and where its documents are in 
 
 ## Step 6. The web application
 
-- A Next.js web app: a landing page with an interactive 3D tour in five chapters, a methodology
-  page, and an analytics workspace. The workspace covers the overview, Target A, Target B, a
-  campaign planner, explainability, data quality and system status, plus a scoring page.
+- A Next.js web app: a landing page on which twelve 3D groceries act out five steps, a methodology
+  page, and an analytics workspace. The workspace covers the overview, a data exploration, Target A,
+  Target B, a campaign planner, explainability, data quality and system status, plus a scoring page.
+- **Interactive data exploration** (`/app/data-exploration`, REAL, aggregates only): 13 charts in six
+  parts, a department filter, the week as a 3D city or a flat heatmap, and a table under every chart.
+- **The best list for each offer** (`/app/campaign-planner`, scenario-estimated): 27 offers, each ranked
+  on its own. With the example values, planning them one by one comes to $2,026, one length for all of
+  them to $1,799, and contacting everyone to $1,626.
 - **Upgrade in loops**, each verified before the next: design, interaction polish, workspace
   refinement, performance and accessibility, Docker integration, an independent visual QA (21 fixes)
-  and a final audit.
+  and a final audit. A redesign followed in December 2026 (version 3, "Own label").
 - **One official check** (`scripts/docker/verify.sh`) builds every image from the commit and runs
   every suite, real exit codes only.
-- *Documents:* frontend guide, final audit (post-implementation audit).
+- *Documents:* frontend guide, redesign audit, final audit of the interface before the redesign
+  (post-implementation audit).
 
 ## Step 7. Deployment, governance and publication
 
@@ -146,7 +152,8 @@ Each step lists what was done, what it produced, and where its documents are in 
 
 ## Step 8. Presentation and demo
 
-- A 12-slide deck and a demo script with the expected values and fallbacks.
+- A 12-slide deck, with two backup slides for the data exploration and the best list for each offer, and
+  a demo script with the expected values and fallbacks.
 - The Graphify knowledge map of the whole project: 1,706 nodes, 3,967 links and 94 communities, live
   and interactive on GitHub Pages and linked from the website.
 - *Documents:* presentation notes, demo script.
@@ -156,7 +163,8 @@ Each step lists what was done, what it produced, and where its documents are in 
 - **Tests:** web checks (lint, strict types, 246 unit tests) and the Python suite (266 tests) run in
   Docker. End-to-end browser tests (203) cover every route at ten widths, accessibility (axe, WCAG 2.2
   A/AA), keyboard paths, reduced motion and the public build. Four resilience scenarios include the
-  API down and a model missing.
+  API down and a model missing. The redesigned interface was tested on 2026-12-22, without Docker: 362
+  web unit tests, 214 browser tests and 300 Python tests passed.
 - **Reproducibility:** a one-command rebuild from raw data reproduces every committed result.
 - **Honesty rules held throughout:**
   - REAL and SYNTHETIC are never mixed;
@@ -168,9 +176,9 @@ Each step lists what was done, what it produced, and where its documents are in 
 
 **Online, no install:** https://bazaro-propensity-engine-web.vercel.app
 
-- **Landing page:** the five-chapter story and the 3D tour.
-- **Workspace** (*Open workspace*): every result and chart, the campaign planner (move the cut-off)
-  and explainability.
+- **Landing page:** the five-step story with twelve 3D groceries; pick one up and throw it.
+- **Workspace** (*Open workspace*): every result and chart, the data exploration, the campaign planner
+  (move the cut-off, or plan one offer at a time) and explainability.
 - **Live scoring** (`/app/scoring`): edit a feature vector and score it with Target A (REAL) or
   Target B (SYNTHETIC). The answer is the calibrated probability, the model version, its provenance
   and disclaimer, and the largest TreeSHAP contributions, exactly as the FastAPI service returns them.
@@ -226,6 +234,6 @@ every analytics page still works and the app says scoring is unavailable.
 | Dockerfiles and one-command run | `Dockerfile*`, `docker-compose.yml`, section 5 |
 | Web frontend guide and final audit | `docs/frontend/` (Step 6) |
 | Deployment, publication and governance | `docs/frontend/`, `docs/governance/` (Step 7) |
-| Final presentation (12 slides) and demo script | `docs/presentations/Bazaro_Propensity_Engine_Final_Presentation.pptx` (and `.pdf`), `docs/frontend/BAZARO_DEMO_SCRIPT.md` (Step 8) |
+| Final presentation (12 slides and 2 backup slides) and demo script | `docs/presentations/Bazaro_Propensity_Engine_Final_Presentation.pptx` (and `.pdf`), `docs/frontend/BAZARO_DEMO_SCRIPT.md` (Step 8) |
 | Interactive knowledge graph | https://blazingarrows1525.github.io/bazaro-propensity-engine/ |
 | Progress record | `docs/project/PROJECT_PROGRESS.md` (appendix) |
