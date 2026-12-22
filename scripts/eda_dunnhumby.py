@@ -8,9 +8,11 @@ Usage:
 
 Figures 14, 15 and 17 and the interactive page also read the Target A labels and features (data/processed/), so run
 build_target_a_labels.py and build_features.py first. They use training campaigns only.
+Figure 18 uses the same day-of-month index as the website's EDA page (src/bazaro/eda_cube.py), so both show one number.
 Also writes <out>/../eda_interactive.html (one offline page, aggregates only) when plotly is installed.
 """
 import sys, os, json
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -18,6 +20,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.3, "font.size": 10})
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from bazaro import eda_cube as ec  # noqa: E402
 
 
 # The source has relative days only. Weekday names are INFERRED: sales almost vanish on days 278
@@ -331,6 +335,23 @@ def main():
     save(fig, out, "17_habit_category_heatmap.png")
     stats["habit_category_rate"] = {i: {c: float(v) for c, v in row.items()} for i, row in cross_rate.iterrows()}
     stats["habit_category_smallest_cell"] = int(cross["size"].min())
+
+    # 18. Month-start peaks: sales by day of the month, each day against the average for its weekday, steady weeks only
+    steady_days = tx[tx["WEEK_NO"].between(*ec.STEADY_WEEKS)].groupby("DAY").agg(sales=("SALES_VALUE", "sum"), households=("household_key", "nunique"))
+    md = ec.month_days(steady_days.loc[steady_days["households"] >= ec.MIN_HOUSEHOLDS, "sales"])
+    dom = np.arange(1, 32)
+    fig, ax = plt.subplots(figsize=(10, 4))
+    ax.axvspan(0.5, 5.5, color="#ecc94b", alpha=0.25)
+    ax.axvspan(24.5, 31.5, color="#a0aec0", alpha=0.2)
+    ax.fill_between(dom, np.array(md["low"], float), np.array(md["high"], float), color="#3182ce", alpha=0.18, linewidth=0)
+    ax.plot(dom, np.array(md["index"], float), color="#2b6cb0", marker="o", ms=4, lw=2)
+    ax.axhline(100, color="#4a5568", lw=1, ls=":")
+    ax.annotate(f"days 1-5: {md['first_five'] - 100:+.1f}%", (3, 125), ha="center", va="top", fontweight="bold")
+    ax.annotate(f"days 25-31: {md['last_week'] - 100:+.1f}%", (28, 125), ha="center", va="top", fontweight="bold")
+    ax.set(xlim=(0.5, 31.5), ylim=(82, 126.5), xticks=[1, 5, 10, 15, 20, 25, 31], xlabel="day of the month (calendar inferred from the holiday dips)",
+           ylabel="sales, 100 = that weekday's average", title=f"Sales are highest in the first five days of a month (shaded band: 95% interval; p = {md['p_value']:.1g})")
+    save(fig, out, "18_month_start.png")
+    stats["month_days"] = {k: md[k] for k in ("first_five", "middle", "last_week", "rest", "p_value")}
 
     weekly = pd.DataFrame({"Sales ($)": wk, "Active households": active, "Spend per active household ($)": per_hh,
                            "Own-brand share of sales (%)": tx[tx["is_private"] == 1].groupby("WEEK_NO")["SALES_VALUE"].sum() / wk * 100})

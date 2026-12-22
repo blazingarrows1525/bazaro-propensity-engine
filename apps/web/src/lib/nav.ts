@@ -3,6 +3,7 @@ import {
   BookOpen,
   ChartNoAxesCombined,
   Calculator,
+  ChartScatter,
   FlaskConical,
   Gauge,
   LayoutDashboard,
@@ -25,6 +26,7 @@ export const NAV: NavGroup[] = [
     label: "Workspace",
     items: [
       { href: "/app/overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
+      { href: "/app/data-exploration", label: "Data exploration (EDA)", short: "EDA", icon: ChartScatter },
       { href: "/app/target-a", label: "Target A — Trade-up", short: "Target A", icon: ChartNoAxesCombined, provenance: "real" },
       { href: "/app/campaign-planner", label: "Campaign planner", short: "Planner", icon: SlidersHorizontal, provenance: "real" },
       { href: "/app/target-b", label: "Target B — Membership (SYNTHETIC)", short: "Target B", icon: FlaskConical, provenance: "synthetic" },
@@ -74,7 +76,8 @@ export const SECTIONS: Record<string, readonly (readonly [string, string])[]> = 
     ["limits", "Limitations"],
   ],
   "/app/campaign-planner": [
-    ["scenario", "Scenario"],
+    ["scenario", "Choose a cut-off"],
+    ["margin", "What it could be worth"],
     ["method", "How it is made"],
     ["waves", "Campaign waves"],
     ["buyers", "Habitual and new buyers"],
@@ -84,6 +87,14 @@ export const SECTIONS: Record<string, readonly (readonly [string, string])[]> = 
     ["global", "Global importance"],
     ["example", "Worked example"],
     ["target-b", "Target B (SYNTHETIC)"],
+  ],
+  "/app/data-exploration": [
+    ["time", "Sales over time"],
+    ["calendar", "Days that stand out"],
+    ["shoppers", "Who shops"],
+    ["products", "What they buy"],
+    ["campaigns", "Campaigns and coupons"],
+    ["signals", "What predicts a purchase"],
   ],
   "/app/data-quality": [
     ["source", "Source dataset"],

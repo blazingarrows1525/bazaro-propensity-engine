@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  DataQualityDoc, ExplainabilityDoc, FeaturesDoc, IndexDoc, PlannerDoc, TargetADoc, TargetBDoc, UpliftDoc,
+  DataQualityDoc, EdaDoc, ExplainabilityDoc, FeaturesDoc, IndexDoc, PlannerDoc, TargetADoc, TargetBDoc, UpliftDoc,
 } from "./export";
 
 const dir = resolve(process.cwd(), "src/data/generated") + "/";
@@ -15,6 +15,7 @@ const SCHEMAS = {
   "features.json": FeaturesDoc,
   "explainability.json": ExplainabilityDoc,
   "data_quality.json": DataQualityDoc,
+  "eda.json": EdaDoc,
   "uplift.json": UpliftDoc,
   "index.json": IndexDoc,
 } as const;

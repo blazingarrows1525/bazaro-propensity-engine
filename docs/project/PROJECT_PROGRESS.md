@@ -3,7 +3,7 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-11-21 (uplift stretch goal done; private GitHub repository published).
+> **Last updated:** 2026-12-22 (deliverables audit; redesign V3 and the interactive EDA dashboard built on branch `feature/eda-page`, not yet published).
 
 ## Overall status
 
@@ -28,10 +28,10 @@
 | Synthetic Target B assumptions + dictionary | ✅ | `docs/synthetic/TARGET_B_SYNTHETIC_ASSUMPTIONS.md` |
 | DPDP governance note | ✅ | `docs/governance/DPDP_GOVERNANCE_NOTE.md` |
 | Dockerfile | ✅ (+ docker-compose, non-root, health check, pinned deps) | `Dockerfile`, `docker-compose.yml` |
-| API | ✅ local, in Docker: `http://localhost:8000/docs` (no public URL; none is claimed) | `docs/api/API.md` |
-| Dashboard | ✅ local, in Docker: `http://localhost:8501` (no public URL; none is claimed) | `docs/dashboard/DASHBOARD.md` |
+| API | ✅ live on the production site: `POST https://bazaro-propensity-engine-web.vercel.app/api/score/target_a` and `/target_b`, with `/api/health` and `/api/models` (the website's own TypeScript port of the scoring over a sealed copy of both models, D-29); FastAPI locally in Docker: `http://localhost:8000/docs` | `docs/api/API.md` |
+| Dashboard | ✅ live: the campaign planner and the analytics workspace at https://bazaro-propensity-engine-web.vercel.app/app/overview; the original Streamlit dashboard runs locally in Docker: `http://localhost:8501` | `docs/dashboard/DASHBOARD.md` |
 | 10–12 slide deck | ✅ 12 slides, light theme, Excalidraw diagrams + demo script | `docs/presentations/` |
-| Public website (analytics-only, results withheld) | ✅ live on Vercel, Signal Studio release (2026-11-29) | https://bazaro-propensity-engine-web.vercel.app, `docs/frontend/POST_DEPLOYMENT_AUDIT.md` |
+| Public website | ✅ live on Vercel with the full aggregate results (owner's decision, 2026-11-29) and live scoring (D-29), Signal Studio release; the redesign V3 with the interactive EDA dashboard is built and tested on branch `feature/eda-page`, not yet published | https://bazaro-propensity-engine-web.vercel.app, `docs/frontend/POST_DEPLOYMENT_AUDIT.md`, `docs/frontend/redesign-v3/AUDIT.md` |
 
 ## Task checklist (21-day plan)
 
@@ -109,6 +109,17 @@
 - ✅ Public live scoring (2026-11-29, owner's decision, D-29): the production site scores on `/app/scoring` with the website's own TypeScript port of the API's scoring over a sealed copy of both models (AES-256-GCM; `BAZARO_MODEL_KEY` only in Vercel). Equal to the API on 857 real rows (largest difference 3.3e-16), 17/17 BFF responses identical to the FastAPI build, and the FastAPI build's 41 scoring and app e2e tests pass on it. No authentication or per-user rate limit (F-09). Live on production since PR #4 (`ed26eb9`, `dpl_5woYcr831Rh4EQktdscezFS2b2Zm`): health shows both models loaded and verified, and 17/17 production responses equal the local FastAPI build's (`docs/frontend/POST_DEPLOYMENT_AUDIT.md`, Release 3)
 - ✅ Final deliverables (2026-11-30): the combined PDF is now the Final Project Report (`docs/project/BAZARO_FINAL_PROJECT_REPORT.pdf`, built by `scripts/build_final_report.py`, which also writes one PDF per step with `--steps`); the final presentation is in the repository as PowerPoint and PDF (`docs/presentations/`), with slides 1, 4, 10, 11 and 12 updated for the web app, live scoring and current test counts
 - ⏳ Owner decisions G-15, G-12, gold outline on explored stops, public-scan false positives on random build keys; Loop 8: stop-3 framing, what a dashed line means (lineage vs badges), and the P3 list in `VISUAL_QA_AUDIT.md`
+
+### Phase G — EDA insights and redesign V3 (2026-12-21/22, branch `feature/eda-page`)
+- ✅ EDA weekdays inferred from the holiday dips and eight more figures (2026-12-21, merged and deployed)
+- ✅ Deliverables audit against the mentor's brief: 18 items covered, 5 gaps closed, 3 open (`docs/project/DELIVERABLES_AUDIT_2026-12-22.md`)
+- ✅ Interactive EDA dashboard at `/app/data-exploration`: 13 charts in six sections, one department filter, a 3D week, heatmaps, every value also in a table (`scripts/build_eda_cube.py`, pipeline step 12)
+- ✅ Month-start peaks: days 1 to 5 sell 9.3% more than an average day for their weekday, days 25 to 31 5.1% less (Welch's t-test, p = 4.7 × 10⁻¹³); EDA figure 18
+- ✅ Scenario-estimated incremental margin on the campaign planner (D-31); "Call it yourself" on `/app/system` names the live API
+- ✅ A list for each offer on the campaign planner (D-32): 27 promoted categories, each ranked on its own, and the best length for each under the reader's values (`scripts/evaluate_offers.py`, pipeline step 7; no published metric moved)
+- ✅ Redesign V3 "Own label" (D-30): one 3D scene behind the pages, stills where it does not run; the scene starts in short tasks (longest about 80 ms in an already running browser, was about 1 s) and waits for a Play press where the browser draws in software
+- ✅ Checked on the production builds (2026-12-22): 214 browser tests, 362 web unit tests, 300 Python tests; every page also opened in Firefox and WebKit (`docs/frontend/redesign-v3/AUDIT.md`). Not run: the Docker verification, Lighthouse, a real phone
+- ⏳ Publishing (owner's word), Power BI report, official premium definition (D-23), new screenshots for the slides and report
 
 ## Blockers
 | ID | Blocker | Impact | Needs |

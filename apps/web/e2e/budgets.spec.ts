@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { PUBLIC_URL } from "./routes";
+import { CHART_MARK, PUBLIC_URL } from "./routes";
 
 /**
  * Route JavaScript budgets (Loop 6). A fresh 390 × 900 context per route; the page is read the way
@@ -13,10 +13,14 @@ import { PUBLIC_URL } from "./routes";
  */
 const LOCAL = process.env.BASE_URL ?? "http://localhost:3000";
 
-/** 2026-11-27 baseline (after Loop 6), 390 px, scrolled to the bottom, KiB. A route may grow by at most 10 % without a stated reason. */
+/**
+ * 2026-12-22 baseline (redesign V3), 390 px, scrolled to the bottom, KiB. A route may grow by at most 10 % without a
+ * stated reason. Lower than the 2026-11-27 baseline on the pages that carried charts or the old scene (the landing page
+ * was 398, Target A 317), because recharts, Motion and React Three Fiber are gone.
+ */
 const BASELINE_390: Record<"local" | "public", Record<string, number>> = {
-  local: { "/": 398, "/methodology": 255, "/app/overview": 314, "/app/target-a": 317, "/app/scoring": 196, "/app/data-quality": 185 },
-  public: { "/": 398, "/methodology": 255, "/app/overview": 198, "/app/target-a": 320, "/app/scoring": 196, "/app/data-quality": 194 },
+  local: { "/": 264, "/methodology": 237, "/app/overview": 250, "/app/target-a": 200, "/app/campaign-planner": 203, "/app/data-exploration": 353, "/app/scoring": 198, "/app/data-quality": 192 },
+  public: { "/": 224, "/methodology": 224, "/app/overview": 206, "/app/target-a": 202, "/app/campaign-planner": 202, "/app/data-exploration": 202, "/app/scoring": 206, "/app/data-quality": 205 },
 };
 
 /** Waits until no request has been in flight for `calmMs` (Playwright's networkidle fires only once per navigation). */
@@ -82,7 +86,7 @@ test.describe("route JavaScript budgets (lab)", () => {
     ["local", LOCAL],
     ["public", PUBLIC_URL],
   ] as const) {
-    test(`${build} build at 390 px, read to the bottom: each route within 110 % of its 2026-11-27 size, and no 3D download`, async ({ browser }, info) => {
+    test(`${build} build at 390 px, read to the bottom: each route within 110 % of its 2026-12-22 size, and no 3D download`, async ({ browser }, info) => {
       const rows: string[] = ["build\twidth\troute\tfiles\tKiB\tbaselineKiB\tchange\tpageHeight"];
       const over: string[] = [];
       const cutShort: string[] = [];
@@ -103,17 +107,14 @@ test.describe("route JavaScript budgets (lab)", () => {
   }
 });
 
-// F-11 control for public.spec.ts, which looks for "recharts-wrapper" (a class name inside Recharts'
-// own code) to prove withheld pages skip the chart library. If Recharts stopped carrying that string,
-// that test would pass vacuously; this one, on the local build that does draw charts, would fail first.
-test("F-11 control: the local build's Target A loads a script carrying the chart-library marker", async ({ page }) => {
+// F-11 control for public.spec.ts, which looks for CHART_MARK to prove that withheld pages skip the chart kit. If
+// the kit's own wording changed, that test would pass vacuously; this one, on the build that draws charts, would fail first.
+test("F-11 control: the local build's Target A loads a script carrying the chart kit's mark", async ({ page }) => {
   const marked: string[] = [];
   page.on("response", async (res) => {
     if (!/\.js(\?|$)/.test(res.url())) return;
-    if ((await res.text().catch(() => "")).includes("recharts-wrapper")) marked.push(new URL(res.url()).pathname);
+    if ((await res.text().catch(() => "")).includes(CHART_MARK)) marked.push(new URL(res.url()).pathname);
   });
   await page.goto(`${LOCAL}/app/target-a`);
-  // charts load their code when one comes near the viewport, so go to one
-  await page.getByRole("heading", { name: "Lift by score decile" }).scrollIntoViewIfNeeded();
   await expect.poll(() => marked.length).toBeGreaterThan(0);
 });

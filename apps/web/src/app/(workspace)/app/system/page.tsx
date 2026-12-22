@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader, Panel, Section } from "@/components/dashboard/layout";
 import { ModelStatusPanel } from "@/components/system/model-status";
+import { TryApi } from "@/components/system/try-api";
 import { DataTable } from "@/components/tables/data-table";
 import { NotConfiguredState } from "@/components/feedback/states";
 import { exportIndex, WITHHELD } from "@/lib/data";
@@ -18,6 +19,8 @@ export default function SystemPage() {
       <PageHeader
         eyebrow="Trust & operations"
         title="System health"
+        ground="lilac"
+        cast={["juice", "wrap", "peas"]}
         description="What is running, which models the API has loaded, and which versions they are. Versions appear only when the API has checked the bundle against the artifact manifest."
       />
 
@@ -33,6 +36,10 @@ export default function SystemPage() {
         <Panel>
           <ModelStatusPanel detailed />
         </Panel>
+      </Section>
+
+      <Section id="call" title="Call it yourself" description="Three addresses, no key needed. Each answer names its model version and says whether the data behind it is real or simulated.">
+        <TryApi />
       </Section>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">

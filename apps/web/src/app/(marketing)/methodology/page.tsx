@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { FoldTimeline } from "@/components/diagrams/fold-timeline";
 import { Caveat, ExternalStudyNote, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
+import { PageStage, PageTop } from "@/components/shell/page-top";
 import { Contents } from "@/components/shell/section-links";
 import { DataTable } from "@/components/tables/data-table";
 import { ArrowLink } from "@/components/ui/arrow-link";
@@ -34,9 +35,9 @@ function Topic({ id, title, aside, wide = false, children }: { id: string; title
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="grid scroll-mt-20 grid-cols-1 gap-x-14 gap-y-5 border-t border-foreground pb-14 pt-5 @min-[56rem]:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]"
+      className="grid scroll-mt-20 grid-cols-1 gap-x-14 gap-y-5 border-t-4 border-foreground pb-16 pt-6 @min-[56rem]:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]"
     >
-      <h2 id={`${id}-title`} className="text-2xl font-semibold sm:text-[1.75rem] @min-[56rem]:col-span-2">
+      <h2 id={`${id}-title`} className="text-[1.75rem] font-extrabold tracking-[-0.022em] sm:text-4xl @min-[56rem]:col-span-2">
         {title}
       </h2>
       <div className={wide ? "min-w-0 space-y-5 leading-relaxed @min-[56rem]:col-span-2" : "min-w-0 space-y-5 leading-relaxed"}>{children}</div>
@@ -62,20 +63,20 @@ export default function MethodologyPage() {
   // In public builds every dunnhumby- or X5-derived value is withheld; v() shows a plain phrase instead.
   const v = (full: () => ReactNode, alt: ReactNode): ReactNode => (WITHHELD ? alt : full());
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6">
-      <header className="max-w-3xl space-y-4 pb-12">
-        <p className="eyebrow text-muted-foreground">Methodology</p>
-        <h1 className="text-4xl font-semibold leading-[1.04] tracking-[-0.02em] sm:text-6xl">How the evidence is built, and where it stops</h1>
-        <p className="text-lg text-muted-foreground">
-          Definitions, time handling, calibration and explanation for both targets. The caveats are part of the method, so they
-          are written out here rather than hidden.
-        </p>
+    <PageStage>
+      <PageTop
+        ground="lilac"
+        cast={["cheese", "juice", "eggs"]}
+        title="How the evidence is built, and where it stops"
+        lead="Definitions, time handling, calibration and explanation for both targets. The caveats are part of the method, so they are written out here rather than hidden."
+      >
         <div className="flex flex-wrap gap-2">
           <ProvenanceBadge kind="real" detail="Target A" />
           <ProvenanceBadge kind="synthetic" detail="Target B" />
           <ProvenanceBadge kind="external" detail="X5 uplift" />
         </div>
-      </header>
+      </PageTop>
+      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6">
 
       <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <Contents items={TOC} />
@@ -341,6 +342,7 @@ export default function MethodologyPage() {
           </Topic>
         </article>
       </div>
-    </div>
+      </div>
+    </PageStage>
   );
 }

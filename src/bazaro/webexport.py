@@ -19,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 from bazaro.dashboard.data import BRIEF_TARGETS, budget_plan, rolling_frame, segment_frame
+from bazaro.eda_cube import CATEGORIES
 from bazaro.models import manifest as mf
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -219,6 +220,7 @@ def target_a_doc(now):
 def planner_doc(now):
     e, r = _j("reports/evaluation/model_evaluation.json"), _j("reports/evaluation/rolling_origin_target_a.json")
     g = _j("reports/evaluation/gbm_report.json")
+    o = _j("reports/evaluation/offers_by_category.json")
     dec = pd.DataFrame(e["decile_table"])
     curve = []
     for s in range(1, 101):
@@ -231,7 +233,7 @@ def planner_doc(now):
     seg = g["comparison_test_segments"]["lightgbm_calibrated"]
     return {
         "meta": _meta(["reports/evaluation/model_evaluation.json", "reports/evaluation/rolling_origin_target_a.json",
-                       "reports/evaluation/gbm_report.json"], "REAL",
+                       "reports/evaluation/gbm_report.json", "reports/evaluation/offers_by_category.json"], "REAL",
                       "dunnhumby The Complete Journey (US grocer, relative days, USD)",
                       "Target A test fold (exposure days 587-659); deciles of the calibrated LightGBM score",
                       target="target_a", now=now),
@@ -248,6 +250,10 @@ def planner_doc(now):
                   for _, w in waves.iterrows()],
         "buyer_segments": [{"key": k, "display": SEGMENT_NAMES[k], **_metrics(seg[k], ("n", "base_rate", "top_decile_lift"))}
                            for k in ("prior_premium_buyers", "new_to_premium_in_commodity")],
+        # one table per offered category; the web app turns ten steps into a curve by the same rule as budget_plan
+        "offers": {"min_purchases": o["rules"]["min_purchases"], "left_out": o["left_out"], "categories": [
+            {"key": c["key"], "display": CATEGORIES[c["key"]], **{k: c[k] for k in ("offers", "households", "purchases", "base_rate", "top_decile_lift")},
+             "tenths": [[d["n"], d["positives"]] for d in c["deciles"]]} for c in o["categories"]]},
     }
 
 
@@ -441,6 +447,13 @@ def data_quality_doc(now):
     }
 
 
+def eda_doc(now):
+    """The interactive EDA: totals over many households, computed by scripts/build_eda_cube.py."""
+    cube = _j("reports/eda/eda_dashboard.json")
+    return {"meta": _meta(["reports/eda/eda_dashboard.json"], "REAL", "dunnhumby The Complete Journey (US grocer, relative days, USD)",
+                          "days 1-711 (102 weeks); purchase signals use the training campaigns only", now=now), **cube}
+
+
 def uplift_doc(now):
     u = _j("reports/uplift/uplift_report.json")
     if u is None:
@@ -464,7 +477,7 @@ def build_documents(now: str | None = None) -> dict[str, dict]:
     feats = features_doc(now)
     docs = {"target_a.json": target_a_doc(now), "planner.json": planner_doc(now), "target_b.json": target_b_doc(now),
             "features.json": feats, "explainability.json": explainability_doc(now, feats["demo_vectors"]),
-            "data_quality.json": data_quality_doc(now)}
+            "data_quality.json": data_quality_doc(now), "eda.json": eda_doc(now)}
     up = uplift_doc(now)
     if up:
         docs["uplift.json"] = up
@@ -480,7 +493,8 @@ def export(out_dir: Path = OUT_DIR, fig_dir: Path | None = FIG_DIR, now: str | N
     validate_export(docs)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, doc in docs.items():
-        (out_dir / name).write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        layout = {"separators": (",", ":")} if name == "eda.json" else {"indent": 2}   # a cube of numbers, not prose
+        (out_dir / name).write_text(json.dumps(doc, ensure_ascii=False, **layout) + "\n", encoding="utf-8")
     if fig_dir is not None:
         fig_dir.mkdir(parents=True, exist_ok=True)
         for src, dst in FIGURES.items():

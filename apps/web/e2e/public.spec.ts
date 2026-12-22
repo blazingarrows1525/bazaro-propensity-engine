@@ -5,7 +5,7 @@
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { PUBLIC_URL, ROUTES } from "./routes";
+import { CHART_MARK, PUBLIC_URL, ROUTES } from "./routes";
 
 test.describe("public build: results withheld, live scoring disabled", () => {
   test.use({ baseURL: PUBLIC_URL });
@@ -25,7 +25,7 @@ test.describe("public build: results withheld, live scoring disabled", () => {
       expect(res?.status(), r.path).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(r.h1);
     }
-    for (const path of ["/", "/methodology", "/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability", "/app/data-quality"]) {
+    for (const path of ["/", "/methodology", "/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability", "/app/data-exploration", "/app/data-quality"]) {
       await page.goto(path);
       await expect(page.getByRole("note", { name: "Results withheld" }).first(), path).toBeVisible();
     }
@@ -57,6 +57,23 @@ test.describe("public build: results withheld, live scoring disabled", () => {
     expect(hits).toEqual([]);
   });
 
+  // next.config.ts leaves the optimizer's 16 MB native library out of this build: every picture here is already
+  // made to size, and inside a compiled library any six digits can look like one of our figures to the build scan.
+  test("there is no image optimizer, and every picture still loads", async ({ page, request }) => {
+    expect((await request.get("/_next/image?url=%2Fstage%2Fhaul.webp&w=640&q=75")).status()).toBe(404);
+    await page.emulateMedia({ reducedMotion: "reduce" }); // the still pictures, not the live scene
+    for (const path of ["/", "/graphify", "/app/overview"]) {
+      await page.goto(path);
+      const pictures = page.locator("main img");
+      expect(await pictures.count(), path).toBeGreaterThan(0);
+      for (const img of await pictures.all()) {
+        if (!(await img.isVisible())) continue;
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0), { message: `${path}: ${await img.getAttribute("src")}` }).toBe(true);
+      }
+    }
+  });
+
   test("the landing chapters render and the evidence strip stays withheld", async ({ page }) => {
     await page.goto("/");
     for (const title of [
@@ -73,10 +90,10 @@ test.describe("public build: results withheld, live scoring disabled", () => {
   });
 
   // F-11 (PERFORMANCE_AUDIT.md, brief §12.2): a withheld page renders no chart, so it must not download
-  // the chart library. "recharts-wrapper" is a class name inside Recharts' own code; budgets.spec.ts
-  // checks that the local build's chart chunk carries it, so an empty list here is not a vacuous pass.
+  // the chart kit. CHART_MARK is a sentence in the kit's own code (components/charts/plot.tsx); budgets.spec.ts
+  // checks that the local build's Target A carries it, so an empty list here is not a vacuous pass.
   // This file also runs alone against the public build in CI, so it never opens the local build.
-  test("F-11: withheld pages do not download the chart library", async ({ page }) => {
+  test("F-11: withheld pages do not download the chart kit", async ({ page }) => {
     let path = "";
     const loads: string[] = [];
     const scanned: Record<string, number> = {};
@@ -85,9 +102,9 @@ test.describe("public build: results withheld, live scoring disabled", () => {
       const at = path;
       const body = await res.text().catch(() => "");
       scanned[at] = (scanned[at] ?? 0) + 1;
-      if (body.includes("recharts-wrapper")) loads.push(`${at}: ${new URL(res.url()).pathname}`);
+      if (body.includes(CHART_MARK)) loads.push(`${at}: ${new URL(res.url()).pathname}`);
     });
-    const pages = ["/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability"];
+    const pages = ["/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability", "/app/data-exploration"];
     for (const p of pages) {
       path = p;
       await page.goto(p);

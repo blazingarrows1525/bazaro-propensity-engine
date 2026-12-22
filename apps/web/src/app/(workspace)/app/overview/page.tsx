@@ -1,11 +1,14 @@
+import { ArrowRight, Calculator, ChartScatter, Gauge, SlidersHorizontal } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { WithheldPage } from "@/components/provenance/withheld";
-import { ArrowLink } from "@/components/ui/arrow-link";
+import { Slab } from "@/components/ui/tilt";
+import { buttonClass } from "@/components/ui/button-class";
 import { Metric, MetricGrid, PageHeader, Panel, Period, Section } from "@/components/dashboard/layout";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { ModelStatusPanel } from "@/components/system/model-status";
 import { LIVE_DEPLOYMENT } from "@/lib/deployment";
-import { exportIndex, headlineA, headlineB, targetA, targetB, WITHHELD } from "@/lib/data";
+import { eda, exportIndex, headlineA, headlineB, planner, targetA, targetB, WITHHELD } from "@/lib/data";
 import { fmtCount, fmtDecimal, fmtPct, fmtRatio, fmtTimestamp } from "@/lib/format";
 import { DEFS } from "@/lib/definitions";
 
@@ -31,6 +34,12 @@ export default function OverviewPage() {
   const a = headlineA();
   const b = headlineB();
   const typeA = targetA.test_campaign_type_share.TypeA;
+  const rooms = [
+    { href: "/app/data-exploration", Icon: ChartScatter, name: "Data exploration", figure: `${(eda.totals.lines / 1e6).toFixed(1)}M`, text: "receipt lines to filter by department, day and hour", ground: "bg-mint", edge: "[--edge:#4fae80]" },
+    { href: "/app/campaign-planner", Icon: SlidersHorizontal, name: "Campaign planner", figure: fmtPct(planner.curve[9]!.share_of_purchases, 0), text: "of purchases sit in the top tenth of the list. Slide it, then price it", ground: "bg-sky", edge: "[--edge:#5f97d6]" },
+    { href: "/app/scoring", Icon: Calculator, name: "Scoring playground", figure: "Live", text: "send the model your own numbers and watch the needle", ground: "bg-salmon", edge: "[--edge:#d0694c]" },
+    { href: "/app/explainability", Icon: Gauge, name: "Explainability", figure: fmtPct(targetA.shap_top[0]!.share, 0), text: "of the score rests on one feature: own-brand items bought in the category so far", ground: "bg-lilac", edge: "[--edge:#8773d8]" },
+  ];
   return (
     <div className="space-y-14">
       <PageHeader
@@ -47,10 +56,11 @@ export default function OverviewPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <Panel tone="a" className="flex flex-col gap-5 transition-shadow duration-[var(--motion-fast)] hover:shadow-[var(--elevation-2)]">
+      <div className="@container">
+      <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-2">
+        <Panel tone="a" className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-semibold">Target A — premium trade-up</h2>
+            <h2 className="text-2xl font-extrabold">Target A — premium trade-up</h2>
             <ProvenanceBadge kind="real" detail="dunnhumby" />
           </div>
           <p className="text-sm text-muted-foreground">{targetA.definition.question}</p>
@@ -60,17 +70,17 @@ export default function OverviewPage() {
             <Metric tone="a" label="ECE" value={fmtDecimal(a.ece)} note={`target ≤ ${targetA.brief_targets.ece}`} definition={DEFS.ece} />
             <Metric tone="a" label="Base rate" value={fmtPct(a.base_rate)} note={`${fmtCount(a.n)} test offers`} definition={DEFS.baseRate} />
           </MetricGrid>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Calibrated LightGBM, out-of-time {targetA.meta.evaluation_period}. Outcome: {targetA.definition.outcome_proxy}.
           </p>
-          <ArrowLink href="/app/target-a" tone="a" className="mt-auto self-start text-sm">
-            Target A model evidence
-          </ArrowLink>
+          <Link href="/app/target-a" className={buttonClass("primary", "md", "mt-auto self-start")}>
+            Target A model evidence <ArrowRight aria-hidden className="nudge size-4.5" />
+          </Link>
         </Panel>
 
-        <Panel tone="b" className="flex flex-col gap-5 transition-shadow duration-[var(--motion-fast)] hover:shadow-[var(--elevation-2)]">
+        <Panel tone="b" className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-semibold">Target B — Bazaro Plus membership</h2>
+            <h2 className="text-2xl font-extrabold">Target B — Bazaro Plus membership</h2>
             <ProvenanceBadge kind="synthetic" />
           </div>
           <SyntheticBanner compact>
@@ -82,14 +92,36 @@ export default function OverviewPage() {
             <Metric tone="b" label="ECE" value={fmtDecimal(b.test.ece)} note="SYNTHETIC labels" definition={DEFS.ece} />
             <Metric tone="b" label="Base rate" value={fmtPct(b.test.base_rate)} note={`${fmtCount(b.test.n)} test rows`} definition={DEFS.baseRate} />
           </MetricGrid>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Calibrated LightGBM, {targetB.meta.evaluation_period}; generator v{targetB.generator.version}, seed {targetB.generator.seed}.
           </p>
-          <ArrowLink href="/app/target-b" tone="b" className="mt-auto self-start text-sm">
-            Target B synthetic evidence
-          </ArrowLink>
+          <Link href="/app/target-b" className={buttonClass("secondary", "md", "mt-auto self-start")}>
+            Target B synthetic evidence <ArrowRight aria-hidden className="nudge size-4.5" />
+          </Link>
         </Panel>
       </div>
+      </div>
+
+      <Section id="rooms" title="Things to try">
+        <div className="@container">
+        <ul className="grid gap-x-6 gap-y-8 @xl:grid-cols-2 @6xl:grid-cols-4">
+          {rooms.map((r) => (
+            <li key={r.href}>
+              <Slab className={`${r.ground} ${r.edge} flex h-full flex-col gap-3 p-6`}>
+                <r.Icon aria-hidden className="size-8" />
+                <p className="display-lg mt-2 leading-none!">{r.figure}</p>
+                <p className="text-lg leading-snug">{r.text}</p>
+                <h3 className="mt-auto pt-3 text-xl font-extrabold">
+                  <Link href={r.href} className="inline-flex items-center gap-2 no-underline after:absolute after:inset-0 after:rounded-[1.5rem]">
+                    {r.name} <ArrowRight aria-hidden className="size-5" />
+                  </Link>
+                </h3>
+              </Slab>
+            </li>
+          ))}
+        </ul>
+        </div>
+      </Section>
 
       <Section id="api" title="Scoring API" description={`${LIVE_DEPLOYMENT ? "On this public site the scoring API is the web service itself, running a sealed copy of both models." : "Live state of the local FastAPI service."} Analytics on these pages come from the committed aggregate export and work without it.`}>
         <Panel>

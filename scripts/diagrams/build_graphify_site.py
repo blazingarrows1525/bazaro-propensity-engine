@@ -30,6 +30,8 @@ COPIED = ["GRAPH_TREE.html", "graph.json", "knowledge-map-live.gif", "knowledge-
 # Sources the graph names that are not in the repository: the two samples keyed by real household IDs
 # are git-ignored since 2026-11-29 (R-01). The graph shows their path without a link to a missing file.
 LOCAL_ONLY = ["reports/features/target_a_features_sample.csv", "reports/synthetic/target_b_membership_sample_SYNTHETIC.csv"]
+# Sources the redesign of 2026-12-22 removed. The map records the November audit, so these link to its own commit.
+REMOVED_SINCE = [f"apps/web/src/components/landing/{name}.tsx" for name in ("hero-visual", "hero-fallback", "hero-scene")]
 
 
 def patch_once(text: str, old: str, new: str) -> str:
@@ -56,13 +58,15 @@ def patch_graph(src: str, wiki: dict[str, str], commit: str, loc: dict[str, str]
         f"const KM_WIKI = {json.dumps(wiki, ensure_ascii=False)};\n"
         f"const KM_LOC = {json.dumps(loc, separators=(',', ':'))};\n"
         f"const KM_LOCAL = {json.dumps(LOCAL_ONLY)};\n"
+        f"const KM_REMOVED = {json.dumps(REMOVED_SINCE)};\n"
         "function kmSource(n) {\n"
         "  if (!n.source_file) return '-';\n"
         "  if (KM_LOCAL.includes(n.source_file)) return `${esc(n.source_file)} <em>(local only, not in the repository)</em>`;\n"
         "  const md = /\\.md$/i.test(n.source_file);\n"
         "  const at = n.source_location || KM_LOC[n.id];\n"
         "  const line = !md && at && /^L\\d+$/.test(at) ? '#' + at : '';\n"
-        "  const href = KM_REPO + '/blob/master/' + n.source_file.split('/').map(encodeURIComponent).join('/') + line;\n"
+        f"  const at_version = (KM_REMOVED.includes(n.source_file) ? '{commit}' : 'master');\n"
+        "  const href = KM_REPO + '/blob/' + at_version + '/' + n.source_file.split('/').map(encodeURIComponent).join('/') + line;\n"
         "  return `<a href=\"${esc(href)}\" target=\"_blank\" rel=\"noopener\">${esc(n.source_file)}${line ? ' (' + esc(at) + ')' : ''}</a>`;\n"
         "}\n"
         "function kmCommunity(n) {\n"

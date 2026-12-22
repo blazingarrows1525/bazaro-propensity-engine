@@ -135,45 +135,31 @@ test.describe("drawer and popover motion (Loop 4)", () => {
   });
 });
 
-test.describe("3D hero fallbacks", () => {
-  test("reduced motion keeps the static fallback and mounts no canvas", async ({ browser }) => {
-    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
-    const page = await ctx.newPage();
-    await page.goto(process.env.BASE_URL ? `${process.env.BASE_URL}/` : "/");
-    const hero = page.locator("[data-hero-mode]");
-    await expect(hero).toHaveAttribute("data-hero-reason", "reduced-motion");
-    await expect(hero).toHaveAttribute("data-hero-mode", "fallback");
-    await expect(page.locator("canvas")).toHaveCount(0);
-    // no smooth scrolling and a small picture at the start of each chapter instead of the live scene
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
-    await expect(page.locator("[data-vignette]")).toHaveCount(5);
-    for (const v of await page.locator("[data-vignette]").all()) await expect(v).toBeVisible();
-    await ctx.close();
-  });
-
-  test("phones see the picture before the supporting text, with no sideways scroll (G-16)", async ({ page }) => {
+test.describe("phones", () => {
+  test("the picture comes before the supporting text, with no sideways scroll (G-16)", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    const picture = await page.locator("[data-hero-mode]").boundingBox();
-    const copy = await page.locator("[data-hero-copy]").boundingBox();
-    expect(picture!.y).toBeLessThan(copy!.y);
+    const picture = (await page.locator('[data-stage-slot="haul"]').boundingBox())!;
+    const copy = (await page.getByText(/An explainable propensity engine/).boundingBox())!;
+    expect(picture.y).toBeLessThan(copy.y);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
-  test("small screens use the static fallback", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    await expect(page.locator("[data-hero-mode]")).toHaveAttribute("data-hero-reason", "small-screen");
-    await expect(page.locator("canvas")).toHaveCount(0);
-  });
-
-  test("the 3D chunk loads only on the landing page", async ({ page }) => {
-    const chunks: string[] = [];
+  test("the workspace never downloads 3D code on a phone: its header shows a still picture", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    const loaded: string[] = [];
     page.on("response", async (r) => {
-      if (r.url().endsWith(".js")) chunks.push(await r.text().catch(() => ""));
+      if (r.url().endsWith(".js") && (await r.text().catch(() => "")).includes("WebGLRenderer")) loaded.push(r.url());
     });
-    await page.goto("/app/target-a");
+    await page.goto(`${process.env.BASE_URL ?? "http://localhost:3000"}/app/target-a`);
     await page.waitForLoadState("networkidle");
-    expect(chunks.some((c) => c.includes("WebGLRenderer"))).toBe(false);
+    await page.waitForTimeout(2200);
+    expect(loaded).toEqual([]);
+    await expect(page.locator("canvas")).toHaveCount(0);
+    const picture = page.locator('[data-stage-slot="trio"] img');
+    await expect(picture).toBeVisible();
+    expect(await picture.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+    await ctx.close();
   });
 });

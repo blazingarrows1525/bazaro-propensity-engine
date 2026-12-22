@@ -1,54 +1,77 @@
 @import "tailwindcss";
 
 /*
- * Bazaro design tokens (docs/frontend/DESIGN_SYSTEM.md). Light theme only in v1.
- * Contrast on paper (#FBFBF8): ink 15.4:1, muted 7.3:1, Target A 5.3:1, Target B 6.1:1,
- * gold text 5.4:1, control border 3.5:1. Gold fill (#C08A2A) is never used for text on paper.
+ * Bazaro design tokens, version 3: "Own label" (docs/frontend/redesign-v3/ART_DIRECTION_V3.md). Light theme only.
+ *
+ *   1. One ink on flat colour, like supermarket own-label packaging.
+ *   2. Depth means touch. Only things you can press, drag or open are raised, and marigold is their colour.
+ *      Anything flat is for reading.
+ *   3. Real is solid, simulated is dashed. Nothing else is ever dashed.
+ *
+ * src/lib/tokens.test.ts checks the contrast of every pair below that carries text.
  */
 :root {
-  --background: #fbfbf8;
+  --background: #f5f7fc;
   --surface: #ffffff;
-  --surface-muted: #eef1f4;
-  /* quiet notes and wells: a step below the paper, never behind a result */
-  --surface-sunken: #f4f3ee;
-  --foreground: #14213d;
-  --text-muted: #4a5568;
-  --target-a: #2a6f97;
-  --target-a-tint: #e3eef5;
-  --target-b: #7a4f8c;
-  --target-b-deep: #4b2e5a;
-  --target-b-tint: #f0e8f4;
-  --external: #4a5568;
-  --external-tint: #e9ecef;
-  --accent-gold: #c08a2a;
-  --accent-gold-text: #8a5f12;
-  --baseline: #8a8a8a;
-  --warning: #8a4b00;
-  --warning-tint: #fbf1e0;
-  --danger: #a63a32;
-  --danger-tint: #f8e7e5;
-  --success: #2f6f4e;
-  --success-tint: #e4f1ea;
-  --border-subtle: #d5dbe1;
-  --border-control: #7b8794;
-  --focus-ring: #14213d;
-  /* motion and depth (docs/frontend/visual-upgrade/ART_DIRECTION.md); mirrored in src/lib/motion.ts */
+  --surface-muted: #e6ebf7;
+  /* quiet notes and wells: a step below the page, never behind a result */
+  --surface-sunken: #ebeff9;
+  --foreground: #161d4f;
+  --text-muted: #474e78;
+  --target-a: #1a5fd0;
+  --target-a-tint: #dce8fd;
+  --target-b: #98298a;
+  --target-b-deep: #5e1656;
+  --target-b-tint: #f9e2f5;
+  --external: #474e78;
+  --external-tint: #e3e7f3;
+  /* marigold: the colour of touch */
+  --accent-gold: #ffb61e;
+  --accent-gold-deep: #c47a00;
+  --accent-gold-text: #855600;
+  --baseline: #868cab;
+  --warning: #7d4300;
+  --warning-tint: #ffeec9;
+  --danger: #b0271b;
+  --danger-tint: #fde3df;
+  --success: #0a7347;
+  --success-tint: #d3f3e1;
+  --border-subtle: #d0d8ea;
+  --border-control: #6d7599;
+  --focus-ring: #161d4f;
+
+  /* the aisles: full-width grounds. Ink on the light ones, white on leaf */
+  --leaf: #00694a;
+  --leaf-deep: #00543b;
+  --sky: #9ccdff;
+  --mint: #86e0b3;
+  --salmon: #ffa68c;
+  --lilac: #c0afff;
+  --rose: #f5b5ea;
+
+  /* motion and depth */
   --motion-fast: 150ms;
   --motion-base: 300ms;
+  --motion-spring: 620ms;
   --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --elevation-1: 0 1px 2px rgb(20 33 61 / 0.12);
-  --elevation-2: 0 2px 6px rgb(20 33 61 / 0.18);
+  /* a damped spring sampled into a curve: 1 - e^(-5.2t) cos(15.5t) */
+  --ease-spring: linear(
+    0, 0.142 3%, 0.501 7%, 0.813 10%, 1.129 14%, 1.271 17.5%, 1.291 20%, 1.218 24%, 1.082 28.5%, 0.98 32%, 0.918 36%, 0.908 40%, 0.941 45%, 0.984 49.5%,
+    1.018 54%, 1.032 60%, 1.018 66%, 1.001 71%, 0.99 78%, 0.994 86%, 1.002 93%, 1
+  );
+  --ease-spring-soft: linear(0, 0.21 6%, 0.62 14%, 0.94 22%, 1.075 30%, 1.092 36%, 1.05 46%, 1.006 57%, 0.99 68%, 0.996 82%, 1);
+  --elevation-1: 0 1px 2px rgb(22 29 79 / 0.14);
+  --elevation-2: 0 3px 8px rgb(22 29 79 / 0.16);
   /* menus and the score result that stays beside the form */
-  --elevation-3: 0 12px 32px rgb(20 33 61 / 0.12);
-  --ring-hover: 0 0 0 4px rgb(20 33 61 / 0.1);
-  /* the hero headline on wide screens */
-  --text-display-xl: clamp(2.75rem, 4.7vw, 4.375rem);
+  --elevation-3: 0 14px 36px rgb(22 29 79 / 0.18);
+  --ring-hover: 0 0 0 5px rgb(22 29 79 / 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0ms;
     --motion-base: 0ms;
+    --motion-spring: 0ms;
   }
 }
 
@@ -67,6 +90,7 @@
   --color-external: var(--external);
   --color-external-tint: var(--external-tint);
   --color-gold: var(--accent-gold);
+  --color-gold-deep: var(--accent-gold-deep);
   --color-gold-text: var(--accent-gold-text);
   --color-baseline: var(--baseline);
   --color-warning: var(--warning);
@@ -78,12 +102,23 @@
   --color-border-subtle: var(--border-subtle);
   --color-border-control: var(--border-control);
   --color-focus: var(--focus-ring);
+  --color-leaf: var(--leaf);
+  --color-leaf-deep: var(--leaf-deep);
+  --color-sky: var(--sky);
+  --color-mint: var(--mint);
+  --color-salmon: var(--salmon);
+  --color-lilac: var(--lilac);
+  --color-rose: var(--rose);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* small text is 15px, not 14: this site is mostly read */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
 
-  --radius-control: 4px;
-  --radius-card: 8px;
+  --font-sans: var(--font-anek), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-anek), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
 
   --breakpoint-xs: 26rem;
 }
@@ -91,14 +126,14 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5rem; /* sticky header never hides a focused or anchored element */
+    scroll-padding-top: 6rem; /* sticky header never hides a focused or anchored element */
   }
   body {
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-size: 1rem;
-    line-height: 1.6;
+    font-size: 1.0625rem;
+    line-height: 1.55;
     text-rendering: optimizeLegibility;
     /* a long token (a file path, a feature name) breaks only when it cannot fit its line, so it never
        widens the page, including with enlarged text (WCAG 1.4.4, 1.4.10) */
@@ -107,21 +142,26 @@
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     color: var(--foreground);
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    line-height: 1.08;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  h1, h2 {
+    font-stretch: 125%;
+  }
+  h3, h4 {
+    font-stretch: 112%;
+  }
+  .on-dark :is(h1, h2, h3, h4) {
+    color: inherit;
   }
   :focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-    border-radius: 2px;
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
   .on-dark :focus-visible {
-    outline-color: var(--background);
-  }
-  /* Recharts' layer groups are never meant to take focus (charts.tsx keeps them out of the Tab order);
-     a tap can still focus one, and it must not draw a frame round the plot (V-04). */
-  .recharts-wrapper :is(svg, g):focus {
-    outline: none;
+    outline-color: var(--surface);
   }
   a {
     text-underline-offset: 3px;
@@ -133,6 +173,7 @@
     cursor: pointer;
   }
   :not(pre) > code {
+    font-size: 0.92em;
     overflow-wrap: anywhere;
   }
   /* in a table an identifier stays whole; the table scrolls sideways inside its region instead (V-13) */
@@ -157,180 +198,527 @@
   }
 }
 
+@layer components {
+  /* ---------- type ---------- */
+  .display-xl {
+    font-size: clamp(2.7rem, 0.9rem + 5.6vw, 6.5rem); /* at most 6.5rem: the headline stays clear of the scene beside it */
+    font-weight: 800;
+    font-stretch: 125%;
+    line-height: 0.93;
+    letter-spacing: -0.03em;
+  }
+  .display-lg {
+    font-size: clamp(2.05rem, 1.1rem + 3.2vw, 4.6rem);
+    font-weight: 800;
+    font-stretch: 125%;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+  }
+  .lead {
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.45;
+  }
+
+  /* ---------- the aisles ---------- */
+  /* Full-width coloured grounds. Each opens under the awning of the one before it, like stalls in a market. */
+  .aisle {
+    position: relative;
+    background: var(--ground);
+  }
+  .aisle + .aisle:not([data-awning]) {
+    margin-top: -1px;
+  }
+  .aisle[data-awning]::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1.75rem;
+    background: var(--from);
+    /* the tile is twice as tall as the strip, so no row of the next tile can show along its lower edge */
+    mask: radial-gradient(circle at 50% 0, #000 1.24rem, transparent calc(1.24rem + 0.6px)) 50% 0 / 2.5rem 200% repeat-x;
+    pointer-events: none;
+  }
+
+  /* A page header in the workspace: a stall under a striped awning. */
+  .stall::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2.9rem;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: repeating-linear-gradient(90deg, var(--leaf-deep) 0 2.5rem, #fff 2.5rem 5rem);
+    mask:
+      linear-gradient(#000 0 0) 0 0 / 100% 1.78rem no-repeat,
+      radial-gradient(circle at 50% 0, #000 1.24rem, transparent calc(1.24rem + 0.6px)) 0 1.63rem / 2.5rem 200% repeat-x;
+    filter: drop-shadow(0 4px 0 rgb(10 16 64 / 0.16));
+    pointer-events: none;
+  }
+
+  /* ---------- keys: anything you press ---------- */
+  /* A slab with a visible edge. Hover lifts it, a press sinks it to its base, and letting go springs back
+     past rest and settles: the same wobble as the groceries. */
+  .key {
+    --depth: 5px;
+    --face: var(--accent-gold);
+    --edge: var(--accent-gold-deep);
+    --ink: var(--foreground);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border-radius: var(--radius-control);
+    background: var(--face);
+    color: var(--ink);
+    font-weight: 650;
+    font-stretch: 108%;
+    text-align: center;
+    text-decoration: none;
+    user-select: none;
+    box-shadow: 0 var(--depth) 0 var(--edge), 0 calc(var(--depth) + 5px) 12px -3px rgb(10 16 64 / 0.32);
+    transition:
+      transform var(--motion-spring) var(--ease-spring),
+      box-shadow var(--motion-spring) var(--ease-spring),
+      background-color var(--motion-fast) var(--ease-standard);
+  }
+  /* the hit area stays put while the face travels, so a press near the edge never slips off */
+  .key::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0 calc(var(--depth) * -1 - 2px); /* down over the travel; not sideways, where it would widen the page */
+    border-radius: inherit;
+  }
+  @media (hover: hover) {
+    .key:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--face), white 16%);
+      transform: translateY(-2px);
+      box-shadow: 0 calc(var(--depth) + 2px) 0 var(--edge), 0 calc(var(--depth) + 11px) 18px -4px rgb(10 16 64 / 0.36);
+    }
+  }
+  .key:active:not(:disabled) {
+    transform: translateY(calc(var(--depth) - 1px)) scale(1.025, 0.95);
+    box-shadow: 0 1px 0 var(--edge), 0 2px 4px rgb(10 16 64 / 0.3);
+    transition-duration: 60ms, 60ms, 60ms;
+    transition-timing-function: ease-out;
+  }
+  .key:disabled {
+    cursor: not-allowed;
+    --face: var(--surface-muted);
+    --edge: var(--border-subtle);
+    --ink: var(--text-muted);
+    box-shadow: 0 var(--depth) 0 var(--edge);
+  }
+  .key-plain {
+    --face: var(--surface);
+    --edge: #aab4d2;
+  }
+  .key-ink {
+    --face: var(--foreground);
+    --edge: #060a2b;
+    --ink: #ffffff;
+  }
+  .key:has(input:checked),
+  .key[aria-pressed="true"],
+  .key[aria-checked="true"],
+  .key[aria-current="page"],
+  .key[data-state="on"] {
+    --face: var(--accent-gold);
+    --edge: var(--accent-gold-deep);
+    --ink: var(--foreground);
+    transform: translateY(calc(var(--depth) - 2px));
+    box-shadow: 0 2px 0 var(--edge);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .key, .key:hover:not(:disabled), .key:active:not(:disabled) {
+      transform: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .key {
+      border: 1px solid ButtonText;
+    }
+  }
+
+  /* ---------- slabs: whole cards that open something ---------- */
+  /* components/ui/tilt.tsx leans the slab towards the pointer (--rx, --ry) and moves the light (--gx, --gy). */
+  .slab {
+    --depth: 9px;
+    --edge: #b3bdd9;
+    position: relative;
+    border-radius: 1.5rem;
+    background: var(--surface);
+    box-shadow: 0 var(--depth) 0 var(--edge), 0 calc(var(--depth) + 14px) 30px -10px rgb(10 16 64 / 0.35);
+    transform: perspective(60rem) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform var(--motion-spring) var(--ease-spring-soft), box-shadow var(--motion-spring) var(--ease-spring-soft);
+    transform-style: preserve-3d;
+  }
+  .slab[data-leaning] {
+    transition-duration: 90ms;
+    transition-timing-function: ease-out;
+  }
+  .slab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(26rem circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.75), transparent 60%);
+    opacity: 0;
+    transition: opacity var(--motion-base) var(--ease-standard);
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+  }
+  .slab[data-leaning]::before {
+    opacity: 1;
+  }
+  .slab:has(a:active) {
+    transform: translateY(calc(var(--depth) - 3px)) scale(0.995);
+    box-shadow: 0 3px 0 var(--edge), 0 6px 12px -4px rgb(10 16 64 / 0.3);
+    transition-duration: 70ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slab, .slab:has(a:active) {
+      transform: none;
+    }
+  }
+
+  /* ---------- shelf rail and wobblers ---------- */
+  /* A shelf wobbler is the sign on a springy strip that shops clip to a shelf edge. Here it carries a result.
+     components/ui/wobbler.tsx swings it (--swing, --tip). */
+  .rail {
+    height: 1rem;
+    border-radius: 0.3rem;
+    background: linear-gradient(#ffffff, #dfe5f3 45%, #b9c3de 46%, #e9eefa 58%, #cfd8ec);
+    box-shadow: 0 3px 0 #8f9abb, 0 8px 14px -4px rgb(10 16 64 / 0.4);
+  }
+  .wobbler {
+    display: flex;
+    flex-direction: column;
+    transform-origin: 50% 0;
+    transform: perspective(48rem) rotateX(var(--tip, 0deg)) rotateZ(var(--swing, 0deg));
+    will-change: transform;
+  }
+  .wobbler-strip {
+    flex: none;
+    width: 1.5rem;
+    height: 2.4rem;
+    margin-inline: auto;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.24) 40%, rgb(255 255 255 / 0.5));
+    border-inline: 1px solid rgb(255 255 255 / 0.55);
+  }
+  .wobbler-sign {
+    flex: 1;
+    border-radius: 1.4rem;
+    background: var(--surface);
+    color: var(--foreground);
+    box-shadow: inset 0 -5px 0 rgb(22 29 79 / 0.12), 0 16px 26px -10px rgb(10 16 64 / 0.5);
+  }
+
+  .key:has(input:focus-visible) {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  /* dark scroll areas (the sidebar) */
+  [data-nav-scroll] {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, currentColor 40%, transparent) transparent;
+  }
+
+  /* ---------- charts that move when their data changes (components/eda) ---------- */
+  .ranked {
+    --row: 2.6rem;
+    position: relative;
+    height: calc(var(--rows) * var(--row));
+  }
+  .ranked > li {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--row);
+    display: grid;
+    grid-template: "name bar value" 100% / minmax(0, var(--names)) minmax(0, 1fr) 4.75rem;
+    align-items: center;
+    column-gap: 1rem;
+    transform: translateY(calc(var(--place) * var(--row)));
+    transition: transform var(--motion-spring) var(--ease-spring-soft);
+  }
+  @container (width < 40rem) {
+    .ranked {
+      --row: 3.5rem;
+    }
+    .ranked > li {
+      grid-template: "name value" auto "bar bar" 1.1rem / minmax(0, 1fr) auto;
+      align-content: center;
+    }
+  }
+  .ranked-track {
+    position: relative;
+    display: block;
+    height: 1.45rem;
+    border-left: 2px solid var(--border-control);
+  }
+  @container (width < 40rem) {
+    .ranked-track {
+      height: 1.1rem;
+    }
+  }
+  .ranked-bar {
+    display: block;
+    height: 100%;
+    border-radius: 0 0.35rem 0.35rem 0;
+    background: var(--target-a);
+    transition: width var(--motion-spring) var(--ease-spring);
+  }
+  .ranked-beside {
+    position: absolute;
+    inset-block: -0.22rem;
+    width: 4px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--foreground);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  /* everything simulated is hatched or dashed; nothing real is */
+  .hatched {
+    background: repeating-linear-gradient(45deg, var(--target-b) 0 4px, var(--target-b-tint) 4px 8px);
+  }
+  /* the score's scale (components/scoring/dial.tsx) */
+  .dial-needle {
+    transform-origin: 130px 122px;
+    transition: transform calc(var(--motion-spring) * 1.7) var(--ease-spring);
+  }
+  .dial-fill {
+    transition: d var(--motion-spring) var(--ease-spring);
+  }
+  .tile {
+    --edge: color-mix(in oklab, var(--tile), #0a1040 42%);
+    border-radius: 0.95rem;
+    background: var(--tile);
+    box-shadow: 0 5px 0 var(--edge), 0 10px 14px -5px rgb(10 16 64 / 0.32);
+    transition: transform var(--motion-spring) var(--ease-spring), box-shadow var(--motion-spring) var(--ease-spring);
+  }
+  @media (hover: hover) {
+    .tile:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 0 var(--edge), 0 16px 20px -6px rgb(10 16 64 / 0.36);
+    }
+  }
+  .tile-on,
+  .tile:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--edge), 0 0 0 3px var(--surface), 0 0 0 7px var(--accent-gold);
+  }
+  .chart-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: chart-pop var(--motion-spring) var(--ease-spring) both;
+  }
+  @keyframes chart-pop {
+    from {
+      transform: scale(0.55);
+    }
+  }
+  .chart-dot {
+    transition: r var(--motion-spring) var(--ease-spring), fill var(--motion-fast) var(--ease-standard);
+  }
+
+  /* ---------- the word on a chart ---------- */
+  .bubble {
+    position: absolute;
+    z-index: 5;
+    padding: 0.5rem 0.8rem 0.55rem;
+    border-radius: 0.85rem;
+    background: var(--foreground);
+    color: #fff;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 10px 20px -8px rgb(10 16 64 / 0.6);
+  }
+  .bubble strong {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-stretch: 112%;
+  }
+
+  /* ---------- panels: flat, for reading ---------- */
+  .panel {
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+}
+
 @layer utilities {
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  /* a small label over a heading: plain words, not shouting */
   .eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.9375rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-stretch: 108%;
   }
   .prose-measure {
     max-width: 68ch;
   }
-  /* Provenance on an edge (ART_DIRECTION_V2): Target A is solid blue, Target B dashed plum. Dashed means
-     simulated everywhere on the site, and nothing else. */
+  /* Provenance on an edge: Target A is solid blue, Target B dashed plum. Dashed means simulated
+     everywhere on the site, and nothing else. */
   .edge-a {
-    border-left: 4px solid var(--target-a);
+    border-left: 6px solid var(--target-a);
   }
   .edge-b {
-    border-left: 4px dashed var(--target-b);
+    border-left: 6px dashed var(--target-b);
   }
 }
 
-/* The empty plot while a chart's code arrives: the grid it will have. */
-.chart-ghost {
-  margin: 12px 16px 46px 68px;
-  height: calc(100% - 58px);
-  background: repeating-linear-gradient(to bottom, var(--border-subtle) 0 1px, transparent 1px 25%);
-  border-bottom: 1px solid var(--border-subtle);
-  opacity: 0.7;
+/* ---------------------------------------------------------------- the live stage (components/stage) */
+@layer components {
+  .stage-canvas {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1;
+    width: 100%;
+    height: 100lvh;
+    pointer-events: none;
+  }
+  .stage-words {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 3;
+    height: 100lvh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .stage-text {
+    position: relative;
+    z-index: 2;
+  }
+  /* the space a scene plays in. Touch: up and down still scrolls the page, sideways takes hold of a product */
+  .stage-slot {
+    position: relative;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .stage-slot img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: opacity 350ms;
+  }
+  [data-stage="live"] .stage-slot img {
+    opacity: 0;
+  }
+  .stage-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    max-width: 15rem;
+    color: var(--foreground);
+    white-space: nowrap;
+    animation: overlay-in var(--motion-base) var(--ease-standard);
+  }
+  .stage-tag strong {
+    font-weight: 750;
+    font-stretch: 115%;
+    line-height: 1.1;
+  }
+  .stage-tag span:empty {
+    display: none;
+  }
+  .stage-tag-rate {
+    padding: 0.18rem 0.5rem 0.1rem;
+    border-radius: 0.55rem;
+    background: #fff;
+    font-size: 1.05rem;
+  }
+  .stage-tag-layer {
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.6rem;
+    background: var(--foreground);
+    color: #fff;
+    font-size: 0.9rem;
+  }
+  .stage-tag-read {
+    padding: 0.4rem 0.8rem 0.3rem;
+    border-radius: 0.6rem;
+    background: var(--success);
+    color: #fff;
+    animation: pop-in 260ms var(--ease-spring-soft);
+  }
+  .stage-tag-poke {
+    margin-top: -0.4rem;
+    padding: 0.55rem 0.85rem 0.6rem;
+    border-radius: 0.9rem;
+    background: var(--foreground);
+    color: #fff;
+    font-size: 0.9375rem;
+    box-shadow: 0 10px 20px -8px rgb(10 16 64 / 0.6);
+  }
+  @media (max-width: 47.99rem) {
+    .stage-tag-rate { font-size: 0.875rem; }
+    .stage-tag-layer { font-size: 0.75rem; padding: 0.25rem 0.5rem; }
+  }
 }
 
-/* Recharts: readable defaults, never below 12px */
-.recharts-cartesian-axis-tick-value,
-.recharts-legend-item-text,
-.recharts-label {
-  font-size: 12px;
-  fill: var(--text-muted);
-}
-.recharts-tooltip-wrapper {
-  font-size: 13px;
-}
-
-/*
- * Landing stage (docs/frontend/experience-upgrade/ART_DIRECTION_V2.md). One set of sizes shared by the
- * instrument, the hero rows and the chapters, so the pinned scene always fits under the header.
- * --bleed: how far the stage runs past the text grid, to the edge of the page.
- */
-.story {
-  --stage-h: auto;
-  --bleed: 0px;
-  --chapter-mt: 6rem;
-}
-.stage-pin {
-  background: var(--background);
-}
-@media (min-width: 48rem) {
-  .story {
-    --stage-h: clamp(15rem, 42svh, 26rem);
-  }
-}
-@media (min-width: 64rem) {
-  .story {
-    --stage-h: clamp(17rem, calc(100svh - 14.75rem), 46rem);
-    --bleed: calc(max(0px, (100vw - 1280px) / 2) + 1.5rem);
-  }
-  .stage {
-    margin-right: calc(var(--bleed) * -1);
-  }
-  .stage-pin {
-    background: none;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* tablets: the scene stays above the text it belongs to (E-04), if the screen is tall enough for both */
-  @media (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 40rem) {
-    .story {
-      --chapter-mt: calc(var(--stage-h) + 9.5rem);
-    }
-    .stage {
-      position: sticky;
-      top: 4rem;
-      z-index: 20;
-      margin-inline: -1.5rem;
-    }
-    .stage-pin {
-      padding-inline: 1.5rem;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-  }
-  @media (min-width: 64rem) {
-    .stage-pin {
-      position: sticky;
-      top: 4rem;
-    }
-    .chapters {
-      /* the scene stays pinned until the chapter 5 slider, which moves its gold plane, has left the screen (V-03) */
-      padding-bottom: calc(var(--stage-h) - 1rem);
-    }
-  }
-}
-.hero-light {
-  background:
-    radial-gradient(46% 50% at 64% 40%, rgb(205 226 240 / 0.95), transparent 72%),
-    radial-gradient(40% 42% at 32% 64%, rgb(234 220 241 / 0.85), transparent 72%);
-}
-/* close-up views run off softly instead of being cut at the canvas edge */
-.stage-mask {
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to top, transparent, #000 9%);
-  mask-composite: intersect;
-}
-@media (min-width: 64rem) {
-  .stage-mask {
-    mask-image: linear-gradient(to right, transparent, #000 16%), linear-gradient(to top, transparent, #000 9%);
-  }
-}
-
-/* chapter drawings show one part of the instrument: the rest runs off softly */
-.vignette {
-  mask-image: linear-gradient(to top, transparent, #000 16%, #000 92%, transparent);
-}
-
-/* The cut-off slider: an ink thumb on a track filled in gold, the cut-off's own colour. */
+/* Sliders: a marigold key on a track. The key swells under the hand and springs back. */
 .cut-range {
   appearance: none;
   height: 2.75rem;
   background: transparent;
+  cursor: pointer;
 }
 .cut-range::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(to right, var(--accent-gold) var(--fill), var(--border-subtle) var(--fill));
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--foreground) var(--fill), var(--track, rgb(22 29 79 / 0.2)) var(--fill));
 }
 .cut-range::-moz-range-track {
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(to right, var(--accent-gold) var(--fill), var(--border-subtle) var(--fill));
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--foreground) var(--fill), var(--track, rgb(22 29 79 / 0.2)) var(--fill));
 }
 .cut-range::-webkit-slider-thumb {
   appearance: none;
-  width: 24px;
-  height: 24px;
-  margin-top: -9px;
-  border: 2px solid var(--foreground);
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--elevation-1);
+  width: 34px;
+  height: 30px;
+  margin-top: -12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent-gold);
+  box-shadow: 0 5px 0 var(--accent-gold-deep), 0 9px 12px -3px rgb(10 16 64 / 0.4);
+  transition: transform var(--motion-spring) var(--ease-spring), box-shadow var(--motion-spring) var(--ease-spring);
 }
 .cut-range::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--foreground);
-  border-radius: 50%;
-  background: var(--surface);
+  width: 34px;
+  height: 30px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent-gold);
+  box-shadow: 0 5px 0 var(--accent-gold-deep), 0 9px 12px -3px rgb(10 16 64 / 0.4);
+}
+.cut-range:active::-webkit-slider-thumb {
+  transform: translateY(3px) scale(1.12, 0.94);
+  box-shadow: 0 2px 0 var(--accent-gold-deep), 0 3px 5px rgb(10 16 64 / 0.3);
+  transition-duration: 70ms;
 }
 
-/* Landing entrance: CSS only, so text is visible without JavaScript; disabled by reduced motion. */
-@keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* Arrow nudge for buttons and links (Loop 4): only on pointer devices that hover, never under reduced motion. */
+/* Arrow nudge for buttons and links: only on pointer devices that hover, never under reduced motion. */
 .nudge {
-  transition: transform var(--motion-fast) var(--ease-standard);
+  transition: transform var(--motion-spring) var(--ease-spring);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .group\/btn:hover .nudge,
   .group\/link:hover .nudge {
-    transform: translateX(2px);
+    transform: translateX(4px);
   }
 }
 
-/* Drawer and popover motion (Loop 4). Radix waits for the closing animation before unmounting.
+/* Drawer and popover motion. Radix waits for the closing animation before unmounting.
    Under reduced motion the global rule above cuts every animation to 0.01 ms. */
 @keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes overlay-out { from { opacity: 1; } to { opacity: 0; } }
@@ -338,30 +726,12 @@
 @keyframes sheet-out-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
 @keyframes sheet-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes sheet-out-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
-@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
 @keyframes pop-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.96); } }
 
-/* Landing section reveals (Loop 4, components/landing/reveal.tsx). Only "pending" blocks are faded,
-   and only after hydration, with motion allowed, below the fold. Print always shows everything. */
-[data-reveal] {
-  transition:
-    opacity var(--motion-base) var(--ease-standard),
-    transform var(--motion-base) var(--ease-standard);
-}
-[data-reveal="pending"] {
-  opacity: 0;
-  transform: translateY(12px);
-}
-@media print {
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-/* Planner feedback (Loop 5): a value that just changed glows briefly. No motion under reduced motion. */
+/* Planner feedback: a value that just changed glows briefly. No motion under reduced motion. */
 @keyframes value-flash {
-  from { background-color: rgb(192 138 42 / 0.22); }
+  from { background-color: rgb(255 182 30 / 0.55); }
   to { background-color: transparent; }
 }
 .value-flash {
@@ -371,9 +741,9 @@
   .value-flash { animation: none; }
 }
 
-/* Workspace page change (Loop 5): a short fade in place. None under reduced motion. */
+/* Workspace page change: a short fade in place. None under reduced motion. */
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 .page-in {

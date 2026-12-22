@@ -6,6 +6,7 @@
 import "server-only";
 
 import dataQualityJson from "@/data/generated/data_quality.json";
+import edaJson from "@/data/generated/eda.json";
 import explainabilityJson from "@/data/generated/explainability.json";
 import featuresJson from "@/data/generated/features.json";
 import indexJson from "@/data/generated/index.json";
@@ -15,6 +16,7 @@ import targetBJson from "@/data/generated/target_b.json";
 import upliftJson from "@/data/generated/uplift.json";
 import {
   DataQualityDoc,
+  EdaDoc,
   ExplainabilityDoc,
   FeaturesDoc,
   IndexDoc,
@@ -57,6 +59,7 @@ export const targetB = load("target_b.json", TargetBDoc, targetBJson);
 export const features = load("features.json", FeaturesDoc, featuresJson);
 export const explainability = load("explainability.json", ExplainabilityDoc, explainabilityJson);
 export const dataQuality = load("data_quality.json", DataQualityDoc, dataQualityJson);
+export const eda = load("eda.json", EdaDoc, edaJson);
 export const uplift = load("uplift.json", UpliftDoc, upliftJson);
 export const exportIndex = load("index.json", IndexDoc, indexJson);
 

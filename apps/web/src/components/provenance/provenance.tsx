@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 export type ProvenanceKind = "real" | "synthetic" | "external";
 
 const STYLES: Record<ProvenanceKind, { label: string; className: string; Icon: typeof Database }> = {
-  real: { label: "REAL", className: "border-target-a/40 bg-target-a-tint text-target-a", Icon: Database },
+  real: { label: "REAL", className: "border-target-a bg-target-a-tint text-[#134a9f]", Icon: Database },
   // line style carries provenance (ART_DIRECTION): simulated data gets a dashed border, as in the approved prototype (V-14)
   synthetic: { label: "SYNTHETIC", className: "border-dashed border-target-b bg-target-b-tint text-target-b-deep", Icon: FlaskConical },
-  external: { label: "EXTERNAL STUDY", className: "border-external/40 bg-external-tint text-external", Icon: Building2 },
+  external: { label: "EXTERNAL STUDY", className: "border-external bg-external-tint text-external", Icon: Building2 },
 };
 
 /** Provenance label: always text plus icon, never colour alone. */
@@ -26,14 +26,14 @@ export function ProvenanceBadge({
     <span
       data-provenance={kind}
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-control border px-2 py-0.5 text-xs font-semibold tracking-wide",
+        "inline-flex max-w-full items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm font-bold leading-5",
         s.className,
         className,
       )}
     >
-      <s.Icon aria-hidden className="size-3.5 shrink-0" />
+      <s.Icon aria-hidden className="size-4 shrink-0" />
       <span>{s.label}</span>
-      {detail ? <span className="min-w-0 font-normal tracking-normal [overflow-wrap:anywhere]">· {detail}</span> : null}
+      {detail ? <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{detail}</span> : null}
     </span>
   );
 }
@@ -48,8 +48,8 @@ export function SyntheticBanner({ children, compact = false }: { children?: Reac
       role="note"
       aria-label="Synthetic data notice"
       className={cn(
-        "flex gap-3 rounded-card border-2 border-target-b bg-target-b-tint text-target-b-deep",
-        compact ? "px-3 py-2 text-sm" : "px-4 py-3",
+        "relative z-[2] flex gap-3 rounded-card border-2 border-dashed border-target-b bg-target-b-tint text-target-b-deep",
+        compact ? "px-4 py-3" : "px-5 py-4 text-lg",
       )}
     >
       <FlaskConical aria-hidden className={cn("shrink-0", compact ? "mt-0.5 size-4" : "mt-1 size-5")} />
@@ -62,7 +62,7 @@ export function SyntheticBanner({ children, compact = false }: { children?: Reac
 
 export function ExternalStudyNote({ children }: { children: ReactNode }) {
   return (
-    <div role="note" className="flex gap-3 rounded-card border border-external/50 bg-external-tint px-4 py-3 text-sm text-foreground">
+    <div role="note" className="relative z-[2] flex gap-3 rounded-card bg-external-tint px-5 py-4">
       <Building2 aria-hidden className="mt-0.5 size-4 shrink-0 text-external" />
       <p>
         <strong className="font-semibold">EXTERNAL STUDY.</strong> {children}
@@ -93,14 +93,14 @@ export function Caveat({
       role="note"
       data-caveat={level}
       className={cn(
-        "flex gap-3 px-4 py-3 text-sm",
-        main ? "rounded-card border border-warning/40 bg-warning-tint" : "border-l-2 border-border-control bg-surface-sunken",
+        "relative z-[2] flex gap-3 rounded-card px-5 py-4",
+        main ? "bg-warning-tint" : "bg-surface-sunken",
         className,
       )}
     >
-      <TriangleAlert aria-hidden className={cn("mt-0.5 size-4 shrink-0", main ? "text-warning" : "text-muted-foreground")} />
+      <TriangleAlert aria-hidden className={cn("mt-0.5 size-5 shrink-0", main ? "text-warning" : "text-muted-foreground")} />
       <div className="min-w-0">
-        <p className={cn("font-semibold", main ? "text-warning" : "text-foreground")}>Caveat{title ? `: ${title}` : ""}</p>
+        <p className={cn("font-bold", main ? "text-warning" : "text-foreground")}>Caveat{title ? `: ${title}` : ""}</p>
         <div className="mt-0.5 text-foreground">{children}</div>
       </div>
     </div>

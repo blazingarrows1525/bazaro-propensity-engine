@@ -7,7 +7,7 @@ const isDev = process.env.NODE_ENV !== "production";
  * - script-src allows 'unsafe-inline' because every analytics page is prerendered at build time and
  *   Next.js inlines its bootstrap scripts; a nonce-based policy would force every page to render on
  *   each request. No 'unsafe-eval' in production (development needs it for React refresh).
- * - style-src 'unsafe-inline' is required by inline style attributes from Recharts and Motion.
+ * - style-src 'unsafe-inline' is required by inline style attributes (chart geometry, CSS variables).
  * - WebGL needs no CSP exception; no external origins are allowed at all.
  * See docs/frontend/FRONTEND_ADR.md (ADR-08).
  */
@@ -48,10 +48,10 @@ const securityHeaders = [
  * "full"; the public (Vercel) build does not. scripts/scan-public-build.mjs verifies the output.
  */
 const PUBLISH_DATA = process.env.BAZARO_DATA_PUBLICATION === "full";
-const EXPORT_DOCS = ["data_quality", "explainability", "features", "index", "planner", "target_a", "target_b", "uplift"];
+const EXPORT_DOCS = ["data_quality", "eda", "explainability", "features", "index", "planner", "target_a", "target_b", "uplift"];
 // The full page bodies of the withheld routes (src/views). Swapping them for a stub keeps their chart code
 // out of the public build: a withheld page renders no chart, so it should not download one (F-11).
-const FULL_VIEWS = ["campaign-planner", "explainability", "target-a", "target-b"];
+const FULL_VIEWS = ["campaign-planner", "data-exploration", "explainability", "target-a", "target-b"];
 const withheldAliases: Record<string, string> = PUBLISH_DATA
   ? {}
   : {
@@ -69,8 +69,18 @@ const withheldAliases: Record<string, string> = PUBLISH_DATA
 const LIVE_SCORING = PUBLISH_DATA && process.env.NEXT_PUBLIC_BAZARO_DEPLOYMENT === "live";
 const modelAliases: Record<string, string> = LIVE_SCORING ? {} : { "@/data/model/models.enc.json": "./src/data/model/none.json" };
 
+/**
+ * A withheld build serves no picture through Next's image optimizer (they are all made to size), so the optimizer is off
+ * there and its native library, 16 MB, stays out of the standalone output, as it always is on Vercel. That keeps the
+ * output to files scan-public-build.mjs can judge: in compiled code any six digits can happen to be one of our figures.
+ */
+const noOptimizer: Partial<NextConfig> = PUBLISH_DATA
+  ? {}
+  : { images: { unoptimized: true }, outputFileTracingExcludes: { "next-server": ["**/node_modules/sharp/**/*", "**/node_modules/@img/**/*"] } };
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  ...noOptimizer,
   turbopack: { resolveAlias: { ...withheldAliases, ...modelAliases } },
   poweredByHeader: false,
   reactStrictMode: true,

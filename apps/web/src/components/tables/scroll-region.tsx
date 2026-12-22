@@ -29,7 +29,7 @@ export function ScrollRegion({ label, className, children }: { label: string; cl
     <div className="relative min-w-0 max-w-full">
       <div
         ref={ref}
-        className={cn("max-w-full overflow-x-auto rounded-card border border-border-subtle", className)}
+        className={cn("max-w-full overflow-x-auto rounded-xl border border-border-subtle bg-surface", className)}
         role="region"
         aria-label={label}
         tabIndex={0}
@@ -40,7 +40,7 @@ export function ScrollRegion({ label, className, children }: { label: string; cl
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-y-px right-px w-10 rounded-r-card bg-gradient-to-l from-background to-transparent transition-opacity duration-[var(--motion-fast)]",
+          "pointer-events-none absolute inset-y-px right-px w-10 rounded-r-xl bg-gradient-to-l from-surface to-transparent transition-opacity duration-[var(--motion-fast)]",
           more ? "opacity-100" : "opacity-0",
         )}
       />

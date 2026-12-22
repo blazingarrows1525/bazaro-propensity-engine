@@ -124,7 +124,7 @@ We profiled the real files (`scripts/profile_dunnhumby.py`). Findings:
 
 ## PART 4 — DATA EXPLORATION (EDA: what do shoppers look like?)
 
-Script: `scripts/eda_dunnhumby.py` → 17 figures in `reports/figures/`.
+Script: `scripts/eda_dunnhumby.py` → 18 figures in `reports/figures/`.
 
 | # | Figure | What it shows | Key number |
 |---|---|---|---|
@@ -145,6 +145,7 @@ Script: `scripts/eda_dunnhumby.py` → 17 figures in `reports/figures/`.
 | 15 | `15_category_conversion.png` | how much categories differ | median **5%**, milk **73%** |
 | 16 | `16_weekday_hour_heatmap.png` | busiest times | Sunday 4 pm |
 | 17 | `17_habit_category_heatmap.png` | habit and category together | **1% → 60%** |
+| 18 | `18_month_start.png` | sales by day of the month | days 1–5 **+9.3%**, days 25–31 **−5.1%** |
 
 ### The two findings that shape the whole project
 1. **Private-label is ~28% of revenue but only ~15% of the catalogue** → premium items sell hard; there is

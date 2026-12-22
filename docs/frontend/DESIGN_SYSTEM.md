@@ -1,6 +1,11 @@
 # Design system
 
-Direction: Swiss editorial minimalism with Bauhaus geometry; one restrained aurora wash and one 3D
+> **Since 2026-12-22 the direction is [Art Direction V3, "Own label"](redesign-v3/ART_DIRECTION_V3.md) (D-30):** one
+> 3D scene behind the pages, flat colour grounds with one ink, depth only on things to touch, solid lines for real
+> data and dashed or hatched ones for simulated data. The [V3 audit](redesign-v3/AUDIT.md) records what changed and
+> what was measured. Where this page and `apps/web/src/app/globals.css` disagree, `globals.css` is right.
+
+Direction before V3: Swiss editorial minimalism with Bauhaus geometry; one restrained aurora wash and one 3D
 object on the landing page only (see `VISUAL_DIRECTION.md`). Light theme only in v1.
 Source of truth: `apps/web/src/app/globals.css`; chart colours mirror it in `src/lib/tokens.ts`
 and `tokens.test.ts` fails if they drift or if any listed pair loses WCAG contrast.

@@ -87,8 +87,21 @@ def test_every_community_and_every_node_source_resolves_to_a_real_file(site):
     ignored = {ln.strip() for ln in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()}
     local = set(_builder().LOCAL_ONLY)
     assert local <= ignored, "every local-only source must be git-ignored"
+    removed = set(_builder().REMOVED_SINCE)
     for n in g["nodes"]:
-        assert n["source_file"] in local or (ROOT / n["source_file"]).is_file(), n["source_file"]
+        assert n["source_file"] in local | removed or (ROOT / n["source_file"]).is_file(), n["source_file"]
+
+
+def test_a_source_removed_since_links_to_the_version_the_map_was_built_from(site):
+    """The map is a record of November; a file the redesign removed is only readable at the map's own commit."""
+    out, _ = site
+    g = json.loads((KM / "graph.json").read_text(encoding="utf-8"))
+    removed = _builder().REMOVED_SINCE
+    assert removed and not [f for f in removed if (ROOT / f).exists()], "a file that is back belongs in no list of removed files"
+    assert set(removed) <= {n["source_file"] for n in g["nodes"]}
+    html = (out / "graph.html").read_text(encoding="utf-8")
+    assert f"const KM_REMOVED = {json.dumps(removed)};" in html
+    assert f"(KM_REMOVED.includes(n.source_file) ? '{g['built_at_commit']}' : 'master')" in html
 
 
 def test_a_local_only_source_is_shown_but_not_linked(site):

@@ -1,23 +1,21 @@
 "use client";
 
-import { Slider } from "radix-ui";
 import { RotateCcw } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { LineChart } from "@/components/charts/charts";
-import { Metric, MetricGrid, Panel } from "@/components/dashboard/layout";
+import { Metric, MetricGrid, Panel, Section } from "@/components/dashboard/layout";
+import { MarginScenario } from "@/components/dashboard/margin";
 import { DataTable } from "@/components/tables/data-table";
 import { Button } from "@/components/ui/button";
+import { Range } from "@/components/ui/range";
 import { DEFS } from "@/lib/definitions";
 import { fmtCount, fmtPct, fmtRatio } from "@/lib/format";
-import type { PlannerPoint } from "@/lib/schemas/export";
+import { curveOf } from "@/lib/offer-curve";
+import type { PlannerDoc, PlannerPoint } from "@/lib/schemas/export";
 
 const DEFAULT_SHARE = 10;
 
-/**
- * Reads the precomputed curve (scripts/export_web_data.py → budget_plan in Python); nothing is
- * re-calculated here, the slider only selects a row.
- */
 /** A whole number from 1 to 100, or null. */
 export function parseShare(raw: string): number | null {
   if (!/^\s*\d{1,3}\s*$/.test(raw)) return null;
@@ -25,7 +23,24 @@ export function parseShare(raw: string): number | null {
   return v >= 1 && v <= 100 ? v : null;
 }
 
-export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { offers: number; purchases: number; base_rate: number } }) {
+/**
+ * How far down a ranked list to go, for all offers together or for one of them. The curves are measured on the test
+ * fold (scripts/export_web_data.py); the slider only selects a row.
+ */
+export function Planner({
+  curve: together,
+  totals: sums,
+  offers,
+}: {
+  curve: PlannerPoint[];
+  totals: { offers: number; purchases: number; base_rate: number };
+  offers: PlannerDoc["offers"];
+}) {
+  const [offer, setOffer] = useState("all");
+  const each = useMemo(() => offers.categories.map((c) => ({ key: c.key, display: c.display, curve: curveOf(c.tenths) })), [offers]);
+  const one = offers.categories.find((c) => c.key === offer);
+  const curve = one ? each.find((o) => o.key === offer)!.curve : together;
+  const totals = one ?? sums;
   const [share, setShare] = useState(DEFAULT_SHARE);
   // What the user is typing. Kept separate from `share` so the field can be empty or half-typed
   // (e.g. "" then "2" then "25") without being forced to a clamped value on every keystroke.
@@ -55,33 +70,37 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
   const rows = curve.filter((c) => c.share_pct % 10 === 0 || c.share_pct === share);
 
   return (
-    <div className="space-y-6">
-      <Panel tone="a" className="space-y-6">
+    <>
+    <Section id="scenario" title="How far down the list would you go?">
+      <Panel tone="a" className="space-y-7">
         {/* one control: the slider, the field and Reset all set the same share. Gold is the cut-off's colour here as on the landing. */}
-        <div role="group" aria-label="Cut-off" className="space-y-2 rounded-control bg-surface-sunken p-4">
-          <label htmlFor={`${id}-num`} className="block text-sm font-medium">
+        <div className="grid items-end gap-x-8 gap-y-3 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+          <label className="block">
+            <span className="mb-2 block text-lg font-semibold">Which offer?</span>
+            <select value={offer} onChange={(e) => setOffer(e.target.value)} className="h-12 w-full rounded-control border border-border-control bg-surface px-3 text-lg font-semibold">
+              <option value="all">All offers together</option>
+              {offers.categories.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.display}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="text-muted-foreground">
+            {one
+              ? `${fmtCount(one.offers)} test offers to ${fmtCount(one.households)} households; ${fmtPct(one.base_rate)} ended in an own-brand purchase. Inside this one offer the top tenth is ${fmtRatio(one.top_decile_lift)} the average.`
+              : `The top tenth of all offers is ${fmtRatio(together[9]!.lift_vs_random)} the average, partly because the ranking knows which categories sell. Choose one offer to rank its own households.`}
+          </p>
+        </div>
+
+        <div role="group" aria-label="Cut-off" className="space-y-2 rounded-2xl bg-surface-sunken p-4 sm:p-6">
+          <label htmlFor={`${id}-num`} className="block text-lg font-semibold">
             Share of test offers to target (top-scored first)
           </label>
           <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-5 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div>
-              <Slider.Root
-                className="relative flex h-11 w-full cursor-pointer touch-none select-none items-center"
-                min={1}
-                max={100}
-                step={1}
-                value={[share]}
-                onValueChange={(v) => choose(v[0] ?? DEFAULT_SHARE)}
-              >
-                <Slider.Track className="relative h-1.5 grow rounded-full bg-border-subtle">
-                  <Slider.Range className="absolute h-full rounded-full bg-gold" />
-                </Slider.Track>
-                <Slider.Thumb
-                  className="block size-6 rounded-full border-2 border-foreground bg-surface shadow-[var(--elevation-1)] transition-shadow duration-[var(--motion-fast)] hover:shadow-[var(--ring-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-                  aria-label="Share of offers to target, in percent"
-                  aria-valuetext={`${share}% of offers`}
-                />
-              </Slider.Root>
-              <p aria-hidden className="flex justify-between text-xs text-muted-foreground">
+              <Range className="block w-full" min={1} max={100} value={share} onValue={choose} aria-label="Share of offers to target, in percent" aria-valuetext={`${share}% of offers`} />
+              <p aria-hidden className="flex justify-between text-sm text-muted-foreground">
                 <span>1%, only the best scores</span>
                 <span>100%, everyone</span>
               </p>
@@ -107,7 +126,7 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
               </Button>
             </div>
           </div>
-          <p id={`${id}-hint`} className={draftInvalid ? "text-sm text-danger" : "text-xs text-muted-foreground"} aria-live="polite">
+          <p id={`${id}-hint`} className={draftInvalid ? "text-sm text-danger" : "text-sm text-muted-foreground"} aria-live="polite">
             {draftInvalid ? `Enter a whole number from 1 to 100. Still showing ${share}%.` : "Whole number from 1 to 100."}
           </p>
         </div>
@@ -123,15 +142,15 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
         </MetricGrid>
         {/* one sentence for screen readers instead of six re-read tiles */}
         <p role="status" className="sr-only">
-          {changed ? `Top ${share}% of offers: ${fmtPct(p.share_of_purchases)} of purchases reached, hit rate ${fmtPct(p.hit_rate)}.` : ""}
+          {changed || one ? `${one ? `${one.display}: top` : "Top"} ${share}% of offers: ${fmtPct(p.share_of_purchases)} of purchases reached, hit rate ${fmtPct(p.hit_rate)}.` : ""}
         </p>
       </Panel>
 
       <ChartFrame
-        title="Purchases reached as the list gets longer"
-        description="Test offers in order of score, best first. The gold point is your cut-off; the dotted line is random targeting."
+        title={`Purchases reached as the list gets longer${one ? `: ${one.display.toLowerCase()}` : ""}`}
+        description="Test offers in order of score, best first. The gold point is your cut-off: click the curve to move it. The dotted line is random targeting."
         provenance="real"
-        source="reports/evaluation/model_evaluation.json (test fold)"
+        source={`reports/evaluation/${one ? "offers_by_category" : "model_evaluation"}.json (test fold)`}
         summary={`At ${share}% of offers, ${fmtPct(p.share_of_purchases)} of purchases are reached; random targeting reaches ${share}%.`}
         table={
           <DataTable
@@ -164,8 +183,27 @@ export function Planner({ curve, totals }: { curve: PlannerPoint[]; totals: { of
           yDomain={[0, 1]}
           xTicks={[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}
           marker={{ x: share, y: p.share_of_purchases, label: `${share}%` }}
+          onPick={(x) => choose(Math.max(1, x))}
         />
       </ChartFrame>
-    </div>
+    </Section>
+    <Section
+      id="margin"
+      title="What could it be worth?"
+      description="Compare a targeted list with today's blanket campaign. The data has no costs or margins, so you set four values and the measured curve does the rest. The starting values are examples, not Bazaro's."
+    >
+      <MarginScenario
+        curve={curve}
+        share={share}
+        onShare={choose}
+        offers={each}
+        offer={offer}
+        onOffer={(key, best) => {
+          setOffer(key);
+          choose(best);
+        }}
+      />
+    </Section>
+    </>
   );
 }

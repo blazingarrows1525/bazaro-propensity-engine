@@ -11,7 +11,8 @@ Steps (each is an existing script, run with `python -I` from the repository root
      8  premium sensitivity         scripts/premium_tier_sensitivity.py
      9  Target B data (SYNTHETIC)   scripts/build_target_b.py
     10  Target B models             scripts/train_target_b.py
-    11  frontend data export        scripts/export_web_data.py  (allowlisted aggregates for apps/web)
+    11  EDA dashboard data          scripts/build_eda_cube.py <raw CSV folder>  (aggregates for the EDA page)
+    12  frontend data export        scripts/export_web_data.py  (allowlisted aggregates for apps/web)
 
 Writes reports/qa/pipeline_run.json (step, seconds, exit code). Logs go to reports/qa/logs/
 (gitignored). Run:  python -I scripts/run_pipeline.py [--from N]
@@ -36,17 +37,19 @@ STEPS = [
     ("baselines", ["scripts/train_baselines.py"]),
     ("LightGBM", ["scripts/train_gbm.py"]),
     ("explanations", ["scripts/explain_model.py"]),
+    ("one curve per offer", ["scripts/evaluate_offers.py"]),
     ("rolling-origin check", ["scripts/rolling_origin_target_a.py"]),
     ("premium sensitivity", ["scripts/premium_tier_sensitivity.py"]),
     ("Target B data (SYNTHETIC)", ["scripts/build_target_b.py"]),
     ("Target B models", ["scripts/train_target_b.py"]),
+    ("EDA dashboard data", ["scripts/build_eda_cube.py", str(RAW_CSV)]),
     ("frontend data export", ["scripts/export_web_data.py"]),
 ]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--from", dest="start", type=int, default=1, help="first step to run (1-11)")
+    ap.add_argument("--from", dest="start", type=int, default=1, help="first step to run (1-13)")
     start = ap.parse_args().start
     (QA / "logs").mkdir(parents=True, exist_ok=True)
     if not RAW_CSV.exists():

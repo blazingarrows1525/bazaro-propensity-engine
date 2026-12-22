@@ -17,6 +17,7 @@ export default function PlannerView() {
         tone="a"
         eyebrow="Workspace · Target A"
         title="Campaign planner"
+        cast={["soda", "milk", "bread"]}
         badges={<ProvenanceBadge kind="real" detail="dunnhumby" />}
         description="A historical scenario on the Target A test fold: if only the top-scored share of offers had been targeted, how many of the purchases that actually happened would have been among them?"
         meta={<Period>{planner.meta.evaluation_period}</Period>}
@@ -27,12 +28,17 @@ export default function PlannerView() {
         selected offers, not purchases a coupon would add.
       </Caveat>
 
-      <Section id="scenario" title="How far down the list would you go?">
-        <Planner curve={planner.curve} totals={planner.totals} />
-      </Section>
+      <Planner curve={planner.curve} totals={planner.totals} offers={planner.offers} />
 
       <Section id="method" title="How the estimate is made">
-        <p className="prose-measure text-sm text-muted-foreground">{planner.method}</p>
+        <div className="prose-measure space-y-3 text-sm text-muted-foreground">
+          <p>{planner.method}</p>
+          <p>
+            One offer means one promoted category. The {planner.offers.categories.length} categories with at least {planner.offers.min_purchases} purchases in the test
+            fold can be planned alone; the other {planner.offers.left_out.categories} are too small for a curve of their own, or, like fuel and gift cards, not a grocery
+            offer. Together they hold {fmtCount(planner.offers.left_out.purchases)} of the {fmtCount(planner.totals.purchases)} purchases.
+          </p>
+        </div>
       </Section>
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
@@ -64,9 +70,10 @@ export default function PlannerView() {
         </Section>
       </div>
 
-      <Caveat level="note" title="no margin estimate">
-        This planner does not estimate revenue, margin or incremental purchases. That needs a randomised treatment and
-        control design and real Bazaro cost and margin inputs, which this project does not have.
+      <Caveat level="note" title="the margin is a scenario, not a measurement">
+        Profit, costs and the share of purchases an offer adds are assumptions you set. Habitual buyers fill the top of the
+        list and are the likeliest to buy anyway, so an offer may add less there than further down. Measuring that needs a
+        randomised treatment and control design and real Bazaro cost inputs, which this project does not have.
       </Caveat>
     </div>
   );

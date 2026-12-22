@@ -45,6 +45,7 @@ def test_every_document_carries_metadata(docs):
 def test_provenance_is_fixed_per_document(docs):
     assert docs["target_a.json"]["meta"]["provenance"] == "REAL"
     assert docs["planner.json"]["meta"]["provenance"] == "REAL"
+    assert docs["eda.json"]["meta"]["provenance"] == "REAL"
     assert docs["target_b.json"]["meta"]["provenance"] == "SYNTHETIC"
     assert "SYNTHETIC" in docs["target_b.json"]["banner"]
     if "uplift.json" in docs:
@@ -65,6 +66,19 @@ def test_planner_curve_matches_the_python_budget_plan(docs):
         b = budget_plan(dec, point["share_pct"] / 100)
         assert point["offers"] == b["households"]
         assert point["hit_rate"] == pytest.approx(b["hit_rate"], abs=1e-5)
+
+
+def test_planner_offers_each_category_with_enough_purchases(docs):
+    offers = docs["planner.json"]["offers"]
+    assert len(offers["categories"]) == 27
+    assert [c["display"] for c in offers["categories"][:3]] == ["Milk", "Cheese", "Eggs"]
+    total = offers["left_out"]["offers"]
+    for c in offers["categories"]:
+        assert [len(t) for t in c["tenths"]] == [2] * 10
+        assert sum(n for n, _ in c["tenths"]) == c["offers"] and sum(k for _, k in c["tenths"]) == c["purchases"] >= offers["min_purchases"]
+        assert min(n for n, _ in c["tenths"]) >= 100      # every step covers over a hundred households' offers
+        total += c["offers"]
+    assert total == docs["planner.json"]["totals"]["offers"]
 
 
 @pytest.mark.skipif(not (ROOT / "artifacts/models" / mf.MANIFEST_NAME).exists(), reason="no model manifest")
@@ -127,7 +141,7 @@ INJECTIONS = [
 
 
 @pytest.mark.parametrize("what,inject", INJECTIONS, ids=[i[0] for i in INJECTIONS])
-@pytest.mark.parametrize("doc_name", ["target_a.json", "target_b.json", "planner.json", "data_quality.json"])
+@pytest.mark.parametrize("doc_name", ["target_a.json", "target_b.json", "planner.json", "data_quality.json", "eda.json"])
 def test_validator_rejects_injected_private_data(docs, doc_name, what, inject):
     bad = copy.deepcopy(docs)
     target = bad[doc_name]
@@ -176,3 +190,4 @@ def test_committed_export_is_up_to_date(docs):
             b.pop("illustrative_example", None)
         assert a == b, f"{name} is stale: re-run scripts/export_web_data.py"
     wx.validate_export({p.name: json.loads(p.read_text(encoding="utf-8")) for p in GEN.glob("*.json")})
+

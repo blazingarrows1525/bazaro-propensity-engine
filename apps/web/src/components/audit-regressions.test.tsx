@@ -37,7 +37,8 @@ describe("BUG-01 campaign planner number field", () => {
 
   async function renderPlanner() {
     const { Planner } = await import("@/components/dashboard/planner");
-    render(<Planner curve={curve} totals={{ offers: 1000, purchases: 100, base_rate: 0.1 }} />);
+    const none = { min_purchases: 100, left_out: { categories: 0, offers: 0, purchases: 0 }, categories: [] };
+    render(<Planner curve={curve} totals={{ offers: 1000, purchases: 100, base_rate: 0.1 }} offers={none} />);
     return screen.getByLabelText("Share of test offers to target (top-scored first)") as HTMLInputElement;
   }
 
@@ -205,21 +206,5 @@ describe("BUG-03 scoring ignores a response that arrives after the model was swi
     expect(screen.queryByRole("region", { name: "Score result" })).toBeNull();
     expect(screen.queryByText("42.0%")).toBeNull();
     expect(screen.getByRole("button", { name: /Score with Target B/ })).toBeEnabled();
-  });
-});
-
-/* ------------------------------------------------------------------ BUG-07 */
-describe("BUG-07 WebGL probe releases its context", () => {
-  it("calls WEBGL_lose_context.loseContext on the probe context", async () => {
-    const loseContext = vi.fn();
-    const ctx = { getExtension: (n: string) => (n === "WEBGL_lose_context" ? { loseContext } : null) };
-    const realCreate = document.createElement.bind(document);
-    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => {
-      if (tag !== "canvas") return realCreate(tag);
-      return { getContext: () => ctx } as unknown as HTMLCanvasElement;
-    }) as typeof document.createElement);
-    const { webglAvailable } = await import("@/components/landing/hero-visual");
-    expect(webglAvailable()).toBe(true);
-    expect(loseContext).toHaveBeenCalledTimes(1);
   });
 });

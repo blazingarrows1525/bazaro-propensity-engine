@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { ArrowLink } from "./arrow-link";
 import { Button, buttonClass } from "./button";
@@ -20,9 +21,12 @@ describe("Button states", () => {
   });
 
   it("buttons have a pressed state and a group for the arrow nudge", () => {
-    const c = buttonClass("primary");
-    expect(c).toContain("active:translate-y-px");
-    expect(c).toContain("group/btn");
+    // raised keys: pressing one pushes it down onto its edge (.key in globals.css)
+    const pressed = /\.key:active:not\(:disabled\) \{([^}]*)\}/.exec(readFileSync("src/app/globals.css", "utf8"))?.[1];
+    expect(pressed).toMatch(/transform: translateY\(calc\(var\(--depth\)/);
+    for (const v of ["primary", "secondary", "ink"] as const) expect(buttonClass(v).split(" ")).toContain("key");
+    expect(buttonClass("ghost")).toContain("active:bg-border-subtle");
+    for (const v of ["primary", "secondary", "ink", "ghost"] as const) expect(buttonClass(v)).toContain("group/btn");
   });
 });
 

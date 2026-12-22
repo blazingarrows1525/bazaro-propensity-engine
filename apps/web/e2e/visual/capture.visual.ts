@@ -1,4 +1,3 @@
-import { writeFileSync } from "node:fs";
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import { measurePage, sceneText, walkFocus, type SceneText } from "./probe";
 import { clipOf, crop, open, OUT, PAGES, scrollThrough, writePart, type Box, type Build, type OpenOptions } from "./shared";
@@ -8,18 +7,14 @@ import { clipOf, crop, open, OUT, PAGES, scrollThrough, writePart, type Box, typ
  * - every page at desktop, tablet and phone, in both builds;
  * - the landing at the baseline's other widths;
  * - narrow (320 px) and enlarged-text (200%) layouts;
- * - the 3D hero;
+ * - the seven 3D scenes of the landing, and the contrast of the text over them;
  * - the interaction states.
  * File names follow the Loop 0 baseline (screenshots/baseline), so the two sets pair up by name.
  * Read-only towards the app, apart from one real score request on the local scoring page.
  */
 test.describe.configure({ mode: "parallel" });
 
-const hero = (page: Page) => page.locator("[data-hero-mode]");
-const stops = (page: Page) => page.getByRole("group", { name: "Signal Observatory tour stops" });
-const LABELS = ["Observe", "Validate", "Understand", "Estimate", "Decide"] as const;
-const CHAPTERS = ["objectives", "validate", "understand", "estimate", "decide"] as const;
-const stopButton = (page: Page, i: number) => stops(page).getByRole("button", { name: `Stop ${i + 1} of 5: ${LABELS[i]}` });
+const SCENES = ["haul", "bars", "belt", "layers", "stands", "queue", "finale"] as const;
 const BUILD_NAMES = ["local", "public"] as const;
 type Entry = Record<string, unknown>;
 
@@ -75,14 +70,6 @@ async function states(page: Page, target: Locator, name: string, opts: { release
   await page.waitForTimeout(300);
   await crop(page, frame, `state-${name}-focus-visible.png`, pad);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-}
-
-/** Put a chapter's top just above the focus line (40% of the viewport), without smooth scrolling. */
-async function toChapter(page: Page, id: string) {
-  await page.evaluate((sel) => {
-    const el = document.querySelector(sel);
-    if (el) window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.4, behavior: "instant" });
-  }, `#${id}`);
 }
 
 for (const build of BUILD_NAMES) {
@@ -157,154 +144,31 @@ test("architecture diagram at the baseline's widths", async ({ browser }) => {
   }
 });
 
-test("hero: the baseline's moments", async ({ browser }) => {
-  {
-    const { context, page } = await open(browser, "local", "/", 1440, { touch: false });
-    await hero(page).screenshot({ path: `${OUT}/hero-webgl-t0.png` });
-    await page.waitForTimeout(3000);
-    await hero(page).screenshot({ path: `${OUT}/hero-webgl-t3s.png` });
-    const b = await hero(page).boundingBox();
-    if (!b) throw new Error("the hero has no box");
-    await page.mouse.move(b.x + b.width * 0.9, b.y + b.height * 0.1, { steps: 8 });
-    await page.waitForTimeout(800);
-    await hero(page).screenshot({ path: `${OUT}/hero-webgl-pointer-topright.png` });
-    await context.close();
-  }
-  for (const [file, width, reduced] of [["hero-reduced-motion-fallback.png", 1440, true], ["hero-390-fallback.png", 390, false]] as const) {
-    const { context, page } = await open(browser, "local", "/", width, { reduced, touch: width < 768 });
-    await hero(page).screenshot({ path: `${OUT}/${file}` });
-    await context.close();
-  }
-});
-
-for (const width of [1440, 1024]) {
-  test(`hero: the five stops at ${width}`, async ({ browser }) => {
+for (const width of [1440, 390]) {
+  test(`scenes at ${width}`, async ({ browser }) => {
     test.setTimeout(900_000);
-    const { context, page } = await open(browser, "local", "/", width, { touch: false });
+    const { context, page } = await open(browser, "local", "/", width);
     const scratchContext = await browser.newContext();
     const scratch = await scratchContext.newPage();
-    const entries: { width: number; stop: string; sceneText: SceneText[] }[] = [];
-    entries.push({ width, stop: "top", sceneText: await sceneText(page, scratch, ":hero", `top-${width}`) });
-    for (let i = 0; i < 5; i++) {
-      await stopButton(page, i).click();
-      await page.waitForTimeout(2400);
-      await page.screenshot({ path: `${OUT}/hero-stop-${i + 1}-${width}.png` });
-      entries.push({
-        width,
-        stop: `stop-${i + 1}`,
-        sceneText: [
-          ...(await sceneText(page, scratch, "[data-hero-mode]", `stop-${i + 1}-${width}-scene`)),
-          ...(await sceneText(page, scratch, `#${CHAPTERS[i]}`, `stop-${i + 1}-${width}-chapter`)),
-        ],
-      });
+    const entries: { width: number; scene: string; sceneText: SceneText[] }[] = [];
+    for (const scene of SCENES) {
+      await page.evaluate((s) => document.querySelector(`[data-stage-slot="${s}"]`)?.scrollIntoView({ block: "center", behavior: "instant" }), scene);
+      await page.waitForTimeout(2000);
+      await page.screenshot({ path: `${OUT}/hero-scene-${scene}-${width}.png` });
+      entries.push({ width, scene, sceneText: await sceneText(page, scratch, "main", `scene-${scene}-${width}`) });
     }
-    if (width === 1440) {
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-      await page.waitForTimeout(1500);
-      await page.getByRole("button", { name: "Pause" }).click();
-      await page.waitForTimeout(1000);
-      await page.screenshot({ path: `${OUT}/hero-paused-1440.png` });
-      await page.getByRole("button", { name: "Play" }).click();
-      await stopButton(page, 3).click();
-      await page.waitForTimeout(2400);
-      await page.getByRole("button", { name: "Reset" }).click();
-      await page.waitForTimeout(2400);
-      await page.screenshot({ path: `${OUT}/hero-reset-1440.png` }); // wherever Reset leaves the visitor
-      const canvas = hero(page).locator("canvas");
-      await canvas.scrollIntoViewIfNeeded();
-      const b = await canvas.boundingBox();
-      if (!b) throw new Error("the canvas has no box");
-      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(b.x + b.width / 2 - 200, b.y + b.height / 2, { steps: 12 });
-      await page.mouse.up();
-      await page.waitForTimeout(900);
-      await page.screenshot({ path: `${OUT}/hero-drag-1440.png` });
-    }
-    writePart(`hero-stops-${width}`, { hero: entries });
+    writePart(`scenes-${width}`, { hero: entries });
     await scratchContext.close();
     await context.close();
   });
 }
-
-test("hero: a touch tap at 768", async ({ browser }) => {
-  const { context, page } = await open(browser, "local", "/", 768, { touch: true });
-  const mode = await hero(page).getAttribute("data-hero-mode");
-  const target = mode === "webgl" ? stopButton(page, 2) : page.getByRole("list", { name: "Signal Observatory stops" }).locator("a, button").nth(2);
-  let tapped = `${mode}: nothing to tap`;
-  if (await target.count()) {
-    await target.tap();
-    tapped = `${mode}: tapped stop 3`;
-    await page.waitForTimeout(2400);
-  }
-  await page.screenshot({ path: `${OUT}/hero-touch-768.png` });
-  writePart("hero-touch", { hero: [{ width: 768, stop: tapped, sceneText: [] }] });
-  await context.close();
-});
-
-test("hero: frames while moving from stop 1 to stop 5", async ({ browser }) => {
-  const { context, page } = await open(browser, "local", "/", 1440, { touch: false });
-  await stopButton(page, 0).click();
-  await page.waitForTimeout(2400);
-  // Chromium's screencast streams frames as the compositor draws them (a screenshot per frame would
-  // take seconds each under software WebGL); 12 frames are kept, spread over the move
-  const cdp = await context.newCDPSession(page);
-  const frames: { ms: number; data: string }[] = [];
-  const t0 = Date.now();
-  cdp.on("Page.screencastFrame", (f) => {
-    frames.push({ ms: Date.now() - t0, data: f.data });
-    void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => undefined);
-  });
-  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 80, everyNthFrame: 1 });
-  await stopButton(page, 4).click();
-  await page.waitForTimeout(3500);
-  await cdp.send("Page.stopScreencast");
-  const kept = frames.length <= 12 ? frames : Array.from({ length: 12 }, (_, i) => frames[Math.round((i * (frames.length - 1)) / 11)]).filter((f) => f !== undefined);
-  kept.forEach((f, i) => writeFileSync(`${OUT}/hero-transition-${String(i + 1).padStart(2, "0")}-1440.jpg`, Buffer.from(f.data, "base64")));
-  writePart("hero-transition", { transitions: [{ width: 1440, from: 1, to: 5, framesDrawn: frames.length, keptMs: kept.map((f) => f.ms) }] });
-  await context.close();
-});
-
-test("hero: the five chapters by scrolling at 1440", async ({ browser }) => {
-  test.setTimeout(900_000);
-  const { context, page } = await open(browser, "local", "/", 1440, { touch: false });
-  const scratchContext = await browser.newContext();
-  const scratch = await scratchContext.newPage();
-  const entries: { width: number; stop: string; sceneText: SceneText[] }[] = [];
-  for (const [i, id] of CHAPTERS.entries()) {
-    await toChapter(page, id);
-    await page.waitForTimeout(2400);
-    await page.screenshot({ path: `${OUT}/hero-chapter-${i + 1}-1440.png` });
-    entries.push({
-      width: 1440,
-      stop: `chapter-${i + 1}`,
-      sceneText: [...(await sceneText(page, scratch, `#${id}`, `chapter-${i + 1}-1440`)), ...(await sceneText(page, scratch, "[data-hero-mode]", `chapter-${i + 1}-1440-scene`))],
-    });
-  }
-  writePart("hero-chapters", { hero: entries });
-  await scratchContext.close();
-  await context.close();
-});
-
-test("hero: context lost", async ({ browser }) => {
-  const { context, page } = await open(browser, "local", "/", 1440, { touch: false });
-  await page.evaluate(() => {
-    const c = document.querySelector<HTMLCanvasElement>("[data-hero-mode] canvas");
-    const gl = c?.getContext("webgl2") ?? c?.getContext("webgl");
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  });
-  await expect(hero(page)).toHaveAttribute("data-hero-mode", "fallback");
-  await page.waitForTimeout(800);
-  await hero(page).screenshot({ path: `${OUT}/hero-context-lost-1440.png` });
-  await context.close();
-});
 
 test("states: landing controls", async ({ browser }) => {
   test.setTimeout(600_000);
   {
     const { context, page } = await open(browser, "local", "/", 1440, { touch: false });
     await states(page, page.getByRole("link", { name: "Explore the workspace" }).first(), "primary-cta");
-    await states(page, page.getByRole("link", { name: "Read the methodology" }).first(), "secondary-cta");
+    await states(page, page.getByRole("main").getByRole("link", { name: "Explore the data" }).first(), "secondary-cta");
     const cardLink = page.getByRole("link", { name: /^Target A — premium trade-up/ }).first();
     await states(page, cardLink, "card", { frame: page.locator("article", { has: cardLink }) });
     await states(page, page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Methodology" }), "header-link");
@@ -350,7 +214,7 @@ test("states: workspace controls", async ({ browser }) => {
   {
     const { context, page } = await open(browser, "local", "/app/target-a", 1440, { touch: false });
     await scrollThrough(page);
-    const chart = page.locator(".recharts-wrapper").first();
+    const chart = page.locator('[aria-roledescription="chart"]').first();
     await chart.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     const figure = page.locator("figure", { has: chart }).first();
@@ -373,7 +237,7 @@ test("states: workspace controls", async ({ browser }) => {
   {
     const { context, page } = await open(browser, "local", "/app/target-a", 390);
     await scrollThrough(page);
-    const chart = page.locator(".recharts-wrapper").first();
+    const chart = page.locator('[aria-roledescription="chart"]').first();
     await chart.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     const c = await chart.boundingBox();

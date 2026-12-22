@@ -1,7 +1,7 @@
 # EDA FINDINGS — dunnhumby Complete Journey (real data)
 
 > From `scripts/eda_dunnhumby.py` on the real transactions (2,595,732 rows) joined to product
-> metadata. 17 figures in `reports/figures/`; numbers in `reports/profiling/dunnhumby_eda_stats.json`.
+> metadata. 18 figures in `reports/figures/`; numbers in `reports/profiling/dunnhumby_eda_stats.json`.
 > Each finding lists the business question, the chart, the number, and the limitation.
 
 ## 1. Customers — spend is right-skewed (`01_customer_spend.png`)
@@ -73,7 +73,15 @@
 
 Figures 14, 15 and 17 show patterns, not causes: a recent buyer may have bought anyway.
 
-## Interactive page
+## 18. Sales peak at the start of the month (`18_month_start.png`)
+- The brief names month-start peaks. Each day is compared with the average for its weekday, in weeks 18 to 101, so weekends and the early growth do not distort it.
+- Days 1 to 5 sell **9.3% more** than an average day. Days 25 to 31 sell **5.1% less** (Welch's t-test, days 1 to 5 against all others: p = 4.7 × 10⁻¹³).
+- **Implication:** an offer that lands in the first days of a month meets fuller baskets. It is not a model input.
+- **Limits:** dates are inferred from the holiday dips (section 12), and a leap day would shift the last weeks by one. Neighbouring days resemble each other, so the p-value is strong evidence rather than an exact figure.
+
+## Interactive dashboard
+The website shows these findings as an interactive dashboard, `/app/data-exploration`: 13 charts in six parts, one department filter for the first part, the week as a 3D city or a flat heatmap, and a table under every chart. `python -I scripts/build_eda_cube.py ...` (pipeline step 12) builds its numbers. No cell rests on fewer than 10 households.
+
 `python -I scripts/eda_dunnhumby.py ...` also writes `reports/eda_interactive.html` when plotly is installed (generated, not in git). Four charts: weekly trend by measure, weekday by hour, category explorer, and recency within each category.
 
 ## Headline numbers

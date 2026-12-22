@@ -1,0 +1,1637 @@
+{
+  "source": "dunnhumby The Complete Journey (real data) — calibrated LightGBM, test fold, ranked inside each offered category",
+  "rules": {
+    "min_purchases": 100,
+    "min_households_per_step": 10,
+    "not_an_offer": {
+      "COUPON/MISC ITEMS": "fuel and gift cards"
+    }
+  },
+  "categories": [
+    {
+      "key": "FLUID MILK PRODUCTS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 833,
+      "base_rate": 0.73522,
+      "top_decile_lift": 1.3601,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 114
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 113
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 103
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 103
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 102
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 86
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 83
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 57
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 51
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 21
+        }
+      ]
+    },
+    {
+      "key": "CHEESE",
+      "offers": 1409,
+      "households": 1167,
+      "purchases": 718,
+      "base_rate": 0.50958,
+      "top_decile_lift": 1.865,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 141,
+          "positives": 134
+        },
+        {
+          "decile": 2,
+          "n": 141,
+          "positives": 114
+        },
+        {
+          "decile": 3,
+          "n": 141,
+          "positives": 101
+        },
+        {
+          "decile": 4,
+          "n": 141,
+          "positives": 90
+        },
+        {
+          "decile": 5,
+          "n": 141,
+          "positives": 79
+        },
+        {
+          "decile": 6,
+          "n": 141,
+          "positives": 68
+        },
+        {
+          "decile": 7,
+          "n": 141,
+          "positives": 57
+        },
+        {
+          "decile": 8,
+          "n": 141,
+          "positives": 41
+        },
+        {
+          "decile": 9,
+          "n": 141,
+          "positives": 18
+        },
+        {
+          "decile": 10,
+          "n": 140,
+          "positives": 16
+        }
+      ]
+    },
+    {
+      "key": "EGGS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 575,
+      "base_rate": 0.5075,
+      "top_decile_lift": 1.7457,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 101
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 90
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 76
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 71
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 68
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 48
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 50
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 39
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 25
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 7
+        }
+      ]
+    },
+    {
+      "key": "MILK BY-PRODUCTS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 321,
+      "base_rate": 0.28332,
+      "top_decile_lift": 2.6008,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 84
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 69
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 42
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 36
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 29
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 20
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 16
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 11
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 10
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 4
+        }
+      ]
+    },
+    {
+      "key": "POTATOES",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 301,
+      "base_rate": 0.26567,
+      "top_decile_lift": 2.8396,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 86
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 53
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 45
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 34
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 27
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 18
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 13
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 9
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 10
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 6
+        }
+      ]
+    },
+    {
+      "key": "SUGARS/SWEETNERS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 260,
+      "base_rate": 0.22948,
+      "top_decile_lift": 3.0198,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 79
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 37
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 37
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 28
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 25
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 19
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 14
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 9
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 6
+        }
+      ]
+    },
+    {
+      "key": "BAKING NEEDS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 234,
+      "base_rate": 0.20653,
+      "top_decile_lift": 2.7182,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 64
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 36
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 42
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 21
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 20
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 15
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 14
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 6
+        }
+      ]
+    },
+    {
+      "key": "FRUIT - SHELF STABLE",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 217,
+      "base_rate": 0.19153,
+      "top_decile_lift": 2.7938,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 61
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 39
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 31
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 21
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 24
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 17
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 4
+        }
+      ]
+    },
+    {
+      "key": "FD WRAPS/BAGS/TRSH BG",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 215,
+      "base_rate": 0.18976,
+      "top_decile_lift": 3.1434,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 68
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 40
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 28
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 18
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 10
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 18
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 9
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 5
+        }
+      ]
+    },
+    {
+      "key": "FRZN VEGETABLE/VEG DSH",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 213,
+      "base_rate": 0.188,
+      "top_decile_lift": 3.3129,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 71
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 42
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 31
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 18
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 18
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 16
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 2
+        }
+      ]
+    },
+    {
+      "key": "ICE CREAM/MILK/SHERBTS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 204,
+      "base_rate": 0.18005,
+      "top_decile_lift": 3.3616,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 69
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 37
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 23
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 22
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 20
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 11
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 14
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 3
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 0
+        }
+      ]
+    },
+    {
+      "key": "REFRGRATD JUICES/DRNKS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 204,
+      "base_rate": 0.18005,
+      "top_decile_lift": 3.9949,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 82
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 48
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 25
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 20
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 11
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 3
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 0
+        }
+      ]
+    },
+    {
+      "key": "CARROTS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 195,
+      "base_rate": 0.17211,
+      "top_decile_lift": 3.2109,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 63
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 41
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 29
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 19
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 16
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 2
+        }
+      ]
+    },
+    {
+      "key": "PAPER TOWELS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 180,
+      "base_rate": 0.15887,
+      "top_decile_lift": 4.0307,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 73
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 33
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 28
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 3
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 4
+        }
+      ]
+    },
+    {
+      "key": "PAPER HOUSEWARES",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 173,
+      "base_rate": 0.15269,
+      "top_decile_lift": 3.5618,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 62
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 32
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 17
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 11
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 8
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 3
+        }
+      ]
+    },
+    {
+      "key": "CRACKERS/MISC BKD FD",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 164,
+      "base_rate": 0.14475,
+      "top_decile_lift": 3.4543,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 57
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 37
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 18
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 17
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 8
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 5
+        }
+      ]
+    },
+    {
+      "key": "CONDIMENTS/SAUCES",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 159,
+      "base_rate": 0.14034,
+      "top_decile_lift": 2.7503,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 44
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 28
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 13
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 15
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 16
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 15
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 5
+        }
+      ]
+    },
+    {
+      "key": "LUNCHMEAT",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 139,
+      "base_rate": 0.12268,
+      "top_decile_lift": 4.0755,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 57
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 28
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 16
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 14
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 8
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 1
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 4
+        }
+      ]
+    },
+    {
+      "key": "SHORTENING/OIL",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 136,
+      "base_rate": 0.12004,
+      "top_decile_lift": 3.5808,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 49
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 28
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 12
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 16
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 9
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 9
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 1
+        }
+      ]
+    },
+    {
+      "key": "PNT BTR/JELLY/JAMS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 135,
+      "base_rate": 0.11915,
+      "top_decile_lift": 3.0184,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 41
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 26
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 19
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 15
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 10
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 8
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 2
+        }
+      ]
+    },
+    {
+      "key": "REFRGRATD DOUGH PRODUCTS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 128,
+      "base_rate": 0.11297,
+      "top_decile_lift": 3.8823,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 50
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 22
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 19
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 8
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 12
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 1
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 1
+        }
+      ]
+    },
+    {
+      "key": "SEAFOOD - FROZEN",
+      "offers": 1198,
+      "households": 1143,
+      "purchases": 128,
+      "base_rate": 0.10684,
+      "top_decile_lift": 4.5237,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 120,
+          "positives": 58
+        },
+        {
+          "decile": 2,
+          "n": 120,
+          "positives": 22
+        },
+        {
+          "decile": 3,
+          "n": 120,
+          "positives": 13
+        },
+        {
+          "decile": 4,
+          "n": 120,
+          "positives": 5
+        },
+        {
+          "decile": 5,
+          "n": 120,
+          "positives": 9
+        },
+        {
+          "decile": 6,
+          "n": 120,
+          "positives": 8
+        },
+        {
+          "decile": 7,
+          "n": 120,
+          "positives": 2
+        },
+        {
+          "decile": 8,
+          "n": 120,
+          "positives": 4
+        },
+        {
+          "decile": 9,
+          "n": 119,
+          "positives": 3
+        },
+        {
+          "decile": 10,
+          "n": 119,
+          "positives": 4
+        }
+      ]
+    },
+    {
+      "key": "BEEF",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 105,
+      "base_rate": 0.09267,
+      "top_decile_lift": 4.8273,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 51
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 18
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 16
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 0
+        }
+      ]
+    },
+    {
+      "key": "FRZN POTATOES",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 104,
+      "base_rate": 0.09179,
+      "top_decile_lift": 4.4915,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 47
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 26
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 9
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 3
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 0
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 1
+        }
+      ]
+    },
+    {
+      "key": "BUTTER",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 103,
+      "base_rate": 0.09091,
+      "top_decile_lift": 4.4386,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 46
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 27
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 10
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 1
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 1
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 3
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 4
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 2
+        }
+      ]
+    },
+    {
+      "key": "FROZEN PIE/DESSERTS",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 101,
+      "base_rate": 0.08914,
+      "top_decile_lift": 3.8377,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 39
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 18
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 16
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 6
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 1
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 3
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 1
+        }
+      ]
+    },
+    {
+      "key": "BATH TISSUES",
+      "offers": 1133,
+      "households": 1133,
+      "purchases": 100,
+      "base_rate": 0.08826,
+      "top_decile_lift": 4.5718,
+      "deciles": [
+        {
+          "decile": 1,
+          "n": 114,
+          "positives": 46
+        },
+        {
+          "decile": 2,
+          "n": 114,
+          "positives": 21
+        },
+        {
+          "decile": 3,
+          "n": 114,
+          "positives": 12
+        },
+        {
+          "decile": 4,
+          "n": 113,
+          "positives": 7
+        },
+        {
+          "decile": 5,
+          "n": 113,
+          "positives": 5
+        },
+        {
+          "decile": 6,
+          "n": 113,
+          "positives": 3
+        },
+        {
+          "decile": 7,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 8,
+          "n": 113,
+          "positives": 1
+        },
+        {
+          "decile": 9,
+          "n": 113,
+          "positives": 2
+        },
+        {
+          "decile": 10,
+          "n": 113,
+          "positives": 1
+        }
+      ]
+    }
+  ],
+  "left_out": {
+    "categories": 115,
+    "offers": 115394,
+    "purchases": 3259
+  }
+}
