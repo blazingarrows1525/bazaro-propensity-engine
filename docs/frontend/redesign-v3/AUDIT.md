@@ -82,6 +82,7 @@ still picture and download no 3D code.
 | Day names of the 3D week overlapped on a phone | a label that would sit on another is left out |
 | Phones showed no groceries on workspace pages, and tiny ones in the wide scenes | still pictures made for the size |
 | At 200% text size some figures ran out of their tiles | figures follow the width of their tile |
+| On Linux the public build's privacy scan stopped at six digits inside a compiled image library: one of the new EDA totals, by chance | the scan is unchanged; the library, which the public build does not use, is left out of it |
 | The planner's best list said "top 43%" although the data is measured in ten steps | it stops only where the data was measured |
 
 ## 5. Measured
@@ -103,7 +104,7 @@ that page to about 400 KiB, as before.
 
 | Tests | Result |
 |---|---|
-| Browser tests on the production builds (Chromium) | 213 of 213 pass, among them WCAG checks with axe on every page, contrast over the running scene, keyboard walks, 200% text size, the main button on the first screen of every phone in Playwright's list, and three failures of the API |
+| Browser tests on the production builds (Chromium) | 214 of 214 pass, among them WCAG checks with axe on every page, contrast over the running scene, keyboard walks, 200% text size, the main button on the first screen of every phone in Playwright's list, and three failures of the API |
 | Every page in Firefox 159 and in WebKit 27.2 (Safari's engine), desktop and phone size | no errors, no sideways scroll; Firefox runs the live scene |
 | Unit tests of the web app | 362 pass, 2 skipped |
 | Python tests | 300 pass |

@@ -69,8 +69,18 @@ const withheldAliases: Record<string, string> = PUBLISH_DATA
 const LIVE_SCORING = PUBLISH_DATA && process.env.NEXT_PUBLIC_BAZARO_DEPLOYMENT === "live";
 const modelAliases: Record<string, string> = LIVE_SCORING ? {} : { "@/data/model/models.enc.json": "./src/data/model/none.json" };
 
+/**
+ * A withheld build serves no picture through Next's image optimizer (they are all made to size), so the optimizer is off
+ * there and its native library, 16 MB, stays out of the standalone output, as it always is on Vercel. That keeps the
+ * output to files scan-public-build.mjs can judge: in compiled code any six digits can happen to be one of our figures.
+ */
+const noOptimizer: Partial<NextConfig> = PUBLISH_DATA
+  ? {}
+  : { images: { unoptimized: true }, outputFileTracingExcludes: { "next-server": ["**/node_modules/sharp/**/*", "**/node_modules/@img/**/*"] } };
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  ...noOptimizer,
   turbopack: { resolveAlias: { ...withheldAliases, ...modelAliases } },
   poweredByHeader: false,
   reactStrictMode: true,

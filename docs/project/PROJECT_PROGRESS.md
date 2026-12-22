@@ -118,7 +118,7 @@
 - ✅ Scenario-estimated incremental margin on the campaign planner (D-31); "Call it yourself" on `/app/system` names the live API
 - ✅ A list for each offer on the campaign planner (D-32): 27 promoted categories, each ranked on its own, and the best length for each under the reader's values (`scripts/evaluate_offers.py`, pipeline step 7; no published metric moved)
 - ✅ Redesign V3 "Own label" (D-30): one 3D scene behind the pages, stills where it does not run; the scene starts in short tasks (longest about 80 ms in an already running browser, was about 1 s) and waits for a Play press where the browser draws in software
-- ✅ Checked on the production builds (2026-12-22): 213 browser tests, 362 web unit tests, 300 Python tests; every page also opened in Firefox and WebKit (`docs/frontend/redesign-v3/AUDIT.md`). Not run: the Docker verification, Lighthouse, a real phone
+- ✅ Checked on the production builds (2026-12-22): 214 browser tests, 362 web unit tests, 300 Python tests; every page also opened in Firefox and WebKit (`docs/frontend/redesign-v3/AUDIT.md`). Not run: the Docker verification, Lighthouse, a real phone
 - ⏳ Publishing (owner's word), Power BI report, official premium definition (D-23), new screenshots for the slides and report
 
 ## Blockers

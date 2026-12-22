@@ -57,6 +57,23 @@ test.describe("public build: results withheld, live scoring disabled", () => {
     expect(hits).toEqual([]);
   });
 
+  // next.config.ts leaves the optimizer's 16 MB native library out of this build: every picture here is already
+  // made to size, and inside a compiled library any six digits can look like one of our figures to the build scan.
+  test("there is no image optimizer, and every picture still loads", async ({ page, request }) => {
+    expect((await request.get("/_next/image?url=%2Fstage%2Fhaul.webp&w=640&q=75")).status()).toBe(404);
+    await page.emulateMedia({ reducedMotion: "reduce" }); // the still pictures, not the live scene
+    for (const path of ["/", "/graphify", "/app/overview"]) {
+      await page.goto(path);
+      const pictures = page.locator("main img");
+      expect(await pictures.count(), path).toBeGreaterThan(0);
+      for (const img of await pictures.all()) {
+        if (!(await img.isVisible())) continue;
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0), { message: `${path}: ${await img.getAttribute("src")}` }).toBe(true);
+      }
+    }
+  });
+
   test("the landing chapters render and the evidence strip stays withheld", async ({ page }) => {
     await page.goto("/");
     for (const title of [
