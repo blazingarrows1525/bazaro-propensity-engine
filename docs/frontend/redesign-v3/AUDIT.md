@@ -118,8 +118,9 @@ that page to about 400 KiB, as before.
 - **The Docker run (`scripts/docker/verify.sh`), Lighthouse and the HawkScan security scan were not run**: Docker was off, and
   there is no HawkScan key on this computer. The three API failures that Docker normally sets up were run with separate
   local servers instead.
-- **The slides, the final report and the frontend guide still show the old interface.** They were handed over, so they
-  change only on the owner's word.
+
+Closed on 2026-12-22: the slides, the final report, the frontend guide and the demo script now show the new interface.
+The versions with the old one are in [docs/archive](../../archive/handover_2026-11-30/README.md).
 
 ## 7. How to run it again
 

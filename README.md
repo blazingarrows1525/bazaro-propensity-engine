@@ -583,7 +583,7 @@ flowchart LR
   G5["Frontend: design, build and deployment<br/>19 documents"]
   G6["Frontend audit (2026-11-26)<br/>18 documents"]
   G7["Project management and governance<br/>13 documents"]
-  G8["Background and archive<br/>11 documents"]
+  G8["Background and archive<br/>12 documents"]
   G9["Frontend: Signal Studio upgrade<br/>20 documents"]
   G0 --> G1 --> G2 --> G3 --> G4
   G1 --> G5 --> G6
@@ -773,11 +773,12 @@ flowchart LR
 
 </details>
 
-<details><summary><b>Background and archive</b> (11)</summary>
+<details><summary><b>Background and archive</b> (12)</summary>
 
 | Document | What it is |
 |---|---|
 | [Bazaro_Claude_Code_Master_Prompt_Internet_Wide_Dataset_Research.md](references/Bazaro_Claude_Code_Master_Prompt_Internet_Wide_Dataset_Research.md) | BAZARO — PREMIUM TRADE-UP & MEMBERSHIP PROPENSITY ENGINE |
+| [README.md](docs/archive/handover_2026-11-30/README.md) | Handed-over documents before the redesign (November 2026) |
 | [README.md](reports/archive/v1.1_2026-11-21/README.md) | Archived results — v1.1 (2026-11-21) |
 | [cleaning_report.md](reports/archive/v1.1_2026-11-21/data_quality/cleaning_report.md) | Data Cleaning & Validation Report |
 | [baseline_report.md](reports/archive/v1.1_2026-11-21/evaluation/baseline_report.md) | Target A — Baseline Models (Day 12) |

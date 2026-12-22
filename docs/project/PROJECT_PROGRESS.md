@@ -3,7 +3,7 @@
 > **Living checklist.** Updated at the end of every working step so you always know where the
 > project stands versus the final deliverable. Legend: ✅ done · 🟡 partial/in-progress ·
 > ⛔ blocked · ⬜ not started.
-> **Last updated:** 2026-12-22 (deliverables audit; redesign V3 and the interactive EDA dashboard built on branch `feature/eda-page`, not yet published).
+> **Last updated:** 2026-12-22 (deliverables audit; redesign V3 and the interactive EDA dashboard live; slides, report and guides show the new interface).
 
 ## Overall status
 
@@ -30,8 +30,8 @@
 | Dockerfile | ✅ (+ docker-compose, non-root, health check, pinned deps) | `Dockerfile`, `docker-compose.yml` |
 | API | ✅ live on the production site: `POST https://bazaro-propensity-engine-web.vercel.app/api/score/target_a` and `/target_b`, with `/api/health` and `/api/models` (the website's own TypeScript port of the scoring over a sealed copy of both models, D-29); FastAPI locally in Docker: `http://localhost:8000/docs` | `docs/api/API.md` |
 | Dashboard | ✅ live: the campaign planner and the analytics workspace at https://bazaro-propensity-engine-web.vercel.app/app/overview; the original Streamlit dashboard runs locally in Docker: `http://localhost:8501` | `docs/dashboard/DASHBOARD.md` |
-| 10–12 slide deck | ✅ 12 slides, light theme, Excalidraw diagrams + demo script | `docs/presentations/` |
-| Public website | ✅ live on Vercel with the full aggregate results (owner's decision, 2026-11-29) and live scoring (D-29), Signal Studio release; the redesign V3 with the interactive EDA dashboard is built and tested on branch `feature/eda-page`, not yet published | https://bazaro-propensity-engine-web.vercel.app, `docs/frontend/POST_DEPLOYMENT_AUDIT.md`, `docs/frontend/redesign-v3/AUDIT.md` |
+| 10–12 slide deck | ✅ 12 slides and 2 backup slides, light theme, Excalidraw diagrams + demo script | `docs/presentations/` |
+| Public website | ✅ live on Vercel with the full aggregate results (owner's decision, 2026-11-29) and live scoring (D-29), redesign V3 with the interactive EDA dashboard since 2026-12-22 (PR #10, `fe8fbbb`) | https://bazaro-propensity-engine-web.vercel.app, `docs/frontend/POST_DEPLOYMENT_AUDIT.md`, `docs/frontend/redesign-v3/AUDIT.md` |
 
 ## Task checklist (21-day plan)
 
@@ -112,14 +112,16 @@
 
 ### Phase G — EDA insights and redesign V3 (2026-12-21/22, branch `feature/eda-page`)
 - ✅ EDA weekdays inferred from the holiday dips and eight more figures (2026-12-21, merged and deployed)
-- ✅ Deliverables audit against the mentor's brief: 18 items covered, 5 gaps closed, 3 open (`docs/project/DELIVERABLES_AUDIT_2026-12-22.md`)
+- ✅ Deliverables audit against the mentor's brief: 18 items covered, 5 gaps closed, 3 open, one of them closed since (`docs/project/DELIVERABLES_AUDIT_2026-12-22.md`)
 - ✅ Interactive EDA dashboard at `/app/data-exploration`: 13 charts in six sections, one department filter, a 3D week, heatmaps, every value also in a table (`scripts/build_eda_cube.py`, pipeline step 12)
 - ✅ Month-start peaks: days 1 to 5 sell 9.3% more than an average day for their weekday, days 25 to 31 5.1% less (Welch's t-test, p = 4.7 × 10⁻¹³); EDA figure 18
 - ✅ Scenario-estimated incremental margin on the campaign planner (D-31); "Call it yourself" on `/app/system` names the live API
 - ✅ A list for each offer on the campaign planner (D-32): 27 promoted categories, each ranked on its own, and the best length for each under the reader's values (`scripts/evaluate_offers.py`, pipeline step 7; no published metric moved)
 - ✅ Redesign V3 "Own label" (D-30): one 3D scene behind the pages, stills where it does not run; the scene starts in short tasks (longest about 80 ms in an already running browser, was about 1 s) and waits for a Play press where the browser draws in software
 - ✅ Checked on the production builds (2026-12-22): 214 browser tests, 362 web unit tests, 300 Python tests; every page also opened in Firefox and WebKit (`docs/frontend/redesign-v3/AUDIT.md`). Not run: the Docker verification, Lighthouse, a real phone
-- ⏳ Publishing (owner's word), Power BI report, official premium definition (D-23), new screenshots for the slides and report
+- ✅ Published (2026-12-22, owner's decision): PR #10 merged into `master` (`fe8fbbb`) and live
+- ✅ The handed-over documents show the new interface (2026-12-22, owner's decision): new pictures in the slides, the final report and the frontend guide; the demo script follows the new pages; two backup slides (EDA, best list for each offer); no result changed. The November versions are in `docs/archive/handover_2026-11-30/`
+- ⏳ Power BI report, official premium definition (D-23)
 
 ## Blockers
 | ID | Blocker | Impact | Needs |

@@ -10,7 +10,8 @@ Every line of the brief ([PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md), tak
 |---|---:|
 | Covered before this audit | 18 |
 | Gap found and closed in this change | 5 |
-| Still open, needs work or a decision | 3 |
+| Closed after this audit | 1 |
+| Still open, needs work or a decision | 2 |
 | Optional in the brief, not done | 2 |
 
 ## Covered
@@ -33,7 +34,7 @@ Every line of the brief ([PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md), tak
 | Live, explainable scoring service | `POST https://bazaro-propensity-engine-web.vercel.app/api/score/target_a` and `/target_b`, reasons with every score |
 | Live campaign dashboard | https://bazaro-propensity-engine-web.vercel.app/app/campaign-planner |
 | Choose the top N of a ranked list | the planner's cut-off, 1 to 100% |
-| 10 to 12 slide deck | 12 slides ([presentations](../presentations/)) |
+| 10 to 12 slide deck | 12 slides, and 2 backup slides ([presentations](../presentations/)) |
 | Repository with regular commits | https://github.com/blazingarrows1525/bazaro-propensity-engine |
 
 ## Gaps closed in this change
@@ -46,13 +47,18 @@ Every line of the brief ([PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md), tak
 | **EDA not on the website** | 17 charts existed only as files in the repository | An interactive EDA dashboard at `/app/data-exploration`: 13 charts, one department filter, a 3D week, heatmaps, every value also in a table |
 | The **live API was not findable** | `PROJECT_PROGRESS.md` still said "no public URL", and no page named the addresses | "Call it yourself" on `/app/system`: the three addresses, a request to copy and a button that sends it. The progress file is corrected |
 
+## Closed after this audit
+
+| Item | What was done |
+|---|---|
+| **Slides and PDFs show the old interface** | Closed on 2026-12-22, on the owner's word, after the redesign went live. The [slides](../presentations/), `BAZARO_FINAL_PROJECT_REPORT.pdf`, the [frontend guide](../frontend/BAZARO_FRONTEND_GUIDE.pdf) and the [demo script](../frontend/BAZARO_DEMO_SCRIPT.pdf) show the new interface, with a slide or page for the interactive EDA and one for the best list for each offer. No result changed. The November versions are kept in [docs/archive](../archive/handover_2026-11-30/README.md) |
+
 ## Still open
 
 | Item | State | Needs |
 |---|---|---|
 | **Power BI report** (internship timeline, week 7, 28 to 31 December) | Not started. Power BI Desktop is installed on the owner's machine. The new `reports/eda/eda_dashboard.json` and the export in `apps/web/src/data/generated/` hold the aggregates it can be built from | Work: build the report from those aggregates |
 | **Official premium definition** (D-23) | Private label is the working definition; two price-based alternatives are compared | A decision by the owner or the mentor |
-| **Slides and PDFs show the old interface** | `docs/presentations/`, `BAZARO_FINAL_PROJECT_REPORT.pdf` and the frontend guide carry screenshots from November. Their numbers are still right | New screenshots once the redesign is published; the files were handed over, so only on the owner's word |
 
 Also for the owner: two sample files keyed by household were removed from the repository on 2026-11-29, but remain
 readable in older public commits. Removing them means rewriting published history.
