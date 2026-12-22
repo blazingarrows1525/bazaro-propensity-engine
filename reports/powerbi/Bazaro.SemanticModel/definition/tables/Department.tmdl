@@ -1,0 +1,77 @@
+/// Ten departments and the total. Baskets and households cannot be added up across departments, so the total is a row of its own.
+table Department
+	lineageTag: 4967aed3-b103-5d78-878b-eefc6e91c7e7
+
+	column 'Department key'
+		dataType: string
+		isHidden
+		lineageTag: b181ea34-cf96-5e9e-9f39-ebadbda44cb9
+		summarizeBy: none
+		sourceColumn: Department key
+
+	column Department
+		dataType: string
+		lineageTag: c12244a3-40a3-5337-8de3-f4a6340db818
+		summarizeBy: none
+		sourceColumn: Department
+		sortByColumn: Position
+
+	column Position
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: fc87acf7-02aa-5260-adf0-0c28f6c68e2a
+		summarizeBy: none
+		sourceColumn: Position
+
+	column Sales
+		dataType: int64
+		formatString: \$#,0
+		lineageTag: 80e46b3e-b091-5c93-868a-39d4db7738f2
+		summarizeBy: none
+		sourceColumn: Sales
+
+	column Baskets
+		dataType: int64
+		formatString: #,0
+		lineageTag: 197b388d-57a8-529a-a94e-9c5462003977
+		summarizeBy: none
+		sourceColumn: Baskets
+
+	column Households
+		dataType: int64
+		formatString: #,0
+		lineageTag: ea984d30-6db7-5277-adf6-b88805283d9c
+		summarizeBy: none
+		sourceColumn: Households
+
+	column 'Own-brand share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 097789ae-cba8-54b5-8f62-923cacf335d0
+		summarizeBy: none
+		sourceColumn: Own-brand share
+
+	partition Department = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Department key" = text, #"Department" = text, #"Position" = Int64.Type, #"Sales" = Int64.Type, #"Baskets" = Int64.Type, #"Households" = Int64.Type, #"Own-brand share" = number],
+				        {
+				            {"ALL", "All departments", 0, 8057463, 276484, 2500, 0.27766},
+				            {"GROCERY", "Grocery", 1, 4093814, 215411, 2500, 0.2701},
+				            {"DRUG GM", "Household & health", 2, 1055358, 118195, 2491, 0.0945},
+				            {"PRODUCE", "Fruit & vegetables", 3, 557452, 89026, 2456, 0.1352},
+				            {"MEAT", "Fresh meat", 4, 548787, 53401, 2351, 0.0496},
+				            {"KIOSK-GAS", "Fuel", 5, 544222, 22056, 1371, 1.0},
+				            {"MEAT-PCKGD", "Packaged meat", 6, 412437, 58466, 2392, 0.2264},
+				            {"DELI", "Deli", 7, 260867, 35639, 2248, 0.2316},
+				            {"PASTRY", "Bakery", 8, 121740, 30099, 2281, 0.5156},
+				            {"NUTRITION", "Health foods", 9, 97669, 16820, 1719, 0.0843},
+				            {"SEAFOOD-PCKGD", "Packaged seafood", 10, 63094, 8873, 1654, 0.6256}
+				        }
+				    )
+				in
+				    Source
+

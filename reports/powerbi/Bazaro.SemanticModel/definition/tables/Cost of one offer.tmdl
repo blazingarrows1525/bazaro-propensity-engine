@@ -1,0 +1,23 @@
+/// Slider: dollars to send one offer. The start value is an example, not data.
+table 'Cost of one offer'
+	lineageTag: c7955e3b-3bf5-59ef-8eb2-8bb9b17e97c9
+
+	measure 'Cost of one offer (set)' = SELECTEDVALUE('Cost of one offer'[Cost of one offer], 0.05)
+		formatString: \$0.000
+		lineageTag: a91f4a3d-2abe-57e9-b0a9-f6312b3b0682
+
+	column 'Cost of one offer'
+		formatString: \$0.000
+		lineageTag: b8ba737a-a38d-59f5-b26d-69a8339ceb2c
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Cost of one offer' = calculated
+		mode: import
+		source = GENERATESERIES(CURRENCY(0), CURRENCY(0.3), CURRENCY(0.005))
+

@@ -1,0 +1,23 @@
+/// Slider: the share of the reached purchases that the offer caused. The start value is an example, not data.
+table 'Purchases the offer adds'
+	lineageTag: aa4da820-d078-5e84-bcf0-b3f380a83432
+
+	measure 'Purchases the offer adds (set)' = SELECTEDVALUE('Purchases the offer adds'[Purchases the offer adds], 0.25)
+		formatString: 0%
+		lineageTag: 885279ab-588c-5c0c-ad46-0707d87024fe
+
+	column 'Purchases the offer adds'
+		formatString: 0%
+		lineageTag: c85ee9ae-0f70-5575-91f1-47695ea1f24b
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Purchases the offer adds' = calculated
+		mode: import
+		source = GENERATESERIES(CURRENCY(0), CURRENCY(1), CURRENCY(0.01))
+

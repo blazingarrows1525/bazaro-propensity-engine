@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Bazaro"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d553723b-ccbe-5df8-9092-31cc6aed5cd7"
+  }
+}

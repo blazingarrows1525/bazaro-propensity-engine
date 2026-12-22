@@ -1,0 +1,54 @@
+/// The ten signals with the largest share of the model's total influence (mean absolute SHAP value).
+table 'Target A signal'
+	lineageTag: d8e9dd07-2d1a-5917-af85-7864022b6076
+
+	column Position
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: f80164af-286c-5179-82f6-6dd5de01a68b
+		summarizeBy: none
+		sourceColumn: Position
+
+	column Signal
+		dataType: string
+		lineageTag: 05976faa-edad-5833-b8fe-45b906588d9a
+		summarizeBy: none
+		sourceColumn: Signal
+		sortByColumn: Position
+
+	column Feature
+		dataType: string
+		lineageTag: fff41b9a-bafa-5c1c-8c61-5e1b0e8d9cc5
+		summarizeBy: none
+		sourceColumn: Feature
+
+	column 'Share of influence'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: a8d9f47b-91d4-579f-bced-8e2b9ad5dd87
+		summarizeBy: none
+		sourceColumn: Share of influence
+
+	partition 'Target A signal' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Position" = Int64.Type, #"Signal" = text, #"Feature" = text, #"Share of influence" = number],
+				        {
+				            {1, "Own-brand items ever bought in the category", "cc_premium_lines_ever", 0.1685},
+				            {2, "Days since the last own-brand purchase in the category", "cc_premium_recency_days", 0.1533},
+				            {3, "Own-brand share of the category's sales, all households", "comm_premium_spend_share_365", 0.1411},
+				            {4, "Households that buy the category", "comm_n_buyers_365", 0.1132},
+				            {5, "Own-brand share of items ever bought in the category", "cc_premium_line_share_ever", 0.0519},
+				            {6, "Days since the last purchase in the category", "cc_recency_days", 0.0507},
+				            {7, "Own-brand share of spend in the category, last year", "cc_premium_spend_share_365", 0.0353},
+				            {8, "Own-brand items bought in any category, last 90 days", "cust_premium_lines_90", 0.0308},
+				            {9, "Spend in the category, last year", "cc_spend_365", 0.0222},
+				            {10, "Own-brand spend in the category, last year", "cc_premium_spend_365", 0.0222}
+				        }
+				    )
+				in
+				    Source
+

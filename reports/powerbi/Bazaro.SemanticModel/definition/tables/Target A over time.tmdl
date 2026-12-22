@@ -1,0 +1,70 @@
+/// The same recipe trained and tested at three points in time.
+table 'Target A over time'
+	lineageTag: e631c896-6c6a-51e6-bd42-b4e8138415c6
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 31b253fd-053a-5b62-9edc-0a1123a3a777
+		summarizeBy: none
+		sourceColumn: Day
+
+	column Model
+		dataType: string
+		lineageTag: 63e27bab-33a4-564d-be74-2b7ed9b413ba
+		summarizeBy: none
+		sourceColumn: Model
+
+	column Offers
+		dataType: int64
+		formatString: #,0
+		lineageTag: e5e1a133-768b-5074-84d0-2b8e2440cedf
+		summarizeBy: none
+		sourceColumn: Offers
+
+	column 'Purchase rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: ee6132ea-6291-565f-b9ac-da063c13ae28
+		summarizeBy: none
+		sourceColumn: Purchase rate
+
+	column 'PR-AUC multiple'
+		dataType: double
+		formatString: 0.00"×"
+		lineageTag: c5710133-accb-5637-8f66-fa5218a4d359
+		summarizeBy: none
+		sourceColumn: PR-AUC multiple
+
+	column Lift
+		dataType: double
+		formatString: 0.00"×"
+		lineageTag: 0ea899fa-1d4d-5c28-aa1c-a7c9b21504d7
+		summarizeBy: none
+		sourceColumn: Lift
+
+	column 'Calibration error'
+		dataType: double
+		formatString: 0.000
+		lineageTag: 53a7570a-4542-50d4-8b6f-c5ef53198f6f
+		summarizeBy: none
+		sourceColumn: Calibration error
+
+	partition 'Target A over time' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Day" = Int64.Type, #"Model" = text, #"Offers" = Int64.Type, #"Purchase rate" = number, #"PR-AUC multiple" = number, #"Lift" = number, #"Calibration error" = number],
+				        {
+				            {412, "LightGBM", 97961, 0.08817, 6.60558, 5.93786, 0.02005},
+				            {412, "Logistic regression", 97961, 0.08817, 6.26885, 5.7943, 0.05654},
+				            {504, "LightGBM", 139359, 0.0694, 8.25083, 6.54736, 0.00334},
+				            {504, "Logistic regression", 139359, 0.0694, 8.00888, 6.41398, 0.00691},
+				            {587, "LightGBM", 146326, 0.06563, 8.48639, 6.47941, 0.00363},
+				            {587, "Logistic regression", 146326, 0.06563, 8.21307, 6.28992, 0.01049}
+				        }
+				    )
+				in
+				    Source
+

@@ -267,7 +267,7 @@ private Docker network, and model files never leave the API container. (Diagram 
 | **[Graphify Knowledge Map](#graphify-knowledge-map)** | Interactive Mermaid knowledge graph (pan, zoom, click nodes), cluster index, and animated preview |
 | **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
 | **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
-| **[Every document, mapped](#every-document-mapped)** | All 128 hand-written documents in the repository, grouped by what they are for |
+| **[Every document, mapped](#every-document-mapped)** | All 129 hand-written documents in the repository, grouped by what they are for |
 | **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public website: every result, chart, the campaign planner, explainability, and live scoring with both models on [`/app/scoring`](https://bazaro-propensity-engine-web.vercel.app/app/scoring) |
 
 ## How the pieces connect
@@ -278,7 +278,7 @@ flowchart LR
     RAW[("dunnhumby Complete Journey<br/>REAL · raw CSVs, gitignored")]
     X5[("X5 RetailHero<br/>separate real randomised test")]
   end
-  subgraph PIPE["Pipeline (Docker tools profile, 13 steps)"]
+  subgraph PIPE["Pipeline (Docker tools profile, 14 steps)"]
     DB["Canonical database<br/>12 tables · 23 checks"]
     LA["Target A labels<br/>408,404 offers"]
     FA["62 point-in-time features<br/>leakage audit"]
@@ -482,7 +482,7 @@ docker compose --profile tools run --rm pipeline
 docker compose --profile tools run --rm tests
 ```
 
-The pipeline runs thirteen steps in order and stops at the first failure:
+The pipeline runs fourteen steps in order and stops at the first failure:
 
 | Step | Command | Output |
 |---|---|---|
@@ -499,6 +499,7 @@ The pipeline runs thirteen steps in order and stops at the first failure:
 | 11. Target B models | `python -I scripts/train_target_b.py` | calibrated model bundle |
 | 12. EDA dashboard data | `python -I scripts/build_eda_cube.py "<path to the dunnhumby CSV folder>"` | `reports/eda/eda_dashboard.json`: the EDA page's aggregates |
 | 13. Web data export | `python -I scripts/export_web_data.py` | allowlisted aggregate JSON for the web app |
+| 14. Power BI tables | `python -I scripts/build_powerbi_tables.py` | the same aggregates as the tables of the [Power BI report](reports/powerbi/README.md) |
 
 Run any single step inside the same container, for example
 `docker compose --profile tools run --rm pipeline python -I scripts/train_gbm.py`. The optional
@@ -554,7 +555,7 @@ docker compose --profile tools run --rm web-e2e     # Playwright, axe accessibil
 | `scripts/` | Pipeline steps, smoke test, diagram generator |
 | `tests/` | Unit, property, leakage, API and dashboard tests |
 | `docs/` | Model cards, data dictionary, schema, specs, decisions, governance |
-| `reports/` | Committed aggregate results, figures and data-quality report |
+| `reports/` | Committed aggregate results, figures, data-quality report and the Power BI report (`reports/powerbi/`) |
 | `Dockerfile`, `Dockerfile.dashboard`, `Dockerfile.web`, `Dockerfile.pipeline`, `docker-compose.yml` | API, legacy dashboard, web app, and the tools image for the pipeline and tests |
 
 ## Documentation
@@ -566,12 +567,12 @@ docker compose --profile tools run --rm web-e2e     # Playwright, axe accessibil
 - **Serving:** [API](docs/api/API.md), [web app architecture](docs/frontend/IMPLEMENTATION_ARCHITECTURE.md), [design system](docs/frontend/DESIGN_SYSTEM.md), [redesign V3 art direction](docs/frontend/redesign-v3/ART_DIRECTION_V3.md) and [audit](docs/frontend/redesign-v3/AUDIT.md), [deployment runbook](docs/frontend/DEPLOYMENT_RUNBOOK.md), [legacy dashboard](docs/dashboard/DASHBOARD.md)
 - **Governance:** [DPDP note](docs/governance/DPDP_GOVERNANCE_NOTE.md), [decision log](docs/project/DECISION_LOG.md), [progress](docs/project/PROJECT_PROGRESS.md), [deliverables audit](docs/project/DELIVERABLES_AUDIT_2026-12-22.md)
 - **Uplift:** [X5 RetailHero study](docs/uplift/UPLIFT_MODULE.md)
-- **Pitching:** [QA report](reports/qa/QA_REPORT.md), [final deck and demo script](docs/presentations/README.md)
+- **Pitching:** [QA report](reports/qa/QA_REPORT.md), [final deck and demo script](docs/presentations/README.md), [Power BI report](reports/powerbi/README.md)
 
 <!-- knowledge-map:start -->
 ## Every document, mapped
 
-All 128 hand-written Markdown documents in the repository, grouped by what they are for. Open a group to see its documents. The knowledge map's generated wiki pages are listed in [its own index](docs/knowledge-map/wiki/index.md).
+All 129 hand-written Markdown documents in the repository, grouped by what they are for. Open a group to see its documents. The knowledge map's generated wiki pages are listed in [its own index](docs/knowledge-map/wiki/index.md).
 
 ```mermaid
 flowchart LR
@@ -579,7 +580,7 @@ flowchart LR
   G1["Architecture, data and API<br/>7 documents"]
   G2["Data sourcing and analysis<br/>8 documents"]
   G3["Labels, features and models<br/>9 documents"]
-  G4["Results and quality reports<br/>12 documents"]
+  G4["Results and quality reports<br/>13 documents"]
   G5["Frontend: design, build and deployment<br/>19 documents"]
   G6["Frontend audit (2026-11-26)<br/>18 documents"]
   G7["Project management and governance<br/>13 documents"]
@@ -652,7 +653,7 @@ flowchart LR
 
 </details>
 
-<details><summary><b>Results and quality reports</b> (12)</summary>
+<details><summary><b>Results and quality reports</b> (13)</summary>
 
 | Document | What it is |
 |---|---|
@@ -666,6 +667,7 @@ flowchart LR
 | [target_b_report.md](reports/evaluation/target_b_report.md) | Target B — model evaluation (SYNTHETIC labels) |
 | [feature_report.md](reports/features/feature_report.md) | Target A — Point-in-Time Feature Report |
 | [LIGHTHOUSE_SUMMARY.md](reports/frontend/LIGHTHOUSE_SUMMARY.md) | Lighthouse lab results (2026-11-23) — archived |
+| [README.md](reports/powerbi/README.md) | Power BI report — how to open and present it |
 | [QA_REPORT.md](reports/qa/QA_REPORT.md) | Final integration and QA (Day 20) |
 | [target_b_build_report.md](reports/synthetic/target_b_build_report.md) | Target B build report (SYNTHETIC membership) |
 | [uplift_report.md](reports/uplift/uplift_report.md) | Uplift stretch goal — X5 RetailHero (real randomised SMS campaign) |

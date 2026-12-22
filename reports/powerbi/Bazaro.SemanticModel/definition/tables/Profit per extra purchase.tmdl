@@ -1,0 +1,23 @@
+/// Slider: dollars earned on one extra own-brand purchase. The start value is an example, not data.
+table 'Profit per extra purchase'
+	lineageTag: 59cd90ae-7848-555d-8772-d899f9c05c93
+
+	measure 'Profit per extra purchase (set)' = SELECTEDVALUE('Profit per extra purchase'[Profit per extra purchase], 4)
+		formatString: \$0.00
+		lineageTag: 920054b5-ec1f-5a92-94de-45b0f03e504c
+
+	column 'Profit per extra purchase'
+		formatString: \$0.00
+		lineageTag: ff71c86c-4dd2-5597-bc5c-7f84987ac35e
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Profit per extra purchase' = calculated
+		mode: import
+		source = GENERATESERIES(CURRENCY(0), CURRENCY(12), CURRENCY(0.25))
+
