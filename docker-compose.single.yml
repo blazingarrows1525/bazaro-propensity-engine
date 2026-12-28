@@ -1,0 +1,96 @@
+# One Docker image, many containers (mentor instruction). Every service below runs bazaro:1.0 with its own command.
+#
+#   docker compose -f docker-compose.single.yml up -d --build            website, API and dashboard
+#   docker compose -f docker-compose.single.yml run --rm tests           Python test suite
+#   docker compose -f docker-compose.single.yml run --rm pipeline        rebuild data, models and reports
+#   docker compose -f docker-compose.single.yml down                     stop
+#
+# Uses the same ports as docker-compose.yml, so run one of the two at a time.
+name: bazaro-single
+
+x-image: &image
+  image: bazaro:1.0
+  build:
+    context: .
+    dockerfile: Dockerfile.single
+    args:
+      BAZARO_DATA_PUBLICATION: full
+      NEXT_PUBLIC_BAZARO_DEPLOYMENT: local
+    labels:
+      org.opencontainers.image.revision: ${BAZARO_REVISION:-unset}
+
+# the other containers reuse the image that `api` builds
+x-reuse: &reuse
+  image: bazaro:1.0
+  pull_policy: never
+
+x-tools: &tools
+  <<: *reuse
+  profiles: ["tools"]
+  user: root                        # writes its outputs into the mounted checkout
+  volumes:
+    - ./:/app
+    - ./data/raw:/app/data/raw:ro
+
+services:
+  api:
+    <<: *image
+    command: ["uvicorn", "bazaro.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["${BAZARO_PORT:-8000}:8000"]
+    volumes:
+      - ./artifacts/models:/app/artifacts/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+    restart: unless-stopped
+
+  dashboard:
+    <<: *reuse
+    command: ["streamlit", "run", "src/bazaro/dashboard/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      BAZARO_API_URL: http://api:8000
+    ports: ["${BAZARO_DASHBOARD_PORT:-8501}:8501"]
+    volumes:
+      - type: bind
+        source: ./reports/features/target_a_features_sample.csv
+        target: /app/reports/features/target_a_features_sample.csv
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+    restart: unless-stopped
+
+  web:
+    <<: *reuse
+    command: ["node", "server.js"]
+    environment:
+      BAZARO_API_ORIGIN: http://api:8000   # server-only; the browser never sees it
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    ports: ["${BAZARO_WEB_PORT:-3000}:3000"]
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+    restart: unless-stopped
+
+  tests:
+    <<: *tools
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+
+  pipeline:
+    <<: *tools
+    command: ["python", "-I", "scripts/run_pipeline.py"]
