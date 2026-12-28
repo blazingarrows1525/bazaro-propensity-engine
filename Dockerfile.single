@@ -1,0 +1,65 @@
+# Bazaro Propensity Engine: ONE image for every container (mentor instruction).
+#
+# The website, the scoring API, the dashboard, the pipeline and the tests all start from this image;
+# docker-compose.single.yml gives each container its own command.
+#
+#   docker compose -f docker-compose.single.yml up -d --build
+#
+# Like the separate images it holds code and committed aggregate results only. Model bundles, the
+# household-level sample and the licensed data are mounted at run time and never copied in.
+# Dockerfile.single.dockerignore decides what the build can see.
+ARG NODE_IMAGE=node:26.13.1-bookworm-slim
+
+# ---- build the website (same steps as Dockerfile.web)
+FROM ${NODE_IMAGE} AS web-build
+WORKDIR /web
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY apps/web/package.json apps/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY apps/web/ ./
+# The safe public build unless the compose file asks for the full local one.
+ARG BAZARO_DATA_PUBLICATION=withheld
+ARG NEXT_PUBLIC_BAZARO_DEPLOYMENT=public
+ENV BAZARO_HTTPS=false \
+    BAZARO_DATA_PUBLICATION=${BAZARO_DATA_PUBLICATION} \
+    NEXT_PUBLIC_BAZARO_DEPLOYMENT=${NEXT_PUBLIC_BAZARO_DEPLOYMENT}
+RUN npm run build:public
+
+# ---- the one image: Python with every pinned dependency, plus the Node runtime
+FROM python:3.10-slim-bookworm
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 libstdc++6 libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=web-build /usr/local/bin/node /usr/local/bin/node
+# fail the build, not the container, if Node misses a system library
+RUN node --version
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/src \
+    MPLBACKEND=Agg \
+    BAZARO_MODEL_DIR=/app/artifacts/models \
+    BAZARO_REPORT_DIR=/app/reports/evaluation \
+    BAZARO_REPORTS_ROOT=/app/reports \
+    NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1
+
+WORKDIR /app
+# the pipeline's list already holds everything the API and the dashboard need, at the same versions
+COPY requirements-pipeline.txt .
+RUN pip install --no-cache-dir -r requirements-pipeline.txt
+
+COPY .streamlit/ .streamlit/
+COPY src/ src/
+COPY reports/evaluation/ reports/evaluation/
+COPY reports/synthetic/target_b_build_report.json reports/synthetic/
+COPY --from=web-build /web/.next/standalone ./
+COPY --from=web-build /web/.next/static ./.next/static
+COPY --from=web-build /web/public ./public
+
+RUN useradd --create-home --uid 10001 bazaro && mkdir -p /app/artifacts/models && chown bazaro /app /app/artifacts /app/artifacts/models \
+    && chown -R bazaro /app/.next
+USER bazaro
+EXPOSE 3000 8000 8501
+# Each container's command and health check are in docker-compose.single.yml; without one, the API starts.
+CMD ["uvicorn", "bazaro.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
