@@ -384,11 +384,41 @@
   /* ---------- shelf rail and wobblers ---------- */
   /* A shelf wobbler is the sign on a springy strip that shops clip to a shelf edge. Here it carries a result.
      components/ui/wobbler.tsx swings it (--swing, --tip). */
-  .rail {
+  .rail,
+  .price-label::after {
     height: 1rem;
     border-radius: 0.3rem;
     background: linear-gradient(#ffffff, #dfe5f3 45%, #b9c3de 46%, #e9eefa 58%, #cfd8ec);
     box-shadow: 0 3px 0 #8f9abb, 0 8px 14px -4px rgb(10 16 64 / 0.4);
+  }
+  /* a price label standing on that edge; the pieces of edge touch, so it runs through the whole row */
+  .price-label {
+    --side: 0.375rem;
+    position: relative;
+    isolation: isolate;
+    padding: 0.75rem calc(var(--side) + 0.875rem) 2.4rem;
+  }
+  .price-label::before,
+  .price-label::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+  }
+  .price-label::before {
+    inset: 0 var(--side) 0.5rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--surface);
+  }
+  .price-label::after {
+    inset: auto 0 0;
+    border-radius: 0;
+    clip-path: inset(0 0 -1.5rem); /* its shadow stays off the neighbours */
+  }
+  @media (min-width: 40rem) {
+    .price-label {
+      --side: 0.625rem;
+      padding: 1rem calc(var(--side) + 1.25rem) 2.6rem;
+    }
   }
   .wobbler {
     display: flex;

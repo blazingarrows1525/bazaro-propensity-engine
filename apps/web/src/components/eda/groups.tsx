@@ -7,7 +7,7 @@ import { TowerChart } from "@/components/charts/tower-chart";
 import type { Tower } from "@/components/charts/towers";
 import { DataTable } from "@/components/tables/data-table";
 import { Choice } from "@/components/ui/choice";
-import { Concentration, Spread } from "./shoppers";
+import { Spread } from "./shoppers";
 import { Topic } from "./topic";
 import type { View } from "./view";
 
@@ -71,12 +71,11 @@ export function Shoppers({ view, minimum }: { view: View; minimum: number }) {
           ]}
         />
       }
-      moreLabel="How households and baskets differ, and who makes the sales"
+      moreLabel="How households and baskets differ"
       more={
-        <>
+        <div className="wide min-w-0">
           <Spread distributions={view.distributions} minimum={minimum} />
-          <Concentration curve={view.concentration} households={view.totals.households} />
-        </>
+        </div>
       }
     >
       <TowerChart

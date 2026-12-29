@@ -153,6 +153,46 @@ def test_a_department_without_enough_offers_or_coupons_says_so():
     assert ec.redemption(used) is None and ec.redeemers(used, ["DELI", "MEAT"]) == {"ALL": None, "DELI": None, "MEAT": 0}
 
 
+# ---------------------------------------------------------------- the scorecard
+def _receipts(rows):
+    """rows of (household, basket, day, sales, own_brand, store discount, coupon, coupon match): discounts are negative, as in the source"""
+    return pd.DataFrame(rows, columns=["household", "basket", "day", "sales", "own_brand", "store_discount", "coupon_discount", "match_discount"]).assign(
+        week=lambda d: (d["day"] + 1) // 7 + 1)
+
+
+def test_the_scorecard_on_receipts_counted_by_hand():
+    first, last = ec.STEADY_DAYS
+    k = ec.scorecard(_receipts([
+        (1, 1, first, 60.0, True, -20.0, 0.0, 0.0), (1, 2, first + 4, 20.0, False, 0.0, -5.0, -5.0), (1, 3, 711, 10.0, False, 0.0, 0.0, 0.0),
+        (2, 4, first, 10.0, False, 0.0, 0.0, 0.0), (2, 5, first, 10.0, False, 0.0, 0.0, 0.0)]))
+    assert k["shelf_value"] == 135 and k["discount"] == 30 and k["net"] == 105 and k["discount_rate"] == round(30 / 135, 4)
+    weeks = (last - first + 1) / 7
+    assert weeks == 84 and k["sales_per_week"] == round(100 / weeks) and k["trips_per_week"] == round(4 / 2 / weeks, 2)
+    assert (k["households"], k["active"], k["own_brand_households"]) == (2, 1, 1)     # household 2 was not seen in the last 30 days
+    assert k["days_between"] == round(float(np.median([4, 711 - first - 4])))         # two baskets on one day are no gap
+
+
+def test_growth_compares_a_day_with_the_same_weekday_a_year_before():
+    a, b = ec.YEAR_ON_YEAR
+    day = lambda d, s: (1, d, d, s, False, 0.0, 0.0, 0.0)
+    k = ec.scorecard(_receipts([day(a, 110.0), day(a - 364, 100.0), day(a - 1, 999.0), day(b - 363, 999.0)]))
+    assert k["growth"] == 0.1 and ec.weekday(a) == ec.weekday(a - 364)
+    assert k["sales_year"] == 110 + 999 + 999                                        # the last 365 days
+
+
+def test_coupon_response_is_per_mailing_and_small_counts_are_withheld():
+    big, small = range(1, 101), range(101, 201)
+    mailed = pd.DataFrame([(h, c, "TypeA") for h in (*big, *small) for c in (1, 2)] + [(h, 3, "TypeC") for h in range(1, 41)], columns=["household", "campaign", "type"])
+    used = pd.DataFrame({"household": [*range(1, 31), 1, *range(101, 105), 5], "campaign": [1] * 30 + [1] + [2] * 4 + [3]})
+    c = ec.coupons(mailed, used, before=pd.Series({h: 100.0 if h in big else 1.0 for h in range(1, 201)}))
+    assert (c["mailings"], c["used"], c["reached"], c["users"]) == (440, 35, 200, 34)   # a second coupon in one mailing counts once
+    a, t = c["types"]
+    assert (a["type"], a["campaigns"], a["mailings"], a["used"]) == ("TypeA", 2, 400, 34)
+    # four households of the smaller half: too few. The bigger half goes with them, or 34 - 30 would give them away
+    assert a["bigger"] == {"mailings": 200, "used": None} and a["smaller"] == {"mailings": 200, "used": None}
+    assert t["used"] is None and t["mailings"] == 40
+
+
 # ---------------------------------------------------------------- the committed cube
 @pytest.fixture(scope="module")
 def cube():
@@ -189,6 +229,31 @@ def test_the_cube_repeats_the_published_numbers(cube):
     hours = cube["clock"]["by_department"]["ALL"]["sales"]
     busiest = max((v, w, h) for w, row in enumerate(hours) for h, v in enumerate(row) if v is not None)
     assert (ec.WEEK[busiest[1]], busiest[2], round(busiest[0], -2)) == ("Sun", 16, 1500)
+
+
+def test_the_scorecard_repeats_the_power_bi_numbers(cube):
+    """The KPIs of the Power BI report, the slides and the KPI document, to the last digit they print."""
+    k, whole = cube["kpis"], cube["store"]
+    assert (k["sales_per_week"], k["sales_year"], k["net"], k["discount"], k["shelf_value"]) == (86_971, 4_646_853, 8_014_852, 1_448_522, 9_463_374)
+    assert (round(k["growth"], 4), round(k["discount_rate"], 3), k["trips_per_week"], k["days_between"]) == (0.0703, 0.153, 1.19, 3)
+    assert (k["households"], k["active"], k["own_brand_households"]) == (2500, 2039, 2496)
+    assert (round(whole["own_brand_share_without_fuel"], 3), whole["tenure_months"]) == (0.225, 20.4)
+    d = cube["distributions"]
+    assert (d["basket_value"]["mean"], d["basket_lines"]["mean"], d["household_spend"]["median"]) == (29.14, 9.39, 2157.75)
+    c = cube["coupons"]
+    assert (c["mailings"], c["used"], c["reached"], c["users"]) == (7208, 889, 1584, 434)
+    assert [(t["type"], t["campaigns"], t["used"], t["mailings"]) for t in c["types"]] == [("TypeA", 5, 635, 3979), ("TypeB", 19, 210, 2655), ("TypeC", 6, 44, 574)]
+    assert [(t["smaller"]["used"] is None, t["bigger"]["used"] is None) for t in c["types"]] == [(False, False), (False, False), (True, True)]
+    curve = cube["concentration"]
+    assert [round(curve[t] - curve[t - 10], 3) for t in range(10, 101, 10)] == pytest.approx([0.343, 0.188, 0.137, 0.100, 0.076, 0.059, 0.043, 0.030, 0.018, 0.007], abs=0.0011)
+
+
+def test_every_department_has_a_scorecard_over_enough_households(cube):
+    for key, d in cube["by_department"].items():
+        k = d["kpis"]
+        assert min(k["active"], k["own_brand_households"], k["households"] - k["active"]) >= ec.MIN_HOUSEHOLDS, key
+        assert 0 <= k["discount_rate"] < 0.5 and k["net"] + k["discount"] == pytest.approx(k["shelf_value"], abs=1.5)
+    assert sum(k["sales_year"] for k in (d["kpis"] for d in cube["by_department"].values())) < cube["kpis"]["sales_year"]
 
 
 def test_the_cube_holds_no_small_group(cube):

@@ -91,6 +91,10 @@ MORE_CATEGORIES = {
 MIN_BASKETS_TOGETHER = 500   # baskets that hold both of two categories before their lift is shown
 MIN_OFFERS_BY_DEPARTMENT = 200
 FULL_WEEKS = (2, 101)        # the first and the last week of the data are cut off
+LAST_DAY = 711
+STEADY_DAYS = (118, 705)     # the days of STEADY_WEEKS
+YEAR_ON_YEAR = (482, 711)    # days whose same weekday a year before (364 days) is after households stopped joining
+ACTIVE_DAYS = 30
 
 HISTORY = [
     ("never_category", "Never bought the category"), ("never_own_brand", "Never bought its own brand"),
@@ -396,6 +400,50 @@ def signals(train: pd.DataFrame, home: dict) -> dict:
     }
 
 
+# ---------------------------------------------------------------- the scorecard
+def scorecard(part: pd.DataFrame) -> dict:
+    """The KPIs of the Power BI report and the KPI document, for the store or one department. Discounts are negative in the source."""
+    store_cut, coupon, match = (-float(part[k].sum()) for k in ("store_discount", "coupon_discount", "match_discount"))
+    given = store_cut + coupon + match
+    shelf_value = float(part["sales"].sum()) + store_cut + match      # the source's sales still include what a coupon paid
+    between = lambda first, last: part[part["day"].between(first, last)]
+    now, before = (between(YEAR_ON_YEAR[0] - back, YEAR_ON_YEAR[1] - back)["sales"].sum() for back in (0, 364))
+    steady, weeks = between(*STEADY_DAYS), (STEADY_DAYS[1] - STEADY_DAYS[0] + 1) / 7
+    visits = part[["household", "day"]].drop_duplicates().sort_values(["household", "day"])
+    last = part.groupby("household")["day"].max()
+    return {"sales_per_week": _num(steady["sales"].sum() / weeks, 0), "sales_year": _num(between(LAST_DAY - 364, LAST_DAY)["sales"].sum(), 0),
+            "growth": _num(now / before - 1 if before else None, 4), "shelf_value": _num(shelf_value, 0), "discount": _num(given, 0),
+            "discount_rate": _num(given / shelf_value, 4), "net": _num(shelf_value - given, 0),
+            "trips_per_week": _num(steady["basket"].nunique() / max(steady["household"].nunique(), 1) / weeks, 2),
+            "days_between": _num(visits.groupby("household")["day"].diff().median(), 0),
+            "households": int(len(last)), "active": int((last > LAST_DAY - ACTIVE_DAYS).sum()),
+            "own_brand_households": int(part.loc[part["own_brand"] & (part["sales"] > 0), "household"].nunique())}
+
+
+def store(tx: pd.DataFrame) -> dict:
+    """What only makes sense for the whole store."""
+    rest = tx[tx["department"] != "KIOSK-GAS"]
+    days = tx.groupby("household")["day"].agg(["min", "max"])
+    return {"own_brand_share_without_fuel": _num(rest.loc[rest["own_brand"], "sales"].sum() / rest["sales"].sum(), 5),
+            "tenure_months": _num(((days["max"] - days["min"]) / (365.25 / 12)).mean(), 1)}
+
+
+def coupons(mailed: pd.DataFrame, used: pd.DataFrame, before: pd.Series) -> dict:
+    """How many mailings had a coupon used. A mailing is one household in one campaign. The halves are the households
+    that had spent less and more than the middle one before the first campaign (`before`: that spend by household)."""
+    m = mailed.merge(used[["household", "campaign"]].drop_duplicates().assign(used=1), how="left", on=["household", "campaign"]).fillna({"used": 0})
+    m["bigger"] = m["household"].map(before.rank(method="first") > len(before) / 2)
+    few = lambda g: g.loc[g["used"] == 1, "household"].nunique() < MIN_HOUSEHOLDS
+    count = lambda g, hide: {"mailings": int(len(g)), "used": None if hide else int(g["used"].sum())}
+    types = []
+    for name, g in m.groupby("type"):
+        halves = {"smaller": g[~g["bigger"]], "bigger": g[g["bigger"]]}
+        hide = any(few(h) for h in halves.values())       # one half alone would give the other away by subtraction
+        types.append({"type": str(name), "campaigns": int(g["campaign"].nunique()), **count(g, few(g)), **{k: count(h, hide) for k, h in halves.items()}})
+    return {"mailings": int(len(m)), "used": int(m["used"].sum()), "reached": int(m["household"].nunique()),
+            "users": int(m.loc[m["used"] == 1, "household"].nunique()), "types": types}
+
+
 # ---------------------------------------------------------------- campaigns
 def exposure(part: pd.DataFrame, exposed: set, everyone: pd.Index) -> dict:
     """What households had spent before any campaign: those that later got one, and those that never did."""
@@ -436,11 +484,13 @@ def one_department(part: pd.DataFrame, key: str, exposed: set, everyone: pd.Inde
     return {"calendar": _weeks([_num(v, 0) for v in shown]), "month": month_days(g["sales"].fillna(0).loc[open_days]), "distributions": distributions(part),
             "concentration": concentration(part.groupby("household")["sales"].sum()),
             "groups": groups(part, exposed, set(redemptions["household"])), "shelf": shelf(part, key),
-            "exposure": exposure(part, exposed, everyone), "redemption": redemption(redemptions[redemptions["department"] == key]), "signals": signals}
+            "exposure": exposure(part, exposed, everyone), "redemption": redemption(redemptions[redemptions["department"] == key]), "signals": signals, "kpis": scorecard(part)}
 
 
-def build(tx: pd.DataFrame, campaigns: pd.DataFrame, exposed: set, redemptions: pd.DataFrame, train: pd.DataFrame) -> dict:
-    """tx: household, basket, day, week, hour, department, category, sales, own_brand (one row per receipt line)."""
+def build(tx: pd.DataFrame, campaigns: pd.DataFrame, mailed: pd.DataFrame, redemptions: pd.DataFrame, train: pd.DataFrame) -> dict:
+    """tx: household, basket, day, week, hour, department, category, sales, own_brand and three discounts (one row per receipt line).
+    mailed: household, campaign, type (one row per household in a campaign)."""
+    exposed = set(mailed["household"])
     last_day = int(tx["day"].max())
     spend = tx.groupby("household")["sales"].sum()
     total = float(tx["sales"].sum())
@@ -449,7 +499,7 @@ def build(tx: pd.DataFrame, campaigns: pd.DataFrame, exposed: set, redemptions: 
     departments = []
     for key, name in DEPARTMENTS.items():
         part = tx[tx["department"] == key]
-        departments.append({"key": key, "name": name, "sales": _num(part["sales"].sum(), 0), "baskets": int(part["basket"].nunique()),
+        departments.append({"key": key, "name": name, "sales": _num(part["sales"].sum(), 0), "baskets": int(part["basket"].nunique()), "discount_rate": scorecard(part)["discount_rate"],
                             "households": int(part["household"].nunique()),
                             "own_brand_share": _num(part.loc[part["own_brand"], "sales"].sum() / part["sales"].sum(), 4)})
 
@@ -466,6 +516,9 @@ def build(tx: pd.DataFrame, campaigns: pd.DataFrame, exposed: set, redemptions: 
         "totals": {"lines": int(len(tx)), "baskets": int(tx["basket"].nunique()), "households": int(len(spend)), "sales": _num(total, 0), "days": last_day,
                    "departments": int(tx["department"].nunique()), "own_brand_share": _num(tx.loc[tx["own_brand"], "sales"].sum() / total, 5),
                    "weekend_share": _num(by_weekday[["Sat", "Sun"]].sum() / total, 5)},
+        "kpis": scorecard(tx),
+        "store": store(tx),
+        "coupons": coupons(mailed, redemptions, tx[tx["day"] < FIRST_CAMPAIGN_DAY].groupby("household")["sales"].sum().reindex(spend.index, fill_value=0)),
         "departments": sorted(departments, key=lambda d: -d["sales"]),
         "filters": FILTERS,
         "weekly": weekly(tx, FILTERS),

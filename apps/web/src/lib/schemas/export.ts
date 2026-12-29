@@ -304,8 +304,15 @@ const Groups = z.object({
 const Matrix = z.array(cells.length(10)).length(10);
 const Pair = z.object({ a: z.string(), b: z.string(), baskets: z.number().int().min(500), share: z.number(), usual: z.number(), lift: z.number() });
 const Habit = z.object({ rate: z.array(cells.length(4)).length(4), n: z.array(z.array(z.number().int()).length(4)).length(4) });
+/** The KPIs of the Power BI report, for the store or one department. */
+const Kpis = z.object({
+  sales_per_week: z.number().int(), sales_year: z.number().int(), growth: z.number(), shelf_value: z.number().int(), discount: z.number().int(), discount_rate: z.number(), net: z.number().int(),
+  trips_per_week: z.number(), days_between: z.number().int(), households: z.number().int().min(10), active: z.number().int().min(10), own_brand_households: z.number().int().min(10),
+});
+const Mailings = z.object({ mailings: z.number().int().min(30), used: z.number().int().min(10).nullable() });
 /** One department, for every chart of the page. Its weeks and hours are in `weekly` and `clock`. */
 const Slice = z.object({
+  kpis: Kpis,
   calendar: z.array(cells.length(7)), month: MonthDays, distributions: Distributions, concentration: Concentration, groups: Groups,
   shelf: z.array(z.object({ name: z.string(), sales: z.number(), baskets: z.number().int(), households: z.number().int().min(10), own_brand_share: z.number() })).min(1),
   exposure: Exposure, redemption: Redemption.nullable(),
@@ -323,7 +330,11 @@ export const EdaDoc = z.object({
   calendar_note: z.string(),
   totals: z.object({ lines: z.number().int(), baskets: z.number().int(), households: z.number().int(), sales: z.number().int(), days: z.literal(711),
     departments: z.number().int(), own_brand_share: z.number(), weekend_share: z.number() }),
-  departments: z.array(z.object({ key: z.string(), name: z.string(), sales: z.number(), baskets: z.number().int(), households: z.number().int().min(10), own_brand_share: z.number() })),
+  kpis: Kpis,
+  store: z.object({ own_brand_share_without_fuel: z.number(), tenure_months: z.number() }),
+  coupons: z.object({ mailings: z.number().int(), used: z.number().int(), reached: z.number().int(), users: z.number().int(),
+    types: z.array(Mailings.extend({ type: z.enum(["TypeA", "TypeB", "TypeC"]), campaigns: z.number().int(), smaller: Mailings, bigger: Mailings })).length(3) }),
+  departments: z.array(z.object({ key: z.string(), name: z.string(), sales: z.number(), baskets: z.number().int(), households: z.number().int().min(10), own_brand_share: z.number(), discount_rate: z.number() })),
   filters: z.array(z.string()),
   weekly: z.object({ weeks: z.array(z.number().int()).length(102), starts: z.array(z.number().int()).length(102), by_department: z.record(z.string(), WeekSeries) }),
   clock: z.object({ weekdays: z.array(z.string()).length(7), weeks: z.tuple([z.number(), z.number()]), by_department: z.record(z.string(), z.object({ sales: WeekGrid, baskets: WeekGrid })) }),

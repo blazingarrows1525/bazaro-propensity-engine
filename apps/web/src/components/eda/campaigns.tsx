@@ -12,7 +12,7 @@ import { Bubble, Column, Plot, useReader, useWidth, type Reading } from "@/compo
 import { count, dateOf, monthName, pct, ticks, usd } from "@/components/charts/scale";
 
 // checked for colour blindness as a set of three (dataviz palette validator, 2026-12-22)
-const TYPES = {
+export const TYPES = {
   TypeA: { name: "Type A", color: "#1a5fd0" },
   TypeB: { name: "Type B", color: "#e0521f" },
   TypeC: { name: "Type C", color: "#12968a" },
