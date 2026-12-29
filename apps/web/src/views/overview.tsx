@@ -7,6 +7,9 @@ import Link from "next/link";
 import { ValueTowers } from "@/components/charts/value-towers";
 import { Goals } from "@/components/dashboard/goals";
 import { PageHeader, Panel, Period, Section } from "@/components/dashboard/layout";
+import { PriceShelf } from "@/components/dashboard/price-shelf";
+import { kpisOf } from "@/components/eda/kpis";
+import { ALL, viewOf } from "@/components/eda/view";
 import { Tenths } from "@/components/model/tenths";
 import { Caveat, ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { buttonClass } from "@/components/ui/button-class";
@@ -15,6 +18,8 @@ import { eda, exportIndex, headlineA, headlineB, planner, targetA, targetB } fro
 import { DEFS } from "@/lib/definitions";
 import { fmtDecimal, fmtPct, fmtRatio, fmtTimestamp } from "@/lib/format";
 
+/** the eight of the twelve KPIs that say how the shop is doing; the rest are with the shopping data */
+const SHOP = ["Sales", "Growth", "Average basket", "Active households", "Trips a week", "Own-brand share", "Discounts", "Coupon response"];
 const ROW = "grid gap-x-10 gap-y-6 @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]";
 
 export default function OverviewView() {
@@ -22,6 +27,7 @@ export default function OverviewView() {
   const ceiling = 1 / (a.base_rate ?? 1);
   const joined = targetB.behaviour_check.join_rate_by_programme_spend_quartile ?? {};
   const quarters = Object.keys(joined);
+  const shop = kpisOf(eda, viewOf(eda, ALL)).flatMap((s) => s.kpis).filter((k) => SHOP.includes(k.name));
   const rooms = [
     { href: "/app/data-exploration", Icon: ChartScatter, name: "Shopping data", figure: `${(eda.totals.lines / 1e6).toFixed(1)}M`, text: "receipt lines to turn, tap and filter by department", ground: "bg-mint", edge: "[--edge:#4fae80]" },
     { href: "/app/campaign-planner", Icon: SlidersHorizontal, name: "Plan a campaign", figure: fmtPct(planner.curve[9]!.share_of_purchases, 0), text: "of purchases sit in the top tenth of the list. Slide it, then price it", ground: "bg-sky", edge: "[--edge:#5f97d6]" },
@@ -43,6 +49,20 @@ export default function OverviewView() {
           </>
         }
       />
+
+      <section aria-labelledby="shop" className="@container rounded-[1.75rem] bg-sky p-4 pb-8 sm:p-7 sm:pb-9">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-x-5 gap-y-3 px-1.5 sm:px-2.5">
+          <div className="min-w-0 grow basis-72 space-y-1.5">
+            <p className="font-semibold">Two years of receipts</p>
+            <h2 id="shop" className="text-balance text-[1.9rem] font-extrabold leading-[1.08] tracking-[-0.025em] sm:text-[2.6rem]">The shop in numbers</h2>
+          </div>
+          <ProvenanceBadge kind="real" detail="dunnhumby" />
+        </div>
+        <PriceShelf kpis={shop} />
+        <Link href="/app/data-exploration#numbers" className={buttonClass("secondary", "md", "ml-1.5 mt-8 sm:ml-2.5")}>
+          All twelve, for every department <ArrowRight aria-hidden className="nudge size-4.5" />
+        </Link>
+      </section>
 
       <section aria-labelledby="own-brand" className="@container">
         <Panel tone="a" className="space-y-6">

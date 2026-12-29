@@ -26,7 +26,7 @@ afterEach(() => {
   calm = false;
 });
 
-const TOPICS = ["week", "years", "shoppers", "baskets", "campaigns", "signals"] as const;
+const TOPICS = ["week", "years", "shoppers", "value", "baskets", "campaigns", "signals"] as const;
 const topic = (id: (typeof TOPICS)[number]) => document.getElementById(id)!;
 const title = (id: (typeof TOPICS)[number]) => within(topic(id)).getByRole("heading", { level: 2 }).textContent!;
 const chart = (id: (typeof TOPICS)[number]) => topic(id).querySelector<HTMLElement>(':scope > figure [aria-roledescription="chart"]')!;
@@ -48,7 +48,7 @@ const figure = (name: RegExp) => screen.getByRole("heading", { level: 3, name })
 describe("the page", () => {
   beforeEach(() => void render(<DataExplorationView />));
 
-  it("answers six questions, each with a finding, one large chart, its numbers and what it meant for the model", () => {
+  it("answers seven questions, each with a finding, one large chart, its numbers and what it meant for the model", () => {
     for (const id of TOPICS) {
       expect(title(id).length, id).toBeGreaterThan(20);
       expect(topic(id).querySelectorAll(':scope > figure [aria-roledescription="chart"]')).toHaveLength(1);
@@ -58,9 +58,10 @@ describe("the page", () => {
   });
 
   it("folds ten more charts away, each with a finding and all its values in a table", () => {
-    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
+    const folded = () => [...document.querySelectorAll("figure h3")];
+    expect(folded()).toHaveLength(0);
     TOPICS.forEach(unfold);
-    const more = screen.getAllByRole("heading", { level: 3 }).map((h) => h.closest("figure")!);
+    const more = folded().map((h) => h.closest("figure")!);
     expect(more.length).toBeGreaterThanOrEqual(12);
     for (const f of more) expect(f.querySelectorAll("tbody tr").length, f.querySelector("h3")!.textContent!).toBeGreaterThan(1);
   });
@@ -89,7 +90,7 @@ describe("the page", () => {
 describe("the department filter", () => {
   beforeEach(() => void render(<DataExplorationView />));
 
-  it("changes the figures, all six headlines and every table", () => {
+  it("changes the figures, all seven headlines and every table", () => {
     const facts = document.querySelector<HTMLElement>("[data-figures]")!;
     expect(facts).toHaveTextContent(`Whole store: ${usdShort(eda.totals.sales)} in ${count(eda.totals.baskets)} baskets`);
     const before = TOPICS.map(title);
@@ -146,6 +147,69 @@ describe("the department filter", () => {
   });
 });
 
+describe("the twelve numbers", () => {
+  const label = (name: string) => within(document.getElementById("numbers")!).getByText(name, { selector: "dt span" }).closest<HTMLElement>("[data-kpi]")!;
+  beforeEach(() => void render(<DataExplorationView />));
+
+  it("say the KPIs of the Power BI report simply, with the exact figure under each", () => {
+    expect(document.querySelectorAll("#numbers [data-kpi]")).toHaveLength(12);
+    for (const [name, value, exact] of [
+      ["Sales", "$8.1 million", "$8,057,463 in two years, $4.6 million in the last twelve months"],
+      ["Growth", "+7%", "+7.0% on the same weeks a year before"],
+      ["Sales a week", "$87,000", "$86,971"],
+      ["Average basket", "$29", "$29.14 and 9.4 products"],
+      ["Active households", "82 of 100", "2,039 of 2,500. The other 461 have lapsed"],
+      ["Trips a week", "1.2", "1.19 per household, usually 3 days apart"],
+      ["A typical household", "$2,200", "$2,158 in two years"],
+      ["With the shop", "20 months", "20.4 from first to last visit"],
+      ["Own-brand share", "28%", "27.8% of sales, 22.5% without fuel"],
+      ["Buy own brand", "Almost all", "2,496 of 2,500 households"],
+      ["Discounts", "15%", "15.3% of shelf prices, $1,448,522 given away"],
+      ["Coupon response", "12 of 100", "889 of 7,208 mailings"],
+    ] as const) {
+      expect(label(name), name).toHaveTextContent(value);
+      expect(label(name), name).toHaveTextContent(exact);
+    }
+  });
+
+  it("follow the department, and say which one does not", () => {
+    choose("MEAT");
+    const k = eda.by_department.MEAT!.kpis;
+    expect(label("Discounts")).toHaveTextContent(`24%${pct(k.discount_rate, 1)} of shelf prices`);
+    expect(label("Households that buy it")).toHaveTextContent("94 of 100");
+    expect(label("Coupon response")).toHaveTextContent("889 of 7,208 mailings, whole store");
+    expect(within(document.getElementById("numbers")!).getByRole("heading", { level: 2 })).toHaveTextContent("Fresh meat in twelve numbers");
+  });
+
+  it("explain how each is counted", () => {
+    fireEvent.click(within(label("Growth")).getByRole("button", { name: "Definition of Growth" }));
+    expect(screen.getByText(/The climb before that is households joining the data/)).toBeInTheDocument();
+  });
+});
+
+describe("the coupons that were used", () => {
+  beforeEach(() => void render(<DataExplorationView />));
+  const coupons = () => document.getElementById("coupons")!;
+
+  it("name the best campaign type, hold it against the others and warn that it proves nothing", () => {
+    expect(within(coupons()).getByRole("heading", { level: 2 })).toHaveTextContent("Type A campaigns get the most coupons used: 16 of 100");
+    expect(coupons()).toHaveTextContent("The other types get 8 of 100.");
+    expect(coupons()).toHaveTextContent("Only a test group can show that.");
+    const [a, b] = eda.coupons.types;
+    expect(a!.smaller.used! / a!.smaller.mailings, "the page says type A leads among small spenders too").toBeGreaterThan(b!.smaller.used! / b!.smaller.mailings);
+  });
+
+  it("withhold both halves where one is too small, and stay the same for every department", () => {
+    open(coupons().querySelector("details")!);
+    const row = within(coupons()).getByRole("row", { name: /^Type C/ });
+    expect(row).toHaveTextContent("7.7% (44 of 574)");
+    expect(within(row).getAllByText("withheld")).toHaveLength(2);
+    choose("DELI");
+    expect(within(coupons()).getByRole("heading", { level: 2 })).toHaveTextContent("16 of 100");
+    expect(coupons()).toHaveTextContent("this chart does not follow the department");
+  });
+});
+
 describe("the findings of the whole store", () => {
   beforeEach(() => void render(<DataExplorationView />));
 
@@ -154,6 +218,7 @@ describe("the findings of the whole store", () => {
       "The store sells most on Sunday at 4 pm",
       "Every department has its season",
       "The fifth who come most often bring in 45% of sales",
+      "The biggest tenth of households bring in 34% of sales",
       "Fresh meat and packaged seafood share a basket",
       "Campaigns went to the bigger spenders",
       "Habit decides: from 0.7% to 60%",
@@ -216,9 +281,11 @@ describe("the folded charts", () => {
   });
 
   it("order the departments by the measure asked for", () => {
-    const f = figure(/Own brand depends on the department/);
+    const f = figure(/Own brand and discounts depend on the department/);
     const first = () => [...f.querySelectorAll<HTMLElement>(".ranked > li")].find((li) => li.style.getPropertyValue("--place") === "0")!.textContent;
     expect(first()).toMatch(/^Fuel/);
+    fireEvent.click(within(f).getByRole("radio", { name: "Discounts" }));
+    expect(first()).toMatch(/^Packaged seafood.*25\.6%/);
     fireEvent.click(within(f).getByRole("radio", { name: "Sales" }));
     expect(first()).toMatch(/^Grocery/);
   });

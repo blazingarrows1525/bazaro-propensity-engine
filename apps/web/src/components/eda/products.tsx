@@ -11,9 +11,10 @@ import { Bubble, useWidth } from "@/components/charts/plot";
 import { Ranked } from "./ranked";
 import { count, pct, usdShort } from "@/components/charts/scale";
 
-type Measure = "own_brand_share" | "sales" | "baskets" | "households";
+type Measure = "own_brand_share" | "discount_rate" | "sales" | "baskets" | "households";
 const MEASURES: Record<Measure, { label: string; text: (v: number) => string }> = {
   own_brand_share: { label: "Own-brand share", text: (v) => pct(v, 1) },
+  discount_rate: { label: "Discounts", text: (v) => pct(v, 1) },
   sales: { label: "Sales", text: usdShort },
   baskets: { label: "Trips", text: count },
   households: { label: "Households", text: count },
@@ -25,8 +26,8 @@ export function DepartmentRanking({ departments }: { departments: EdaDoc["depart
   const m = MEASURES[measure];
   return (
     <Frame
-      title="Own brand depends on the department"
-      note="27.8% of all sales, but about 5% of fresh meat and over half of the bakery."
+      title="Own brand and discounts depend on the department"
+      note="Own brand is 27.8% of all sales, but about 5% of fresh meat and over half of the bakery. Packaged seafood and fresh meat get the biggest discounts."
       controls={<Choice label="Order by" value={measure} onChange={setMeasure} options={(Object.keys(MEASURES) as Measure[]).map((k) => ({ value: k, label: MEASURES[k].label }))} />}
       table={
         <DataTable

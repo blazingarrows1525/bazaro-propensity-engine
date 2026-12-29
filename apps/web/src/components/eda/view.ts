@@ -19,6 +19,7 @@ export function viewOf(eda: EdaDoc, key: string) {
     concentration: eda.concentration,
     groups: eda.groups,
     exposure: eda.exposure,
+    kpis: eda.kpis,
     redemption: eda.redemption,
     signals: { training: { ...eda.training, categories: eda.categories.length }, history: eda.history, habit: eda.habit_grid },
   };

@@ -5,10 +5,13 @@ import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { count, pct, usdShort } from "@/components/charts/scale";
 import type { EdaDoc } from "@/lib/schemas/export";
 import { Campaigns } from "./campaigns";
+import { CouponResponse } from "./coupons";
 import { Shoppers } from "./groups";
+import { Numbers } from "./numbers";
 import { Seasons } from "./seasons";
 import { Signals } from "./signals";
 import { Baskets } from "./together";
+import { Value } from "./value";
 import { ALL, viewOf } from "./view";
 import { Week } from "./week";
 
@@ -26,11 +29,14 @@ export function EdaDashboard({ eda }: { eda: EdaDoc }) {
       <p data-figures role="status" className="max-w-5xl text-balance text-[1.7rem] font-medium leading-[1.25] tracking-[-0.02em] sm:text-[2.1rem] xl:-mt-29! xl:min-h-15 xl:max-w-[calc(100%-27rem)]">
         {view.name}: <b className="font-extrabold">{usdShort(totals.sales)}</b> in <b className="font-extrabold">{count(totals.baskets)}</b> baskets from <b className="font-extrabold">{count(totals.households)}</b> households. <b className="font-extrabold">{pct(totals.own, 1)}</b> of it is own brand.
       </p>
+      <Numbers eda={eda} view={view} />
       <Week view={view} eda={eda} />
       <Seasons view={view} eda={eda} onChoose={choose} />
       <Shoppers view={view} minimum={eda.privacy.min_households} />
+      <Value view={view} />
       <Baskets view={view} eda={eda} onChoose={choose} />
       <Campaigns view={view} eda={eda} />
+      <CouponResponse view={view} eda={eda} />
       <Signals view={view} eda={eda} />
     </div>
   );

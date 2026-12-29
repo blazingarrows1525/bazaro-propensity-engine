@@ -98,7 +98,7 @@ Workspace (`/app`, shell with sidebar, header with breadcrumbs, demo label and A
 | Menu entry | Route | Main content |
 |---|---|---|
 | Overview | `/app/overview` | One panel per target with separate provenance: a finding, a 3D chart and the goals of the brief; API/model status, data period, propensity-is-not-uplift note |
-| Shopping data (EDA) | `/app/data-exploration` | Six questions of the data, each a finding with a large 3D chart; 13 more plots folded below; one department filter for all of them |
+| Shopping data (EDA) | `/app/data-exploration` | Twelve KPIs on a shop shelf, then eight questions of the data, each a finding with a large 3D chart; 13 more plots folded below; one department filter for all of them (coupon response is for the whole store only) |
 | Own-brand model | `/app/target-a` | Goals of the brief, the ranked list, campaign waves, habit or new, what it listens to, premium definitions. Folded: objective, grain, test facts, KPI row, model comparison, decile lift and capture, reliability, segments, campaign waves, rolling origin, premium-definition comparison (validation only), TypeA-concentration panel |
 | Plan a campaign | `/app/campaign-planner` | Target-share slider over the precomputed curve: offers selected, observed purchases, hit rate, lift, share of positives, random comparator; fixed caveat "Historical propensity scenario — not a causal estimate of coupon impact." Since 2026-12-22 also one offer at a time (27 categories: ten exported steps each, turned into a curve by the same rule as `budget_plan`, which a test holds equal) and a scenario-estimated margin under values the reader sets (D-31, D-32) |
 | Try a score | `/app/scoring` | Scoring playground (§6) |

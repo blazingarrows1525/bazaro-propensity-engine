@@ -63,11 +63,14 @@ export const SECTIONS: Record<string, readonly (readonly [string, string])[]> = 
     ["target-b", "Target B (SYNTHETIC)"],
   ],
   "/app/data-exploration": [
+    ["numbers", "Twelve numbers"],
     ["week", "An average week"],
     ["years", "Two years"],
     ["shoppers", "Who shops"],
+    ["value", "Who brings the sales"],
     ["baskets", "What shares a basket"],
     ["campaigns", "Who got campaigns"],
+    ["coupons", "Who used coupons"],
     ["signals", "What predicts a purchase"],
   ],
   "/methodology": [

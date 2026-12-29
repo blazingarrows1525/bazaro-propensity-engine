@@ -4,7 +4,7 @@ import { openFolds, risen, SOFTWARE_GL } from "./stage";
 /** The interactive EDA (/app/data-exploration), the 3D charts of every page and the planner, in a real browser: layout, pointer, touch and keyboard. */
 test.use({ viewport: { width: 1440, height: 900 }, launchOptions: SOFTWARE_GL });
 
-const TOPICS = ["week", "years", "shoppers", "baskets", "campaigns", "signals"] as const;
+const TOPICS = ["numbers", "week", "years", "shoppers", "value", "baskets", "campaigns", "coupons", "signals"] as const;
 /** the names laid over a 3D chart: rows, columns, values */
 const words = (chart: Locator) => chart.locator("span[data-side]");
 
@@ -15,12 +15,12 @@ test("one department filter drives the figures and the headlines, and travels al
   const heads = () => page.locator("main section h2").allTextContents();
   await expect(facts).toContainText("$8.1M");
   const before = await heads();
-  expect(before).toHaveLength(6);
+  expect(before).toHaveLength(TOPICS.length);
   await bar.getByRole("combobox").selectOption("DELI");
   await expect(facts).toContainText("Deli: $261K");
   const after = await heads();
-  expect(after.filter((h, i) => h !== before[i]).length).toBeGreaterThan(4);
-  for (const id of TOPICS) {
+  expect(after.filter((h, i) => h !== before[i]).length).toBeGreaterThan(6);
+  for (const id of TOPICS.filter((t) => t !== "numbers")) {
     await page.locator(`#${id} [aria-roledescription=chart]`).first().scrollIntoViewIfNeeded();
     await expect(bar, `beside ${id}`).toBeInViewport({ ratio: 1 });
   }

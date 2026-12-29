@@ -68,6 +68,7 @@ test("five round trips between landing and workspace leak no drawing context, ke
     expect(g.created, `cycle ${cycle}: ${JSON.stringify(g)}`).toBeGreaterThanOrEqual(2 * cycle);
     // the scene is gone with its context; the one that is open belongs to the overview's 3D charts
     await expect(page.locator(".stage-canvas")).toHaveCount(0);
+    await page.locator("[data-towers]").first().scrollIntoViewIfNeeded(); // it is drawn when it comes near the window
     await expect(page.locator('[data-towers="live"]').first()).toBeAttached({ timeout: 30_000 });
     const open = async () => { const n = await gl(page); return n.created - n.lost; };
     await expect.poll(open, { message: `cycle ${cycle}: the charts' context only` }).toBe(1);
@@ -100,9 +101,9 @@ test("all 3D charts of a page share one drawing context, and give it back when t
   await page.addInitScript(TRACK_CONTEXTS);
   await page.goto("/app/data-exploration");
   const open = async () => { const n = await gl(page); return n.created - n.lost; };
-  for (const id of ["week", "years", "shoppers", "baskets", "campaigns", "signals"]) await risen(page, `#${id}`);
-  expect(await open(), "six charts, one context").toBe(1);
-  for (const id of ["week", "years", "shoppers", "baskets", "campaigns", "signals"]) await page.locator(`#${id}`).getByRole("button", { name: "Flat view" }).click();
+  for (const id of ["week", "years", "shoppers", "value", "baskets", "campaigns", "coupons", "signals"]) await risen(page, `#${id}`);
+  expect(await open(), "eight charts, one context").toBe(1);
+  for (const id of ["week", "years", "shoppers", "value", "baskets", "campaigns", "coupons", "signals"]) await page.locator(`#${id}`).getByRole("button", { name: "Flat view" }).click();
   await expect(page.locator("[data-towers]")).toHaveCount(0);
   await expect.poll(open).toBe(0);
 });
