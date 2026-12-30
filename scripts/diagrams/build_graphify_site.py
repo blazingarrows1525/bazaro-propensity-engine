@@ -1,4 +1,4 @@
-"""Build the public Graphify knowledge map: a static site for GitHub Pages, and the website's summary of it.
+"""Build the public Graphify knowledge map: a static site for GitHub Pages.
 
     python scripts/diagrams/build_graphify_site.py _site
 
@@ -8,7 +8,7 @@ two changes to graphify's markup: a node's source file and community open on Git
 bare path, and the sidebar links back to the landing page. Each patch must match exactly once, so a
 graphify upgrade that moves the markup fails the build instead of publishing a half-patched page.
 
-It also writes apps/web/src/data/graphify.json for the website's /graphify page. Standard library only.
+Standard library only.
 """
 from __future__ import annotations
 
@@ -22,10 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 KM = ROOT / "docs" / "knowledge-map"
 REPO = "https://github.com/blazingarrows1525/bazaro-propensity-engine"
-PAGES = "https://blazingarrows1525.github.io/bazaro-propensity-engine/"
 WEBSITE = "https://bazaro-propensity-engine-web.vercel.app"
-WEB_SUMMARY = ROOT / "apps" / "web" / "src" / "data" / "graphify.json"
-WEB_RING = ROOT / "apps" / "web" / "public" / "graphify" / "knowledge-map.svg"
 COPIED = ["GRAPH_TREE.html", "graph.json", "knowledge-map-live.gif", "knowledge-map-network.png", "knowledge-map.svg"]
 # Sources the graph names that are not in the repository: the two samples keyed by real household IDs
 # are git-ignored since 2026-11-29 (R-01). The graph shows their path without a link to a missing file.
@@ -200,24 +197,10 @@ def build(out: Path) -> dict:
         shutil.copyfile(KM / name, out / name)
     (out / "index.html").write_text(landing(g, top, commit), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")  # serve the files as they are
-    web = {
-        "builtAt": commit[:7],
-        "nodes": len(g["nodes"]),
-        "links": len(g["links"]),
-        "communities": len({n.get("community") for n in g["nodes"]}),
-        "pagesUrl": PAGES,
-        "repo": REPO,
-        "topCommunities": top,
-    }
-    return {"nodes": len(g["nodes"]), "links": len(g["links"]), "wiki": wiki, "web": web}
+    return {"nodes": len(g["nodes"]), "links": len(g["links"]), "wiki": wiki, "top": top}
 
 
 if __name__ == "__main__":
     target = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
     summary = build(target)
-    if "--web-summary" in sys.argv:
-        WEB_SUMMARY.write_text(json.dumps(summary["web"], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        WEB_RING.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(KM / "knowledge-map.svg", WEB_RING)
-        print(f"wrote {WEB_SUMMARY.relative_to(ROOT)} and {WEB_RING.relative_to(ROOT)}")
     print(f"graphify site: {summary['nodes']:,} nodes, {summary['links']:,} links -> {target}")

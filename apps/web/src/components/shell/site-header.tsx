@@ -14,7 +14,6 @@ const LINKS = [
   { href: "/#evidence", label: "Model evidence" },
   { href: "/app/data-exploration", label: "Shopping data" },
   { href: "/methodology", label: "How it works" },
-  { href: "/graphify", label: "Graphify" },
 ];
 
 /** The header is the top shelf edge: a white rail across the page, with the links on it like price tickets. */
