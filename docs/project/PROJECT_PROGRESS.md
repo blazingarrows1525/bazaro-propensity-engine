@@ -127,6 +127,7 @@
 - ✅ Overview, both models, the planner, the explanation and the data checks open with findings as 3D charts; tables and rules one click below; plain names for every model input
 - ✅ Seven menu entries instead of ten; every address unchanged
 - ✅ Checked on the production builds: 234 browser tests, 409 web unit tests, 309 Python tests; 59 to 60 frames a second (`docs/frontend/redesign-v3/AUDIT.md`, section 8). No model, label or published metric changed
+- ✅ The Graphify page and its links left the website (2026-12-30, mentor's review): the map stays on GitHub, in the README and as the interactive graph on GitHub Pages
 - ⏳ The slides, the report and the guides show the first round's pages (owner's word)
 
 ## Blockers

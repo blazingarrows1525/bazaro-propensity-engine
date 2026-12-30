@@ -163,7 +163,7 @@ describe("still pictures", () => {
     for (const f of [...files("src/app"), ...files("src/views")]) {
       for (const [, list] of readFileSync(f, "utf8").matchAll(/cast=\{\[([^\]]+)\]\}/g)) casts.add([...list!.matchAll(/"([\w-]+)"/g)].map((m) => m[1]).join("-"));
     }
-    expect(casts.size).toBeGreaterThanOrEqual(10);
+    expect(casts.size).toBeGreaterThanOrEqual(9);
     for (const c of casts) expect(existsSync(`public/stage/trio-${c}.webp`), c).toBe(true);
     const { container } = render(<HeaderSlot cast={["cereal", "juice", "ice-cream"]} ghosts />);
     expect(container.querySelector("img")).toHaveAttribute("src", "/stage/trio-cereal-juice-ice-cream-ghosts.webp");

@@ -1,8 +1,8 @@
-"""The published Graphify knowledge map (GitHub Pages) and the website's summary of it.
+"""The published Graphify knowledge map (GitHub Pages).
 
 scripts/diagrams/build_graphify_site.py turns docs/knowledge-map/ into a static site: graphify's own
 interactive graph.html, patched so a node's source file and community open on GitHub instead of showing a
-bare path, plus a landing page. It also writes the small summary the website's /graphify page reads.
+bare path, plus a landing page.
 """
 import importlib.util
 import json
@@ -113,30 +113,18 @@ def test_a_local_only_source_is_shown_but_not_linked(site):
     assert "KM_LOCAL.includes(n.source_file)" in html and "local only, not in the repository" in html
 
 
-def test_the_website_summary_lists_the_largest_communities_with_their_wiki_pages(site):
-    _, summary = site
-    web = summary["web"]
-    assert web["pagesUrl"].startswith("https://blazingarrows1525.github.io/bazaro-propensity-engine/")
-    assert len(web["topCommunities"]) == 12
-    sizes = [c["nodes"] for c in web["topCommunities"]]
+def test_the_landing_page_lists_the_largest_communities_with_their_wiki_pages(site):
+    out, summary = site
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert len(summary["top"]) == 12
+    sizes = [c["nodes"] for c in summary["top"]]
     assert sizes == sorted(sizes, reverse=True)
-    for c in web["topCommunities"]:
+    for c in summary["top"]:
         assert re.fullmatch(r"docs/knowledge-map/wiki/[^/]+\.md", c["wiki"]) and (ROOT / c["wiki"]).is_file()
+        assert c["wiki"] in html
 
 
 def test_the_build_fails_closed_when_graphify_changes_the_markup_it_patches(tmp_path, monkeypatch):
     mod = _builder()
     with pytest.raises(ValueError, match="expected exactly once"):
         mod.patch_once("<html>no anchor here</html>", "Source: ${esc(n.source_file || '-')}", "x")
-
-
-def test_the_committed_website_summary_matches_the_graph(site):
-    """apps/web/src/data/graphify.json is what the website's /graphify page shows; it must not go stale."""
-    _, summary = site
-    committed = json.loads((ROOT / "apps" / "web" / "src" / "data" / "graphify.json").read_text(encoding="utf-8"))
-    assert committed == summary["web"], "rerun: python scripts/diagrams/build_graphify_site.py _site --web-summary"
-
-
-def test_the_website_shows_the_same_cluster_ring_as_the_knowledge_map():
-    web = ROOT / "apps" / "web" / "public" / "graphify" / "knowledge-map.svg"
-    assert web.read_bytes() == (KM / "knowledge-map.svg").read_bytes()

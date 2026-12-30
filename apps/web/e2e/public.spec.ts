@@ -62,7 +62,7 @@ test.describe("public build: results withheld, live scoring disabled", () => {
   test("there is no image optimizer, and every picture still loads", async ({ page, request }) => {
     expect((await request.get("/_next/image?url=%2Fstage%2Fhaul.webp&w=640&q=75")).status()).toBe(404);
     await page.emulateMedia({ reducedMotion: "reduce" }); // the still pictures, not the live scene
-    for (const path of ["/", "/graphify", "/app/overview"]) {
+    for (const path of ["/", "/app/overview"]) {
       await page.goto(path);
       const pictures = page.locator("main img");
       expect(await pictures.count(), path).toBeGreaterThan(0);
