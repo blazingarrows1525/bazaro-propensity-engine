@@ -5,7 +5,7 @@ export const PUBLIC_URL = process.env.PUBLIC_URL ?? "http://localhost:3001";
 export const ROUTES = [
   { path: "/", name: "landing", h1: /^Send coupons to the right shoppers\.$/ },
   { path: "/app/overview", name: "overview", h1: /^The shop on one page$/ },
-  { path: "/app/data-exploration", name: "data-exploration", h1: /^Shopping data$/ },
+  { path: "/app/data-exploration", name: "data-exploration", h1: /^Shopping data \(EDA\)$/ },
   { path: "/app/target-a", name: "target-a", h1: /^Coupon model$/ },
   { path: "/app/campaign-planner", name: "campaign-planner", h1: /^Plan a campaign$/ },
   { path: "/app/target-b", name: "target-b", h1: /^Membership test$/ },

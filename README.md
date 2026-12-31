@@ -363,8 +363,8 @@ Stop everything with `docker compose down`.
 |---|---|
 | `/` | The idea in one screen, three results and four steps; the twelve groceries on the shelf can be picked up and thrown |
 | `/app/overview` | The shop on one page: five numbers, sales by month, and three findings with what to do |
-| `/app/data-exploration` | Shopping data (EDA): four findings, one picture each |
-| `/app/target-a` | Coupon model, Target A of the brief (REAL): the ranked list, the three goals, what counts most, and a live try-out with three example shoppers |
+| `/app/data-exploration` | Shopping data (EDA): five questions, ten plots and one department filter; 3D charts to turn and tap, each with its finding and what to do |
+| `/app/target-a` | Coupon model, Target A of the brief (REAL): the ranked list, the three goals, the comparison with a simple model, what counts most, and a live try-out with three example shoppers and the reasons |
 | `/app/campaign-planner` | Plan a campaign: buyers reached by our list against a random list, and an example of the money (example costs, not causal) |
 | `/app/target-b` | Membership test, Target B of the brief (SYNTHETIC): who joins, and how well the list finds them |
 | `/methodology` | How it works: five steps, the fair test, the technology and the limits |

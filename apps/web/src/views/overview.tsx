@@ -8,12 +8,15 @@ import { Columns } from "@/components/charts/columns";
 import { pct } from "@/components/charts/scale";
 import { Finding } from "@/components/dashboard/finding";
 import { PageHeader } from "@/components/dashboard/layout";
+import { ShopNumbers } from "@/components/dashboard/shop-numbers";
 import { ProvenanceBadge } from "@/components/provenance/provenance";
 import { eda, planner } from "@/lib/data";
-import { coupons, monthlySales, of100, reached, shopNumbers, spenders } from "@/lib/story";
+import { ALL, viewOf } from "@/lib/eda-view";
+import { coupons, monthlySales, of100, reached, spenders } from "@/lib/story";
 
 export default function OverviewView() {
-  const [money, mail] = [spenders(eda), coupons(eda)];
+  const shop = viewOf(eda, ALL);
+  const [money, mail] = [spenders(shop), coupons(eda)];
   const twenty = reached(planner)[1]!;
   const learned = [
     { href: "/app/data-exploration#spenders", figure: pct(money.top), text: "of all sales come from the top 10% of households.", todo: `Keep these ${money.people} happy.`, link: "See the shopping data" },
@@ -24,20 +27,10 @@ export default function OverviewView() {
     <div className="space-y-6">
       <PageHeader title="The shop on one page" ground="leaf" cast={["milk", "cheese", "bread"]} badge={<ProvenanceBadge kind="real" detail="data" />} description="Two years of real shopping by 2,500 US households." />
 
-      <section aria-label="The shop in five numbers" className="@container">
-        <dl className="grid grid-cols-2 gap-4 @3xl:grid-cols-5">
-          {shopNumbers(eda).map((k) => (
-            <div key={k.name} data-kpi className="panel flex min-w-0 flex-col p-5 max-[24rem]:p-4 first:col-span-2 @3xl:first:col-span-1">
-              <dt className="font-bold">{k.name}</dt>
-              <dd className="mt-1 text-[1.7rem] font-extrabold leading-tight tracking-[-0.03em] text-target-a [font-stretch:112%] sm:text-[2rem]">{k.value}</dd>
-              <dd className="mt-1 text-[0.9375rem] leading-snug text-muted-foreground">{k.exact}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <ShopNumbers view={shop} />
 
       <Finding id="months" title="December is the best month" text="Sales in each month of the full year, in thousand dollars." todo="have the big campaign ready before December.">
-        <Columns label="Sales by month in thousand dollars" data={monthlySales(eda)} />
+        <Columns label="Sales by month in thousand dollars" data={monthlySales(eda, shop)} />
       </Finding>
 
       <section aria-labelledby="learned-title" className="space-y-5 pt-4">

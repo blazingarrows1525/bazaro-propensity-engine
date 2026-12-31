@@ -9,7 +9,7 @@ import { Finding } from "@/components/dashboard/finding";
 import { PageHeader } from "@/components/dashboard/layout";
 import { ProvenanceBadge, SyntheticBanner } from "@/components/provenance/provenance";
 import { targetA, targetB } from "@/lib/data";
-import { joiners, joinersFound, of100 } from "@/lib/story";
+import { club, joiners, joinersFound, of100 } from "@/lib/story";
 
 export default function TargetBView() {
   const found = joinersFound(targetA, targetB);
@@ -19,7 +19,16 @@ export default function TargetBView() {
       <PageHeader title="Membership test" synthetic ground="rose" cast={["cereal", "juice", "ice-cream"]} badge={<ProvenanceBadge kind="synthetic" />} description="Who would join a Bazaro club? The shop has no club yet, so we simulated one." />
       <SyntheticBanner>The households and their shopping are real. Who joins is made up by the computer. Please make no business decision from this page.</SyntheticBanner>
 
-      <Finding id="joiners" synthetic title="Bigger shoppers join more often" text={`${of100(targetB.membership.joined_share)} households joined in the test. This is the share in four equal groups, from small to big spenders.`} todoLabel="Good to know:" todo="this follows from how we set up the test. Check it again with real sign-ups.">
+      <dl aria-label="The simulated club" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {club(targetB).map((c) => (
+          <div key={c.name} className="panel border-2 border-dashed border-target-b p-5">
+            <dt className="font-bold">{c.name}</dt>
+            <dd className="mt-1 text-[1.7rem] font-extrabold leading-tight tracking-[-0.03em] text-target-b [font-stretch:112%] sm:text-[2rem]">{c.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <Finding id="joiners" synthetic title="Bigger shoppers join more often" text="The share that joined, in four equal groups from small to big spenders." todoLabel="Good to know:" todo="this follows from how we set up the test. Check it again with real sign-ups.">
         <Bars3D synthetic ground="rose" label="SYNTHETIC: share of households that joined, by how much they spend" data={joiners(targetB)} />
       </Finding>
 

@@ -31,6 +31,8 @@ type Props = {
   /** stripes: simulated data */
   striped?: boolean;
   ground?: "mint" | "sky" | "salmon" | "lilac" | "rose";
+  /** what a tap on a tower does, if it does more than read it */
+  hint?: string;
   /** the flat view, if it is not a heatmap */
   flat?: ReactNode;
   /** a lower window: one or two rows on a page for reading */
@@ -64,7 +66,7 @@ export function TowerChart(props: Props) {
 
 const cellOf = (i: number, across: number): Tower => ({ row: Math.floor(i / across), col: i % across });
 
-function Plate({ label, rows, cols, rowsTitle, colsTitle, slant, data, read, row = null, col = null, onPick, striped = false, ground = "sky", still, onFail, other, low = false, className }: Props & { still: boolean; onFail: () => void; other: ReactNode }) {
+function Plate({ label, rows, cols, rowsTitle, colsTitle, slant, data, read, row = null, col = null, onPick, striped = false, ground = "sky", hint = "Drag to turn it. Tap a tower to read it.", still, onFail, other, low = false, className }: Props & { still: boolean; onFail: () => void; other: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const live = useRef<Towers | null>(null);
@@ -124,7 +126,10 @@ function Plate({ label, rows, cols, rowsTitle, colsTitle, slant, data, read, row
         <div ref={words} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" />
         {hover ? <Bubble reading={read(hover.tower)} x={hover.x} y={hover.y} width={width} /> : null}
       </div>
-      {other ? <div className="relative flex justify-end px-4 pb-4 sm:-mt-7 sm:px-6 sm:pb-5">{other}</div> : null}
+      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pb-4 sm:-mt-7 sm:px-6 sm:pb-5">
+        <p className="font-medium">{hint}</p>
+        {other}
+      </div>
       {notes}
     </div>
   );

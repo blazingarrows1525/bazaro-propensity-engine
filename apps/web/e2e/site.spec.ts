@@ -29,11 +29,36 @@ test("addresses of earlier versions lead to the page that has their content now"
   expect((await page.goto("/no-such-page"))?.status()).toBe(404);
 });
 
-test("nothing on any page is a slider or a form field", async ({ page }) => {
+test("no page has a slider or a text field", async ({ page }) => {
   for (const r of ROUTES) {
     await page.goto(r.path);
-    await expect(page.locator("input, select, textarea, [role=slider], details"), r.path).toHaveCount(0);
+    await expect(page.locator("input:not([type=radio]), textarea, [role=slider], details"), r.path).toHaveCount(0);
   }
+});
+
+test("the EDA is interactive: the filter, a tap on a tower, and the choices change the charts", async ({ page }) => {
+  await page.goto("/app/data-exploration");
+  const title = page.locator("#departments-title");
+  await expect(title).toHaveText("Groceries bring 51% of all sales");
+  await page.getByRole("button", { name: "Next department" }).click();
+  await expect(title).toHaveText("Grocery: 51% of all sales");
+  await page.getByRole("combobox", { name: "Department" }).selectOption("DELI");
+  await expect(title).toHaveText("Deli: 3% of all sales");
+  await expect(page.locator("#week-title")).toContainText("Deli, the busiest time");
+  // by keyboard: the first tower is Grocery
+  const chart = await risen(page, "#departments");
+  await chart.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  await expect(title).toHaveText("Grocery: 51% of all sales");
+  await page.keyboard.press("Enter"); // a second time: back to the whole shop
+  await expect(title).toHaveText("Groceries bring 51% of all sales");
+  await page.locator("#departments").getByText("Own-brand share", { exact: true }).click();
+  await expect(title).toHaveText("Our own brand makes 28% of all sales");
+  await page.locator("#spenders").getByText("By visits").click();
+  await expect(page.locator("#spenders-title")).toHaveText("Those who come most often bring 45% of sales");
+  await page.getByRole("link", { name: /Which coupons get used/ }).click();
+  await expect(page.locator("#offers-title")).toBeInViewport();
 });
 
 test("a 3D chart stands up, turns under the hand, and can be shown flat", async ({ page }) => {
@@ -63,6 +88,7 @@ test("the live model puts the three example shoppers in the expected order", asy
     await page.locator("#try").getByRole("button", { name }).click();
     await answer;
     await expect(page.locator("#try [role=status]")).toContainText("chance to buy. The average is 7%.");
+    await expect(page.locator("[data-why] li")).toHaveCount(3);
     chances.push(parseFloat(await page.locator("[data-score]").innerText()));
   }
   expect(chances[0]).toBeGreaterThan(50);

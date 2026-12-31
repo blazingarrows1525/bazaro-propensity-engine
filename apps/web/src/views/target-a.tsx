@@ -14,12 +14,13 @@ import { ProvenanceBadge } from "@/components/provenance/provenance";
 import { TryIt } from "@/components/scoring/try-it";
 import { features, planner, targetA } from "@/lib/data";
 import { PUBLIC_DEPLOYMENT } from "@/lib/deployment";
-import { drivers, fans, goals, of100, tenths } from "@/lib/story";
+import { drivers, fans, goals, models, of100, tenths } from "@/lib/story";
 
 export default function TargetAView() {
   const list = tenths(targetA);
   const reachedGoals = goals(targetA);
   const known = fans(planner);
+  const race = models(targetA);
   const all = reachedGoals.every((g) => g.met);
   return (
     <div className="space-y-6">
@@ -45,6 +46,10 @@ export default function TargetAView() {
           ))}
         </dl>
       </section>
+
+      <Finding id="models" title="With a model we find six times as many buyers" text="Of 100 purchases, how many are in the best 10% of the list?" todoLabel="Why LightGBM:" todo={`the simple model is almost as good. But the chances from LightGBM are more honest: ${race.error.toFixed(1)} points off instead of ${race.simpleError.toFixed(1)}.`}>
+        <div className="mx-auto max-w-3xl"><Columns label="Of 100 purchases, how many are in the best 10% of the list" data={race.columns} /></div>
+      </Finding>
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Finding id="drivers" title="Habit counts most" text={`The model (LightGBM) looks at ${features.target_a.length} facts. These five count most.`}>

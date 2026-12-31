@@ -8,7 +8,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 
 const LINKS = [
-  { href: "/app/data-exploration", label: "Shopping data" },
+  { href: "/app/data-exploration", label: "Shopping data (EDA)" },
   { href: "/app/target-a", label: "Coupon model" },
   { href: "/app/campaign-planner", label: "Plan a campaign" },
   { href: "/methodology", label: "How it works" },

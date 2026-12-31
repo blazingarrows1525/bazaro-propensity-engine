@@ -4,7 +4,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; /** every
 
 export const NAV: readonly NavItem[] = [
   { href: "/app/overview", label: "Overview", icon: LayoutDashboard },
-  { href: "/app/data-exploration", label: "Shopping data", icon: ShoppingBasket },
+  { href: "/app/data-exploration", label: "Shopping data (EDA)", icon: ShoppingBasket },
   { href: "/app/target-a", label: "Coupon model", icon: ChartNoAxesCombined },
   { href: "/app/campaign-planner", label: "Plan a campaign", icon: Megaphone },
   { href: "/app/target-b", label: "Membership test", icon: FlaskConical, synthetic: true },

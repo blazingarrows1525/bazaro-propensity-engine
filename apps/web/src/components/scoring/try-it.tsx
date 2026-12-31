@@ -1,9 +1,11 @@
 "use client";
 
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ScoreDial } from "@/components/scoring/dial";
 import { fmtPct } from "@/lib/format";
 import type { BffResult, ScoreResponse } from "@/lib/schemas/api";
+import { plainFact } from "@/lib/plain-facts";
 import { cn } from "@/lib/utils";
 
 type Inputs = Record<string, number | null>;
@@ -39,11 +41,13 @@ export const SHOPPERS: readonly { key: string; name: string; story: string; inpu
   },
 ];
 
-async function ask(record: Inputs, signal: AbortSignal): Promise<number | null> {
+type Answer = { chance: number; why: { text: string; up: boolean }[] };
+async function ask(record: Inputs, signal: AbortSignal): Promise<Answer | null> {
   try {
-    const r = await fetch("/api/score/target_a", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ records: [record], top_k: 1 }), cache: "no-store", signal });
+    const r = await fetch("/api/score/target_a", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ records: [record], top_k: 3 }), cache: "no-store", signal });
     const answer = (await r.json()) as BffResult<ScoreResponse>;
-    return answer.ok ? (answer.data.results[0]?.probability ?? null) : null;
+    const r0 = answer.ok ? answer.data.results[0] : undefined;
+    return r0 ? { chance: r0.probability, why: r0.reasons.map((x) => ({ text: plainFact(x.feature), up: x.direction === "raises" })) } : null;
   } catch {
     return null;
   }
@@ -52,7 +56,7 @@ async function ask(record: Inputs, signal: AbortSignal): Promise<number | null> 
 /** One press, one live answer: the model's chance for an example shopper. */
 export function TryIt({ typical, average }: { typical: Inputs; /** the share of offers that end in a purchase */ average: number }) {
   const [chosen, setChosen] = useState<string | null>(null);
-  const [answer, setAnswer] = useState<number | "wait" | "failed" | null>(null);
+  const [answer, setAnswer] = useState<Answer | "wait" | "failed" | null>(null);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
 
@@ -64,12 +68,12 @@ export function TryIt({ typical, average }: { typical: Inputs; /** the share of 
     const p = await ask({ ...typical, ...s.inputs }, mine.signal);
     if (!mine.signal.aborted) setAnswer(p ?? "failed");
   };
-  const who = SHOPPERS.find((s) => s.key === chosen);
+  const known = answer !== null && typeof answer === "object" ? answer : null;
   return (
     <section id="try" aria-labelledby="try-title" className="panel space-y-6 p-5 sm:p-7">
       <div className="space-y-2">
         <h2 id="try-title" className="text-[1.6rem] font-extrabold leading-[1.1] tracking-[-0.022em] sm:text-[2rem]">Try it: choose a shopper</h2>
-        <p className="text-muted-foreground sm:text-lg">Three example shoppers, not real people. The model answers live.</p>
+        <p className="text-muted-foreground sm:text-lg">Three example shoppers, not real people. The model answers live and says why.</p>
       </div>
       <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         <ul className="space-y-4">
@@ -82,9 +86,20 @@ export function TryIt({ typical, average }: { typical: Inputs; /** the share of 
           ))}
         </ul>
         <div role="status" className={cn("text-center", answer === "wait" && "opacity-60")}>
-          <ScoreDial probability={typeof answer === "number" ? answer : 0} baseRate={average} tone="a" />
-          {typeof answer === "number" && who ? (
-            <p className="mt-2 text-lg"><strong data-score className="block text-[2.6rem] font-extrabold leading-none tracking-[-0.03em]">{fmtPct(answer, answer < 0.01 ? 1 : 0)}</strong> chance to buy. The average is {fmtPct(average, 0)}.</p>
+          <ScoreDial probability={known?.chance ?? 0} baseRate={average} tone="a" />
+          {known ? (
+            <>
+              <p className="mt-2 text-lg"><strong data-score className="block text-[2.6rem] font-extrabold leading-none tracking-[-0.03em]">{fmtPct(known.chance, known.chance < 0.01 ? 1 : 0)}</strong> chance to buy. The average is {fmtPct(average, 0)}.</p>
+              <p className="mt-4 text-left font-bold">Why? These facts count most:</p>
+              <ul data-why className="mt-1.5 space-y-1.5 text-left">
+                {known.why.map((w) => (
+                  <li key={w.text} className="flex items-start gap-2 leading-snug">
+                    {w.up ? <ArrowUp aria-label="Raises the chance:" className="mt-0.5 size-4.5 shrink-0 text-success" /> : <ArrowDown aria-label="Lowers the chance:" className="mt-0.5 size-4.5 shrink-0 text-danger" />}
+                    {w.text}
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             <p className="mt-2 text-lg">{answer === "wait" ? "One moment…" : answer === "failed" ? "The model does not answer right now. Please try again." : "Choose a shopper to see the chance."}</p>
           )}
