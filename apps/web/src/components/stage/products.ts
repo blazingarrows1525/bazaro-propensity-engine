@@ -1,11 +1,11 @@
 import { Euler, Matrix4, Quaternion, Vector3, type BufferGeometry } from "three";
 import type { ProductId } from "./cast";
-import { CRUMB, front, PACK, swatch, WAFFLE } from "./labels";
-import { ball, joined, moved, ring, rounded, softBox, turned } from "./soft-geometry";
+import { CRUMB, front, PACK, sideOf, swatch } from "./labels";
+import type { Solid } from "./world";
+import { ball, joined, moved, ring, rounded, softBox, turned, type Shape } from "./soft-geometry";
 
-/** Balls that stand in for a product when things bump: [x, y, z, radius]. */
-export type Bumper = readonly [number, number, number, number];
-type Model = { bumpers: readonly Bumper[]; geometry: () => BufferGeometry };
+/** `kind`: what it is to the physics. `soft`: how much it gives, from 0 (a can) to 1. */
+type Model = Pick<Solid, "kind" | "soft"> & { geometry: () => BufferGeometry };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.min(1, Math.max(0, t));
 
@@ -31,17 +31,48 @@ const ribbed = (count: number, depth: number) => (p: Vector3) => {
 const onto = (g: BufferGeometry, at: Vector3, up: Vector3, spin = 0) =>
   g.applyMatrix4(new Matrix4().compose(at, new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), up).multiply(new Quaternion().setFromEuler(new Euler(0, spin, 0))), new Vector3(1, 1, 1)));
 
-/** Sugar strands pressed into the top of the scoop. */
-const sprinkles = () => {
-  const colors = [PACK.tomato, PACK.white, PACK.blue, PACK.gold, PACK.green];
-  return Array.from({ length: 58 }, (_, i) => {
-    const y = 0.985 - (i / 58) * 0.93;
-    const a = i * 2.39996;
-    const up = new Vector3(Math.sin(a) * Math.sqrt(1 - y * y), y, Math.cos(a) * Math.sqrt(1 - y * y));
-    const strand = turned([[0.001, -0.062], [0.017, -0.05], [0.017, 0.05], [0.001, 0.062]], swatch(colors[i % 5]!), { around: 6 }).rotateZ(Math.PI / 2);
-    return onto(strand, up.clone().multiplyScalar(0.768).add(new Vector3(0, 0.52, 0)), up, i * 1.7);
-  });
+/** An egg box: cups pressed into pulp, so its walls and floor swell between the eggs. */
+const [EGG_X, EGG_Z] = [0.68, 0.66];
+const cups = (x: number, z: number) => Math.cos((x / EGG_X) * Math.PI * 2) * Math.cos(((z - EGG_Z / 2) / EGG_Z) * Math.PI * 2);
+const tray: Shape = (p) => {
+  const wall = lerp(0, 1, (Math.abs(p.z) - 0.55) / 0.12);
+  const end = lerp(0, 1, (Math.abs(p.x) - 0.9) / 0.12);
+  const low = lerp(1, 0, (p.y + 0.27) / 0.5); // narrower at the foot
+  p.x *= 1 - 0.07 * low;
+  p.z *= 1 - 0.1 * low;
+  p.z += Math.sign(p.z) * wall * 0.035 * Math.cos((p.x / EGG_X) * Math.PI * 2) * low;
+  p.x += Math.sign(p.x) * end * 0.03 * Math.cos(((p.z - EGG_Z / 2) / EGG_Z) * Math.PI * 2) * low;
+  if (p.y > 0.2) p.y -= 0.16 * (1 - wall) * (1 - end) * (0.5 + 0.5 * cups(p.x, p.z)); // a hollow for each egg
 };
+const lid: Shape = (p) => {
+  const inside = (1 - Math.min(1, Math.abs(p.x) / 1.05) ** 6) * (1 - Math.min(1, Math.abs(p.z) / 0.68) ** 6);
+  p.y += 0.17 * inside; // a shallow tray, seen from its hollow side
+};
+const egg = () =>
+  ball(0.29, swatch(PACK.shell), {
+    skin: "shell", around: 22, rows: 11,
+    shape: (p) => {
+      const t = p.y / 0.29;
+      p.x *= 1 - 0.12 * t;
+      p.z *= 1 - 0.12 * t;
+      p.y *= 1.27;
+    },
+  });
+/** A paper sack: full below, crumpled, its mouth rolled down round the potatoes. */
+const sack: Shape = (p) => {
+  const up = (p.y + 0.72) / 1.44;
+  const full = 1 + 0.07 * Math.sin(Math.min(1, up * 1.15) * Math.PI);
+  p.x *= full;
+  p.z *= full * (1 + 0.05 * Math.sin(p.x * 3 + 1));
+  const rim = lerp(0, 1, (up - 0.84) / 0.05) * lerp(1, 0, (up - 0.99) / 0.02);
+  p.x += Math.sign(p.x) * 0.045 * rim * lerp(0, 1, (Math.abs(p.x) - 0.45) / 0.2);
+  p.z += Math.sign(p.z) * 0.045 * rim * lerp(0, 1, (Math.abs(p.z) - 0.2) / 0.2);
+  p.y += up * (0.03 * Math.sin(p.x * 5 + p.z * 4) + 0.02 * Math.cos(p.x * 9));
+  p.z += 0.022 * Math.sign(p.z) * Math.sin(p.x * 7 + p.y * 5) * Math.cos(p.y * 8 - p.x * 3);
+  if (up > 0.97) p.y -= 0.34 * (1 - Math.min(1, Math.max(Math.abs(p.x) / 0.72, Math.abs(p.z) / 0.42)) ** 8); // open
+};
+const spud = (r: number, x: number, y: number, z: number, turn: number) =>
+  ball(0.8, swatch(PACK.tuber), { skin: "tuber", around: 20, rows: 10, shape: lumpy }).scale(r, r, r).rotateY(turn).rotateZ(turn * 0.6).translate(x, y, z);
 
 /** The loaf's round top, shared by the paper band that goes round it. */
 const risen = (p: Vector3) => {
@@ -59,13 +90,13 @@ const band = (p: Vector3) => {
   risen(p);
 };
 
-/** The shape of every product in cast.ts, and the balls it bumps with. Built around the sizes in formations.ts. */
+/** The shape of every product in cast.ts. Built around the sizes in formations.ts. */
 export const MODELS: Record<ProductId, Model> = {
   milk: {
-    bumpers: [[0, -0.5, 0, 0.72], [0, 0.36, 0, 0.62]],
+    kind: "box", soft: 0.3,
     geometry: () =>
       joined([
-        softBox([1.15, 2.3, 1.15], 0.055, { front: front("milk") }, {
+        softBox([1.15, 2.3, 1.15], 0.045, { front: front("milk"), side: sideOf("milk") }, {
           skin: "card", middle: [2, 14, 6],
           shape: (p) => {
             const t = (p.y - 0.424) / 0.424; // the gable: the front and back lean in until they meet in a fin
@@ -79,10 +110,10 @@ export const MODELS: Record<ProductId, Model> = {
       ]),
   },
   cheese: {
-    bumpers: [[0.4, 0, 0, 0.66], [-0.42, 0, 0, 0.42]],
+    kind: "box", soft: 0.15,
     geometry: () =>
       joined([
-        softBox([1.95, 1.02, 1.8], 0.1, { front: front("cheese"), side: swatch(PACK.gold), top: swatch(PACK.butter), bottom: swatch(PACK.butter) }, {
+        softBox([1.95, 1.02, 1.8], 0.1, { front: front("cheese", [0, 0, 1, 0.5]), side: swatch(PACK.gold), top: front("cheese", [0, 0.5, 1, 1]), bottom: swatch(PACK.butter) }, {
           skin: "cheese", middle: [8, 5, 6],
           shape: (p) => {
             p.z *= lerp(0.09, 1, (p.x + 0.975) / 1.95);
@@ -92,30 +123,26 @@ export const MODELS: Record<ProductId, Model> = {
       ]),
   },
   bread: {
-    bumpers: [[-0.48, 0, 0, 0.66], [0.48, 0, 0, 0.66]],
+    kind: "box", soft: 0.7,
     geometry: () =>
       joined([
-        softBox([2.05, 1.2, 1.14], 0.24, { front: swatch(PACK.crust), side: CRUMB, top: swatch(PACK.crust), bottom: swatch(PACK.crust) }, { skin: "crust", corner: 5, middle: [14, 8, 6], shape: risen }),
-        softBox([1.18, 1.225, 1.165], 0.245, { front: front("bread", [0.2, 0, 0.8, 1]), side: swatch(PACK.paper), top: swatch(PACK.paper), bottom: swatch(PACK.paper) }, { skin: "card", corner: 5, middle: [8, 8, 6], shape: band }),
+        softBox([2.05, 1.2, 1.14], 0.24, { front: swatch(PACK.crust), side: CRUMB, top: swatch(PACK.crust), bottom: swatch(PACK.crust) }, { skin: "crust", corner: 4, middle: [12, 8, 6], shape: risen }),
+        softBox([1.18, 1.225, 1.165], 0.245, { front: front("bread"), side: swatch(PACK.paper), top: swatch(PACK.paper), bottom: swatch(PACK.paper) }, { skin: "card", corner: 5, middle: [8, 8, 6], shape: band }),
       ]),
   },
   eggs: {
-    bumpers: [[0, 0, 0, 0.88]],
+    kind: "box", soft: 0.2,
     geometry: () =>
       joined([
-        ball(0.8, front("eggs"), {
-          skin: "shell", around: 52, rows: 26,
-          shape: (p) => {
-            const t = p.y / 0.8;
-            p.x *= 1 - 0.13 * t;
-            p.z *= 1 - 0.13 * t;
-            p.y *= 1.27;
-          },
-        }),
+        softBox([2.12, 0.54, 1.42], 0.07, { front: front("eggs", [0, 0.73, 1, 0.91]), side: swatch(PACK.pulp), top: swatch(PACK.pulp) }, { skin: "pulp", corner: 2, middle: [22, 3, 14], shape: tray }),
+        ...[-1, 0, 1].flatMap((x) => [-0.5, 0.5].map((z) => moved(egg(), x * EGG_X, 0.24, z * EGG_Z))),
+        // the lid stands open behind them
+        softBox([2.12, 0.07, 1.42], 0.03, { front: swatch(PACK.pulp), top: swatch(PACK.pulp), bottom: front("eggs", [0, 0, 1, 0.62]) }, { skin: "pulp", corner: 2, middle: [12, 1, 8], shape: lid })
+          .translate(0, 0, 0.71).rotateX(-1.32).translate(0, 0.27, -0.72),
       ]),
   },
   cream: {
-    bumpers: [[0, 0, 0, 0.8]],
+    kind: "drum", soft: 0.15,
     geometry: () =>
       joined([
         turned([[0.001, -0.6], ...rounded([[0.4, -0.6], [0.64, -0.6], [0.82, 0.48], [0.82, 0.5]], 0.09)], front("cream")),
@@ -124,44 +151,34 @@ export const MODELS: Record<ProductId, Model> = {
       ]),
   },
   juice: {
-    bumpers: [[0, -0.5, 0, 0.7], [0, 0.42, 0, 0.5]],
+    kind: "drum", soft: 0.2,
     geometry: () =>
       joined([
         turned([[0.001, -1.08], ...rounded([[0.36, -1.12], [0.62, -1.12], [0.66, -0.96], [0.66, -0.78], [0.61, -0.72], [0.66, -0.66], [0.66, 0.2], [0.58, 0.55], [0.3, 0.82], [0.27, 1.02]], 0.05, 5)], front("juice", [0, 0, 1, 0.28]), { skin: "bottle", around: 56 }),
         // the paper label goes round the outside, so its edge stands proud of the bottle
         turned(rounded([[0.655, -0.62], [0.682, -0.615], [0.682, 0.245], [0.64, 0.25]], 0.006, 2), front("juice", [0, 0.3, 1, 0.8]), { skin: "card", around: 56 }),
         turned([[0.33, 0.86], ...rounded([[0.345, 0.86], [0.345, 0.93], [0.3, 0.94]], 0.012, 2)], swatch(PACK.leaf), { around: 48 }),
-        turned([...rounded([[0.31, 0.95], [0.335, 0.96], [0.335, 1.24], [0.29, 1.29], [0.1, 1.29]], 0.03, 3), [0.001, 1.29]], swatch(PACK.leaf), { around: 96, shape: ribbed(30, 0.008) }),
+        turned([...rounded([[0.31, 0.95], [0.335, 0.96], [0.335, 1.24], [0.29, 1.29], [0.1, 1.29]], 0.03, 3), [0.001, 1.29]], swatch(PACK.leaf), { around: 72, shape: ribbed(24, 0.008) }),
       ]),
   },
   potatoes: {
-    bumpers: [[-0.34, 0, 0, 0.74], [0.34, 0, 0, 0.74]],
-    geometry: () => joined([ball(0.8, front("potatoes"), { skin: "tuber", around: 60, rows: 34, shape: lumpy })]),
-  },
-  "ice-cream": {
-    bumpers: [[0, 0.5, 0, 0.74], [0, -0.42, 0, 0.42]],
+    kind: "box", soft: 0.5,
     geometry: () =>
       joined([
-        turned([[0.02, -1.5], ...rounded([[0.09, -1.46], [0.36, -0.7], [0.66, 0.1], [0.68, 0.16], [0.5, 0.18]], 0.06, 3)], WAFFLE, { skin: "waffle", around: 56 }),
-        ...sprinkles(),
-        moved(
-          ball(0.76, front("ice-cream"), {
-            skin: "ice", around: 56, rows: 28,
-            shape: (p) => {
-              const skirt = lerp(0, 1, (-p.y - 0.18) / 0.4);
-              const wave = 1 + skirt * (0.1 + 0.07 * Math.sin(Math.atan2(p.x, p.z) * 7));
-              p.x *= wave;
-              p.z *= wave;
-              if (p.y < 0) p.y *= 0.62;
-              p.multiplyScalar(1 + 0.018 * Math.sin(p.x * 9 + p.y * 7) * Math.cos(p.z * 8 - p.y * 5)); // a scoop is never quite round
-            },
-          }),
-          0, 0.52, 0,
-        ),
+        softBox([1.55, 1.44, 0.98], 0.13, { front: front("potatoes"), side: swatch(PACK.kraft), top: swatch(PACK.kraft) }, { skin: "kraft", corner: 2, middle: [16, 18, 10], shape: sack }),
+        spud(0.34, -0.36, 0.72, 0.06, 0.5), spud(0.31, 0.34, 0.74, 0.12, -0.7), spud(0.33, 0.02, 0.86, -0.1, 1.9), spud(0.27, 0.05, 0.66, 0.27, 0.2),
+      ]),
+  },
+  "ice-cream": {
+    kind: "drum", soft: 0.15,
+    geometry: () =>
+      joined([
+        turned([[0.001, -0.7], ...rounded([[0.55, -0.7], [0.58, -0.74], [0.655, -0.74], [0.78, 0.5], [0.78, 0.52]], 0.025, 3)], front("ice-cream"), { skin: "card", around: 52 }),
+        turned([[0.76, 0.44], ...rounded([[0.835, 0.44], [0.845, 0.7], [0.8, 0.735], [0.74, 0.735], [0.72, 0.7], [0.5, 0.7]], 0.022, 3), [0.001, 0.7]], swatch(PACK.pink), { around: 52 }),
       ]),
   },
   soda: {
-    bumpers: [[0, -0.42, 0, 0.64], [0, 0.42, 0, 0.64]],
+    kind: "drum", soft: 0,
     geometry: () =>
       joined([
         turned([[0.5, -0.98], ...rounded([[0.52, -0.96], [0.64, -0.8], [0.64, 0.8], [0.54, 0.96]], 0.1), [0.53, 0.97]], front("soda"), { skin: "can", around: 64 }),
@@ -174,7 +191,7 @@ export const MODELS: Record<ProductId, Model> = {
       ]),
   },
   peas: {
-    bumpers: [[0, -0.42, 0, 0.66], [0, 0.42, 0, 0.66]],
+    kind: "box", soft: 0.8,
     geometry: () =>
       joined([
         softBox([1.55, 2.0, 0.78], 0.22, { front: front("peas"), side: swatch(PACK.leaf) }, {
@@ -191,23 +208,23 @@ export const MODELS: Record<ProductId, Model> = {
       ]),
   },
   wrap: {
-    bumpers: [[-0.82, 0, 0, 0.36], [0, 0, 0, 0.38], [0.82, 0, 0, 0.36]],
+    kind: "box", soft: 0.1,
     geometry: () =>
       joined([
         softBox([2.35, 0.6, 0.6], 0.035, { front: front("wrap"), side: swatch(PACK.blue), top: front("wrap"), bottom: front("wrap") }, { skin: "card", middle: [12, 2, 2] }),
         // the lid goes over the front, and the toothed cutter runs along its edge
         moved(softBox([2.36, 0.52, 0.02], 0.008, { front: front("wrap", [0, 0, 1, 0.86]) }, { skin: "card", middle: [12, 2, 1] }), 0, 0.04, 0.306),
         moved(
-          softBox([2.28, 0.05, 0.012], 0.004, { front: swatch(PACK.foil) }, { skin: "metal", corner: 1, middle: [96, 1, 1], shape: (p) => { if (p.y < 0) p.y -= 0.022 * Math.abs(((p.x * 27) % 2) - Math.sign(p.x)); } }),
+          softBox([2.28, 0.05, 0.012], 0.004, { front: swatch(PACK.foil) }, { skin: "metal", corner: 1, middle: [64, 1, 1], shape: (p) => { if (p.y < 0) p.y -= 0.022 * Math.abs(((p.x * 27) % 2) - Math.sign(p.x)); } }),
           0, -0.232, 0.312,
         ),
       ]),
   },
   cereal: {
-    bumpers: [[0, -0.48, 0, 0.68], [0, 0.48, 0, 0.68]],
+    kind: "box", soft: 0.25,
     geometry: () =>
       joined([
-        softBox([1.45, 2.05, 0.54], 0.03, { front: front("cereal"), side: swatch(PACK.plum) }, {
+        softBox([1.45, 2.05, 0.54], 0.025, { front: front("cereal"), side: sideOf("cereal"), top: swatch(PACK.plum), bottom: swatch(PACK.plum) }, {
           skin: "card", middle: [8, 10, 2],
           shape: (p) => void (p.z += 0.022 * Math.sign(p.z) * Math.cos((p.x / 1.45) * Math.PI) * Math.cos((p.y / 2.05) * Math.PI)), // a full box bulges
         }),

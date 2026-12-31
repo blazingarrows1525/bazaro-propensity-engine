@@ -148,7 +148,7 @@ Each step lists what was done, what it produced, and where its documents are in 
 
 - A 12-slide deck and a demo script with the expected values and fallbacks.
 - The Graphify knowledge map of the whole project: 1,706 nodes, 3,967 links and 94 communities, live
-  and interactive on GitHub Pages and linked from the website.
+  and interactive on GitHub Pages and linked from the README.
 - *Documents:* presentation notes, demo script.
 
 # 4. Evidence and quality
@@ -174,7 +174,6 @@ Each step lists what was done, what it produced, and where its documents are in 
 - **Live scoring** (`/app/scoring`): edit a feature vector and score it with Target A (REAL) or
   Target B (SYNTHETIC). The answer is the calibrated probability, the model version, its provenance
   and disclaimer, and the largest TreeSHAP contributions, exactly as the FastAPI service returns them.
-- **Graphify** (header link): the knowledge map, with the interactive graph on GitHub Pages.
 
 **Locally, with the FastAPI service** (Docker Desktop):
 

@@ -38,16 +38,4 @@ describe("the twelve groceries", () => {
       expect(Array.from(g.attributes.normal!.array).every(Number.isFinite), p.id).toBe(true);
     }
   });
-
-  it("carry collision balls that cover them, and little else", () => {
-    for (const [i, p] of PRODUCTS.entries()) {
-      const { w, h, d } = SIZES[i]!;
-      for (const [x, y, z, r] of MODELS[p.id].bumpers) {
-        expect(r).toBeGreaterThan(0);
-        expect(Math.abs(x) + r).toBeLessThan(w / 2 + 0.35);
-        expect(Math.abs(y) + r).toBeLessThan(h / 2 + 0.35);
-        expect(Math.abs(z)).toBeLessThan(d);
-      }
-    }
-  });
 });

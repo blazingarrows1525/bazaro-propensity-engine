@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FileLock2 } from "lucide-react";
-import type { ReactNode } from "react";
-import { PageHeader, Panel, Section } from "@/components/dashboard/layout";
+import type { ComponentProps, ReactNode } from "react";
+import { PageHeader } from "@/components/dashboard/layout";
 
 /**
  * Shown in public builds (BAZARO_DATA_PUBLICATION not "full"): the source dataset's terms do not
@@ -26,39 +26,15 @@ export function WithheldNotice({ children }: { children?: ReactNode }) {
   );
 }
 
-export function WithheldPage({
-  eyebrow,
-  title,
-  badges,
-  description,
-  contents,
-  extra,
-}: {
-  eyebrow: string;
-  title: string;
-  badges?: ReactNode;
-  description: ReactNode;
-  /** What this page shows in the local build (plain descriptions, no values). */
-  contents: string[];
-  extra?: ReactNode;
-}) {
+/** A page whose results are withheld: what it is about, and why there are no numbers. */
+export function WithheldPage({ extra, ...header }: ComponentProps<typeof PageHeader> & { extra?: ReactNode }) {
   return (
-    <div className="space-y-10">
-      <PageHeader eyebrow={eyebrow} title={title} badges={badges} description={description} />
-      <WithheldNotice />
+    <div className="space-y-6">
+      <PageHeader {...header} />
       {extra}
-      <Section id="contents" title="What this page shows in the local build">
-        <Panel>
-          <ul className="list-disc space-y-1.5 pl-5">
-            {contents.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-        </Panel>
-      </Section>
+      <WithheldNotice />
       <p>
-        How the evidence is built and where it stops is explained in the{" "}
-        <Link href="/methodology" className="font-medium text-target-a underline">methodology</Link>.
+        The page <Link href="/methodology" className="font-medium text-target-a underline">How it works</Link> explains the project without numbers.
       </p>
     </div>
   );

@@ -102,7 +102,7 @@ export function httpStatusFor(code: BffError["code"]): number {
 /** Short, generic, path-free text for an upstream status (FastAPI detail strings are not forwarded blindly). */
 export function translateStatus(status: number, detail: unknown): BffError {
   if (status === 404) return err("unknown_target", "Unknown scoring target.");
-  if (status === 503) return err("model_unavailable", "This model is not loaded in the API right now (see System health).");
+  if (status === 503) return err("model_unavailable", "This model is not loaded in the API right now (see System, under How it works).");
   if (status === 422) {
     // ScoringError messages are short and name the offending feature; Pydantic errors are lists.
     const details =

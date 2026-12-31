@@ -27,8 +27,9 @@ type Reader = {
   /** the position under the pointer, or null */
   at: (e: PointerEvent<HTMLDivElement>) => number | null;
   onPick?: (i: number) => void;
-  /** what left and right move by, when up and down move by one */
+  /** what the left and right keys move by, and the up and down keys */
   across?: number;
+  down?: number;
   label: string;
 };
 
@@ -37,7 +38,7 @@ type Reader = {
  * it lands on. A finger opens a value with a tap, or by sliding sideways, and it closes on a second tap, a tap
  * elsewhere, a scroll or Escape. Spread `props` on the chart's box and render `notes` beside it.
  */
-export function useReader({ n, read, at, onPick, across = 1, label }: Reader) {
+export function useReader({ n, read, at, onPick, across = 1, down = 1, label }: Reader) {
   const [active, setActive] = useState<number | null>(null);
   const [byTouch, setByTouch] = useState(false);
   const [spoken, setSpoken] = useState("");
@@ -71,7 +72,7 @@ export function useReader({ n, read, at, onPick, across = 1, label }: Reader) {
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Escape") return setActive(null);
-    const step = { ArrowRight: across, ArrowDown: 1, ArrowLeft: -across, ArrowUp: -1, PageDown: 10, PageUp: -10 }[e.key];
+    const step = { ArrowRight: across, ArrowDown: down, ArrowLeft: -across, ArrowUp: -down, PageDown: 10, PageUp: -10 }[e.key];
     let next: number;
     if (step) next = active === null ? (step > 0 ? 0 : n - 1) : active + step;
     else if (e.key === "Home") next = 0;

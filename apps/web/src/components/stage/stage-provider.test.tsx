@@ -1,11 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FORMATIONS } from "./formations";
+import { FORMATIONS, NARROW } from "./formations";
 import { HeaderSlot, StageSlot } from "./slot";
 import { StageProvider } from "./stage-provider";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 const started = vi.fn();
 vi.mock("./stage", () => ({
   prepare: async () => ({}),
@@ -40,6 +39,8 @@ beforeEach(() => {
   vi.stubGlobal("requestIdleCallback", (cb: () => void) => ((idle = cb), 1));
   vi.stubGlobal("cancelIdleCallback", () => {});
   Object.defineProperty(document, "fonts", { configurable: true, value: { load: async () => [] } });
+  // jsdom loads no pictures
+  Object.defineProperty(HTMLImageElement.prototype, "decode", { configurable: true, writable: true, value: vi.fn(async () => {}) });
 });
 afterEach(() => {
   cleanup();
@@ -47,9 +48,9 @@ afterEach(() => {
 });
 
 const data = { rates: null, tenths: null, layerNames: [] };
-const open = (wideOnly = false) =>
+const open = () =>
   render(
-    <StageProvider data={data} wideOnly={wideOnly}>
+    <StageProvider data={data}>
       <h1>Headline</h1>
       <StageSlot name="haul" alt="Twelve groceries" eager />
     </StageProvider>,
@@ -70,6 +71,31 @@ describe("the live scene", () => {
     expect(started).not.toHaveBeenCalled();
     await settle();
     expect(started).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Pause motion" })).toBeInTheDocument();
+  });
+
+  it("fetches the picture of the empty shelf before the groceries come", async () => {
+    device();
+    const asked: string[] = [];
+    vi.mocked(HTMLImageElement.prototype.decode).mockImplementation(async function (this: HTMLImageElement) {
+      asked.push(new URL(this.src).pathname);
+    });
+    open();
+    expect(asked).toEqual([]);
+    await settle();
+    expect(asked).toEqual(["/stage/haul-set.webp"]);
+    cleanup();
+    device({ wide: false });
+    open();
+    await settle();
+    expect(asked).toEqual(["/stage/haul-set.webp", "/stage/haul-narrow-set.webp"]);
+  });
+
+  it("starts even if that picture cannot be loaded", async () => {
+    device();
+    vi.mocked(HTMLImageElement.prototype.decode).mockRejectedValue(new Error("not found"));
+    open();
+    await settle();
     expect(screen.getByRole("button", { name: "Pause motion" })).toBeInTheDocument();
   });
 
@@ -101,39 +127,33 @@ describe("the live scene", () => {
     expect(started).not.toHaveBeenCalled();
     expect(screen.queryByRole("button")).toBeNull();
   });
-
-  it("in the workspace runs beside a mouse on a wide window, and nowhere else", async () => {
-    for (const d of [{ wide: false }, { calm: true }]) {
-      device(d);
-      open(true);
-      await settle();
-      expect(started).not.toHaveBeenCalled();
-      expect(screen.queryByRole("button")).toBeNull();
-      cleanup();
-    }
-    device();
-    open(true);
-    await settle();
-    expect(started).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe("still pictures", () => {
   const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : /(?<!test)\.tsx$/.test(f.name) ? [`${dir}/${f.name}`] : []));
 
-  it("there is one for every scene", () => {
-    for (const name of FORMATIONS.filter((f) => f !== "trio")) expect(existsSync(`public/stage/${name}.webp`), name).toBe(true);
-    expect(existsSync("public/stage/haul-phone.webp")).toBe(true);
+  it("there is a photograph and an empty set for every scene, on wide and on narrow windows", () => {
+    for (const name of FORMATIONS.filter((f) => f !== "trio")) {
+      const { container, unmount } = render(<StageSlot name={name} alt="" />);
+      const used = [...container.innerHTML.matchAll(/\/stage\/[\w-]+\.webp/g)].map(([url]) => url);
+      expect(used, name).toHaveLength((name === "stands" ? 2 : 1) * (NARROW[name] ? 4 : 2));
+      for (const url of used) expect(existsSync(`public${url}`), url).toBe(true);
+      unmount();
+    }
   });
 
   it("and one for the three groceries of every page header", () => {
-    const casts = new Set(["milk-cheese-bread", "cereal-juice-ice-cream-ghosts"]); // PageHeader's own
+    const casts = new Set<string>();
     for (const f of [...files("src/app"), ...files("src/views")]) {
-      for (const [, list] of readFileSync(f, "utf8").matchAll(/cast=\{\[([^\]]+)\]\}/g)) casts.add([...list!.matchAll(/"([\w-]+)"/g)].map((m) => m[1]).join("-"));
+      for (const [, list] of readFileSync(f, "utf8").matchAll(/(<\w+[^>]*cast=\{\[[^\]]+\]\})/g)) {
+        const names = [.../cast=\{\[([^\]]+)/.exec(list!)![1]!.matchAll(/"([\w-]+)"/g)].map((m) => m[1]).join("-");
+        casts.add(/\ssynthetic\s/.test(list!) ? `${names}-ghosts` : names);
+      }
     }
-    expect(casts.size).toBeGreaterThanOrEqual(10);
+    expect(casts.size).toBeGreaterThanOrEqual(5);
     for (const c of casts) expect(existsSync(`public/stage/trio-${c}.webp`), c).toBe(true);
     const { container } = render(<HeaderSlot cast={["cereal", "juice", "ice-cream"]} ghosts />);
     expect(container.querySelector("img")).toHaveAttribute("src", "/stage/trio-cereal-juice-ice-cream-ghosts.webp");
+    expect(existsSync("public/stage/trio-set.webp")).toBe(true);
   });
 });

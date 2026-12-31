@@ -2,14 +2,15 @@ import {
   CanvasTexture, CatmullRomCurve3, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace,
   TubeGeometry, Vector3, type BufferGeometry, type Material,
 } from "three";
-import { barLayout, beltLayout, layersLayout, queueLayout, standLayout, TILT, type Bar, type Slot } from "./formations";
+import { barLayout, beltLayout, LAYERS, layersLayout, queueLayout, type Bar, type Formation, type Slot } from "./formations";
 import { jellyMaterial, jellyShadow, jellyUniforms, type JellyUniforms } from "./jelly";
 import { PACK } from "./labels";
-import { madeOf, rounded, softBox, turned, type Skin } from "./soft-geometry";
+import { madeOf, softBox, type Skin } from "./soft-geometry";
 import { Spring } from "./spring";
+import type { Box } from "./world";
 
-/** What the groceries stand on. Each set belongs to one slot of the page, moves with it, and pops in and out. */
-export type SceneState = { slot: Slot; x: number; y: number; on: boolean; values: readonly number[] | null; share: number; layer: number | null; age: number };
+/** What moves in a set besides the groceries. Each piece belongs to one scene, stands in that scene's own frame, and pops in and out. */
+export type SceneState = { slot: Slot; on: boolean; values: readonly number[] | null; share: number; layer: number | null; age: number };
 
 const NONE: [number, number, number, number] = [0, 0, 0, 0];
 const plain = (skin: Skin, size: [number, number, number], r: number, middle: [number, number, number] = [2, 6, 2], shape?: (p: Vector3) => void) =>
@@ -42,14 +43,14 @@ class Soft extends Mesh<BufferGeometry, Material> {
 }
 
 abstract class Piece {
+  abstract readonly scene: Formation;
   readonly group = new Group();
-  protected readonly shown = new Spring(0, 0, 11, 0.5);
+  readonly shown = new Spring(0, 0, 11, 0.7);
   abstract update(dt: number, s: SceneState): void;
   protected appear(dt: number, s: SceneState) {
     this.shown.target = s.on ? 1 : 0;
     const v = this.shown.step(dt);
     this.group.visible = v > 0.01;
-    this.group.position.set(s.x, s.y, 0);
     return Math.max(0, v);
   }
   dispose() {
@@ -63,23 +64,23 @@ abstract class Piece {
   }
 }
 
-/** Bars that grow to their value, sway when they arrive, and can be coloured one by one. */
+/** Bars that grow to their value, carry their product up with them, and can be coloured one by one. */
 class Bars extends Piece {
+  /** the same bars for the physics */ readonly boxes: Box[] = [];
   readonly bars: { mesh: Soft; height: Spring; sway: Spring }[];
   constructor(
+    readonly scene: Formation,
     count: number,
     private readonly layout: (slot: Slot, values: readonly number[] | null) => Bar[],
     private readonly paint: (index: number, s: SceneState) => string,
     simple: boolean,
-    [rx, ry]: readonly [number, number],
   ) {
     super();
-    this.group.rotation.set(rx, ry, 0);
     const geometry = plain("wood", [1, 1, 1], 0.045);
     this.bars = Array.from({ length: count }, () => {
       const mesh = new Soft(geometry.clone(), PACK.white, simple);
       this.group.add(mesh);
-      return { mesh, height: new Spring(0, 0, 10, 0.34), sway: new Spring(0, 0, 15, 0.12) };
+      return { mesh, height: new Spring(0, 0, 6.5, 0.8), sway: new Spring(0, 0, 15, 0.12) };
     });
     geometry.dispose();
   }
@@ -90,7 +91,7 @@ class Bars extends Piece {
       const { mesh, height, sway } = this.bars[i]!;
       height.target = bar.height;
       const h = Math.max(0, height.step(dt)) * shown;
-      sway.velocity += height.velocity * dt * 1.6;
+      sway.velocity += height.velocity * dt * 0.7;
       sway.step(dt);
       const unit = bar.width;
       mesh.scale.setScalar(unit * Math.max(0.01, Math.min(1, shown)));
@@ -102,6 +103,7 @@ class Bars extends Piece {
       mesh.position.set(bar.x, bar.foot + unit / 2, bar.z);
       mesh.tintTo.set(this.paint(i, s));
       mesh.ease(dt);
+      this.boxes[i] = { x: bar.x, y: bar.foot + h / 2, z: bar.z, w: unit, h: Math.max(0.02, h), d: unit, vy: Math.abs(height.velocity) > 0.02 ? height.velocity : 0 };
     });
   }
   /** Something landed on, or was pulled off, this bar. */
@@ -113,6 +115,7 @@ class Bars extends Piece {
 
 /** The checkout: a moving belt, and an arch whose light reads everything that passes. */
 class Belt extends Piece {
+  readonly scene = "belt";
   private readonly bed: Soft;
   private readonly top: Mesh<PlaneGeometry, MeshStandardMaterial>;
   private readonly arch: Soft;
@@ -121,7 +124,6 @@ class Belt extends Piece {
   private flash = 0;
   constructor(simple: boolean) {
     super();
-    this.group.rotation.set(TILT.belt[0], TILT.belt[1], 0);
     this.bed = new Soft(plain("plastic", [4, 0.34, 1], 0.15, [16, 2, 2]), PACK.ink, simple, { rooted: false });
     const stripes = document.createElement("canvas");
     stripes.width = 64;
@@ -191,6 +193,7 @@ class Belt extends Piece {
 
 /** The milk carton, sliced into the five steps of the pipeline. */
 class Layers extends Piece {
+  readonly scene = "layers";
   readonly slabs: { mesh: Soft; y: Spring; out: Spring; turn: Spring }[];
   private readonly open = new Spring(0, 0, 6, 0.42);
   constructor(simple: boolean) {
@@ -210,10 +213,10 @@ class Layers extends Piece {
       return { mesh, y: new Spring(0, 0, 11 - i * 0.8, 0.3), out: new Spring(0, 0, 12, 0.35), turn: new Spring(0.6, 0.6, 7, 0.4) };
     });
   }
-  /** Where a tag for each layer belongs, relative to the slot's middle. */
-  edge(i: number, slot: Slot) {
+  /** Where the name of each layer goes: on its nearest edge, like a label round the corner of a carton. */
+  edge(i: number) {
     const { mesh } = this.slabs[i]!;
-    return [mesh.position.x - layersLayout(slot, 1)[0]!.width * 0.72, mesh.position.y] as const;
+    return [mesh.position.x, mesh.position.y - (i === LAYERS - 1 ? mesh.scale.x * 0.12 : 0), mesh.position.z + mesh.scale.x * 0.7] as const;
   }
   update(dt: number, s: SceneState) {
     const shown = this.appear(dt, s);
@@ -228,7 +231,7 @@ class Layers extends Piece {
       slab.turn.target = 0.62 + (chosen ? -0.24 : 0) + Math.sin(s.age * 0.5 + i * 0.5) * 0.05;
       const y = slab.y.step(dt);
       slab.mesh.position.set(slab.out.step(dt), y, slab.out.value * 0.4);
-      slab.mesh.rotation.set(0.3, slab.turn.step(dt), 0);
+      slab.mesh.rotation.y = slab.turn.step(dt);
       slab.mesh.scale.setScalar(layer.width * shown);
       slab.mesh.u.uBend.value.x = Math.max(-0.12, Math.min(0.12, -slab.out.velocity * 0.05));
       slab.mesh.u.uSquash.value = Math.max(-0.25, Math.min(0.25, slab.y.velocity * 0.07));
@@ -236,51 +239,14 @@ class Layers extends Piece {
   }
 }
 
-/** Two stands that never touch: a solid one for real data, a dashed one for the simulation. */
-class Stands extends Piece {
-  private readonly real: Group;
-  private readonly simulated: Group;
-  constructor(simple: boolean) {
-    super();
-    const disc = (r: number, h: number) => turned([[0.001, 0], ...rounded([[r * 0.5, 0], [r, 0], [r, h], [r * 0.5, h]], h * 0.3), [0.001, h]], NONE, { around: 64 });
-    this.real = new Group();
-    this.real.add(new Soft(disc(1.16, 0.26), PACK.blue, simple), new Soft(disc(0.98, 0.3), "#3f7fe6", simple));
-    this.real.children[1]!.position.y = 0.02;
-    this.simulated = new Group();
-    const dashes = 18;
-    for (let i = 0; i < dashes; i++) {
-      const a = (i / dashes) * Math.PI * 2;
-      const dash = new Soft(plain("plastic", [0.24, 0.26, 0.09], 0.04, [2, 2, 1]), PACK.plum, simple);
-      dash.position.set(Math.sin(a) * 1.12, 0.13, Math.cos(a) * 1.12);
-      dash.rotation.y = a;
-      this.simulated.add(dash);
-    }
-    const top = new Soft(disc(0.98, 0.1), "#f0c4ea", simple);
-    top.position.y = 0.17;
-    this.simulated.add(top);
-    this.group.add(this.real, this.simulated);
-  }
-  update(dt: number, s: SceneState) {
-    const shown = this.appear(dt, s);
-    if (!this.group.visible) return;
-    [this.real, this.simulated].forEach((g, i) => {
-      const stand = standLayout(s.slot)[i]!;
-      const t = stand.radius;
-      g.position.set(stand.x, stand.y - 0.3 * t, 0);
-      g.scale.setScalar(Math.max(0.001, t * shown));
-      g.rotation.set(0.2, i ? s.age * 0.12 : 0, 0);
-    });
-  }
-}
-
 /** The gold cut-off. Everything before it is contacted. */
 class Gate extends Piece {
+  readonly scene = "queue";
   private readonly at = new Spring(0, 0, 13, 0.36);
   private readonly frame: Soft;
   private readonly pane: Mesh<PlaneGeometry, MeshBasicMaterial>;
   constructor(simple: boolean) {
     super();
-    this.group.rotation.set(TILT.queue[0], TILT.queue[1], 0);
     const path = new CatmullRomCurve3(
       ([[0, 0, 0.5], [0, 0.5, 0.5], [0, 0.94, 0.47], [0, 1, 0.36], [0, 1, 0], [0, 1, -0.36], [0, 0.94, -0.47], [0, 0.5, -0.5], [0, 0, -0.5]] as const).map((p) => new Vector3(...p)),
     );
@@ -298,7 +264,7 @@ class Gate extends Piece {
     const pitch = steps[1]!.x - steps[0]!.x;
     this.at.target = steps[0]!.x + (Math.min(10, Math.max(1, Math.round(s.share / 10))) - 0.5) * pitch;
     const x = this.at.step(dt);
-    const tall = s.slot.h * 0.74;
+    const tall = s.slot.h * 0.66;
     const deep = Math.min(tall * 0.5, pitch * 2.6);
     this.frame.scale.set(tall, tall * shown, deep);
     this.frame.position.set(x, steps[0]!.foot, 0);
@@ -313,18 +279,16 @@ export class Pieces {
   readonly queue: Bars;
   readonly belt: Belt;
   readonly layers: Layers;
-  readonly stands: Stands;
   readonly gate: Gate;
   constructor(simple: boolean) {
-    this.bars = new Bars(12, (slot, values) => barLayout(slot, values), () => PACK.blue, simple, TILT.bars);
-    this.queue = new Bars(10, queueLayout, (i, s) => ((i + 1) * 10 <= s.share ? PACK.gold : PACK.white), simple, TILT.queue);
+    this.bars = new Bars("bars", 12, barLayout, () => PACK.blue, simple);
+    this.queue = new Bars("queue", 10, queueLayout, (i, s) => ((i + 1) * 10 <= s.share ? PACK.gold : PACK.white), simple);
     this.belt = new Belt(simple);
     this.layers = new Layers(simple);
-    this.stands = new Stands(simple);
     this.gate = new Gate(simple);
   }
   get all() {
-    return [this.bars, this.queue, this.belt, this.layers, this.stands, this.gate];
+    return [this.bars, this.queue, this.belt, this.layers, this.gate];
   }
   dispose() {
     this.all.forEach((p) => p.dispose());

@@ -41,4 +41,5 @@ model. `tests/analysis/test_powerbi_tables.py` checks that all three agree.
 When the JSON files change: run `python -I scripts/build_powerbi_tables.py`, open the report, press **Refresh**, save.
 
 Checked on 2026-12-22 in Power BI Desktop: all 6,095 table rows and 342 headline values equal the JSON files, and the 27
-best lists equal the ones the website computes.
+best lists equal the ones the website's planner computed that day. The simpler website of 2026-12-31 no longer shows a
+list for each offer; this report does.
