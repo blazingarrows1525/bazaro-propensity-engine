@@ -1,0 +1,105 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "planner",
+  "displayName": "Campaign planner",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "planner-offer",
+      "target": "planner-lists",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-reach",
+      "target": "planner-lists",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-reach",
+      "target": "planner-curve",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-reach",
+      "target": "planner-contacted",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-reach",
+      "target": "planner-reached",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-reach",
+      "target": "planner-margin",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-reach",
+      "target": "planner-best",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-curve",
+      "target": "planner-lists",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-curve",
+      "target": "planner-reach",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-curve",
+      "target": "planner-contacted",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-curve",
+      "target": "planner-reached",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-curve",
+      "target": "planner-margin",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-curve",
+      "target": "planner-best",
+      "type": "NoFilter"
+    },
+    {
+      "source": "planner-lists",
+      "target": "planner-reach",
+      "type": "DataFilter"
+    },
+    {
+      "source": "planner-lists",
+      "target": "planner-curve",
+      "type": "DataFilter"
+    },
+    {
+      "source": "planner-lists",
+      "target": "planner-contacted",
+      "type": "DataFilter"
+    },
+    {
+      "source": "planner-lists",
+      "target": "planner-reached",
+      "type": "DataFilter"
+    },
+    {
+      "source": "planner-lists",
+      "target": "planner-margin",
+      "type": "DataFilter"
+    },
+    {
+      "source": "planner-lists",
+      "target": "planner-best",
+      "type": "DataFilter"
+    }
+  ]
+}

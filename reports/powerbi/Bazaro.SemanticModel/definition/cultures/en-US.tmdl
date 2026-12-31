@@ -1,0 +1,347 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "key_numbers.campaign_day": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Campaign day"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Start day": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "key_numbers.households_reached_by_the_campaign": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Households reached by the campaign"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Households reached": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "key_numbers.observed_rate": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Observed rate"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Observed": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "key_numbers.perfect_calibration": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Perfect calibration"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Perfect": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "key_numbers.best_list": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Best list"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Best list": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "key_numbers.best_list_length": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Best list length"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Length": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "key_numbers.best_scenario_margin": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Best scenario margin"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Margin of the best list": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "key_numbers.scenario_margin_everyone": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Scenario margin, everyone"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Margin, everyone": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target_b_synthetic_model.lift": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target B SYNTHETIC model",
+			          "ConceptualProperty": "Lift"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Lift": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target_b_synthetic_model.lift_from": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target B SYNTHETIC model",
+			          "ConceptualProperty": "Lift from"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% from": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target_b_synthetic_model.lift_to": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target B SYNTHETIC model",
+			          "ConceptualProperty": "Lift to"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% to": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target_b_synthetic_model.prauc_multiple": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target B SYNTHETIC model",
+			          "ConceptualProperty": "PR-AUC multiple"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "PR-AUC multiple": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target_b_synthetic_model.rocauc": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target B SYNTHETIC model",
+			          "ConceptualProperty": "ROC-AUC"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ROC-AUC": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target_b_synthetic_model.calibration_error": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target B SYNTHETIC model",
+			          "ConceptualProperty": "Calibration error"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Calibration error": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "key_numbers.holiday_week": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Holiday week"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Thanksgiving and Christmas weeks": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "key_numbers.holiday_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Key numbers",
+			          "ConceptualProperty": "Holiday name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Holiday": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

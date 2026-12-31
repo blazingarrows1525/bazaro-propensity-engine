@@ -1,0 +1,46 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Key numbers","Headline","Department","Weekly sales","Shopping hour","Day of month","Holiday","Campaign","Campaign group","Coupon use","Last purchase","Category","Target A model","Target A tenth","Target A calibration","Target A over time","Target A signal","Offer","Offer curve","Target B SYNTHETIC model","Target B SYNTHETIC sign-ups","Target B SYNTHETIC scoring day","Target B SYNTHETIC group","Target B SYNTHETIC source"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Key numbers'
+ref table Headline
+ref table Department
+ref table 'Weekly sales'
+ref table 'Shopping hour'
+ref table 'Day of month'
+ref table Holiday
+ref table Campaign
+ref table 'Campaign group'
+ref table 'Coupon use'
+ref table 'Last purchase'
+ref table Category
+ref table 'Target A model'
+ref table 'Target A tenth'
+ref table 'Target A calibration'
+ref table 'Target A over time'
+ref table 'Target A signal'
+ref table Offer
+ref table 'Offer curve'
+ref table 'Target B SYNTHETIC model'
+ref table 'Target B SYNTHETIC sign-ups'
+ref table 'Target B SYNTHETIC scoring day'
+ref table 'Target B SYNTHETIC group'
+ref table 'Target B SYNTHETIC source'
+ref table 'List length chosen'
+ref table 'Profit per extra purchase'
+ref table 'Purchases the offer adds'
+ref table 'Coupon per purchase'
+ref table 'Cost of one offer'
+
+ref cultureInfo en-US
+

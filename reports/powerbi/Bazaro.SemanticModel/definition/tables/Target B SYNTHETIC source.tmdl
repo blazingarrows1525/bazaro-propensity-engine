@@ -1,0 +1,44 @@
+/// What is real and what is simulated in Target B.
+table 'Target B SYNTHETIC source'
+	lineageTag: 065a1d37-e946-51f7-b180-aad398993252
+
+	column Position
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 61d68641-8ead-57c4-8e59-c2301c7e67fb
+		summarizeBy: none
+		sourceColumn: Position
+
+	column Part
+		dataType: string
+		lineageTag: 9feeb403-3c38-5f5c-a4d5-bd9ca3c2321b
+		summarizeBy: none
+		sourceColumn: Part
+		sortByColumn: Position
+
+	column 'Real or simulated'
+		dataType: string
+		lineageTag: 71067bf2-2e62-50a6-8822-7255978fc7e3
+		summarizeBy: none
+		sourceColumn: Real or simulated
+
+	partition 'Target B SYNTHETIC source' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Position" = Int64.Type, #"Part" = text, #"Real or simulated" = text],
+				        {
+				            {1, "Transactions", "Real"},
+				            {2, "Households", "Real"},
+				            {3, "Campaign exposures", "Real"},
+				            {4, "Features", "Real"},
+				            {5, "Membership offers", "SYNTHETIC"},
+				            {6, "Sign-ups and cancellations", "SYNTHETIC"},
+				            {7, "Target B labels", "SYNTHETIC"}
+				        }
+				    )
+				in
+				    Source
+

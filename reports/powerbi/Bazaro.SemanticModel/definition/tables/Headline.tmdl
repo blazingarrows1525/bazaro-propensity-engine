@@ -1,0 +1,60 @@
+/// Single numbers that belong to no other table, each with the file and path it comes from.
+table Headline
+	isHidden
+	lineageTag: 168c4f57-2f1b-550a-8a80-54428ced25e2
+
+	column Key
+		dataType: string
+		lineageTag: bf545e0f-6133-584d-8412-d24bf3ed6981
+		summarizeBy: none
+		sourceColumn: Key
+
+	column 'What it is'
+		dataType: string
+		lineageTag: 1a131976-b0e0-5951-afb0-5e58863e4b77
+		summarizeBy: none
+		sourceColumn: What it is
+
+	column Value
+		dataType: double
+		lineageTag: ae9ca540-97d9-5742-8596-a38243741524
+		summarizeBy: none
+		sourceColumn: Value
+
+	column Source
+		dataType: string
+		lineageTag: 50af9037-23f6-5674-841d-5cb54692dbc1
+		summarizeBy: none
+		sourceColumn: Source
+
+	partition Headline = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Key" = text, #"What it is" = text, #"Value" = number, #"Source" = text],
+				        {
+				            {"days", "Days of sales data", 711, "reports/eda/eda_dashboard.json: totals.days"},
+				            {"weekend_share", "Share of sales on Saturdays and Sundays", 0.34405, "reports/eda/eda_dashboard.json: totals.weekend_share"},
+				            {"steady_from", "First week after households finished joining the data", 18, "reports/eda/eda_dashboard.json: clock.weeks.0"},
+				            {"steady_to", "Last full week", 101, "reports/eda/eda_dashboard.json: clock.weeks.1"},
+				            {"first_five", "Sales index, days 1 to 5 of a month (average day = 100)", 109.3, "reports/eda/eda_dashboard.json: month_days.first_five"},
+				            {"last_week", "Sales index, days 25 to 31 of a month (average day = 100)", 94.9, "reports/eda/eda_dashboard.json: month_days.last_week"},
+				            {"redemption_days", "Median days from campaign start to coupon use", 17, "reports/eda/eda_dashboard.json: redemption.median_days"},
+				            {"train_rate", "Own-brand purchase rate, training offers", 0.09077, "reports/eda/eda_dashboard.json: training.base_rate"},
+				            {"train_offers", "Training offers", 122209, "reports/eda/eda_dashboard.json: training.rows"},
+				            {"brief_lift", "Brief: lowest accepted lift of the best tenth", 3.0, "apps/web/src/data/generated/target_a.json: brief_targets.top_decile_lift"},
+				            {"brief_pr_auc", "Brief: lowest accepted PR-AUC, times the base rate", 4.0, "apps/web/src/data/generated/target_a.json: brief_targets.pr_auc_over_base_rate"},
+				            {"brief_ece", "Brief: highest accepted calibration error", 0.02, "apps/web/src/data/generated/target_a.json: brief_targets.ece"},
+				            {"left_out_categories", "Categories with too few purchases to rank alone", 115, "apps/web/src/data/generated/planner.json: offers.left_out.categories"},
+				            {"left_out_offers", "Offers in those categories", 115394, "apps/web/src/data/generated/planner.json: offers.left_out.offers"},
+				            {"left_out_purchases", "Purchases in those categories", 3259, "apps/web/src/data/generated/planner.json: offers.left_out.purchases"},
+				            {"min_purchases", "Purchases a category needs to be ranked alone", 100, "apps/web/src/data/generated/planner.json: offers.min_purchases"},
+				            {"b_joined_share", "SYNTHETIC: share of households that ever joined", 0.4516, "apps/web/src/data/generated/target_b.json: membership.joined_share"},
+				            {"b_rows", "SYNTHETIC: label rows", 28409, "apps/web/src/data/generated/target_b.json: labels.rows"},
+				            {"b_signups", "SYNTHETIC: label rows with a sign-up within 90 days", 2851, "apps/web/src/data/generated/target_b.json: labels.positives"}
+				        }
+				    )
+				in
+				    Source
+

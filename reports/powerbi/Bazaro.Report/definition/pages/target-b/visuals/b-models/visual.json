@@ -1,0 +1,276 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "b-models",
+  "position": {
+    "x": 20,
+    "y": 458,
+    "z": 12000,
+    "width": 828,
+    "height": 234,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target B SYNTHETIC model"
+                    }
+                  },
+                  "Property": "Model"
+                }
+              },
+              "queryRef": "Target B SYNTHETIC model.Model",
+              "nativeQueryRef": "Model"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target B SYNTHETIC model"
+                    }
+                  },
+                  "Property": "Lift"
+                }
+              },
+              "queryRef": "Target B SYNTHETIC model.Lift",
+              "nativeQueryRef": "Lift",
+              "displayName": "Lift"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target B SYNTHETIC model"
+                    }
+                  },
+                  "Property": "Lift from"
+                }
+              },
+              "queryRef": "Target B SYNTHETIC model.Lift from",
+              "nativeQueryRef": "Lift from",
+              "displayName": "95% from"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target B SYNTHETIC model"
+                    }
+                  },
+                  "Property": "Lift to"
+                }
+              },
+              "queryRef": "Target B SYNTHETIC model.Lift to",
+              "nativeQueryRef": "Lift to",
+              "displayName": "95% to"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target B SYNTHETIC model"
+                    }
+                  },
+                  "Property": "PR-AUC multiple"
+                }
+              },
+              "queryRef": "Target B SYNTHETIC model.PR-AUC multiple",
+              "nativeQueryRef": "PR-AUC multiple",
+              "displayName": "PR-AUC multiple"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target B SYNTHETIC model"
+                    }
+                  },
+                  "Property": "ROC-AUC"
+                }
+              },
+              "queryRef": "Target B SYNTHETIC model.ROC-AUC",
+              "nativeQueryRef": "ROC-AUC",
+              "displayName": "ROC-AUC"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target B SYNTHETIC model"
+                    }
+                  },
+                  "Property": "Calibration error"
+                }
+              },
+              "queryRef": "Target B SYNTHETIC model.Calibration error",
+              "nativeQueryRef": "Calibration error",
+              "displayName": "Calibration error"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Target B SYNTHETIC model"
+                  }
+                },
+                "Property": "Model"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key numbers"
+                    }
+                  },
+                  "Property": "SYNTHETIC title: models"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key numbers"
+                    }
+                  },
+                  "Property": "SYNTHETIC note: models"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key numbers"
+                    }
+                  },
+                  "Property": "SYNTHETIC title: models"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

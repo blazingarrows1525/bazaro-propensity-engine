@@ -1,0 +1,23 @@
+/// Slider: dollars given away on every purchase in the list. The start value is an example, not data.
+table 'Coupon per purchase'
+	lineageTag: 5d873e4b-2abb-5cef-986e-6accc5c94944
+
+	measure 'Coupon per purchase (set)' = SELECTEDVALUE('Coupon per purchase'[Coupon per purchase], 0.5)
+		formatString: \$0.00
+		lineageTag: 7a71ab44-6f5d-50e4-95a5-de792cb3733f
+
+	column 'Coupon per purchase'
+		formatString: \$0.00
+		lineageTag: 2af6b44e-5d5e-5433-9f4e-f4c8f4b4debb
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Coupon per purchase' = calculated
+		mode: import
+		source = GENERATESERIES(CURRENCY(0), CURRENCY(3), CURRENCY(0.05))
+

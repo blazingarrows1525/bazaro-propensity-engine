@@ -1,0 +1,11 @@
+Position,Signal,Feature,Share of influence
+1,Own-brand items ever bought in the category,cc_premium_lines_ever,0.1685
+2,Days since the last own-brand purchase in the category,cc_premium_recency_days,0.1533
+3,"Own-brand share of the category's sales, all households",comm_premium_spend_share_365,0.1411
+4,Households that buy the category,comm_n_buyers_365,0.1132
+5,Own-brand share of items ever bought in the category,cc_premium_line_share_ever,0.0519
+6,Days since the last purchase in the category,cc_recency_days,0.0507
+7,"Own-brand share of spend in the category, last year",cc_premium_spend_share_365,0.0353
+8,"Own-brand items bought in any category, last 90 days",cust_premium_lines_90,0.0308
+9,"Spend in the category, last year",cc_spend_365,0.0222
+10,"Own-brand spend in the category, last year",cc_premium_spend_365,0.0222

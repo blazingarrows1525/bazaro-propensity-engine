@@ -1,0 +1,8 @@
+Position,Part,Real or simulated
+1,Transactions,Real
+2,Households,Real
+3,Campaign exposures,Real
+4,Features,Real
+5,Membership offers,SYNTHETIC
+6,Sign-ups and cancellations,SYNTHETIC
+7,Target B labels,SYNTHETIC

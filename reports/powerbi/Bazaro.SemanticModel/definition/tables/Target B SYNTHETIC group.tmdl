@@ -1,0 +1,52 @@
+/// SYNTHETIC share of households that ever joined, by quarter of their real spend or baskets.
+table 'Target B SYNTHETIC group'
+	lineageTag: c8da75e0-4617-59d8-8ddf-3ab987467220
+
+	column 'Households ranked by'
+		dataType: string
+		lineageTag: 062fb6f3-9589-588e-9835-408db1845f7b
+		summarizeBy: none
+		sourceColumn: Households ranked by
+
+	column Position
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 89a43f9d-d431-5dc7-9f20-05ea3ea19618
+		summarizeBy: none
+		sourceColumn: Position
+
+	column Quarter
+		dataType: string
+		lineageTag: e72f5474-d54d-588b-83d1-b94be7a4cb14
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: Position
+
+	column 'Joined share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: f0d63251-29fe-5b36-8f77-27a66dd5586c
+		summarizeBy: none
+		sourceColumn: Joined share
+
+	partition 'Target B SYNTHETIC group' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Households ranked by" = text, #"Position" = Int64.Type, #"Quarter" = text, #"Joined share" = number],
+				        {
+				            {"Spend", 1, "Lowest", 0.2128},
+				            {"Spend", 2, "Second", 0.3568},
+				            {"Spend", 3, "Third", 0.5296},
+				            {"Spend", 4, "Highest", 0.7072},
+				            {"Baskets", 1, "Lowest", 0.2032},
+				            {"Baskets", 2, "Second", 0.3696},
+				            {"Baskets", 3, "Third", 0.5024},
+				            {"Baskets", 4, "Highest", 0.7312}
+				        }
+				    )
+				in
+				    Source
+

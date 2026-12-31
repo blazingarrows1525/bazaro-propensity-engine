@@ -1,0 +1,12 @@
+relationship 4bdb60c6-45f2-5ab5-86fb-e6af0975186e
+	fromColumn: 'Weekly sales'.'Department key'
+	toColumn: Department.'Department key'
+
+relationship a6772e75-54cc-556c-89ef-d2348cb1bab7
+	fromColumn: 'Shopping hour'.'Department key'
+	toColumn: Department.'Department key'
+
+relationship 01ca2b8e-59d6-5db1-aad3-b3bf8d51ec92
+	fromColumn: 'Offer curve'.'Offer key'
+	toColumn: Offer.'Offer key'
+

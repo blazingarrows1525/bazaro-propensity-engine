@@ -1,0 +1,54 @@
+/// Training offers by when the household last bought the category's own brand.
+table 'Last purchase'
+	lineageTag: 79449030-0d23-5aa8-8be6-15f4e928a9dc
+
+	column Position
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 2ec5ee8f-ef8b-5605-8f94-24658625be3b
+		summarizeBy: none
+		sourceColumn: Position
+
+	column 'Last own-brand purchase'
+		dataType: string
+		lineageTag: 3ef5d50d-a601-57a7-a83a-611536292f97
+		summarizeBy: none
+		sourceColumn: Last own-brand purchase
+		sortByColumn: Position
+
+	column 'Purchase rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: efa26ffd-4ed4-5c3e-bb96-a8d23db16ab4
+		summarizeBy: none
+		sourceColumn: Purchase rate
+
+	column Offers
+		dataType: int64
+		formatString: #,0
+		lineageTag: 367e64a1-bf30-5143-ab0b-35cd4ee63539
+		summarizeBy: none
+		sourceColumn: Offers
+
+	partition 'Last purchase' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Position" = Int64.Type, #"Last own-brand purchase" = text, #"Purchase rate" = number, #"Offers" = Int64.Type],
+				        {
+				            {1, "Never bought the category", 0.01123, 48617},
+				            {2, "Never bought its own brand", 0.02601, 34260},
+				            {3, "More than 180 days ago", 0.07837, 8358},
+				            {4, "91 to 180 days ago", 0.12706, 9547},
+				            {5, "61 to 90 days ago", 0.19728, 4268},
+				            {6, "31 to 60 days ago", 0.26323, 5782},
+				            {7, "15 to 30 days ago", 0.39627, 4560},
+				            {8, "8 to 14 days ago", 0.46739, 2775},
+				            {9, "In the last 7 days", 0.57397, 4042}
+				        }
+				    )
+				in
+				    Source
+

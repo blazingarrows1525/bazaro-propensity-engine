@@ -1,0 +1,59 @@
+/// Predicted against observed purchase rate in ten bands of the score.
+table 'Target A calibration'
+	lineageTag: 85a209c2-eac1-5948-81f7-d7f4c365ab52
+
+	column 'Score from'
+		dataType: double
+		lineageTag: 0d1e82c6-4d09-5824-8cb4-11f0e88bc707
+		summarizeBy: none
+		sourceColumn: Score from
+
+	column 'Score to'
+		dataType: double
+		lineageTag: f6e5cab7-2080-5c20-a547-ea702b686030
+		summarizeBy: none
+		sourceColumn: Score to
+
+	column Offers
+		dataType: int64
+		formatString: #,0
+		lineageTag: ec0ebcdb-b2ae-5b4e-b601-f4be53260d32
+		summarizeBy: none
+		sourceColumn: Offers
+
+	column Predicted
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 15c8b40b-e827-5f0f-bac8-ebeef8f3ea12
+		summarizeBy: none
+		sourceColumn: Predicted
+
+	column Observed
+		dataType: double
+		formatString: 0.0%
+		lineageTag: a9eff007-7f0b-5bf7-9abc-2b73c9206ecc
+		summarizeBy: none
+		sourceColumn: Observed
+
+	partition 'Target A calibration' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Score from" = number, #"Score to" = number, #"Offers" = Int64.Type, #"Predicted" = number, #"Observed" = number],
+				        {
+				            {0.0, 0.1, 123574, 0.01652, 0.01878},
+				            {0.1, 0.2, 10283, 0.13966, 0.14928},
+				            {0.2, 0.3, 4135, 0.24997, 0.24982},
+				            {0.3, 0.4, 2666, 0.35816, 0.35821},
+				            {0.4, 0.5, 1553, 0.46713, 0.47521},
+				            {0.5, 0.6, 759, 0.54525, 0.55204},
+				            {0.6, 0.7, 1092, 0.6467, 0.62363},
+				            {0.7, 0.8, 857, 0.74871, 0.75963},
+				            {0.8, 0.9, 758, 0.86621, 0.8562},
+				            {0.9, 1.0, 649, 0.94473, 0.9584}
+				        }
+				    )
+				in
+				    Source
+
