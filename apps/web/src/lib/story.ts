@@ -151,8 +151,9 @@ export function habit(e: EdaDoc, view: View): { own: boolean; columns: Column[] 
   const rows = e.history.map((h, i) => ({ key: h.key, ...(view.signals?.history[i] ?? { rate: null, n: 0 }) }));
   const rates = (list: readonly { key: string; rate: number | null; n: number }[]) =>
     BANDS.map(([, keys]) => {
-      const known = list.filter((h) => keys.includes(h.key) && h.rate !== null);
-      return known.length ? known.reduce((s, h) => s + h.rate! * h.n, 0) / known.reduce((s, h) => s + h.n, 0) : null;
+      const band = list.filter((h) => keys.includes(h.key) && h.n > 0);
+      if (!band.length || band.some((h) => h.rate === null)) return null; // hidden, or partly hidden: too few offers
+      return band.reduce((s, h) => s + h.rate! * h.n, 0) / band.reduce((s, h) => s + h.n, 0);
     });
   const mine = rates(rows);
   const own = mine.every((v) => v !== null);
@@ -196,7 +197,7 @@ export function goals(a: TargetADoc) {
   const g = a.brief_targets;
   return [
     { name: "It finds buyers", value: `${m.pr_auc_over_base_rate!.toFixed(1)} times`, text: "better than guessing", goal: `Goal: ${g.pr_auc_over_base_rate} times`, technical: `PR-AUC ÷ base rate: ${m.pr_auc_over_base_rate!.toFixed(2)}`, met: m.pr_auc_over_base_rate! >= g.pr_auc_over_base_rate },
-    { name: "The top of the list is good", value: `${m.top_decile_lift!.toFixed(1)} times`, text: "as many buyers as on average", goal: `Goal: ${g.top_decile_lift} times`, technical: `Lift in the top 10%: ${m.top_decile_lift!.toFixed(2)}`, met: m.top_decile_lift! >= g.top_decile_lift },
+    { name: "The top of the list is good", value: `${m.top_decile_lift!.toFixed(1)} times`, text: "as many purchases as on average", goal: `Goal: ${g.top_decile_lift} times`, technical: `Lift in the top 10%: ${m.top_decile_lift!.toFixed(2)}`, met: m.top_decile_lift! >= g.top_decile_lift },
     { name: "Its chances are honest", value: `${(m.ece! * 100).toFixed(1)} points`, text: "off, on average", goal: `Goal: at most ${g.ece * 100} points`, technical: `Calibration error (ECE): ${m.ece!.toFixed(3)}`, met: m.ece! <= g.ece },
   ];
 }
@@ -218,7 +219,7 @@ export function fans(p: PlannerDoc) {
 /* ---------------------------------------------------------------- the campaign */
 
 const LENGTHS = [10, 20, 30, 50] as const;
-/** Buyers reached with the best part of the list, and with as many offers sent at random. */
+/** Purchases reached with the best part of the list, and with as many offers sent at random. */
 export function reached(p: PlannerDoc) {
   return LENGTHS.map((s) => ({ share: s, list: p.curve[s - 1]!.share_of_purchases, random: s / 100 }));
 }
@@ -252,7 +253,7 @@ export function joiners(b: TargetBDoc): Column[] {
   return rates.map((v, i) => ({ name: ["Smallest spenders", "Second", "Third", "Biggest spenders"][i]!, value: v, text: pct(v), main: i === rates.length - 1 }));
 }
 
-/** Of 100 joiners, how many are in the top 10% of the list: at random, with the model, and the goal of the brief. */
+/** Of 100 sign-ups, how many are in the top 10% of the list: at random, with the model, and the goal of the brief. */
 export function joinersFound(a: TargetADoc, b: TargetBDoc) {
   const model = b.results.find((r) => r.display === "LightGBM (calibrated)")!.test.top_decile_lift! / 10;
   const goal = a.brief_targets.top_decile_lift / 10;

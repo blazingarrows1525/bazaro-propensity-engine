@@ -20,8 +20,8 @@ export default function OverviewView() {
   const twenty = reached(planner)[1]!;
   const learned = [
     { href: "/app/data-exploration#spenders", figure: pct(money.top), text: "of all sales come from the top 10% of households.", todo: `Keep these ${money.people} happy.`, link: "See the shopping data" },
-    { href: "/app/data-exploration#coupons", figure: "2 times", text: `as many personal coupons are used: ${of100(mail.personal)} against ${of100(mail.same)}.`, todo: "Choose coupons from past shopping.", link: "See the coupons" },
-    { href: "/app/campaign-planner", figure: of100(twenty.list), text: `buyers are reached with only the best ${twenty.share}% of the offers.`, todo: `Send to the best ${twenty.share}%, not to all.`, link: "See the campaign" },
+    { href: "/app/data-exploration#coupons", figure: "2 times", text: `as many personal mailings lead to a used coupon: ${of100(mail.personal)} against ${of100(mail.same)}.`, todo: "Choose coupons from past shopping.", link: "See the coupons" },
+    { href: "/app/campaign-planner", figure: of100(twenty.list), text: `purchases are reached with only the best ${twenty.share}% of the offers.`, todo: `Send to the best ${twenty.share}%, not to all.`, link: "See the campaign" },
   ];
   return (
     <div className="space-y-6">

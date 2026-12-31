@@ -8,7 +8,7 @@ import type { TowerData } from "./towers";
 const [GOLD, BLUE, GREY] = ["#ffb61e", "#1a5fd0", "#aab4d2"];
 const ROWS = ["At random", "Our list"] as const;
 
-/** Buyers reached by our list and by a random list of the same length, side by side in 3D or as a small table. */
+/** Purchases reached by our list and by a random list of the same length, side by side in 3D or as a small table. */
 export function ReachTowers({ steps }: { steps: readonly { share: number; list: number; random: number }[] }) {
   const names = steps.map((s) => `Send ${s.share}%`);
   const data = useMemo<TowerData>(() => {
@@ -16,7 +16,7 @@ export function ReachTowers({ steps }: { steps: readonly { share: number; list: 
     return { values, top: 1, marks: values.map((r) => r.map((v) => pct(v))), colors: [steps.map((s) => (s.share === 20 ? GOLD : BLUE)), steps.map(() => GREY)] };
   }, [steps]);
   const rows = [ROWS[1], ROWS[0]];
-  const label = `Buyers reached. ${steps.map((s) => `Send ${s.share}%: our list ${pct(s.list)}, at random ${pct(s.random)}`).join(". ")}.`;
+  const label = `Purchases reached. ${steps.map((s) => `Send ${s.share}%: our list ${pct(s.list)}, at random ${pct(s.random)}`).join(". ")}.`;
   return (
     <TowerChart
       low
@@ -26,7 +26,7 @@ export function ReachTowers({ steps }: { steps: readonly { share: number; list: 
       cols={names}
       data={data}
       text={(v) => pct(v)}
-      read={({ row, col }) => ({ value: `${pct(data.values[row]![col]!)} of buyers reached`, note: `${rows[row]}, ${names[col]!.toLowerCase()} of the offers` })}
+      read={({ row, col }) => ({ value: `${pct(data.values[row]![col]!)} of purchases reached`, note: `${rows[row]}, ${names[col]!.toLowerCase()} of the offers` })}
       flat={
         <div className="space-y-5">
           {steps.map((s) => (

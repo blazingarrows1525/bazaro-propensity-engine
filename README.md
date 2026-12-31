@@ -357,7 +357,7 @@ Stop everything with `docker compose down`.
 
 ![The landing page: the headline beside a shop shelf with twelve own-brand groceries in 3D](docs/frontend/simple/landing.webp)
 
-![Plan a campaign: with 20% of the offers our list still reaches 82 of 100 buyers](docs/frontend/simple/planner.webp)
+![Plan a campaign: with 20% of the offers our list still reaches 82 of 100 purchases](docs/frontend/simple/planner.webp)
 
 | Route | What it shows |
 |---|---|
@@ -365,7 +365,7 @@ Stop everything with `docker compose down`.
 | `/app/overview` | The shop on one page: five numbers, sales by month, and three findings with what to do |
 | `/app/data-exploration` | Shopping data (EDA): five questions, ten plots and one department filter; 3D charts to turn and tap, each with its finding and what to do |
 | `/app/target-a` | Coupon model, Target A of the brief (REAL): the ranked list, the three goals, the comparison with a simple model, what counts most, and a live try-out with three example shoppers and the reasons |
-| `/app/campaign-planner` | Plan a campaign: buyers reached by our list against a random list, and an example of the money (example costs, not causal) |
+| `/app/campaign-planner` | Plan a campaign: purchases reached by our list against a random list, and an example of the money (example costs, not causal) |
 | `/app/target-b` | Membership test, Target B of the brief (SYNTHETIC): who joins, and how well the list finds them |
 | `/methodology` | How it works: five steps, the fair test, the technology and the limits |
 

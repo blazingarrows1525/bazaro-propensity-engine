@@ -32,8 +32,8 @@ export default function TargetBView() {
         <Bars3D synthetic ground="rose" label="SYNTHETIC: share of households that joined, by how much they spend" data={joiners(targetB)} />
       </Finding>
 
-      <Finding id="found" synthetic title={`The list finds ${of100(found.model)} joiners. The goal is ${Math.round(found.goal * 100)}`} text={`Of 100 households that joined, how many are in the top 10% of the list? ${met ? "The goal is reached." : "Better than chance, but the goal is not reached yet."}`} todoLabel="Next step:" todo="use real sign-ups from Bazaro. The same system can learn from them.">
-        <div className="mx-auto max-w-2xl"><Columns synthetic label="SYNTHETIC: of 100 joiners, how many are in the top 10% of the list" data={found.columns} /></div>
+      <Finding id="found" synthetic title={`The list finds ${of100(found.model)} sign-ups. The goal is ${Math.round(found.goal * 100)}`} text={`Of 100 sign-ups, how many are in the top 10% of the list? ${met ? "The goal is reached." : "Better than chance, but the goal is not reached yet."}`} todoLabel="Next step:" todo="use real sign-ups from Bazaro. The same system can learn from them.">
+        <div className="mx-auto max-w-2xl"><Columns synthetic label="SYNTHETIC: of 100 sign-ups, how many are in the top 10% of the list" data={found.columns} /></div>
       </Finding>
     </div>
   );

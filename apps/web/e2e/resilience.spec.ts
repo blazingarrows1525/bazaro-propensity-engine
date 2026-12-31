@@ -52,5 +52,9 @@ for (const scenario of ["api-down", "model-missing"] as const) {
 
 test("checksum-mismatch: no model version is claimed as verified", async ({ request }) => {
   only("checksum-mismatch");
-  expect(await (await request.get("/api/health")).text()).not.toContain('"verified"');
+  const res = await request.get("/api/health");
+  expect(res.status(), "the API answers").toBe(200);
+  const { data } = (await res.json()) as { data: { models: Record<string, { version_status: string }> } };
+  expect(Object.keys(data.models).length, "it lists its models").toBeGreaterThan(0);
+  for (const m of Object.values(data.models)) expect(m.version_status).not.toBe("verified");
 });

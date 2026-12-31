@@ -47,7 +47,7 @@ export default function TargetAView() {
         </dl>
       </section>
 
-      <Finding id="models" title="With a model we find six times as many buyers" text="Of 100 purchases, how many are in the best 10% of the list?" todoLabel="Why LightGBM:" todo={`the simple model is almost as good. But the chances from LightGBM are more honest: ${race.error.toFixed(1)} points off instead of ${race.simpleError.toFixed(1)}.`}>
+      <Finding id="models" title="With a model we find six times as many purchases" text="Of 100 purchases, how many are in the best 10% of the list?" todoLabel="Why LightGBM:" todo={`the simple model is almost as good. But the chances from LightGBM are more honest: ${race.error.toFixed(1)} points off instead of ${race.simpleError.toFixed(1)}.`}>
         <div className="mx-auto max-w-3xl"><Columns label="Of 100 purchases, how many are in the best 10% of the list" data={race.columns} /></div>
       </Finding>
 

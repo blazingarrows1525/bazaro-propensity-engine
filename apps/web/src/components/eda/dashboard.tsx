@@ -231,7 +231,7 @@ function Habit({ eda, view }: { eda: EdaDoc; view: View }) {
       inPart
       title={`${h.own && !view.all ? `${view.name}: bought` : "Bought"} last week? ${of100(h.columns[0]!.value)} buy again`}
       text={`${h.own ? "" : `${view.name} has too few offers, so this is the whole shop. `}How many bought our own brand within 30 days of an offer, by when they last bought it.`}
-      todo="send the offer soon after a purchase. After a month the chance is much lower. This habit is what our model learns."
+      todo={`send the offer soon after a purchase. ${h.columns[2]!.value < h.columns[1]!.value * 0.7 ? "After a month the chance is much lower." : "Later the chance gets lower."} This habit is what our model learns.`}
     >
       <Bars3D ground="lilac" label="Share that bought the own brand within 30 days of an offer, by last purchase" data={h.columns} />
     </Finding>

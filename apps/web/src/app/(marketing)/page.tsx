@@ -25,8 +25,8 @@ const STEPS = [
 function results() {
   const [mail, twenty] = [coupons(eda), reached(planner)[1]!];
   return [
-    [of100(twenty.list), `buyers reached with only the best ${twenty.share}% of the offers`],
-    ["2 times", `as many personal coupons are used: ${of100(mail.personal)} against ${of100(mail.same)}`],
+    [of100(twenty.list), `purchases reached with only the best ${twenty.share}% of the offers`],
+    ["2 times", `as many personal mailings lead to a used coupon: ${of100(mail.personal)} against ${of100(mail.same)}`],
     [said(eda.totals.sales), `of real sales studied: ${count(eda.totals.households)} households in two years`],
   ] as const;
 }

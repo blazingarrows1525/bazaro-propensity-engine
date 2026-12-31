@@ -20,7 +20,7 @@ export default function PlannerView() {
     <div className="space-y-6">
       <PageHeader title="Plan a campaign" ground="salmon" cast={["soda", "milk", "bread"]} badge={<ProvenanceBadge kind="real" detail="data" />} description="How many offers should we send? Fewer than you think." />
 
-      <Finding id="reach" title={`Send only ${twenty.share}%, still reach ${of100(twenty.list)} buyers`} text={`Our list puts likely buyers first. The same number of offers sent at random reaches only ${of100(twenty.random)}.`} todo={`send to the best ${twenty.share}% of the list. That is ${100 - twenty.share}% fewer messages.`}>
+      <Finding id="reach" title={`Send only ${twenty.share}%, still reach ${of100(twenty.list)} purchases`} text={`Our list puts likely buyers first. The same number of offers sent at random reaches only ${of100(twenty.random)}.`} todo={`send to the best ${twenty.share}% of the list. That is ${100 - twenty.share}% fewer offers.`}>
         <ReachTowers steps={steps} />
       </Finding>
 

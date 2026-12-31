@@ -53,7 +53,7 @@ describe("the EDA, for the shop and for every department", () => {
     expect(everyday(eda, shop).first).toEqual(["Milk", "Cheese", "Bread"]);
   });
   it("a department with too few offers shows the whole shop, and says so", () => {
-    expect(views.filter((v) => !habit(eda, v).own).map((v) => v.key)).toEqual(["DRUG GM", "KIOSK-GAS", "PASTRY", "NUTRITION"]);
+    expect(views.filter((v) => !habit(eda, v).own).map((v) => v.key)).toEqual(["DRUG GM", "KIOSK-GAS", "DELI", "PASTRY", "NUTRITION"]);
   });
 });
 

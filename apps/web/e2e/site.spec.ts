@@ -93,6 +93,7 @@ test("the live model puts the three example shoppers in the expected order", asy
   }
   expect(chances[0]).toBeGreaterThan(50);
   expect(chances[1]).toBeLessThan(chances[0]!);
+  expect(chances[2]).toBeLessThan(chances[1]!);
   expect(chances[2]).toBeLessThan(7);
 });
 
