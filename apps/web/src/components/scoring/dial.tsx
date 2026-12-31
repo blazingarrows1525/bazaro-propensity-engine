@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fmtPct } from "@/lib/format";
 
 const SWEEP = 220; // degrees from 0 to 100%
 const angle = (p: number) => -SWEEP / 2 + Math.min(1, Math.max(0, p)) * SWEEP;
@@ -56,5 +55,3 @@ export function ScoreDial({ probability, baseRate, tone }: { probability: number
     </svg>
   );
 }
-
-export const baseRateNote = (baseRate: number, tone: "a" | "b") => `The thick mark is this model's ${tone === "b" ? "SYNTHETIC " : ""}test-fold base rate, ${fmtPct(baseRate)}.`;

@@ -268,7 +268,7 @@ private Docker network, and model files never leave the API container. (Diagram 
 | **[Knowledge map of the frontend audit](docs/knowledge-map/README.md)** | The audit, this README and the code as one linked graph: which bug changed which file, which test guards it, and where each decision, risk and follow-up is discussed |
 | **[How the pieces connect](#how-the-pieces-connect)** | One diagram from the raw data to the public website |
 | **[Every document, mapped](#every-document-mapped)** | All 128 hand-written documents in the repository, grouped by what they are for |
-| **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public website: every result, chart, the campaign planner, explainability, and live scoring with both models on [`/app/scoring`](https://bazaro-propensity-engine-web.vercel.app/app/scoring) |
+| **[Live demo](https://bazaro-propensity-engine-web.vercel.app)** | The public website: the results in six short pages, with a live try-out of the model on [`/app/target-a`](https://bazaro-propensity-engine-web.vercel.app/app/target-a) |
 
 ## How the pieces connect
 
@@ -355,26 +355,26 @@ Stop everything with `docker compose down`.
 
 ### A tour of the web app
 
-![The landing page: the headline beside a shop shelf with twelve own-brand groceries in 3D](docs/frontend/redesign-v3/landing.webp)
+![The landing page: the headline beside a shop shelf with twelve own-brand groceries in 3D](docs/frontend/simple/landing.webp)
 
-![The campaign planner: the best list for each of 27 offers, scenario-estimated](docs/frontend/redesign-v3/planner.webp)
+![Plan a campaign: with 20% of the offers our list still reaches 82 of 100 purchases](docs/frontend/simple/planner.webp)
 
 | Route | What it shows |
 |---|---|
-| `/` | The story in five steps (observe, validate, understand, estimate, decide), acted out by twelve own-brand groceries in a 3D shop: they stand, tip over and roll, and can be taken off the shelf and thrown; a still picture where the scene does not run |
-| `/methodology` | The method in ten short answers, each with its exact rule folded below: definitions, time handling, calibration, limits |
-| `/app/overview` | Both targets in separate labelled panels: one finding, one 3D chart and the goals of the brief for each, with live API status |
-| `/app/data-exploration` | Shopping data (EDA): the shop in twelve KPIs, then eight questions, each answered by a headline and a large 3D chart to turn and tap, with 13 more plots folded below them; one department filter for everything, every value also in a table |
-| `/app/target-a` | Own-brand model, Target A (REAL): the goals of the brief, the ranked list, campaign waves and the premium definitions as 3D charts; model comparison, PR curve and calibration one click below |
-| `/app/campaign-planner` | Plan a campaign: choose one offer or all of them, move the cut-off and see how many historical purchases it would have reached (not causal); a scenario-estimated margin against contacting everyone, from values you set; and the best list for each of 27 offers |
-| `/app/target-b` | Membership model, Target B (SYNTHETIC): who joins, when, and how well four models find them, as striped 3D charts; simulation design and integrity checks |
-| `/app/explainability` | What drives a score: one score taken apart, then all of them together |
-| `/app/scoring` | Try a score: send the model one set of numbers, through the FastAPI service locally, with the website's sealed copy of the models on the live site |
-| `/app/data-quality` | Data checks: where the numbers come from, 23 checks, missing values and the clean tables |
-| `/app/system` | System: API and model state, verified model versions, and the live API's addresses with a request you can send |
+| `/` | The idea in one screen, three results and four steps; the twelve groceries on the shelf can be picked up and thrown |
+| `/app/overview` | The shop on one page: five numbers, sales by month, and three findings with what to do |
+| `/app/data-exploration` | Shopping data (EDA): five questions, ten plots and one department filter; 3D charts to turn and tap, each with its finding and what to do |
+| `/app/target-a` | Coupon model, Target A of the brief (REAL): the ranked list, the three goals, the comparison with a simple model, what counts most, and a live try-out with three example shoppers and the reasons |
+| `/app/campaign-planner` | Plan a campaign: purchases reached by our list against a random list, and an example of the money (example costs, not causal) |
+| `/app/target-b` | Membership test, Target B of the brief (SYNTHETIC): who joins, and how well the list finds them |
+| `/methodology` | How it works: five steps, the fair test, the technology and the limits |
+
+The pages follow the Power BI report: one finding per box, plain words, and what to do about it. The addresses of
+earlier pages (`/app/scoring`, `/app/explainability`, `/app/data-quality`, `/app/system`) lead to the page that has
+their content now.
 
 **Public demo:** https://bazaro-propensity-engine-web.vercel.app shows the full analytics: every
-result and chart, the campaign planner, explainability and data quality. The owner published these
+main result and chart. The owner published these
 aggregate results on 2026-11-29 ([publication review](docs/frontend/PUBLICATION_PERMISSION_REVIEW.md)).
 It also scores live: the website runs a sealed copy of both models on its server and returns exactly
 the FastAPI service's answers (checked on 857 real rows; see

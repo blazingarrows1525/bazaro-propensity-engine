@@ -318,7 +318,7 @@ export class Towers {
   private word(text: string, at: Vector3, side: Side = "middle", title = false): Word {
     const el = document.createElement("span");
     el.textContent = text;
-    el.className = `absolute left-0 top-0 whitespace-nowrap text-[0.75rem] sm:text-sm ${title ? "font-extrabold" : "font-semibold"}`;
+    el.className = `absolute left-0 top-0 whitespace-nowrap text-[0.8125rem] sm:text-base ${title ? "font-extrabold" : "font-semibold"}`;
     el.style.visibility = "hidden"; // until the first drawing says where it belongs
     this.overlay.append(el);
     const h = el.offsetHeight * 0.75; // the letters, without the space between lines
@@ -330,7 +330,7 @@ export class Towers {
   /** A word on a small plate of its own, so it can be read in front of a tower. */
   private plaque(text: string, at: Vector3, ground: string): Word {
     const word = this.word(text, at);
-    word.el.className += ` rounded px-1.5 leading-6 tabular text-foreground ${ground}`;
+    word.el.className += ` rounded px-2 leading-7 tabular sm:text-lg sm:leading-8 text-foreground ${ground}`;
     return { ...word, w: word.el.offsetWidth, h: word.el.offsetHeight };
   }
 

@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { ArrowLink } from "./arrow-link";
 import { Button, buttonClass } from "./button";
 
 afterEach(cleanup);
@@ -72,14 +71,5 @@ describe("busy buttons keep keyboard focus (Chromium moves focus to <body> from 
     rerender(<Button busy>Checking…</Button>);
     rerender(<Button>Check again</Button>);
     expect(document.activeElement).toBe(document.body);
-  });
-});
-
-describe("ArrowLink", () => {
-  it("is a link with its text and a nudging arrow", () => {
-    render(<ArrowLink href="/app/explainability">See the explanations</ArrowLink>);
-    const link = screen.getByRole("link", { name: "See the explanations" });
-    expect(link).toHaveAttribute("href", "/app/explainability");
-    expect(link.querySelector("svg.nudge")).not.toBeNull();
   });
 });

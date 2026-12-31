@@ -25,7 +25,7 @@ test.describe("public build: results withheld, live scoring disabled", () => {
       expect(res?.status(), r.path).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(r.h1);
     }
-    for (const path of ["/", "/methodology", "/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability", "/app/data-exploration", "/app/data-quality"]) {
+    for (const path of ["/", "/methodology", "/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/data-exploration"]) {
       await page.goto(path);
       await expect(page.getByRole("note", { name: "Results withheld" }).first(), path).toBeVisible();
     }
@@ -74,19 +74,10 @@ test.describe("public build: results withheld, live scoring disabled", () => {
     }
   });
 
-  test("the landing chapters render and the evidence strip stays withheld", async ({ page }) => {
+  test("the start page says why there are no results, and still explains the steps", async ({ page }) => {
     await page.goto("/");
-    for (const title of [
-      "Blanket promotions treat every basket the same.",
-      "Built so the numbers can be trusted, and their limits seen.",
-      "From basket to calibrated, explained score.",
-      "Two targets, two scores, kept apart.",
-      "Rank first, then decide how far down to go.",
-    ]) {
-      await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
-    }
-    await expect(page.locator("#evidence").getByRole("note", { name: "Results withheld" })).toBeVisible();
-    await expect(page.locator("#decide").getByRole("note")).toContainText(/propensity is not uplift/i);
+    await expect(page.locator("#results").getByRole("note", { name: "Results withheld" })).toBeVisible();
+    await expect(page.locator("#steps").getByRole("listitem")).toHaveCount(4);
   });
 
   // F-11 (PERFORMANCE_AUDIT.md, brief §12.2): a withheld page renders no chart, so it must not download
@@ -104,7 +95,7 @@ test.describe("public build: results withheld, live scoring disabled", () => {
       scanned[at] = (scanned[at] ?? 0) + 1;
       if (body.includes(CHART_MARK)) loads.push(`${at}: ${new URL(res.url()).pathname}`);
     });
-    const pages = ["/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/explainability", "/app/data-exploration", "/app/data-quality", "/methodology"];
+    const pages = ["/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner", "/app/data-exploration", "/methodology"];
     for (const p of pages) {
       path = p;
       await page.goto(p);
@@ -119,20 +110,12 @@ test.describe("public build: results withheld, live scoring disabled", () => {
     await expect(page.getByText("SYNTHETIC").first()).toBeVisible();
   });
 
-  test("scoring is disabled and never shows a prediction", async ({ page, request }) => {
-    await page.goto("/app/scoring");
-    await expect(page.getByText("Live scoring is available in the local Docker build")).toBeVisible();
-    await expect(page.getByText(/no prediction is shown here/)).toBeVisible();
-    await expect(page.getByRole("button", { name: /Score with/ })).toHaveCount(0);
+  test("there is nothing to score with, and the API says so", async ({ page, request }) => {
+    await page.goto("/app/target-a");
+    await expect(page.locator("#try")).toHaveCount(0);
     const r = await request.post("/api/score/target_a", { data: { records: [{ cust_spend_90: 1 }] } });
     expect(r.status()).toBe(503);
     expect(await r.json()).toMatchObject({ ok: false, code: "not_configured" });
-  });
-
-  test("the header and system page say public demo, live scoring disabled", async ({ page }) => {
-    await page.goto("/app/system");
-    await expect(page.getByText("Public demo · live scoring disabled")).toBeVisible();
-    await expect(page.getByText("Public analytics-only deployment — live model scoring is disabled.")).toBeVisible();
   });
 });
 

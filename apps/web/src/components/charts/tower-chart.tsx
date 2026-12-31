@@ -1,6 +1,5 @@
 "use client";
 
-import { RotateCcw, RotateCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { watchView } from "@/components/ui/in-view";
 import { useReducedMotion } from "@/components/ui/use-motion";
@@ -32,7 +31,7 @@ type Props = {
   /** stripes: simulated data */
   striped?: boolean;
   ground?: "mint" | "sky" | "salmon" | "lilac" | "rose";
-  /** what tapping a tower does, if it does more than read it */
+  /** what a tap on a tower does, if it does more than read it */
   hint?: string;
   /** the flat view, if it is not a heatmap */
   flat?: ReactNode;
@@ -67,7 +66,7 @@ export function TowerChart(props: Props) {
 
 const cellOf = (i: number, across: number): Tower => ({ row: Math.floor(i / across), col: i % across });
 
-function Plate({ label, rows, cols, rowsTitle, colsTitle, slant, data, read, row = null, col = null, onPick, striped = false, ground = "sky", hint, still, onFail, other, low = false, className }: Props & { still: boolean; onFail: () => void; other: ReactNode }) {
+function Plate({ label, rows, cols, rowsTitle, colsTitle, slant, data, read, row = null, col = null, onPick, striped = false, ground = "sky", hint = "Drag to turn it. Tap a tower to read it.", still, onFail, other, low = false, className }: Props & { still: boolean; onFail: () => void; other: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const live = useRef<Towers | null>(null);
@@ -128,16 +127,8 @@ function Plate({ label, rows, cols, rowsTitle, colsTitle, slant, data, read, row
         {hover ? <Bubble reading={read(hover.tower)} x={hover.x} y={hover.y} width={width} /> : null}
       </div>
       <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pb-4 sm:-mt-7 sm:px-6 sm:pb-5">
-        <p className="font-medium">Drag to turn it. {hint ?? "Tap a tower to read it."}</p>
-        <div className="flex gap-2.5">
-          <button type="button" className="key key-plain size-11" aria-label="Turn left" onClick={() => live.current?.turn(-0.45)}>
-            <RotateCcw aria-hidden className="size-5" />
-          </button>
-          <button type="button" className="key key-plain size-11" aria-label="Turn right" onClick={() => live.current?.turn(0.45)}>
-            <RotateCw aria-hidden className="size-5" />
-          </button>
-          {other}
-        </div>
+        <p className="font-medium">{hint}</p>
+        {other}
       </div>
       {notes}
     </div>

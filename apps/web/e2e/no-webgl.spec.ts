@@ -16,11 +16,11 @@ test("the landing page keeps its pictures, and offers no scene that cannot run",
     await picture.scrollIntoViewIfNeeded();
     await expect.poll(() => picture.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
   }
-  await expect(page.getByRole("link", { name: /Explore the workspace/ })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "See the results" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-for (const path of ["/app/data-exploration", "/app/overview", "/app/target-a", "/app/target-b", "/app/campaign-planner"]) {
+for (const path of ["/app/data-exploration", "/app/target-a", "/app/target-b", "/app/campaign-planner"]) {
   test(`${path}: every 3D chart shows its flat view instead, with its values to read`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));

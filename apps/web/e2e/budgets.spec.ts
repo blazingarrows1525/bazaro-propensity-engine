@@ -20,8 +20,8 @@ const LOCAL = process.env.BASE_URL ?? "http://localhost:3000";
  * and the EDA did. The landing page and the overview also fetch ahead the charts of the pages they link to.
  */
 const BASELINE_390: Record<"local" | "public", Record<string, number>> = {
-  local: { "/": 307, "/methodology": 237, "/app/overview": 432, "/app/target-a": 360, "/app/campaign-planner": 355, "/app/data-exploration": 353, "/app/scoring": 198, "/app/data-quality": 355 },
-  public: { "/": 224, "/methodology": 224, "/app/overview": 206, "/app/target-a": 202, "/app/campaign-planner": 202, "/app/data-exploration": 202, "/app/scoring": 206, "/app/data-quality": 205 },
+  local: { "/": 307, "/methodology": 237, "/app/overview": 432, "/app/target-a": 360, "/app/campaign-planner": 355, "/app/data-exploration": 353 },
+  public: { "/": 224, "/methodology": 224, "/app/overview": 206, "/app/target-a": 202, "/app/campaign-planner": 202, "/app/data-exploration": 202 },
 };
 
 /** Waits until no request has been in flight for `calmMs` (Playwright's networkidle fires only once per navigation). */

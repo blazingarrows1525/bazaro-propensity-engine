@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import planner from "@/data/generated/planner.json";
-import { curveOf } from "./offer-curve";
 import { bestCut, EXAMPLE, scenario } from "./scenario";
 
 const point = (share: number) => planner.curve[share - 1]!;
@@ -21,15 +20,6 @@ describe("scenario margin", () => {
     const best = bestCut(planner.curve, EXAMPLE)!;
     const top = scenario(best, EXAMPLE).margin;
     planner.curve.filter((p) => p.share_pct % 10 === 0).forEach((p) => expect(scenario(p, EXAMPLE).margin).toBeLessThanOrEqual(top + 1e-9));
-  });
-
-  it("only stops where the data was measured: at a whole tenth of the list", () => {
-    for (const contact of [0.01, 0.03, 0.05, 0.08, 0.12]) {
-      for (const c of planner.offers.categories) {
-        const best = bestCut(curveOf(c.tenths as [number, number][]), { ...EXAMPLE, contact });
-        expect((best?.share_pct ?? 0) % 10, `${c.display} at ${contact}`).toBe(0);
-      }
-    }
   });
 
   it("goes further down the list as contacts get cheaper", () => {
