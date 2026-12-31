@@ -1,20 +1,23 @@
 import { describe, expect, it } from "vitest";
 import features from "@/data/generated/features.json";
 import { FAMILY_NAMES, featureName } from "./feature-names";
-import { findNav, HOW, NAV } from "./nav";
+import { MOVED } from "./moved";
+import { findNav, NAV } from "./nav";
 
 describe("the menu", () => {
-  it("has seven entries, and the four pages about the method share the last one", () => {
-    expect(NAV).toHaveLength(7);
-    for (const h of HOW) expect(findNav(h.href)).toEqual({ item: NAV.at(-1), page: h.label });
-    expect(HOW.map((h) => h.href)).toContain("/methodology");
+  it("has six pages, each known by its own entry, and only the simulated one says so", () => {
+    expect(NAV).toHaveLength(6);
+    for (const item of NAV) expect(findNav(item.href)).toBe(item);
+    expect(findNav("/app/target-bee")).toBeNull();
+    expect(NAV.filter((i) => i.synthetic).map((i) => i.href)).toEqual(["/app/target-b"]);
   });
 
-  it("knows every other page by its own entry, and no page twice", () => {
-    for (const item of NAV.slice(0, -1)) expect(findNav(item.href)).toEqual({ item, page: null });
-    expect(findNav("/app/target-b")!.item.provenance).toBe("synthetic");
-    expect(findNav("/app/target-bee")).toBeNull();
-    expect(new Set([...NAV, ...HOW].map((i) => i.href)).size).toBe(NAV.length + HOW.length - 1); // the first of the four is where the entry leads
+  it("every page that is gone leads to a page that exists", () => {
+    const here = new Set(NAV.map((i) => i.href));
+    for (const m of MOVED) {
+      expect(here.has(m.to), m.to).toBe(true);
+      expect(here.has(m.from), m.from).toBe(false);
+    }
   });
 });
 

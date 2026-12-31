@@ -5,11 +5,11 @@ import { chipContrast, sceneText } from "./visual/probe";
 
 /**
  * The live 3D scene of the landing page (docs/frontend/redesign-v3/ART_DIRECTION_V3.md): one canvas behind the
- * text, seven scenes that play in the page's own boxes, and groceries that can be picked up.
+ * text, one scene that plays in its own box, and groceries that can be picked up.
  */
 test.use({ viewport: { width: 1440, height: 900 }, launchOptions: SOFTWARE_GL });
 
-const SCENES = ["haul", "bars", "belt", "layers", "stands", "queue", "finale"] as const;
+const SCENES = ["haul"] as const;
 
 /** Frames and draw calls of the live canvas over `ms`. */
 async function drawing(page: Page, ms = 1500) {
@@ -36,7 +36,7 @@ async function drawing(page: Page, ms = 1500) {
 
 test("the page comes first: headline, buttons and every still picture are in the server's HTML, and no scene is asked for", async ({ request }) => {
   const html = await (await request.get("/")).text();
-  expect(html).toContain("Turn retail signals into sharper campaign decisions.");
+  expect(html).toContain("Send coupons to the right shoppers.");
   expect(html).toContain('href="/app/overview"');
   for (const s of SCENES) expect(html, s).toContain(`/stage/${s}.webp`);
   expect(html).not.toContain("<canvas");
@@ -73,7 +73,7 @@ test("a grocery can be picked up and thrown, and the page stays where it is", as
 
 test("text and buttons in front of the scene keep their own clicks", async ({ page }) => {
   await openLive(page);
-  await page.getByRole("link", { name: /Explore the workspace/ }).click();
+  await page.getByRole("main").getByRole("link", { name: "See the results" }).click();
   await expect(page).toHaveURL(/\/app\/overview$/);
 });
 
@@ -89,39 +89,6 @@ test("Pause stops the drawing altogether, Play starts it again", async ({ page }
   await expect.poll(async () => (await drawing(page, 900)).draws, { message: "a paused scene draws nothing", timeout: 25_000 }).toBe(0);
   await page.getByRole("button", { name: "Play motion" }).click();
   expect((await drawing(page)).frames).toBeGreaterThan(3);
-});
-
-test("the cut-off slider reads the planner's curve, speaks in words and shows the caveat", async ({ page }) => {
-  await openLive(page);
-  const decide = page.locator("#decide");
-  const slider = decide.getByRole("slider", { name: /Contact the top \d+% of test offers/ });
-  await slider.focus();
-  const shown: Record<number, string> = {};
-  for (const share of [10, 20, 50]) {
-    while ((await slider.inputValue()) !== String(share)) await page.keyboard.press("ArrowRight");
-    shown[share] = await decide.locator("[data-reached]").innerText();
-    await expect(slider).toHaveAttribute("aria-valuetext", `Top ${share}% of test offers: ${shown[share]} of purchases reached`);
-  }
-  await page.keyboard.press("End");
-  await expect(slider).toHaveAttribute("aria-valuetext", "Top 100% of test offers: 100.0% of purchases reached");
-  await expect(decide.getByRole("note").last()).toContainText(/propensity is not uplift/i);
-  // the campaign planner shows the same figures for the same shares
-  await page.goto("/app/campaign-planner");
-  const field = page.getByRole("spinbutton", { name: /Share of test offers to target/ });
-  const reached = page.locator("[data-reach] [data-metric-value]").first();
-  for (const [share, value] of Object.entries(shown)) {
-    await field.fill(share);
-    await expect(reached).toHaveText(value);
-  }
-});
-
-test("each pipeline step is a button that keeps its layer pulled out", async ({ page }) => {
-  await openLive(page);
-  const step = page.locator("#understand").getByRole("button", { name: "Validation" });
-  await step.click();
-  await expect(step).toHaveAttribute("aria-pressed", "true");
-  await page.locator("#understand").getByRole("button", { name: "Calibrated model" }).click();
-  await expect(step).toHaveAttribute("aria-pressed", "false");
 });
 
 test("if the graphics card drops the scene, the pictures come back and it can be started again", async ({ page }) => {
@@ -174,30 +141,10 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
       for (const c of await chipContrast(page)) if (c.ratio < 4.5) low.push(`${name}: label "${c.name}" ${c.ratio}:1 on its chip, needs 4.5:1`);
     }
     await scratchContext.close();
-    expect(measured).toBeGreaterThan(30);
+    expect(measured).toBeGreaterThan(3);
     expect(low).toEqual([]);
   });
 }
-
-test("the header marks the part of the page being read", async ({ page }) => {
-  await page.goto("/");
-  const link = (name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
-  await expect(link("Product")).not.toHaveAttribute("aria-current", "true");
-  await centre(page, "#evidence");
-  await expect(link("Model evidence")).toHaveAttribute("aria-current", "true");
-  for (const id of ["objectives", "validate", "understand", "estimate", "decide"]) {
-    await centre(page, `#${id}`);
-    await expect(link("Product"), id).toHaveAttribute("aria-current", "true");
-  }
-});
-
-test("a link to a part of the page lands with its heading in view, below the header", async ({ page }) => {
-  await page.goto("/#understand");
-  const heading = page.locator("#understand-title");
-  await expect(heading).toBeInViewport();
-  const [h, header] = [(await heading.boundingBox())!, (await page.getByRole("banner").boundingBox())!];
-  expect(h.y).toBeGreaterThanOrEqual(header.y + header.height);
-});
 
 test("the 3D code stays within its budget, and only comes when the scene starts", async ({ page }, info) => {
   const urls: string[] = [];
@@ -221,7 +168,7 @@ for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1920, 108
     await page.setViewportSize({ width, height });
     await page.goto("/");
     const box = async (l: ReturnType<Page["locator"]>) => (await l.boundingBox())!;
-    const [h1, cta, second] = [await box(page.getByRole("heading", { level: 1 })), await box(page.getByRole("link", { name: /Explore the workspace/ })), await box(page.getByRole("main").getByRole("link", { name: "Explore the data" }).first())];
+    const [h1, cta, second] = [await box(page.getByRole("heading", { level: 1 })), await box(page.getByRole("main").getByRole("link", { name: "See the results" })), await box(page.getByRole("main").getByRole("link", { name: "How it works" }).first())];
     expect(cta.y + cta.height).toBeLessThanOrEqual(height);
     expect(second.y + second.height).toBeLessThanOrEqual(height);
     const scene = await box(slot(page, "haul"));

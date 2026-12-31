@@ -1,7 +1,6 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "@/components/ui/use-motion";
 import { drawsInSoftware, fit } from "./fit";
@@ -14,7 +13,6 @@ type Controls = {
   setLayer: (layer: number | null) => void;
   poke: (index: number) => void;
 };
-const WIDE = "(min-width: 64rem) and (pointer: fine)";
 /** The pictures of the empty sets, fetched before the scene takes over, so no shelf is ever missing under the groceries. */
 function emptySets() {
   const seen = new Set<string>();
@@ -42,7 +40,7 @@ export const useStage = () => useContext(Context);
  * Starts the live scene once the page itself is ready: the headline, the text and every button work before
  * any 3D code is requested.
  */
-export function StageProvider({ data, children, wideOnly = false }: { data: StageData; children: ReactNode; /** workspace: only beside a mouse and on a wide window; elsewhere nothing is downloaded */ wideOnly?: boolean }) {
+export function StageProvider({ data, children }: { data: StageData; children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -66,7 +64,6 @@ export function StageProvider({ data, children, wideOnly = false }: { data: Stag
       canvas?.remove();
     };
     const start = async () => {
-      if (wideOnly && (calm || !window.matchMedia(WIDE).matches)) return;
       // a new canvas for every start: a lost or returned drawing context cannot be used again
       const fresh = document.createElement("canvas");
       const gl = fit(fresh, calm, asked);
@@ -107,11 +104,7 @@ export function StageProvider({ data, children, wideOnly = false }: { data: Stag
       end();
       setState("still");
     };
-  }, [calm, data, asked, wideOnly]);
-
-  // the workspace keeps one scene across its pages: on a new page the groceries fly to its header
-  const pathname = usePathname();
-  useEffect(() => stage.current?.refresh(), [pathname]);
+  }, [calm, data, asked]);
 
   const controls = useMemo<Controls>(
     () => ({

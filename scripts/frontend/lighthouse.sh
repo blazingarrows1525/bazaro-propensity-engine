@@ -44,7 +44,7 @@ run() { # name url form
 L=http://web:3000
 P=http://web-public:3000
 run landing "$L/" desktop
-for page in "landing:/" "overview:/app/overview" "target-a:/app/target-a" "planner:/app/campaign-planner" "target-b:/app/target-b" "scoring:/app/scoring"; do
+for page in "landing:/" "overview:/app/overview" "target-a:/app/target-a" "planner:/app/campaign-planner" "target-b:/app/target-b"; do
   run "${page%%:*}" "$L${page#*:}" mobile
 done
 run public-landing "$P/" mobile

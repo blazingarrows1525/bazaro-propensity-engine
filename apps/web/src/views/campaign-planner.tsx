@@ -1,105 +1,36 @@
 /**
- * The full campaign planner page, rendered only when BAZARO_DATA_PUBLICATION is "full". In withheld
- * builds next.config.ts aliases this module to views/withheld.tsx, so the chart code it imports never
- * enters the public build (F-11).
+ * The full campaign page, rendered only when BAZARO_DATA_PUBLICATION is "full". In withheld builds next.config.ts
+ * aliases this module to views/withheld.tsx, so the chart code it imports never enters the public build (F-11).
  */
-import { BarList } from "@/components/charts/bar-list";
-import { ChartFrame } from "@/components/charts/chart-frame";
-import { Fold } from "@/components/dashboard/finding";
-import { PageHeader, Period, Section } from "@/components/dashboard/layout";
-import { Planner } from "@/components/dashboard/planner";
-import { Caveat, ProvenanceBadge } from "@/components/provenance/provenance";
-import { DataTable } from "@/components/tables/data-table";
+import { Columns } from "@/components/charts/columns";
+import { count, pct } from "@/components/charts/scale";
+import { ReachTowers } from "@/components/charts/reach-towers";
+import { Finding } from "@/components/dashboard/finding";
+import { PageHeader } from "@/components/dashboard/layout";
+import { ProvenanceBadge } from "@/components/provenance/provenance";
 import { planner } from "@/lib/data";
-import { fmtCount, fmtPct, fmtRatio } from "@/lib/format";
+import { EXAMPLE } from "@/lib/scenario";
+import { earned, of100, reached } from "@/lib/story";
 
 export default function PlannerView() {
+  const steps = reached(planner);
+  const twenty = steps[1]!;
+  const plan = earned(planner);
   return (
-    <div className="space-y-12">
-      <PageHeader
-        tone="a"
-        eyebrow="Target A, own-brand offers"
-        title="Plan a campaign"
-        cast={["soda", "milk", "bread"]}
-        badges={<ProvenanceBadge kind="real" detail="dunnhumby" />}
-        description="Had only the best-scored offers been sent, how many of the real purchases would have been among them?"
-        meta={<Period>{planner.meta.evaluation_period}</Period>}
-      />
+    <div className="space-y-6">
+      <PageHeader title="Plan a campaign" ground="salmon" cast={["soda", "milk", "bread"]} badge={<ProvenanceBadge kind="real" detail="data" />} description="How many offers should we send? Fewer than you think." />
 
-      <Caveat title="historical propensity scenario">
-        {planner.caveat} No campaign is sent and no customer list is produced. The numbers are purchases observed among the
-        selected offers, not purchases a coupon would add.
-      </Caveat>
+      <Finding id="reach" title={`Send only ${twenty.share}%, still reach ${of100(twenty.list)} buyers`} text={`Our list puts likely buyers first. The same number of offers sent at random reaches only ${of100(twenty.random)}.`} todo={`send to the best ${twenty.share}% of the list. That is ${100 - twenty.share}% fewer messages.`}>
+        <ReachTowers steps={steps} />
+      </Finding>
 
-      <Planner curve={planner.curve} totals={planner.totals} offers={planner.offers} />
+      <Finding id="money" title="Example: sending to everyone loses money" text={`Example costs, not Bazaro's: $${EXAMPLE.contact.toFixed(2)} to send, $${EXAMPLE.coupon.toFixed(2)} coupon, $${EXAMPLE.margin} profit, and ${pct(EXAMPLE.added)} of the purchases happen because of the offer. Tested on ${count(planner.totals.offers)} past offers.`} todo={`stop at the best ${plan.best}%, and use your real costs.`}>
+        <Columns label="Example profit by length of the list" data={plan.columns} />
+      </Finding>
 
-      <Section id="method" title="How sure is this?">
-        <Caveat level="note" title="the margin is a scenario, not a measurement">
-          Profit, costs and the share of purchases an offer adds are assumptions you set. Habitual buyers fill the top of the
-          list and are the likeliest to buy anyway, so an offer may add less there than further down. Measuring that needs a
-          randomised treatment and control design and real Bazaro cost inputs, which this project does not have.
-        </Caveat>
-        <Fold label="Plan with a range: how the lift moves, and how it is worked out" big always>
-          <div className="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-2">
-            <ChartFrame
-              title="Lift is not a constant"
-              description="Top-decile lift of LightGBM in each campaign wave of the rolling-origin check."
-              provenance="real"
-              source="reports/evaluation/rolling_origin_target_a.json"
-              summary={planner.waves.map((w) => `${w.wave}: ${fmtRatio(w.top_decile_lift)}`).join(", ")}
-              table={
-                <DataTable
-                  caption="LightGBM top-decile lift by campaign wave"
-                  captionHidden
-                  dense
-                  rows={planner.waves}
-                  rowKey={(w) => `${w.origin}-${w.wave}`}
-                  columns={[
-                    { key: "w", header: "Wave", className: "min-w-[8.5rem]", cell: (w) => w.wave },
-                    { key: "n", header: "Offers", align: "right", cell: (w) => fmtCount(w.n) },
-                    { key: "b", header: "Base rate", align: "right", cell: (w) => fmtPct(w.base_rate) },
-                    { key: "l", header: "Lift", align: "right", cell: (w) => fmtRatio(w.top_decile_lift) },
-                  ]}
-                />
-              }
-            >
-              <BarList data={planner.waves.map((w) => ({ label: w.wave, value: w.top_decile_lift ?? 0 }))} valueFormat="ratio" tone="a" code={false} />
-            </ChartFrame>
-            <ChartFrame
-              title="Habitual buyers fill the top"
-              description="Share of test offers that ended in a purchase. Most purchases in the top tenths come from households that already buy the category's own brand."
-              provenance="real"
-              source="reports/evaluation/model_evaluation.json (test fold)"
-              summary={planner.buyer_segments.map((s) => `${s.display}: ${fmtPct(s.base_rate)}`).join(", ")}
-              table={
-                <DataTable
-                  caption="Base rate and lift for habitual and new private-label buyers"
-                  captionHidden
-                  dense
-                  rows={planner.buyer_segments}
-                  rowKey={(s) => s.key}
-                  columns={[
-                    { key: "s", header: "Segment", className: "min-w-[9rem]", cell: (s) => s.display },
-                    { key: "n", header: "Offers", align: "right", cell: (s) => fmtCount(s.n) },
-                    { key: "b", header: "Base rate", align: "right", cell: (s) => fmtPct(s.base_rate) },
-                    { key: "l", header: "Lift", align: "right", cell: (s) => fmtRatio(s.top_decile_lift) },
-                  ]}
-                />
-              }
-            >
-              <BarList data={planner.buyer_segments.map((s) => ({ label: s.display, value: s.base_rate ?? 0 }))} valueFormat="pct" tone="a" code={false} />
-            </ChartFrame>
-            <div className="prose-measure space-y-3 xl:col-span-2">
-              <p>{planner.method}</p>
-              <p>
-                One offer means one promoted category. The {planner.offers.categories.length} categories with at least {planner.offers.min_purchases} purchases in the test
-                fold can be planned alone; the other {planner.offers.left_out.categories} are too small for a curve of their own, or, like fuel and gift cards, not a grocery
-                offer. Together they hold {fmtCount(planner.offers.left_out.purchases)} of the {fmtCount(planner.totals.purchases)} purchases.
-              </p>
-            </div>
-          </div>
-        </Fold>
-      </Section>
+      <p className="px-1 text-muted-foreground">
+        These are past purchases. Some shoppers would have bought without a coupon. To know how many a coupon really adds, Bazaro needs a small test: one group gets the coupon, one group does not.
+      </p>
     </div>
   );
 }

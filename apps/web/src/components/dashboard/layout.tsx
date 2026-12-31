@@ -1,4 +1,3 @@
-import { CalendarRange } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ProductId } from "@/components/stage/cast";
 import { HeaderSlot } from "@/components/stage/slot";
@@ -7,100 +6,36 @@ import { cn } from "@/lib/utils";
 const GROUNDS = { leaf: "bg-leaf on-dark text-white", sky: "bg-sky", mint: "bg-mint", salmon: "bg-salmon", lilac: "bg-lilac", rose: "bg-rose" } as const;
 
 /**
- * Every workspace page opens as a market stall: a striped awning, the page's own colour, its question in big
- * type, and three groceries on the counter; on a wide screen they can be picked up and thrown. Target B's
- * are hatched, because everything about it is simulated.
+ * Every page opens as a market stall: a striped awning, the page's own colour, its title, one sentence, and three
+ * groceries on the counter. The groceries of the simulated page are hatched, like everything simulated.
  */
 export function PageHeader({
-  eyebrow,
   title,
   description,
-  badges,
-  meta,
-  tone,
-  ground = tone === "a" ? "sky" : tone === "b" ? "rose" : "leaf",
-  cast = tone === "b" ? ["cereal", "juice", "ice-cream"] : ["milk", "cheese", "bread"],
+  badge,
+  ground,
+  synthetic = false,
+  cast,
 }: {
-  eyebrow: string;
   title: string;
-  description?: ReactNode;
-  badges?: ReactNode;
-  meta?: ReactNode;
-  /** the target this page is about: blue ground for A, dashed plum edge for B (simulated) */
-  tone?: "a" | "b";
-  ground?: keyof typeof GROUNDS;
-  cast?: readonly ProductId[];
+  description: ReactNode;
+  badge?: ReactNode;
+  ground: keyof typeof GROUNDS;
+  /** a dashed frame, because everything on this page is simulated */
+  synthetic?: boolean;
+  cast: readonly ProductId[];
 }) {
   return (
-    <header
-      data-tone={tone}
-      className={cn("stall relative rounded-[1.75rem] px-5 pb-8 pt-16 sm:px-9 sm:pb-10", GROUNDS[ground], tone === "b" && "outline-3 -outline-offset-8 outline-dashed outline-target-b")}
-    >
-      <div className="stage-text max-w-3xl space-y-4 lg:pr-4 xl:max-w-[62%]">
-        <p className="eyebrow">{eyebrow}</p>
+    <header className={cn("stall relative rounded-[1.75rem] px-5 pb-6 pt-16 sm:px-9 sm:pb-8", GROUNDS[ground], synthetic && "outline-3 -outline-offset-8 outline-dashed outline-target-b")}>
+      <div className="stage-text max-w-3xl space-y-3 lg:pr-4 xl:max-w-[64%]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           {/* one long word may break when the text is enlarged; at its normal size nothing under 12 letters is hyphenated */}
-          <h1 className="min-w-0 hyphens-auto wrap-anywhere text-[2.35rem] font-extrabold leading-[0.98] tracking-[-0.03em] [hyphenate-limit-chars:12_5_5] sm:text-5xl xl:text-6xl">{title}</h1>
-          {badges}
+          <h1 className="min-w-0 hyphens-auto wrap-anywhere text-[2.2rem] font-extrabold leading-[0.98] tracking-[-0.03em] [hyphenate-limit-chars:12_5_5] sm:text-5xl">{title}</h1>
+          {badge}
         </div>
-        {description ? <div className="lead">{description}</div> : null}
-        {meta ? <div className="flex flex-wrap gap-x-6 gap-y-1 pt-1 text-[0.9375rem]">{meta}</div> : null}
+        <p className="lead">{description}</p>
       </div>
-      <HeaderSlot cast={cast} ghosts={tone === "b"} className="-mb-3 -mr-5 ml-auto mt-4 max-w-96 sm:-mr-9 xl:absolute! xl:bottom-3 xl:right-0 xl:m-0 xl:w-[34%] xl:max-w-none" />
+      <HeaderSlot cast={cast} ghosts={synthetic} className="-mb-3 -mr-5 ml-auto mt-4 hidden max-w-96 sm:-mr-9 xl:absolute! xl:bottom-2 xl:right-0 xl:m-0 xl:block xl:w-[27%] xl:max-w-none" />
     </header>
   );
-}
-
-export function Period({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <CalendarRange aria-hidden className="mt-1 size-4 shrink-0 self-start" />
-      {children}
-    </span>
-  );
-}
-
-export function Section({
-  id,
-  title,
-  description,
-  children,
-  className,
-}: {
-  id?: string;
-  title: string;
-  description?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("space-y-6 max-sm:scroll-mt-16", className)}>
-      <div className="space-y-2">
-        <h2 id={id ? `${id}-title` : undefined} className="text-[1.75rem] font-extrabold tracking-[-0.022em] sm:text-4xl">
-          {title}
-        </h2>
-        {description ? <div className="prose-measure text-muted-foreground">{description}</div> : null}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-export function Panel({ children, className, tone }: { children: ReactNode; className?: string; tone?: "a" | "b" }) {
-  return (
-    <div
-      className={cn(
-        "panel p-5 sm:p-7",
-        tone === "a" && "edge-a",
-        tone === "b" && "edge-b",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function Prose({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("prose-measure space-y-3", className)}>{children}</div>;
 }

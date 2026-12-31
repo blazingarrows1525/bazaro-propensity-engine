@@ -1,7 +1,7 @@
 /** When a 3D chart starts: as soon as it is near the window, however the browser reports that. */
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ValueTowers } from "./value-towers";
+import { Bars3D } from "./bars-3d";
 
 let report: ((entries: { isIntersecting: boolean }[]) => void) | null = null;
 
@@ -21,7 +21,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const chart = () => render(<ValueTowers label="Share that joined" rows={["By trips"]} cols={["few", "many"]} values={[[0.2, 0.7]]} unit="pct0" notes={[["joined", "joined"]]} />).container;
+const chart = () => render(<Bars3D ground="sky" label="Share that bought" data={[{ name: "few", value: 0.2, text: "20%" }, { name: "many", value: 0.7, text: "70%" }]} />).container;
 const waiting = (c: HTMLElement) => c.querySelector("[data-towers]") !== null;
 
 describe("a 3D chart", () => {
